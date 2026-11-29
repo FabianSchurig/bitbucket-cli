@@ -168,6 +168,7 @@ paths:
         - read:repository:bitbucket
       x-atlassian-auth-types:
       - api-token
+      x-bb-cli-retained: true
   /users/{selected_user}/search/code:
     get:
       tags:
@@ -325,6 +326,7 @@ paths:
         - read:repository:bitbucket
       x-atlassian-auth-types:
       - api-token
+      x-bb-cli-retained: true
   /workspaces/{workspace}/search/code:
     get:
       tags:
@@ -486,6 +488,7 @@ paths:
         - read:repository:bitbucket
       x-atlassian-auth-types:
       - api-token
+      x-bb-cli-retained: true
 components:
   schemas:
     account:
