@@ -3,19 +3,42 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-func TestDefaultConfig_AllowsEverything(t *testing.T) {
-	cfg := DefaultConfig()
+func writeConfig(t *testing.T, content string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "mcp_config.yaml")
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
 
-	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
-		if !cfg.IsMethodAllowed(method) {
-			t.Errorf("default config should allow %s", method)
+func mustParse(t *testing.T, content string) *Config {
+	t.Helper()
+	cfg, err := Parse([]byte(content))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return cfg
+}
+
+func assertDefaultSafety(t *testing.T, cfg *Config) {
+	t.Helper()
+	if cfg.IsMethodAllowed("DELETE") {
+		t.Error("DELETE should be denied by the embedded default")
+	}
+	for _, m := range []string{"GET", "POST", "PUT", "PATCH"} {
+		if !cfg.IsMethodAllowed(m) {
+			t.Errorf("%s should be allowed by the embedded default", m)
 		}
 	}
-	if cfg.IsToolIgnored("anything") {
-		t.Error("default config should not ignore any tool")
+	for _, tool := range []string{"bitbucket_addon", "bitbucket_properties"} {
+		if !cfg.IsToolIgnored(tool) {
+			t.Errorf("%s should be hidden by the embedded default", tool)
+		}
 	}
 }
 
@@ -24,91 +47,166 @@ func TestLoad_MissingFile_UsesEmbeddedDefault(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	// Embedded default only allows GET, POST, PUT, PATCH — not DELETE.
-	if cfg.IsMethodAllowed("DELETE") {
-		t.Error("missing file should use embedded default, which disallows DELETE")
-	}
-	if !cfg.IsMethodAllowed("GET") {
-		t.Error("embedded default should allow GET")
-	}
-	// Embedded default ignores bitbucket_addon.
-	if !cfg.IsToolIgnored("bitbucket_addon") {
-		t.Error("embedded default should ignore bitbucket_addon")
+	assertDefaultSafety(t, cfg)
+	if cfg.ToolOverrides["bitbucket_pr"].Description == "" {
+		t.Error("embedded default should override the bitbucket_pr description")
 	}
 }
 
-func TestLoad_ValidFile(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "mcp_config.yaml")
-	content := `
-server:
-  allowed_methods: ["GET", "POST"]
-  ignored_tools:
-    - delete_repository
+func TestDefaultConfig_IsEmbeddedDefault(t *testing.T) {
+	assertDefaultSafety(t, DefaultConfig())
+}
 
-tool_overrides:
-  get_pullrequests:
-    description: "Custom description"
-`
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
+func TestParse_EmptyInput_UsesEmbeddedDefault(t *testing.T) {
+	for _, content := range []string{"", "# only a comment\n", "server: {}\n"} {
+		assertDefaultSafety(t, mustParse(t, content))
 	}
+}
 
+func TestLoad_SingleToolOverride_KeepsDefaultSafety(t *testing.T) {
+	path := writeConfig(t, `
+tool_overrides:
+  bitbucket_search:
+    description: "Custom search description"
+`)
 	cfg, err := Load(path)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if !cfg.IsMethodAllowed("GET") {
-		t.Error("GET should be allowed")
+	assertDefaultSafety(t, cfg)
+	if got := cfg.ToolOverrides["bitbucket_search"].Description; got != "Custom search description" {
+		t.Errorf("user description not applied, got %q", got)
 	}
-	if !cfg.IsMethodAllowed("get") {
-		t.Error("case-insensitive GET should be allowed")
+	if cfg.ToolOverrides["bitbucket_search"].Operations["searchWorkspace"].Description == "" {
+		t.Error("default operation description of the overridden tool should be kept")
+	}
+	if cfg.ToolOverrides["bitbucket_pipelines"].Description == "" {
+		t.Error("default overrides of other tools should be kept")
+	}
+}
+
+func TestParse_ToolOverrides_MergeByKey(t *testing.T) {
+	defaults := DefaultConfig().ToolOverrides["bitbucket_pr"]
+	cfg := mustParse(t, `
+tool_overrides:
+  bitbucket_pr:
+    operations:
+      listPullRequests:
+        description: "Custom list"
+      mergeAPullRequest:
+        description: ""
+      getAPullRequest: {}
+`)
+	pr := cfg.ToolOverrides["bitbucket_pr"]
+
+	if pr.Description != defaults.Description {
+		t.Error("omitted tool description should inherit the default")
+	}
+	if got := pr.Operations["listPullRequests"].Description; got != "Custom list" {
+		t.Errorf("listPullRequests: got %q, want user description", got)
+	}
+	if got := pr.Operations["mergeAPullRequest"].Description; got != "" {
+		t.Errorf("explicit empty description should reset to the generated one, got %q", got)
+	}
+	if got := pr.Operations["getAPullRequest"].Description; got != defaults.Operations["getAPullRequest"].Description {
+		t.Errorf("omitted operation description should inherit the default, got %q", got)
+	}
+	if got := pr.Operations["approveAPullRequest"].Description; got != defaults.Operations["approveAPullRequest"].Description {
+		t.Errorf("untouched operation should keep the default, got %q", got)
+	}
+}
+
+func TestParse_AllowedMethods_ReplaceDefault(t *testing.T) {
+	cfg := mustParse(t, `
+server:
+  allowed_methods: ["get", "Delete"]
+`)
+	for method, want := range map[string]bool{"GET": true, "get": true, "DELETE": true, "POST": false, "PATCH": false} {
+		if got := cfg.IsMethodAllowed(method); got != want {
+			t.Errorf("IsMethodAllowed(%q) = %v, want %v", method, got, want)
+		}
+	}
+	if !cfg.IsToolIgnored("bitbucket_addon") {
+		t.Error("omitted ignored_tools should inherit the default")
+	}
+}
+
+func TestParse_AllowedMethods_NullInheritsDefault(t *testing.T) {
+	assertDefaultSafety(t, mustParse(t, `
+server:
+  allowed_methods:
+`))
+}
+
+func TestParse_IgnoredTools_ReplaceDefault(t *testing.T) {
+	cfg := mustParse(t, `
+server:
+  ignored_tools: [bitbucket_search]
+`)
+	if !cfg.IsToolIgnored("bitbucket_search") {
+		t.Error("bitbucket_search should be ignored")
+	}
+	if cfg.IsToolIgnored("bitbucket_addon") {
+		t.Error("a set ignored_tools list replaces the default list")
 	}
 	if cfg.IsMethodAllowed("DELETE") {
-		t.Error("DELETE should not be allowed")
+		t.Error("omitted allowed_methods should inherit the default")
 	}
-	if !cfg.IsToolIgnored("delete_repository") {
-		t.Error("delete_repository should be ignored")
-	}
-	if cfg.IsToolIgnored("get_pullrequests") {
-		t.Error("get_pullrequests should not be ignored")
-	}
-	override, ok := cfg.ToolOverrides["get_pullrequests"]
-	if !ok {
-		t.Fatal("expected tool override for get_pullrequests")
-	}
-	if override.Description != "Custom description" {
-		t.Errorf("expected 'Custom description', got %q", override.Description)
-	}
-}
 
-func TestParse_InvalidYAML(t *testing.T) {
-	_, err := Parse([]byte(`{invalid`))
-	if err == nil {
-		t.Fatal("expected error for invalid YAML")
-	}
-}
-
-func TestParse_EmptyOverrides(t *testing.T) {
-	cfg, err := Parse([]byte(`
+	cfg = mustParse(t, `
 server:
-  allowed_methods: ["GET"]
-`))
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if cfg.ToolOverrides == nil {
-		t.Error("ToolOverrides should be initialized to empty map")
+  ignored_tools: []
+`)
+	if cfg.IsToolIgnored("bitbucket_addon") || cfg.IsToolIgnored("bitbucket_properties") {
+		t.Error("an explicitly empty ignored_tools list should hide nothing")
 	}
 }
 
-func TestParse_UnknownField(t *testing.T) {
-	_, err := Parse([]byte(`
-server:
-  allowed_method: ["GET"]
-`))
-	if err == nil {
-		t.Fatal("expected error for unknown field 'allowed_method'")
+func TestLoad_Errors(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		wantErr string
+	}{
+		{
+			name:    "empty allowed_methods",
+			content: "server:\n  allowed_methods: []\n",
+			wantErr: "server.allowed_methods must list at least one HTTP method",
+		},
+		{
+			name:    "unknown method",
+			content: "server:\n  allowed_methods: [GET, FETCH]\n",
+			wantErr: `unknown HTTP method "FETCH"`,
+		},
+		{
+			name:    "unknown field",
+			content: "server:\n  allowed_method: [GET]\n",
+			wantErr: "field allowed_method not found",
+		},
+		{
+			name:    "invalid YAML",
+			content: "{invalid",
+			wantErr: "parsing config",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := writeConfig(t, tt.content)
+			_, err := Load(path)
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if !strings.Contains(err.Error(), tt.wantErr) || !strings.Contains(err.Error(), path) {
+				t.Errorf("error %q should mention %q and the file path", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestIsMethodAllowed_EmptyConfigDeniesAll(t *testing.T) {
+	var cfg Config
+	if cfg.IsMethodAllowed("GET") {
+		t.Error("a Config without allowed methods must not allow anything")
 	}
 }

@@ -12,9 +12,9 @@ This guide instructs you on how to perform a Pull Request review on Bitbucket, c
 ## Steps
 
 ### Step 1: Initialize Context & Retrieve Pull Request Metadata
-1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `bitbucket_repositories` operations if needed.
-2. Get full details of the Pull Request using `bitbucket_pr` with operation `getAPullRequest` and `pull_request_id`.
-3. Fetch all currently existing comments on the PR using `bitbucket_pr` with operation `listCommentsOnAPullRequest`. Keep track of which comments are unresolved/open.
+1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `{{tool "repos"}}` operations if needed.
+2. Get full details of the Pull Request using `{{tool "pr"}}` with operation `getAPullRequest` and `pull_request_id`.
+3. Fetch all currently existing comments on the PR using `{{tool "pr"}}` with operation `listCommentsOnAPullRequest`. Keep track of which comments are unresolved/open.
 
 ### Step 2: Determine Code Review Path
 Check your active chat history and workspace context:
@@ -28,7 +28,7 @@ If there are already local code-review findings (e.g. from running a local `/rev
 
 #### Path B: Fallback Two-Axis Review (No `/review` output in context)
 If there is no prior code-review output in the context, perform a structured review of the PR directly:
-1. Fetch the unified diff of the PR using `bitbucket_pr` with operation `getThePatchForAPullRequest`.
+1. Fetch the unified diff of the PR using `{{tool "pr"}}` with operation `getThePatchForAPullRequest`.
 2. Review the diff along **two separate axes**:
    - **Standards:** Check if the changes violate common coding standards or introduce code smells (e.g. Mysterious Name, Duplicated Code, Feature Envy, Primitive Obsession, Speculative Generality).
    - **Spec:** Check if the changes implement the intended requirements or introduce scope creep/logic bugs. Look at PR description, title, commits, and linked issue trackers for spec context.
@@ -42,7 +42,7 @@ If there is no prior code-review output in the context, perform a structured rev
 3. Present the drafted list of comments to the user for approval. 
 
 ### Step 4: Post Comments & Submit Review
-1. For each approved comment, create it on Bitbucket using `bitbucket_pr` with operation `createACommentOnAPullRequest`.
+1. For each approved comment, create it on Bitbucket using `{{tool "pr"}}` with operation `createACommentOnAPullRequest`.
 2. For inline comments, specify the `inline` object properties:
    - `inline.path`: The relative path to the file.
    - `inline.to` (or `inline.from`): The line number.

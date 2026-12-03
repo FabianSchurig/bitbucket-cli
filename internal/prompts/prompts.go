@@ -1,15 +1,23 @@
 // Package prompts provides MCP prompt handlers (playbooks) for the Bitbucket
 // MCP server. Playbooks are embedded markdown files that give LLMs step-by-step
 // instructions for common workflows.
+//
+// Playbooks reference MCP tools through the "tool" template function, which
+// resolves a key declared in the playbook's Tools map to the generated tool
+// name, so rendered prompts never name a tool that does not exist.
 package prompts
 
 import (
 	"bytes"
 	"context"
 	"embed"
+	"fmt"
+	"slices"
 	"text/template"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
 //go:embed playbooks/*.md
@@ -19,7 +27,8 @@ var playbooks embed.FS
 type playbook struct {
 	Name        string
 	Description string
-	File        string // path within the embedded FS
+	File        string            // path within the embedded FS
+	Tools       map[string]string // template key → MCP tool name
 }
 
 var allPlaybooks = []playbook{
@@ -27,11 +36,19 @@ var allPlaybooks = []playbook{
 		Name:        "bitbucket_pr_reviewer",
 		Description: "A step-by-step guide to reviewing a pull request on Bitbucket (integrates with /review skill).",
 		File:        "playbooks/pr_reviewer.md",
+		Tools: map[string]string{
+			"pr":    mcptools.PRToolGroup.Name,
+			"repos": mcptools.ReposToolGroup.Name,
+		},
 	},
 	{
 		Name:        "bitbucket_comments_griller",
 		Description: "Retrieve all unresolved comments on a Pull Request and run a /grill-with-docs session to resolve them.",
 		File:        "playbooks/comments_griller.md",
+		Tools: map[string]string{
+			"pr":    mcptools.PRToolGroup.Name,
+			"repos": mcptools.ReposToolGroup.Name,
+		},
 	},
 }
 
@@ -53,16 +70,36 @@ var promptArgs = []*mcp.PromptArgument{
 	},
 }
 
-// Register adds all playbook prompts to the MCP server.
-func Register(server *mcp.Server) {
+// Register adds the playbook prompts to the MCP server. A playbook is skipped
+// unless every tool it references is in registeredTools.
+func Register(server *mcp.Server, registeredTools []string) {
 	for _, pb := range allPlaybooks {
-		pb := pb // capture loop variable
+		if !pb.toolsAvailable(registeredTools) {
+			continue
+		}
 		server.AddPrompt(&mcp.Prompt{
 			Name:        pb.Name,
 			Description: pb.Description,
 			Arguments:   promptArgs,
 		}, promptHandler(pb))
 	}
+}
+
+func (pb playbook) toolsAvailable(registeredTools []string) bool {
+	for _, name := range pb.Tools {
+		if !slices.Contains(registeredTools, name) {
+			return false
+		}
+	}
+	return true
+}
+
+func (pb playbook) toolName(key string) (string, error) {
+	name, ok := pb.Tools[key]
+	if !ok {
+		return "", fmt.Errorf("playbook %s references undeclared tool %q", pb.Name, key)
+	}
+	return name, nil
 }
 
 func promptHandler(pb playbook) mcp.PromptHandler {
@@ -72,7 +109,9 @@ func promptHandler(pb playbook) mcp.PromptHandler {
 			return nil, err
 		}
 
-		tmpl, err := template.New(pb.Name).Parse(string(data))
+		tmpl, err := template.New(pb.Name).
+			Funcs(template.FuncMap{"tool": pb.toolName}).
+			Parse(string(data))
 		if err != nil {
 			return nil, err
 		}

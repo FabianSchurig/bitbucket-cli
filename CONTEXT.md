@@ -6,6 +6,8 @@ This document defines the domain model and glossary for the Model Context Protoc
 
 ### Playbook
 A markdown-based template registered in `bb-mcp` that guides an LLM through a specific multi-step workflow using MCP tools.
+* A Playbook names tools through `{{tool "<key>"}}`, which resolves to the registered tool name, so a rendered Playbook never mentions a tool that is missing from `tools/list`.
+* A Playbook is only listed if the effective configuration exposes every tool it uses.
 
 ### PR Reviewer Playbook (`bitbucket_pr_reviewer`)
 An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's `/review` skill) and helps the LLM reconcile, post, and manage them on the remote Bitbucket Pull Request. 

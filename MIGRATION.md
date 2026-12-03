@@ -507,3 +507,16 @@ Cases that still need manual review:
 - objects missing from one provider or the other
 - nested or computed fields
 - fields whose semantics changed even when the name looks similar
+
+## `bb-mcp`: `mcp_config.yaml` is merged over the defaults
+
+Earlier `bb-mcp` releases used a user `mcp_config.yaml` *instead of* the embedded default configuration. It is now merged over the defaults, so a file with a single `tool_overrides` entry keeps the default `DELETE` denial and the hidden `bitbucket_addon` / `bitbucket_properties` tools.
+
+If you relied on the old replace semantics:
+
+- To expose `DELETE`, set `server.allowed_methods` explicitly, e.g. `["GET", "POST", "PUT", "PATCH", "DELETE"]`.
+- To show every tool, set `server.ignored_tools: []`.
+- Default description overrides stay unless you override them; set `description: ""` to fall back to the generated description.
+- `allowed_methods: []` used to allow every method and is now a startup error. List the methods you want explicitly.
+
+See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics).
