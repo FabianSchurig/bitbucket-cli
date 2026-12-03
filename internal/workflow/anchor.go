@@ -284,8 +284,10 @@ func (m *GitAnchorMapper) resolveCommit(ctx context.Context, rev string) (string
 }
 
 func (m *GitAnchorMapper) revParseCommit(ctx context.Context, rev string) (string, bool, error) {
-	cmd := exec.CommandContext(ctx, "git", "rev-parse", "--verify", "--quiet", rev+"^{commit}")
-	cmd.Dir = m.repoRoot
+	cmd, err := gitCommand(ctx, m.repoRoot, "rev-parse", "--verify", "--quiet", rev+"^{commit}")
+	if err != nil {
+		return "", false, fmt.Errorf("git rev-parse %s: %w", rev, err)
+	}
 	out, err := cmd.Output()
 	if err != nil {
 		if ctx.Err() != nil {
@@ -340,8 +342,10 @@ func (m *GitAnchorMapper) runDiff(ctx context.Context, revs ...string) (map[stri
 	}
 	args = append(args, revs...)
 	args = append(args, "--")
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = m.repoRoot
+	cmd, err := gitCommand(ctx, m.repoRoot, args...)
+	if err != nil {
+		return nil, fmt.Errorf("git diff %s: %w", strings.Join(revs, " "), err)
+	}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
