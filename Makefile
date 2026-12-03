@@ -46,25 +46,26 @@ generate:
 		base=$$(basename "$$schema" -schema.yaml); \
 		if [ "$$base" = "pr" ]; then \
 			go run scripts/gen_commands/main.go "$$schema" internal/commands/commands.gen.go; \
-			go run scripts/gen_mcptools/main.go "$$schema" internal/mcptools/pr.gen.go; \
 			go run scripts/gen_terraform/main.go "$$schema" internal/tfprovider/pr.gen.go; \
 		else \
 			go run scripts/gen_commands/main.go "$$schema" "internal/commands/$${base}.gen.go"; \
-			go run scripts/gen_mcptools/main.go "$$schema" "internal/mcptools/$${base}.gen.go"; \
 			go run scripts/gen_terraform/main.go "$$schema" "internal/tfprovider/$${base}.gen.go"; \
 		fi; \
 	done
+	go run scripts/gen_catalog/main.go internal/catalog/catalog.gen.json schema/*-schema.yaml
 	@echo "All code regenerated"
 
 # Clean build artifacts
 clean:
-	rm -f bb-cli bb-mcp bb-tf gen_commands gen_mcptools gen_terraform main
+	rm -f bb-cli bb-mcp bb-tf gen_catalog gen_commands gen_terraform main
 	rm -rf dist/
 
 # Generate Terraform provider docs, examples, and test files,
-# the MCP tool reference page and the CLI command tree golden file.
+# the MCP tool reference page, the tools/list golden file and the CLI
+# command tree golden file.
 generate-docs:
 	go run scripts/gen_tfdocs/main.go
 	go run scripts/gen_mcpdocs/main.go
+	go test ./internal/mcptools -run TestRegister_GoldenDefaultConfig -update
 	go run scripts/gen_e2e_coverage/main.go
 	go test ./cmd/bb-cli -run '^TestCommandTree$$' -update

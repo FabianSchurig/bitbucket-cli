@@ -60,3 +60,25 @@ func TestResolveRefPropertyAddsIDFallback(t *testing.T) {
 		t.Fatal("expected id fallback field to be present")
 	}
 }
+
+func TestUnresolvedArrayIsMarkedAsJSONArray(t *testing.T) {
+	schemas := map[string]any{
+		"root": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"subkeys": map[string]any{
+					"type":  "array",
+					"items": map[string]any{"$ref": "#/components/schemas/missing"},
+				},
+			},
+		},
+	}
+
+	fields := ResolveBodyFields(schemas, "#/components/schemas/root", "", map[string]bool{})
+	if len(fields) != 1 {
+		t.Fatalf("field count = %d, want 1", len(fields))
+	}
+	if f := fields[0]; !f.JSONArray || f.IsArray || f.GoType != "string" {
+		t.Fatalf("got JSONArray=%v IsArray=%v GoType=%q, want a string field marked as JSON array", f.JSONArray, f.IsArray, f.GoType)
+	}
+}

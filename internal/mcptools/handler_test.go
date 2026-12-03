@@ -636,105 +636,8 @@ func TestToolHandler_MultipleOperationsPerTool(t *testing.T) {
 	}
 }
 
-func TestToolHandler_GeneratedPRToolGroup(t *testing.T) {
-	// Smoke test: verify the generated PRToolGroup can be registered.
-	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.PRToolGroup)
-	defer func() { _ = serverSession.Close() }()
-	defer func() { _ = clientSession.Close() }()
-
-	tools := listTools(t, clientSession, ctx)
-
-	if len(tools) != 1 {
-		t.Fatalf(expectedSingleToolErrFmt, len(tools))
-	}
-	if tools[0].Name != "bitbucket_pr" {
-		t.Errorf("expected tool name 'bitbucket_pr', got %q", tools[0].Name)
-	}
-}
-
-func TestToolHandler_AllGeneratedToolGroups(t *testing.T) {
-	// Smoke test: verify all generated tool groups can be registered.
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-
-	for _, g := range mcptools.AllToolGroups {
-		mcptools.RegisterToolGroup(server, g, nil)
-	}
-
-	ctx := context.Background()
-	ct, st := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, st, nil)
-	if err != nil {
-		t.Fatalf(serverConnectErrFmt, err)
-	}
-	defer func() { _ = serverSession.Close() }()
-
-	mcpClient := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
-	clientSession, err := mcpClient.Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatalf(clientConnectErrFmt, err)
-	}
-	defer func() { _ = clientSession.Close() }()
-
-	var tools []*mcp.Tool
-	for tool, err := range clientSession.Tools(ctx, nil) {
-		if err != nil {
-			t.Fatalf(listingToolsErrFmt, err)
-		}
-		tools = append(tools, tool)
-	}
-
-	if len(tools) != len(mcptools.AllToolGroups) {
-		t.Errorf("expected %d tools, got %d", len(mcptools.AllToolGroups), len(tools))
-	}
-}
-
-func TestGeneratedToolSchemas_AdvertiseDeclaredTypes(t *testing.T) {
-	jsonSchemaTypes := map[string]bool{"string": true, "integer": true, "boolean": true}
-
-	for _, g := range mcptools.AllToolGroups {
-		t.Run(g.Name, func(t *testing.T) {
-			ctx, clientSession, serverSession := newConnectedServerClient(t, g)
-			defer func() { _ = serverSession.Close() }()
-			defer func() { _ = clientSession.Close() }()
-			props := schemaProperties(t, listTools(t, clientSession, ctx)[0])
-
-			declared := map[string]map[string]bool{}
-			declare := func(opID, key, typ string) {
-				if !jsonSchemaTypes[typ] {
-					t.Errorf("%s: %s declares type %q, want one of string/integer/boolean", opID, key, typ)
-				}
-				if declared[key] == nil {
-					declared[key] = map[string]bool{}
-				}
-				declared[key][typ] = true
-			}
-			for _, op := range g.Operations {
-				for _, p := range op.Params {
-					declare(op.OperationID, p.Name, p.Type)
-				}
-				for _, bf := range op.BodyFields {
-					declare(op.OperationID, "body_"+strings.ReplaceAll(bf.Path, ".", "_"), bf.Type)
-				}
-			}
-
-			for key, types := range declared {
-				want := "string"
-				if len(types) == 1 {
-					for typ := range types {
-						want = typ
-					}
-				}
-				if got := advertisedType(props, key); got != want {
-					t.Errorf("%s: declared %v, want advertised type %q, got %q", key, types, want, got)
-				}
-			}
-		})
-	}
-}
-
 func TestPRTool_AdvertisesTypedBodyFields(t *testing.T) {
-	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.PRToolGroup)
+	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.CatalogToolGroup("pr"))
 	defer func() { _ = serverSession.Close() }()
 	defer func() { _ = clientSession.Close() }()
 	props := schemaProperties(t, listTools(t, clientSession, ctx)[0])
@@ -775,7 +678,7 @@ func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
 		{"string argument", "true"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			res := callTool(t, mcptools.PRToolGroup, c, map[string]any{
+			res := callTool(t, mcptools.CatalogToolGroup("pr"), c, map[string]any{
 				"operation":                "createAPullRequest",
 				"workspace":                "myws",
 				"repo_slug":                "myrepo",
@@ -811,7 +714,7 @@ func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
 	defer srv.Close()
 
 	const big = "9007199254740993"
-	res := callTool(t, mcptools.PRToolGroup, newTestClient(t, srv.URL+"/2.0"), map[string]any{
+	res := callTool(t, mcptools.CatalogToolGroup("pr"), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation":        "createACommentOnAPullRequest",
 		"workspace":        "myws",
 		"repo_slug":        "myrepo",
@@ -833,7 +736,7 @@ func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
 func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
 	setupEnv(t)
 
-	res := callTool(t, mcptools.PRToolGroup, nil, map[string]any{
+	res := callTool(t, mcptools.CatalogToolGroup("pr"), nil, map[string]any{
 		"operation":  "createAPullRequest",
 		"workspace":  "myws",
 		"repo_slug":  "myrepo",
@@ -915,7 +818,7 @@ func TestToolHandler_RawBodyRejectedForOperationWithoutBody(t *testing.T) {
 }
 
 func TestReposTool_AdvertisesInlineUploads(t *testing.T) {
-	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.ReposToolGroup)
+	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.CatalogToolGroup("repos"))
 	defer func() { _ = serverSession.Close() }()
 	defer func() { _ = clientSession.Close() }()
 
@@ -923,7 +826,7 @@ func TestReposTool_AdvertisesInlineUploads(t *testing.T) {
 		t.Errorf("upload_files: expected type object, got %q", got)
 	}
 
-	ctx, clientSession, serverSession = newConnectedServerClient(t, mcptools.PRToolGroup)
+	ctx, clientSession, serverSession = newConnectedServerClient(t, mcptools.CatalogToolGroup("pr"))
 	defer func() { _ = serverSession.Close() }()
 	defer func() { _ = clientSession.Close() }()
 	if _, ok := schemaProperties(t, listTools(t, clientSession, ctx)[0])["upload_files"]; ok {
@@ -963,7 +866,7 @@ func TestToolHandler_UploadsInlineFiles(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	res := callTool(t, mcptools.ReposToolGroup, newTestClient(t, srv.URL+"/2.0"), map[string]any{
+	res := callTool(t, mcptools.CatalogToolGroup("repos"), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "createACommitByUploadingAFile",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -1001,7 +904,7 @@ func TestToolHandler_InvalidInlineUploads(t *testing.T) {
 		"duplicate path":     map[string]any{"a.md": "x", "/a.md": "y"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			res := callTool(t, mcptools.ReposToolGroup, nil, map[string]any{
+			res := callTool(t, mcptools.CatalogToolGroup("repos"), nil, map[string]any{
 				"operation":    "createACommitByUploadingAFile",
 				"workspace":    "myws",
 				"repo_slug":    "myrepo",

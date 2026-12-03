@@ -87,18 +87,20 @@ internal/commands/builder.go # Builds Cobra commands and flags from the generate
 internal/output/             # Table/JSON/ID rendering (hand-written)
 internal/gitcontext/         # Workspace/repo inference from git remote (hand-written)
 internal/mcptools/handler.go # MCP tool handler (hand-written)
+internal/mcptools/surface.go # Tool surface: builds tools from the catalog + policy (hand-written)
+internal/catalog/catalog.go  # Operation catalog types and loader (hand-written)
 internal/tfprovider/provider.go   # Terraform provider (hand-written)
 internal/tfprovider/resource.go   # Generic CRUD resource (hand-written)
 internal/tfprovider/datasource.go # Generic data source (hand-written)
 internal/tfprovider/helpers.go    # Shared types + CRUD mapping (hand-written)
 internal/commands/*.gen.go   # ⚠️ GENERATED — do not edit
-internal/mcptools/*.gen.go   # ⚠️ GENERATED — do not edit
+internal/catalog/catalog.gen.json # ⚠️ GENERATED — do not edit
 internal/tfprovider/*.gen.go # ⚠️ GENERATED — do not edit
 internal/generated/models.gen.go    # ⚠️ GENERATED — do not edit
 schema/*-schema.yaml                # ⚠️ GENERATED — do not edit
 scripts/internal/spec/       # Shared schema parsing (hand-written)
 scripts/gen_commands/         # CLI command generator
-scripts/gen_mcptools/         # MCP tool generator
+scripts/gen_catalog/          # MCP operation catalog generator
 scripts/gen_terraform/        # Terraform resource generator
 scripts/                     # Schema enrichment/partition (Python)
 ```
@@ -108,7 +110,7 @@ scripts/                     # Schema enrichment/partition (Python)
 The following files are **auto-generated** and must **never be edited by hand**:
 
 - `internal/commands/*.gen.go`
-- `internal/mcptools/*.gen.go`
+- `internal/catalog/catalog.gen.json`
 - `internal/tfprovider/*.gen.go`
 - `internal/generated/models.gen.go`
 - `schema/*-schema.yaml`
@@ -118,7 +120,8 @@ Changes will be overwritten by the next CI run. Instead, fix the source:
 | Problem | Fix in |
 |---------|--------|
 | Wrong command flags/descriptions | `scripts/gen_commands/main.go` (table data) or `internal/commands/builder.go` (flag naming, request mapping) |
-| Wrong MCP tool definitions | `scripts/gen_mcptools/main.go` |
+| Wrong MCP operation data | `scripts/gen_catalog/main.go` |
+| Wrong MCP tool shape, descriptions or policy handling | `internal/mcptools/surface.go` (hand-written) |
 | Wrong Terraform resource definitions | `scripts/gen_terraform/main.go` |
 | Wrong model types | `oapi-codegen.yaml` or `scripts/partition_spec.py` |
 | Missing/wrong endpoints | `scripts/enrich_spec.py` or `scripts/partition_spec.py` |
@@ -149,8 +152,8 @@ oapi-codegen --config oapi-codegen.yaml schema/pr-schema.yaml
 # CLI commands
 go run scripts/gen_commands/main.go schema/pr-schema.yaml internal/commands/commands.gen.go
 
-# MCP tools
-go run scripts/gen_mcptools/main.go schema/pr-schema.yaml internal/mcptools/pr.gen.go
+# MCP operation catalog (all groups in one file)
+go run scripts/gen_catalog/main.go internal/catalog/catalog.gen.json schema/*-schema.yaml
 
 # Terraform resources
 go run scripts/gen_terraform/main.go schema/pr-schema.yaml internal/tfprovider/pr.gen.go

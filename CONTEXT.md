@@ -16,6 +16,15 @@ An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's 
 ### PR Comments Griller Playbook (`bitbucket_comments_griller`)
 An MCP playbook that retrieves all unresolved comments from a Bitbucket Pull Request and guides the user through an interactive, step-by-step grilling session to address and resolve each comment.
 
+### Operation Catalog
+The generated, data-only list of every Bitbucket API operation `bb-mcp` can expose (`internal/catalog/catalog.gen.json`): id, group, method, path, summary, description, parameters, nested body schema, envelope, pagination, multipart and scopes. It contains no tool names or tool descriptions.
+
+### Tool Surface
+The runtime module (`internal/mcptools`, `Register(server, catalog, policy, mode, client)`) that turns the Operation Catalog into MCP tools and applies the configuration policy (ignored tools, allowed methods, description overrides) in one place. Tools are always listed sorted by name.
+
+### Tool Mode
+How the Tool Surface shapes operations into tools. `grouped` (the only mode today) exposes one `bitbucket_<group>` tool per catalog group with an `operation` enum.
+
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
 
