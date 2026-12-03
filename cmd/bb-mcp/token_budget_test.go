@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -237,6 +239,7 @@ var (
 		"avatar service URL":  regexp.MustCompile(`(?i)gravatar|atl-paas|avatar-management|bytebucket\.org/ravatar`),
 		"Atlassian site":      regexp.MustCompile(`(?i)[a-z0-9-]+\.atlassian\.net`),
 	}
+	nonASCIILetter   = regexp.MustCompile(`[^\x00-\x7F]`)
 	uuidPattern      = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
 	fakeUUID         = regexp.MustCompile(`^00000000-0000-4000-[89]000-\d{12}$`)
 	accountIDPattern = regexp.MustCompile(`"account_id":\s*"([^"]*)"`)
@@ -254,6 +257,9 @@ func TestTokenBudget_FixturesAreScrubbed(t *testing.T) {
 			t.Fatal(err)
 		}
 		text := string(data)
+		if strings.HasSuffix(e.Name(), ".json") {
+			text += "\n" + decodedStrings(t, e.Name(), data)
+		}
 		for what, re := range leakPatterns {
 			if m := re.FindString(text); m != "" {
 				t.Errorf("%s contains a %s: %q", e.Name(), what, m)
@@ -262,6 +268,12 @@ func TestTokenBudget_FixturesAreScrubbed(t *testing.T) {
 		for _, secret := range []string{os.Getenv("BITBUCKET_TOKEN"), os.Getenv("BITBUCKET_USERNAME")} {
 			if len(secret) >= 4 && strings.Contains(text, secret) {
 				t.Errorf("%s contains a configured Bitbucket credential", e.Name())
+			}
+		}
+		for _, r := range nonASCIILetter.FindAllString(text, -1) {
+			if unicode.IsLetter([]rune(r)[0]) {
+				t.Errorf("%s contains non-ASCII text that was not rewritten: %q", e.Name(), r)
+				break
 			}
 		}
 		for _, u := range uuidPattern.FindAllString(text, -1) {
@@ -275,4 +287,32 @@ func TestTokenBudget_FixturesAreScrubbed(t *testing.T) {
 			}
 		}
 	}
+}
+
+// decodedStrings returns every string in a JSON file, HTML-unescaped, so
+// leak patterns also see text hidden in character references.
+func decodedStrings(t *testing.T, name string, data []byte) string {
+	t.Helper()
+	var v any
+	if err := json.Unmarshal(data, &v); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	var sb strings.Builder
+	var walk func(any)
+	walk = func(v any) {
+		switch v := v.(type) {
+		case string:
+			sb.WriteString(html.UnescapeString(v) + "\n")
+		case []any:
+			for _, e := range v {
+				walk(e)
+			}
+		case map[string]any:
+			for _, e := range v {
+				walk(e)
+			}
+		}
+	}
+	walk(v)
+	return sb.String()
 }

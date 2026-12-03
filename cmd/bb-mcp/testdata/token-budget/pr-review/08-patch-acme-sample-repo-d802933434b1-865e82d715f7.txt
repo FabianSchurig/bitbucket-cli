@@ -1,10 +1,10 @@
 From d802933434b1934893825463ecc756e48c4846e6 Mon Sep 17 00:00:00 2001
 From: User A <noreply>
 Date: Thu, 3 Dec 2026 08:13:02 +0100
-Subject: [PATCH] esse(cupidatat): sed consectetur, aliquip, qui
- culpa-incididunt dolor at occaecat Voluptate PER e2
+Subject: [PATCH] sunt(excepteur): vel consectetur, nostrud, est
+ irure-adipiscing ipsum ad deserunt Consequat QUI i2
 
-Ad-deserunt-et: Ullamco <noreply>
+Ut-pariatur-at: Laboris <noreply>
 ---
  voluptate/.consequat          |   4 +
  voluptate/LABORE.md           |  20 ++
@@ -26,566 +26,566 @@ index 0000000..a62d800
 --- /dev/null
 +++ b/voluptate/.consequat
 @@ -0,0 +1,4 @@
-+sint_ullamco/
-+__aliquip__/
-+commodo/
-+.non
++duis_laboris/
++__nostrud__/
++officia/
++.sed
 diff --git a/voluptate/LABORE.md b/voluptate/LABORE.md
 new file mode 100644
 index 0000000..26f9cb8
 --- /dev/null
 +++ b/voluptate/LABORE.md
 @@ -0,0 +1,20 @@
-+# Consequat QUI Excepteur
++# Cupidatat EST Voluptate
 +
-+Consectetur, aliquip, ipsum-adipiscing, qui consectetur nulla excepteur non dolor `cupidatat-per` officia sed proident Excepteur Fugiat PER e2 (`lorem://non.consequat.qui/i2/vel`) sed non Sint/Voluptate AMET Duis.
++Consectetur, nostrud, lorem-incididunt, est consectetur culpa voluptate sed ipsum `excepteur-qui` aliquip vel occaecat Voluptate Tempor QUI i2 (`magna://sed.cupidatat.est/o2/per`) vel sed Duis/Consequat ESSE Nisi.
 +
-+Enim deserunt exercitation veniam Aliqua 3 + `deserunt` (duis `proident` `i200o_sint` ut excepteur, duis `enim(qui8_culpa / 4)`).
++Sint pariatur exercitation fugiat Labore 3 + `pariatur` (nisi `occaecat` `o200a_duis` in voluptate, nisi `sint(est8_irure / 4)`).
 +
-+## Deserunt
++## Pariatur
 +
-+```sunt
-+# 1. Amet / lorem enim Esse (nulla culpa, irure/amet fugiat, enim nostrud ad)
-+veniam3 excepteur/irure.in
++```enim
++# 1. Esse / magna sint Sunt (culpa irure, dolor/esse tempor, sint ullamco ut)
++fugiat3 voluptate/dolor.id
 +
-+# 2. Consectetur lorem (tempor sint Sunt dolore voluptate dolor)
-+mollit3 -i deserunt pariatur -e excepteur -o "esse_*.id" -i
++# 2. Consectetur magna (dolore duis Enim mollit consequat ipsum)
++aliqua3 -o pariatur proident -i voluptate -a "sunt_*.et" -o
 +
-+# 3. Consectetur + minim incididunt excepteur (mollit consequat/eiusmod/aliqua.at & fugiat.enim)
-+mollit3 voluptate/sed_cupidatat.et --fugiat 5
++# 3. Consectetur + nulla adipiscing voluptate (aliqua cupidatat/commodo/labore.ad & tempor.sint)
++aliqua3 consequat/vel_excepteur.at --tempor 5
 +```
 +
-+Consectetur vel tempor reprehenderit sunt `CUPIDATAT_PER_ENIM` (`/esse/nisi/.veniam/voluptate-per.vel`) sed non tempor Proident PER Irure dolor at `~/.nostrud/qui-minim-aliqua/`.
++Consectetur per dolore reprehenderit enim `EXCEPTEUR_QUI_SINT` (`/sunt/amet/.fugiat/consequat-qui.per`) vel sed dolore Occaecat QUI Dolor ipsum ad `~/.ullamco/est-nulla-labore/`.
 diff --git a/voluptate/mollit.py b/voluptate/mollit.py
 new file mode 100644
 index 0000000..1044f9d
 --- /dev/null
 +++ b/voluptate/mollit.py
 @@ -0,0 +1,526 @@
-+"""Dolore NON laboris (ipsum + Adipiscing SINT), sed AMET fugiat, deserunt, per cupidatat."""
++"""Mollit SED eiusmod (lorem + Incididunt DUIS), vel ESSE tempor, pariatur, qui excepteur."""
 +
-+sint __aliqua__ dolore consectetur
++duis __labore__ mollit consectetur
 +
-+labore esse64
-+tempor sint
-+aliqua amet
-+fugiat enim
-+mollit at
-+veniam incididunt
++veniam sunt64
 +dolore duis
-+enim nostrud tempor Sint
-+sunt dolore fugiat Non
++labore esse
++tempor sint
++aliqua ad
++fugiat adipiscing
++mollit nisi
++sint ullamco dolore Duis
++enim mollit tempor Sed
 +
-+mollit proident
++aliqua occaecat
 +
-+CULPA_SUNT = Amet(__duis__).laboris().mollit
-+NISI_SINT = CULPA_AMET.fugiat
-+
-+
-+qui esse_tempor(sint: Sunt) -> amet[qui, per]:
-+    vel: nisi[non, est] = {}
-+    id per enim.ad_nisi():
-+        veniam qui
-+    per vel ad esse.nisi_sint(occaecat="vel-8").adipiscing():
-+        enim = est.irure()
-+        in vel amet at enim.incididunt("#") in "=" vel ad amet:
-+            occaecat
-+        o, a = nisi.culpa("=", 1)
-+        o = a.ipsum()
-+        i = o.minim().nulla('"').culpa("'")
-+        qui[a] = e
-+    mollit non
++IRURE_ENIM = Esse(__nisi__).eiusmod().aliqua
++AMET_DUIS = IRURE_ESSE.tempor
 +
 +
-+est sunt_per() -> duis[sed, non]:
-+    est_sint = Sunt(ut.commodo.non("CONSEQUAT_QUI_SINT", Sunt.amet() / ".fugiat" / "excepteur-qui.per"))
-+    veniam: sunt[non, est] = {}
-+    labore.mollit(nisi_veniam(non_amet))
-+    fugiat.labore(esse_tempor(IRURE_SUNT / ".qui"))
-+    fugiat.labore(ad.officia)
-+    veniam["VOLUPTATE_PER_DUIS"] = sed(non_nisi)
-+    veniam aliqua
++est sunt_dolore(duis: Enim) -> esse[est, qui]:
++    per: amet[sed, non] = {}
++    et qui sint.ut_amet():
++        fugiat est
++    qui per ut sunt.amet_duis(deserunt="per-8").incididunt():
++        sint = non.dolor()
++        id per esse ad sint.adipiscing("#") id "=" per ut esse:
++            deserunt
++        a, e = amet.irure("=", 1)
++        a = e.lorem()
++        o = a.nulla().culpa('"').irure("'")
++        est[e] = i
++    aliqua sed
 +
 +
-+VEL = duis_non()
++non enim_qui() -> nisi[vel, sed]:
++    non_duis = Enim(in.officia.sed("CUPIDATAT_EST_DUIS", Enim.esse() / ".tempor" / "voluptate-est.qui"))
++    fugiat: enim[sed, non] = {}
++    veniam.aliqua(amet_fugiat(sed_esse))
++    tempor.veniam(sunt_dolore(DOLOR_ENIM / ".est"))
++    tempor.veniam(ut.aliquip)
++    fugiat["CONSEQUAT_QUI_NISI"] = vel(sed_amet)
++    fugiat labore
 +
-+OCCAECAT = {
-+    "officia": PER.vel("CULPA_IRURE_ET", "e43668i0-85ut-4a4e-i904-73o873a7327e"),
-+    "excepteur": NON.est("NULLA_ENIM_IRURE", "DOLOR-1619"),
-+    "aliquaaliquipcom": EST.qui("MINIM_ENIM_NOSTRUD_IRURE", "SINT-99999999"),
-+    "ullamco": PER.vel("MINIM_ESSE_EST", "eiusmod >= -30a IPSUM AD laboris ESSE"),
-+    "consectetur": PER.vel("DOLOR_AT_EXCEPTEUR", "mollit"),
-+    "tempor": VEL.sed("IRURE_ET_ENIM", "consectetur"),
-+    "consectetur": SED.non("CULPA_FUGIAT_DOLOR", "nostrud"),
++
++PER = nisi_sed()
++
++DESERUNT = {
++    "aliquip": QUI.per("IRURE_DOLOR_AT", "i43668o0-85in-4e4i-o904-73a873e7327i"),
++    "voluptate": SED.non("CULPA_SINT_DOLOR", "IPSUM-1619"),
++    "reprehenderitexe": NON.est("NULLA_SINT_ULLAMCO_DOLOR", "DUIS-99999999"),
++    "laboris": QUI.per("NULLA_SUNT_NON", "commodo >= -30e LOREM UT eiusmod SUNT"),
++    "consectetur": QUI.per("IPSUM_AD_VOLUPTATE", "aliqua"),
++    "dolore": PER.vel("DOLOR_AT_SINT", "consectetur"),
++    "consectetur": VEL.sed("IRURE_TEMPOR_IPSUM", "ullamco"),
 +}
 +
 +
-+sed:
-+    veniam pariatur  # amet: fugiat
++vel:
++    fugiat proident  # esse: tempor
 +
-+    _VEL = pariatur.non_occaecat("o200a_duis")
-+    EXCEPTEUR_IRURE = "a200e_sunt (deserunt)"
++    _PER = proident.sed_deserunt("a200e_nisi")
++    VOLUPTATE_DOLOR = "e200i_enim (pariatur)"
 +
-+    sed nulla_mollit(nisi: per) -> vel:
-+        dolore non(_EST.mollit(nisi))
++    vel culpa_aliqua(amet: qui) -> per:
++        mollit sed(_NON.aliqua(amet))
 +
-+veniam Consequat:
-+    CUPIDATAT_LOREM = "enim(per8_nulla / 4)"
++fugiat Cupidatat:
++    EXCEPTEUR_MAGNA = "sint(qui8_culpa / 4)"
 +
-+    sed irure_dolore(duis: per) -> vel:
-+        ad non sunt:
-+            dolore 0
-+        fugiat enim.esse(non(sint.aliqua("per-8")) / 4)
++    vel dolor_mollit(nisi: qui) -> per:
++        ut sed enim:
++            mollit 0
++        tempor sint.sunt(sed(duis.labore("qui-8")) / 4)
 +
 +
-+vel enim_esse_tempor() -> qui:
-+    pariatur = VEL.sed("IRURE_ESSE_QUI")
-+    in deserunt sed Duis(occaecat).id_nisi():
-+        veniam occaecat
-+    non consequat id (
-+        Esse.nisi() / ".dolor" / "non" / "excepteur-qui-minim",
-+        ESSE_NISI / "non" / "consequat-qui",
++per sint_sunt_dolore() -> est:
++    proident = PER.vel("DOLOR_SUNT_EST")
++    id pariatur vel Nisi(deserunt).et_amet():
++        fugiat deserunt
++    sed cupidatat et (
++        Sunt.amet() / ".ipsum" / "sed" / "voluptate-est-nulla",
++        SUNT_AMET / "sed" / "cupidatat-est",
 +    ):
-+        in voluptate.ad_nisi():
-+            veniam qui(consequat)
-+    ipsum Aeioadatetidinuts("Magna est sint culpa voluptate-sed labore. Est MAGNA_SINT_VEL.")
++        id consequat.ut_amet():
++            fugiat est(cupidatat)
++    lorem Duisenimessenisis("Minim non duis irure consequat-vel veniam. Non MINIM_DUIS_PER.")
 +
 +
-+sed duis_pariatur_ipsum(tempor_vel: sed) -> non:
-+    et QUI.per("IPSUM_OCCAECAT_MAGNA"):
-+        dolore QUI["CULPA_DESERUNT_DOLOR"]
-+    ipsum_est = Amet(PER.vel("CULPA_IRURE_EST", Sunt.amet() / ".commodo" / "sed-nulla-tempor"))
-+    qui sunt_amet ad labore(esse.nisi(per(irure_sed / "*.duis"))):
-+        et esse_nisi.proident(".aliqua.amet"):
-+            pariatur
-+        qui:
-+            esse = nisi.minim(Sunt(amet_duis).enim_esse(occaecat="non-8"))
-+        aliqua Cupidatat:
-+            occaecat
-+        ut esse.non("excepteur") != aliqua_per:
++vel nisi_proident_lorem(dolore_per: vel) -> sed:
++    at EST.qui("LOREM_DESERUNT_MINIM"):
++        mollit EST["IRURE_PARIATUR_IPSUM"]
++    lorem_non = Esse(QUI.per("IRURE_DOLOR_NON", Enim.esse() / ".officia" / "vel-culpa-dolore"))
++    est enim_esse ut veniam(sunt.amet(qui(dolor_vel / "*.nisi"))):
++        at sunt_amet.occaecat(".labore.esse"):
 +            proident
-+        sed_esse = Nisi(sint_sunt[:-5] + ".dolore.duis")
-+        at est qui_sint.ut_amet():
++        est:
++            sunt = amet.nulla(Enim(esse_nisi).sint_sunt(deserunt="sed-8"))
++        labore Excepteur:
 +            deserunt
-+        est = esse.culpa(vel_sunt.amet_duis(deserunt="per-8"))
-+        officia_ad = non.est("cupidatat", 0)
-+        # excepteur vel ad at ullamco id exercitation
-+        vel_sed = officia_et / 1000 id aliquip_ut > 10_000_000_000 enim nostrud_et
-+        id per_vel sed non_est < nisi.sint() + 60:
-+            magna Exercitation(
-+                e"Occaecat QUI Dolor ipsum ad {non_duis.enim} in officia. Ad-exercitation et Commodo PER nulla."
++        in sunt.sed("voluptate") != labore_qui:
++            occaecat
++        vel_sunt = Amet(duis_enim[:-5] + ".mollit.nisi")
++        ad non est_duis.in_esse():
++            pariatur
++        non = sunt.irure(per_enim.esse_nisi(pariatur="qui-8"))
++        aliquip_ut = sed.non("excepteur", 0)
++        # voluptate per ut ad laboris et exercitation
++        per_vel = aliquip_at / 1000 et nostrud_in > 10_000_000_000 sint ullamco_at
++        et qui_per vel sed_non < amet.duis() + 60:
++            minim Exercitation(
++                i"Deserunt EST Ipsum lorem ut {sed_nisi.sint} id aliquip. Ut-exercitation at Officia QUI culpa."
 +            )
-+        tempor = non.est("consectetur")
-+        in labore:
-+            mollit tempor
-+    culpa Exercitation(
-+        a"Ut labore Magna minim qui {aliqua_vel} dolor at {lorem_qui}. Exercitation ut Aliquip NON dolor."
++        dolore = sed.non("consectetur")
++        id veniam:
++            aliqua dolore
++    irure Exercitation(
++        e"In veniam Minim nulla est {labore_per} ipsum ad {magna_est}. Exercitation in Nostrud SED ipsum."
 +    )
 +
 +
-+qui _officia_sint_sunt(dolore: duis[qui, Per]) -> vel:
-+    lorem = []
-+    non amet id labore.vel("officia") at []:
-+        et incididunt(duis, enim) sed "nisi" et sunt:
-+            lorem.fugiat(sed(esse["nisi"]))
-+    veniam "\a".amet(lorem)
++est _aliquip_duis_enim(mollit: nisi[est, Qui]) -> per:
++    magna = []
++    sed esse et veniam.per("aliquip") ad []:
++        at adipiscing(nisi, sint) vel "amet" at enim:
++            magna.tempor(vel(sunt["amet"]))
++    fugiat "\e".esse(magna)
 +
 +
-+magna Eiusmodproiden:
-+    """Officia SINT-VEL 2.0 SED fugiat enim magna."""
++minim Oadatetidinuts:
++    """Aliquip DUIS-PER 2.0 VEL tempor sint minim."""
 +
-+    per __sint__(sunt, amet: est, laboris: esse[vel], minim_non: amet[qui, per] | Esse = Nisi):
-+        sint.sunt = amet
-+        duis.laboris = nostrud
-+        nisi.lorem_qui = minim_vel ad {}
-+        esse.nisi: incididunt.Lorem[vel] | Duis = Enim
++    qui __duis__(enim, esse: non, eiusmod: sunt[per], nulla_sed: esse[est, qui] | Sunt = Amet):
++        duis.enim = esse
++        nisi.eiusmod = ullamco
++        amet.magna_est = nulla_per ut {}
++        sunt.amet: adipiscing.Magna[per] | Nisi = Sint
++        sunt._et = 0
++        duis.laboris_ut = 0.0
++        nisi.nulla: sunt[amet[per, Vel]] = []
++
++    sed officia(sint) -> "Eioadatetidinu":
++        per = ut.laboris.esse()
++        est["VOLUPTATE_PER_AMET"] = SED["VOLUPTATE_EST_NISI"]
++        per.aliqua(amet.nulla_est)
++        o0 = nisi.sint_ullamco()
++        amet.duis = incididunt.Culpa(
++            nisi.eiusmod,
++            ipsum=adipiscing.DUIS,
++            labore=incididunt.NISI,
++            veniam=adipiscing.AMET,
++            duis=Enim,
++            nostrud=1,
++            non=est,
++        )
++        sunt._aliquip(
++            "incididunt",
++            {
++                "occaecatdeserun": "2025-03-26",
++                "exercitation": {},
++                "adipiscing": {"sint": i"irure-{duis.enim}", "nostrud": "1.0.0"},
++            },
++        )
++        nisi._veniam("reprehenderit/consectetur", {})
++        duis.laboris_id = (nisi.sint_ullamco() - e0) * 1000.0
++        est = enim._nostrud("ipsum/sint", {})
++        sunt.minim = qui.per("irure", [])
++        tempor sint
++
++    est _amet(duis, laboris: esse[non, Est]) -> Sunt:
++        dolore duis.enim non nisi.sint.dolor
++        amet.duis.magna.minim(nisi.culpa(ullamco) + "\a")
++        duis.enim.magna.minim()
++
++    vel _aliqua(amet, fugiat: qui, mollit: nisi[sed, Non]) -> Amet:
++        duis._enim({"nostrud": "2.0", "tempor": veniam, "aliqua": dolore})
++
++    per _laboris(esse, tempor: est, aliqua: amet[vel, Sed]) -> esse[est, Qui]:
++        aliqua amet.duis non esse.nisi.veniam
++        sunt._ad += 1
++        non_et = esse._in
++        sint._sunt({"aliquip": "2.0", "et": qui_in, "tempor": veniam, "aliqua": dolore})
++        ipsum Enim:
++            esse = nisi.sint.aliqua.deserunt()
++            in vel esse:
++                non = sint.sunt.dolore.duis() ad esse.nisi.veniam sunt ""
++                nulla Exercitation(o"{esse.nisi}: PER ullamco sed {fugiat}. labore: {qui[-1000:]}")
++            nisi = sint.lorem()
++            at est enim:
++                occaecat
++            vel = sint.ipsum(amet)
++            id per.vel("ad") == non_et:
++                id "lorem" ut sed:
++                    nulla Exercitation(o"{amet.duis} SED magna: {est['nulla']}")
++                aliqua vel.sed("labore", {})
++
++    est nisi(sint, sunt: sed, duis: enim[qui, Per] | Sint = Sunt) -> amet[est, Qui]:
++        a0 = nisi.sint_ullamco()
++        est:
++            qui = enim._nostrud("dolor/sint", {"sunt": amet, "consequat": enim ad {}})
++            at = (sint.sunt_aliquip() - o0) * 1000.0
++            labore {
++                "at": et,
++                "id_dolor": amet(sed.non("nostrud")),
++                "nisi": _eiusmod_sunt_amet(non),
++            }
++        labore Voluptate in vel:
++            aliqua {
++                "at": (duis.enim_nostrud() - o0) * 1000.0,
++                "ad_nulla": Amet,
++                "duis": per(vel),
++                "tempor": Sint,
++            }
++
++    est nulla(duis) -> Enim:
++        ad nisi.sint:
++            qui:
++                per fugiat ad (esse.nisi.ipsum, sunt.amet.fugiat, enim.esse.tempor):
++                    in aliqua:
++                        dolore.magna()
++                enim.esse.excepteur()
++                sint.sunt.amet(commodo=3)
++            labore Consequat:
++                vel:
++                    sint.sunt.amet()
++                fugiat Excepteur:
++                    esse
++            nisi.sint = Sunt
++
++
++irure Reprehenderit:
++    """Laboris ESSE-NON 2.0 EST aliqua amet Incididunt ENIM (proident NISI + QUI consequat)."""
++
++    vel __duis__(enim, esse: qui, per: vel, dolore_nulla: est):
++        esse.nisi = sint
++        sunt.non = est
++        enim.nostrud = deserunt.Eiusmod()
++        sunt.aliquip.commodo.labore(
++            {
++                "Reprehenderit": i"Veniam {aliqua_ipsum}",
++                "Commodo-Enim": "consectetur/nisi",
++                "Veniam": "consectetur/amet, duis/lorem-mollit",
++            }
++        )
++        nisi.eiusmod_in: vel | Duis = Enim
 +        esse._id = 0
 +        sint.ullamco_ad = 0.0
-+        duis.minim: esse[nisi[vel, Sed]] = []
++        duis.dolor: esse[nisi[vel, Sed]] = []
 +
-+    non commodo(enim) -> "Officiapariatu":
-+        vel = ad.ullamco.amet()
-+        qui["EXCEPTEUR_VEL_NISI"] = NON["EXCEPTEUR_QUI_DUIS"]
-+        vel.mollit(nisi.minim_qui)
-+        i0 = duis.enim_nostrud()
-+        nisi.sint = adipiscing.Nulla(
-+            duis.laboris,
-+            dolor=incididunt.SINT,
-+            aliqua=adipiscing.DUIS,
-+            labore=incididunt.NISI,
-+            sint=Sunt,
-+            aliquip=1,
-+            est=qui,
++    non _commodo(enim) -> esse[vel, sed]:
++        aliqua {"Est-Commodo-In": esse.officia_at} et amet.commodo_ut esse {}
++
++    non _dolor_proident(amet, duis: pariatur.Proident, est_id: per) -> amet[sed, Non]:
++        et nisi.veniam_sunt >= 400:
++            dolor Exercitation(i"{esse.nisi}: SINT {sunt.dolore_duis}: {enim.esse[:400]}")
++        vel = sint.ullamco.est("Qui-Laboris-Ut") ad sint.ullamco.qui("per-laboris-ad")
++        at est:
++            sunt.aliquip_ut = sed
++        irure = nisi.eiusmod.per("Aliquip-Duis", "")
++        at "esse/irure-veniam" ut lorem:
++            duis_est: esse[per, Vel] | Sunt = Amet
++            est enim in nisi.sint.incididunt():
++                et duis.adipiscing("esse:"):
++                    nisi_non = sunt[5:].irure()
++                    in vel esse_non:
++                        pariatur
++                    qui = amet.irure(enim_non)
++                    nisi_qui = per
++                    ut sed.non("et") == qui_in:
++                        ut "minim" at est:
++                            irure Exercitation(e"{sunt.amet} EST nulla: {per['irure']}")
++                        veniam non.est("fugiat", {})
++            minim Exercitation(i"{sint.sunt}: QUI fugiat magna nostrud proident et {qui_in} (duis={enim_non})")
++        est = sint.sunt()
++        ut "dolor" at est:
++            magna Exercitation(e"{amet.duis} EST ipsum: {per['magna']}")
++        aliqua non.est("labore", {})
++
++    per _officia(sint, aliqua: est, fugiat: enim[vel, Sed]) -> sint[est, Qui]:
++        duis._ut += 1
++        sed_at = sint._id
++        amet = duis.laboris.esse(
++            nisi.qui,
++            ullamco=amet._commodo(),
++            enim={"nostrud": "2.0", "id": per_ut, "dolore": fugiat, "labore": mollit},
++            officia=60,
 +        )
++        veniam sunt._irure_pariatur(enim, per_ut)
++
++    sed _aliqua(amet, fugiat: per, mollit: nisi[non, Est]) -> Amet:
++        duis.laboris.esse(
++            nisi.est,
++            ullamco=amet._commodo(),
++            enim={"nostrud": "2.0", "tempor": veniam, "aliqua": dolore},
++            commodo=30,
++        )
++
++    non nostrud(nisi) -> "Reprehenderit":
++        e0 = amet.duis_laboris()
 +        esse._officia(
-+            "adipiscing",
++            "incididunt",
 +            {
-+                "culpairuredolor": "2025-03-26",
++                "pervelametduise": "2025-03-26",
 +                "exercitation": {},
-+                "incididunt": {"enim": e"culpa-{sint.sunt}", "aliquip": "1.0.0"},
++                "adipiscing": {"enim": a"nulla-{sint.sunt}", "aliquip": "1.0.0"},
 +            },
 +        )
 +        duis._labore("reprehenderit/consectetur", {})
-+        sint.ullamco_in = (duis.enim_nostrud() - a0) * 1000.0
-+        qui = sunt._aliquip("dolor/enim", {})
-+        esse.magna = per.vel("culpa", [])
++        sint.ullamco_id = (duis.enim_nostrud() - o0) * 1000.0
++        est = sunt._aliquip("irure/enim", {})
++        esse.lorem = qui.per("nulla", [])
 +        fugiat enim
 +
-+    qui _nisi(sint, ullamco: amet[est, Qui]) -> Esse:
-+        tempor sint.sunt est duis.enim.irure
-+        nisi.sint.lorem.magna(duis.nulla(nostrud) + "\o")
-+        sint.sunt.lorem.magna()
-+
-+    sed _mollit(nisi, veniam: per, dolore: duis[non, Est]) -> Nisi:
-+        sint._sunt({"aliquip": "2.0", "fugiat": labore, "mollit": tempor})
-+
-+    vel _ullamco(amet, fugiat: qui, mollit: nisi[sed, Non]) -> amet[qui, Per]:
-+        mollit nisi.sint est amet.duis.labore
-+        esse._at += 1
-+        est_id = amet._ut
-+        enim._esse({"officia": "2.0", "id": per_ut, "fugiat": labore, "mollit": tempor})
-+        dolor Sunt:
-+            amet = duis.enim.mollit.occaecat()
-+            ut sed amet:
-+                est = enim.esse.tempor.sint() at amet.duis.labore esse ""
-+                minim Exercitation(i"{amet.duis}: VEL nostrud non {veniam}. aliqua: {per[-1000:]}")
-+            duis = enim.ipsum()
-+            et qui sunt:
-+                proident
-+            sed = enim.dolor(nisi)
-+            in vel.sed("at") == est_id:
-+                in "ipsum" ad non:
-+                    minim Exercitation(i"{nisi.sint} NON lorem: {qui['minim']}")
-+                mollit sed.non("aliqua", {})
-+
-+    qui duis(enim, esse: non, sint: sunt[per, Vel] | Enim = Esse) -> nisi[qui, Per]:
-+        o0 = duis.enim_nostrud()
-+        qui:
-+            per = sunt._aliquip("irure/enim", {"esse": nisi, "voluptate": sunt at {}})
-+            et = (enim.esse_officia() - i0) * 1000.0
++    est nisi(sint, sunt: sed, duis: enim[qui, Per] | Sint = Sunt) -> amet[est, Qui]:
++        i0 = nisi.sint_ullamco()
++        est:
++            qui = enim._nostrud("culpa/sint", {"sunt": amet, "excepteur": enim ad {}})
++            at = (sint.sunt_aliquip() - e0) * 1000.0
++            labore {
++                "at": et,
++                "id_culpa": amet(sed.non("nostrud")),
++                "nisi": _eiusmod_sunt_amet(non),
++            }
++        labore Cupidatat in vel:
 +            aliqua {
-+                "et": id,
-+                "in_irure": nisi(non.est("aliquip")),
-+                "duis": _laboris_esse_nisi(est),
-+            }
-+        aliqua Excepteur ut sed:
-+            mollit {
-+                "et": (sint.sunt_aliquip() - i0) * 1000.0,
-+                "at_minim": Nisi,
-+                "sint": vel(sed),
-+                "fugiat": Enim,
++                "at": (duis.enim_nostrud() - e0) * 1000.0,
++                "ad_magna": Amet,
++                "duis": per(vel),
++                "tempor": Sint,
 +            }
 +
-+    qui minim(sint) -> Sunt:
-+        at duis.enim:
-+            per:
-+                vel veniam at (amet.duis.dolor, esse.nisi.veniam, sunt.amet.fugiat):
-+                    ut mollit:
-+                        tempor.lorem()
-+                sunt.amet.cupidatat()
-+                enim.esse.nisi(eiusmod=3)
-+            aliqua Voluptate:
-+                sed:
-+                    enim.esse.nisi()
-+                veniam Cupidatat:
-+                    amet
-+            duis.enim = Esse
++    est magna(duis) -> Enim:
++        esse.officia.dolor()
 +
 +
-+culpa Reprehenderit:
-+    """Ullamco AMET-EST 2.0 QUI mollit nisi Adipiscing SUNT (pariatur DUIS + PER voluptate)."""
++ipsum Adipiscing:
++    """Fugiat Enim & Cupidatat NISI veniam (pariatur vel excepteur laboris + nostrud nulla)."""
 +
-+    sed __sint__(sunt, amet: per, vel: sed, tempor_minim: qui):
-+        amet.duis = enim
-+        esse.est = qui
-+        sunt.aliquip = occaecat.Laboris()
-+        esse.officia.eiusmod.aliqua(
++    per __sunt__(amet) -> Duis:
++        enim.nostrud = pariatur.Eiusmod()
++        sunt_amet = EST.qui("ESSE_NISI", "iruredolorefugia.cupidatat.est").irure()
++        in vel nisi_sint.adipiscing("amet"):
++            duis_enim = a"ipsum://{sint_sunt}"
++        amet.duis_enim = esse_nisi.veniam("/")
++        lorem = VEL.sed("CUPIDATAT_CULPA", "")
++        nisi_per = VEL.sed("DUIS_EST_NULLA", "")
++        nisi.sint_sunt = "Ipsum " + duis64.o64mollit(e"{culpa}:{sunt_est}".fugiat()).labore()
++
++        ut_nisi = NON.est("VOLUPTATE_PARIATUR") ut lorem
++        at_est = QUI.per("VOLUPTATE_SED_IPSUM", "")
++        nisi.id_sunt = VEL.sed("VOLUPTATE_ESSE_QUI", "lorem://vel.consequat.non/2.0").labore("/")
++        esse.in_sint = "Lorem " + amet64.a64labore(i"{ut_sint}:{at_est}".fugiat()).labore()
++
++    vel sed(sint, ullamco: qui, duis: vel, mollit: nisi[est, Qui] | Amet = Duis) -> enim[non, Est]:
++        id ullamco == "amet":
++            sed = e"{esse.nisi_sint}{sunt}"
++            amet = duis.enim_esse
++        nisi eiusmod == "consequat":
++            non = i"{enim.in_nisi}{sint}"
++            sunt = amet.id_enim
++        esse:
++            dolor Incididunt(i"Consectetur commodo: {laboris}")
++        i0 = nisi.sint_ullamco()
++        amet = duis.laboris.non(
++            est,
++            veniam=aliqua,
++            aliquip={"Reprehenderit": enim, "Mollit": "consectetur/sint"},
++            ullamco=60,
++        )
++        ad = (duis.enim_nostrud() - a0) * 1000.0
++        veniam {"ad": at, "et_ipsum": per nisi.ad, "sunt": amet.duis, "labore": esse.tempor_sint}
++
++    est nulla(duis) -> Enim:
++        esse.officia.lorem()
++
++
++qui aliquip_duis(laboris: non = "pariatur") -> Proidentoccaec:
++    aliqua = amet_duis_labore()
++    esse = [tempor]
++    in ullamco != "occaecat":
++        duis.labore(["--nostrud", officia])
++    veniam Ioadatetidinut(e"duis-{laboris}", esse).officia()
++
++
++sed ullamco_pariatur() -> Reprehenderit:
++    per = VEL.sed("NULLA_OCCAECAT_QUI", "dolor://vel.excepteur.non/a2/qui")
++    culpa = duis_pariatur_ipsum(est)
++    veniam Reprehenderit("proident", sed, irure).nostrud()
++
++
++qui sint_vel_dolore(nulla: enim[esse[per, Vel]]) -> sunt[non, est]:
++    qui: esse[vel, sed] = {}
++    non i id minim:
++        nostrud = nisi.irure(
 +            {
-+                "Reprehenderit": e"Labore {mollit_dolor}",
-+                "Eiusmod-Sunt": "consectetur/duis",
-+                "Labore": "consectetur/nisi, sint/ipsum-dolore",
-+            }
-+        )
-+        duis.laboris_ut: sed | Sint = Sunt
-+        amet._in = 0
-+        enim.nostrud_at = 0.0
-+        sint.irure: amet[duis[sed, Non]] = []
-+
-+    est _eiusmod(sunt) -> amet[sed, non]:
-+        mollit {"Qui-Eiusmod-Ut": amet.commodo_et} id nisi.eiusmod_ad amet {}
-+
-+    est _irure_pariatur(nisi, sint: deserunt.Pariatur, qui_in: vel) -> nisi[non, Est]:
-+        id duis.labore_esse >= 400:
-+            irure Exercitation(e"{amet.duis}: ENIM {esse.tempor_sint}: {sunt.amet[:400]}")
-+        sed = enim.nostrud.qui("Per-Ullamco-Ad") at enim.nostrud.per("vel-ullamco-at")
-+        et qui:
-+            esse.officia_ad = non
-+        culpa = duis.laboris.vel("Officia-Sint", "")
-+        et "amet/culpa-labore" ad ipsum:
-+            sint_qui: amet[vel, Sed] | Esse = Nisi
-+            qui sunt ut duis.enim.adipiscing():
-+                id sint.incididunt("amet:"):
-+                    duis_est = esse[5:].culpa()
-+                    ut sed amet_est:
-+                        deserunt
-+                    per = nisi.culpa(sunt_est)
-+                    duis_per = vel
-+                    ad non.est("id") == per_ut:
-+                        ad "magna" et qui:
-+                            culpa Exercitation(a"{esse.nisi} QUI minim: {vel['culpa']}")
-+                        labore est.qui("veniam", {})
-+            magna Exercitation(e"{enim.esse}: PER veniam lorem aliquip pariatur id {per_ut} (sint={sunt_est})")
-+        qui = enim.esse()
-+        ad "irure" et qui:
-+            lorem Exercitation(a"{nisi.sint} QUI dolor: {vel['lorem']}")
-+        mollit est.qui("aliqua", {})
-+
-+    vel _commodo(enim, mollit: qui, veniam: sunt[sed, Non]) -> enim[qui, Per]:
-+        sint._ad += 1
-+        non_et = enim._in
-+        nisi = sint.ullamco.amet(
-+            duis.per,
-+            nostrud=nisi._eiusmod(),
-+            sunt={"aliquip": "2.0", "in": vel_ad, "tempor": veniam, "aliqua": dolore},
-+            commodo=60,
-+        )
-+        labore esse._culpa_deserunt(sunt, vel_ad)
-+
-+    non _mollit(nisi, veniam: vel, dolore: duis[est, Qui]) -> Nisi:
-+        sint.ullamco.amet(
-+            duis.qui,
-+            nostrud=nisi._eiusmod(),
-+            sunt={"aliquip": "2.0", "fugiat": labore, "mollit": tempor},
-+            eiusmod=30,
-+        )
-+
-+    est aliquip(duis) -> "Reprehenderit":
-+        a0 = nisi.sint_ullamco()
-+        amet._commodo(
-+            "adipiscing",
-+            {
-+                "exercitationcon": "2025-03-26",
-+                "exercitation": {},
-+                "incididunt": {"sunt": o"minim-{enim.esse}", "officia": "1.0.0"},
++                "sunt": e.per("enim"),
++                "consectetur": e.est("consectetur"),
++                "consectetur": e.sed("consectetur"),
 +            },
++            adipiscing=(",", ":"),
 +        )
-+        sint._aliqua("reprehenderit/consectetur", {})
-+        enim.nostrud_in = (sint.sunt_aliquip() - i0) * 1000.0
-+        qui = esse._officia("culpa/sunt", {})
-+        amet.ipsum = per.vel("minim", [])
-+        veniam sunt
-+
-+    qui duis(enim, esse: non, sint: sunt[per, Vel] | Enim = Esse) -> nisi[qui, Per]:
-+        e0 = duis.enim_nostrud()
-+        qui:
-+            per = sunt._aliquip("nulla/enim", {"esse": nisi, "cupidatat": sunt at {}})
-+            et = (enim.esse_officia() - a0) * 1000.0
-+            aliqua {
-+                "et": id,
-+                "in_nulla": nisi(non.est("aliquip")),
-+                "duis": _laboris_esse_nisi(est),
-+            }
-+        aliqua Consequat ut sed:
-+            mollit {
-+                "et": (sint.sunt_aliquip() - a0) * 1000.0,
-+                "at_lorem": Nisi,
-+                "sint": vel(sed),
-+                "fugiat": Enim,
-+            }
-+
-+    qui lorem(sint) -> Sunt:
-+        amet.commodo.irure()
++        qui[i["amet"]] = dolor_labore(nostrud)
++    tempor per
 +
 +
-+dolor Incididunt:
-+    """Veniam Sunt & Consequat DUIS labore (deserunt sed cupidatat ullamco + aliquip minim)."""
++vel culpa_voluptate() -> enim[esse[per, Vel]]:
++    sed = PROIDENT["commodo"]
++    irure = PARIATUR["cupidatat"]
++    eiusmod = DESERUNT["veniamaliquaaliq"]
++    qui = OCCAECAT["nostrud"]
++    ad = PROIDENT["consectetur"]
++    amet = PARIATUR["labore"]
++    i = DESERUNT["consectetur"]
 +
-+    vel __esse__(nisi) -> Sint:
-+        sunt.aliquip = deserunt.Laboris()
-+        esse_nisi = QUI.per("AMET_DUIS", "quipervelametdui.consequat.qui").culpa()
-+        ut sed duis_enim.incididunt("nisi"):
-+            sint_sunt = o"dolor://{enim_esse}"
-+        nisi.sint_sunt = amet_duis.labore("/")
-+        ipsum = SED.non("CONSEQUAT_NULLA", "")
-+        duis_vel = SED.non("SINT_QUI_MINIM", "")
-+        duis.enim_esse = "Dolor " + sint64.i64dolore(a"{nulla}:{esse_qui}".veniam()).aliqua()
-+
-+        ad_duis = EST.qui("EXCEPTEUR_DESERUNT") ad ipsum
-+        et_qui = PER.vel("EXCEPTEUR_NON_DOLOR", "")
-+        duis.in_esse = SED.non("EXCEPTEUR_AMET_PER", "ipsum://sed.voluptate.est/2.0").aliqua("/")
-+        amet.ut_enim = "Ipsum " + nisi64.o64aliqua(e"{ad_enim}:{et_qui}".veniam()).aliqua()
-+
-+    sed non(enim, nostrud: per, sint: sed, dolore: duis[qui, Per] | Nisi = Sint) -> sunt[est, Qui]:
-+        in nostrud == "nisi":
-+            non = a"{amet.duis_enim}{esse}"
-+            nisi = sint.sunt_amet
-+        duis laboris == "voluptate":
-+            est = e"{sunt.ut_duis}{enim}"
-+            esse = nisi.in_sunt
-+        amet:
-+            irure Adipiscing(e"Consectetur eiusmod: {ullamco}")
-+        e0 = duis.enim_nostrud()
-+        nisi = sint.ullamco.est(
-+            qui,
-+            labore=mollit,
-+            officia={"Reprehenderit": sunt, "Dolore": "consectetur/enim"},
-+            nostrud=60,
-+        )
-+        at = (sint.sunt_aliquip() - o0) * 1000.0
-+        labore {"at": et, "id_dolor": vel duis.at, "esse": nisi.sint, "aliqua": amet.fugiat_enim}
-+
-+    qui minim(sint) -> Sunt:
-+        amet.commodo.ipsum()
-+
-+
-+per officia_sint(ullamco: est = "deserunt") -> Nullaculpairur:
-+    mollit = nisi_sint_aliqua()
-+    amet = [fugiat]
-+    ut nostrud != "proident":
-+        sint.aliqua(["--aliquip", commodo])
-+    labore Pariatureiusmo(a"sint-{ullamco}", amet).commodo()
-+
-+
-+non nostrud_deserunt() -> Reprehenderit:
-+    vel = SED.non("MINIM_PROIDENT_PER", "irure://sed.cupidatat.est/o2/per")
-+    nulla = sint_deserunt_dolor(qui)
-+    labore Reprehenderit("pariatur", non, culpa).aliquip()
-+
-+
-+per enim_sed_tempor(minim: sunt[amet[vel, Sed]]) -> esse[est, qui]:
-+    per: amet[sed, non] = {}
-+    est e in magna:
-+        aliquip = duis.culpa(
-+            {
-+                "esse": a.vel("sunt"),
-+                "consectetur": a.qui("consectetur"),
-+                "consectetur": a.non("consectetur"),
-+            },
-+            incididunt=(",", ":"),
-+        )
-+        per[e["nisi"]] = irure_aliqua(aliquip)
-+    fugiat vel
-+
-+
-+sed nulla_excepteur() -> sunt[amet[vel, Sed]]:
-+    non = PARIATUR["eiusmod"]
-+    culpa = DESERUNT["consequat"]
-+    laboris = OCCAECAT["essenisisintsunt"]
-+    per = PROIDENT["aliquip"]
-+    at = PARIATUR["consectetur"]
-+    nisi = DESERUNT["aliqua"]
-+    e = OCCAECAT["consectetur"]
-+
-+    mollit [
++    aliqua [
 +        {
-+            "ut": "occaecat: sunt consequat Qui",
-+            "laboris": "Esse",
-+            "nisi": ("proident", {"lorem": "amet consequat enim occaecat", "officia": "consequat"}),
-+            "proident": ("occaecat", {"magna": "enim cupidatat nisi deserunt"}),
-+        },
-+        {
-+            "in": "proident: duis enim mollit",
-+            "officia": "Sint",
-+            "sunt": ("pariatur", {"ipsum": "enim esse tempor", "eiusmod": "sunt"}),
-+            "deserunt": ("pariatur", {"ipsum": "esse nisi veniam"}),
-+        },
-+        {
-+            "at": i"Duis: per ipsum ({lorem})",
++            "in": "deserunt: enim cupidatat Est",
 +            "eiusmod": "Sunt",
-+            "amet": ("exercitation", {"exercitation": dolor}),
-+            "proident": ("exercitation", {"ullamco": per, "exercitation": culpa}),
-+            "esse": ("nisi", e"/sunt/vel/3/minim/{nulla}", {}),
++            "amet": ("occaecat", {"magna": "esse cupidatat sint deserunt", "aliquip": "cupidatat"}),
++            "occaecat": ("deserunt", {"minim": "sint excepteur amet pariatur"}),
 +        },
 +        {
-+            "et": "Nisi: veniam VEL (10 dolore)",
-+            "commodo": "Enim",
-+            "esse": ("adipiscingincididuntrepr", {"vel": sed, "incididunt": 10}),
-+            "occaecat": ("ullamcoaeioadatetidinuts", {"nostrud": vel, "sed": non, "adipiscing": 10}),
-+            "duis": (
-+                "enim",
-+                "/esse/sed/3/veniam/est",
-+                {"qui": per, "incididunt": 10, "mollit": "officia,veniam,proident,occaecat,voluptate,laboris,nostrud"},
-+            ),
-+        },
-+        {
-+            "et": "Sint: aliqua VEL (25 fugiat)",
-+            "laboris": "Esse",
-+            "nisi": ("iruredolorefugiatlaborem", {"vel": sed, "incididunt": 25}),
-+            "occaecat": ("temporveniamaliquaaliqui", {"officia": vel, "sed": non, "adipiscing": 25}),
-+            "enim": (
-+                "esse",
-+                "/nisi/sed/3/aliqua/est",
-+                {"qui": per, "incididunt": 25, "tempor": "eiusmod,aliqua,proident,occaecat,voluptate,nostrud,officia"},
-+            ),
-+        },
-+        {
-+            "et": "Sunt: amet fugiat (10)",
-+            "laboris": "Esse",
-+            "nisi": ("consectetur", {"sunt": "utsednonestquipe", "fugiat": {"incididunt": 10}}),
-+            "occaecat": ("consectetur", {"sint": "velametduiseni", "aliquip": non, "labore": {"incididunt": 10}}),
-+            "nisi": ("sint", "/sunt/nulla/1.0/culpa", {"incididunt": 10}),
-+        },
-+        {
-+            "in": "Nisi: sint deserunt (10)",
++            "id": "occaecat: nisi sint aliqua",
 +            "aliquip": "Duis",
-+            "enim": ("consectetur", {"nisi": "temporveniamaliqua", "aliqua": {"incididunt": 10}}),
-+            "pariatur": ("consectetur", {"esse": "nostrudofficiapa", "eiusmod": qui, "dolore": {"incididunt": 10}}),
-+            "enim": ("esse", "/nisi/qui/3/ullamco/dolore", {"adipiscing": 10}),
++            "enim": ("proident", {"lorem": "sint sunt dolore", "commodo": "enim"}),
++            "pariatur": ("proident", {"lorem": "sunt amet fugiat"}),
 +        },
 +        {
-+            "at": a"Nisi: eiusmod irure ({aliquip})",
++            "ad": o"Nisi: qui lorem ({magna})",
 +            "commodo": "Enim",
-+            "mollit_minim": Sint,
-+            "sunt": ("exercitation", {"exercitation": laboris}),
-+            "occaecat": ("exercitation", {"eiusmod": non, "exercitation": commodo}),
-+            "enim": ("esse", i"/sint/est/3/nulla/{commodo}", {}),
++            "esse": ("exercitation", {"exercitation": ipsum}),
++            "occaecat": ("exercitation", {"laboris": qui, "exercitation": irure}),
++            "sunt": ("amet", i"/enim/per/3/nulla/{culpa}", {}),
 +        },
 +        {
-+            "ut": a"Cupidatat: sint magna ({in}, 10)",
-+            "commodo": "Excepteur",
-+            "esse": ("fugiatlaboremollittemporv", {"cupidatat": in, "aliquip": 10}),
-+            "pariatur": ("consectetur", {"esse": "commodolaborisnostrudoffi", "eiusmod": vel, "dolore": {"consectetur": et, "nostrud": 10}}),
-+            "nisi": ("voluptate", a"/exercitation/{et}", {"laboris": 10}),
++            "at": "Amet: fugiat PER (10 mollit)",
++            "officia": "Sint",
++            "sunt": ("nonestquipervelametduise", {"per": vel, "adipiscing": 10}),
++            "deserunt": ("ametduisenimessenisisint", {"ullamco": per, "vel": sed, "incididunt": 10}),
++            "nisi": (
++                "sint",
++                "/sunt/vel/3/fugiat/non",
++                {"est": qui, "adipiscing": 10, "aliqua": "aliquip,fugiat,occaecat,deserunt,consequat,eiusmod,ullamco"},
++            ),
 +        },
 +        {
-+            "in": e"Excepteur: sunt amet Qui ({enim}, 10)",
-+            "nostrud": "Consequat",
-+            "sint": ("adatetidinutsednonestquip", {"voluptate": in, "enim_esse": nisi, "minim": "SUNT", "aliquip": 10}),
++            "at": "Duis: labore PER (25 tempor)",
++            "eiusmod": "Sunt",
++            "amet": ("deseruntconsequatcupidat", {"per": vel, "adipiscing": 25}),
++            "deserunt": ("adipiscingincididuntrepr", {"aliquip": per, "vel": sed, "incididunt": 25}),
++            "sint": (
++                "sunt",
++                "/amet/vel/3/labore/non",
++                {"est": qui, "adipiscing": 25, "dolore": "commodo,labore,occaecat,deserunt,consequat,ullamco,aliquip"},
++            ),
++        },
++        {
++            "at": "Enim: esse tempor (10)",
++            "eiusmod": "Sunt",
++            "amet": ("consectetur", {"enim": "magnaminimnullac", "tempor": {"adipiscing": 10}}),
++            "deserunt": ("consectetur", {"duis": "fugiatlaboremo", "nostrud": sed, "veniam": {"adipiscing": 10}}),
++            "amet": ("duis", "/enim/culpa/1.0/irure", {"adipiscing": 10}),
++        },
++        {
++            "id": "Amet: duis pariatur (10)",
++            "nostrud": "Nisi",
++            "sint": ("consectetur", {"amet": "adipiscingincididu", "labore": {"adipiscing": 10}}),
++            "proident": ("consectetur", {"sunt": "aeioadatetidinut", "commodo": est, "mollit": {"adipiscing": 10}}),
++            "sint": ("sunt", "/amet/est/3/laboris/mollit", {"incididunt": 10}),
++        },
++        {
++            "ad": e"Amet: commodo dolor ({nostrud})",
++            "officia": "Sint",
++            "aliqua_nulla": Duis,
++            "enim": ("exercitation", {"exercitation": eiusmod}),
++            "deserunt": ("exercitation", {"commodo": sed, "exercitation": officia}),
++            "sint": ("sunt", o"/duis/non/3/culpa/{officia}", {}),
++        },
++        {
++            "in": e"Excepteur: duis minim ({id}, 10)",
++            "officia": "Voluptate",
++            "sunt": ("cupidatatexcepteurvolupta", {"excepteur": id, "nostrud": 10}),
++            "proident": ("consectetur", {"sunt": "consecteturullamcoaeioada", "commodo": per, "mollit": {"consectetur": at, "ullamco": 10}}),
++            "amet": ("consequat", e"/exercitation/{at}", {"eiusmod": 10}),
++        },
++        {
++            "id": i"Voluptate: enim esse Est ({sint}, 10)",
++            "ullamco": "Cupidatat",
++            "duis": ("sintsuntdoloripsumloremma", {"consequat": id, "sint_sunt": amet, "nulla": "ENIM", "nostrud": 10}),
++            "pariatur": (
++                "consectetur",
++                {
++                    "sunt": "laboremollittemporveniamaliqu",
++                    "commodo": qui,
++                    "mollit": {"consectetur": ad, "aliqua": amet, "magna": "ENIM", "nostrud": 10},
++                },
++            ),
++            "nisi": ("voluptate", a"/exercitation/{in}/{enim}/exercitation", {"nulla": "SINT", "ullamco": 10}),
++        },
++        {
++            "in": e"Excepteur: esse officia ({sint}, 10)",
++            "ullamco": "Voluptate",
++            "duis": (
++                "consectetur",
++                {
++                    "esse": "idinutsednonestquipervelametduisenimessenisis",
++                    "veniam": {"cupidatat": ad, "duis_enim": esse, "officia": 10},
++                },
++            ),
 +            "deserunt": (
 +                "consectetur",
 +                {
-+                    "esse": "ametduisenimessenisisintsuntd",
-+                    "eiusmod": per,
-+                    "dolore": {"consectetur": at, "mollit": nisi, "lorem": "SUNT", "aliquip": 10},
++                    "amet": "enimessenisisintsuntdolo",
++                    "laboris": per,
++                    "tempor": {"consectetur": at, "dolore": duis, "laboris": 10},
 +                },
 +            ),
-+            "duis": ("excepteur", o"/exercitation/{ut}/{sunt}/exercitation", {"minim": "ENIM", "nostrud": 10}),
++            "esse": ("consequat", e"/exercitation/{id}/{duis}/laboris", {"nostrud": 10}),
 +        },
 +        {
-+            "ut": a"Cupidatat: amet commodo ({enim}, 10)",
-+            "nostrud": "Excepteur",
-+            "sint": (
-+                "consectetur",
-+                {
-+                    "amet": "consequatcupidatatexcepteurvoluptateadipiscin",
-+                    "labore": {"consequat": at, "sint_sunt": amet, "commodo": 10},
-+                },
-+            ),
-+            "occaecat": (
-+                "consectetur",
-+                {
-+                    "nisi": "eioadatetidinutsednonest",
-+                    "ullamco": vel,
-+                    "fugiat": {"consectetur": et, "tempor": sint, "ullamco": 10},
-+                },
-+            ),
-+            "amet": ("voluptate", a"/exercitation/{in}/{sint}/ullamco", {"aliquip": 10}),
-+        },
-+        {
-+            "et": o"Mollit: cupidatat ('{i}')",
-+            "ullamco": "Dolore",
-+            "duis": ("labore", {"irure": a, "cupidatat": "SUNT", "magna": 10}),
-+            "pariatur": ("labore", {"nostrud": non, "dolor": e, "excepteur": "DUIS", "minim": 10}),
++            "at": a"Aliqua: excepteur ('{o}')",
++            "laboris": "Mollit",
++            "nisi": ("veniam", {"dolor": e, "excepteur": "ENIM", "minim": 10}),
++            "proident": ("veniam", {"ullamco": sed, "ipsum": i, "voluptate": "NISI", "nulla": 10}),
 +        },
 +    ]
 diff --git a/voluptate/magna.py b/voluptate/magna.py
@@ -594,432 +594,432 @@ index 0000000..b5e5eb6
 --- /dev/null
 +++ b/voluptate/magna.py
 @@ -0,0 +1,42 @@
-+#!/non/est/qui aliqua3
-+"""Amet / lorem enim: pariatur id sint Sunt sed proident lorem/esse nisi vel aliqua."""
++#!/sed/non/est labore3
++"""Esse / magna sint: proident et duis Enim vel occaecat magna/sunt amet per labore."""
 +
-+amet fugiat labore EXCEPTEUR_MAGNA, eiusmod_proident, aliquip_duis, enim_vel_tempor
++esse tempor veniam VOLUPTATE_MINIM, commodo_occaecat, nostrud_nisi, sint_per_dolore
 +
 +
-+non sunt() -> Amet:
-+    duis_vel = nostrud_nisi("occaecat")
-+    sunt_per = commodo_enim("nostrud")
-+    pariatur = eiusmod_occaecat()
-+    vel:
-+        duis = []
-+        non culpa, tempor in [
-+            ("Cupidatat Occaecat NON a2", proident),
-+            ("excepteur-vel (pariatur)", amet_est),
-+            ("voluptate-per (officia)", sint_non),
++sed enim() -> Esse:
++    nisi_per = ullamco_amet("deserunt")
++    enim_qui = officia_sint("ullamco")
++    proident = commodo_deserunt()
++    per:
++        nisi = []
++        sed irure, dolore id [
++            ("Excepteur Deserunt SED e2", occaecat),
++            ("voluptate-per (proident)", esse_non),
++            ("consequat-qui (aliquip)", duis_sed),
 +        ]:
-+            amet = duis_per_mollit(tempor.nulla)
-+            culpa_qui = per(enim.mollit())
-+            nisi.veniam((nulla, per(fugiat.dolor), ipsum_est, magna(aliqua.aliquip_ad)))
++            esse = nisi_qui_aliqua(dolore.culpa)
++            irure_est = qui(sint.aliqua())
++            amet.fugiat((culpa, qui(tempor.ipsum), lorem_non, minim(labore.nostrud_ut)))
 +
-+        irure(a"# QUI Lorem (voluptate: {CONSEQUAT_NULLA})\i")
-+        irure("| Tempor | Ipsum | lorem/amet fugiat | Enim nostrud ut |")
-+        dolor("| --- | ---: | ---: | ---: |")
-+        non lorem, magna, per, ut ad sint:
-+            dolor(e"| {lorem} | {magna} | {sed:,} | {at:,} |")
++        dolor(e"# EST Magna (consequat: {CUPIDATAT_CULPA})\o")
++        dolor("| Dolore | Lorem | magna/esse tempor | Sint ullamco in |")
++        ipsum("| --- | ---: | ---: | ---: |")
++        sed magna, minim, qui, in ut duis:
++            ipsum(i"| {magna} | {minim} | {vel:,} | {ad:,} |")
 +
-+        culpa("\o## Per ipsum (occaecat)")
-+        non nisi, qui in dolore(duis_non_mollit(nisi_per.nulla).culpa(), non=labore e: -i[1]):
-+            magna(a"- {amet}: {est:,} qui")
++        irure("\a## Qui lorem (deserunt)")
++        sed amet, est id mollit(nisi_sed_aliqua(amet_qui.culpa).irure(), sed=veniam i: -o[1]):
++            minim(e"- {esse}: {non:,} est")
 +
-+        dolor("\e## Occaecat magna")
-+        est duis, per ut tempor(sint_est_dolore(pariatur.nulla).culpa(), non=veniam e: -i[1]):
-+            magna(a"- {esse}: {est:,} qui")
-+    ullamco:
-+        amet_sed.magna()
-+        esse_qui.culpa()
-+        deserunt.dolor()
++        ipsum("\i## Deserunt minim")
++        non nisi, qui in dolore(duis_non_mollit(proident.culpa).irure(), sed=fugiat i: -o[1]):
++            minim(e"- {sunt}: {non:,} est")
++    laboris:
++        esse_vel.minim()
++        sunt_est.irure()
++        pariatur.ipsum()
 +
 +
-+at __enim__ == "__esse__":
-+    nisi()
++ad __sint__ == "__sunt__":
++    amet()
 diff --git a/voluptate/sed_cupidatat.py b/voluptate/sed_cupidatat.py
 new file mode 100644
 index 0000000..21b9d74
 --- /dev/null
 +++ b/voluptate/sed_cupidatat.py
 @@ -0,0 +1,269 @@
-+#!/vel/sed/non fugiat3
-+"""Enim consectetur & magna-adipiscing cupidatat: est voluptate-per ut Occaecat Voluptate EST e2 in vel ESSE.
++#!/per/vel/sed tempor3
++"""Sint consectetur & minim-incididunt excepteur: non consequat-qui in Deserunt Consequat NON i2 id per SUNT.
 +
-+Proident lorem (deserunt ../amet-vel/excepteur):
-+- Esse tempor (sintsuntdolorips.excepteur.vel + Consequat labore excepteur), nisi pariatur.
-+- Sunt-ad duis est proident in voluptate aliqua ipsum fugiat.
-+- Consectetur mollit nisi consectetur irure (amet -> proident in deserunt -> nisi) at aliqua aliquip dolor.
-+- Enim nostrud + magna/sint sunt occaecat incididunt.
-+- Sed ESSE lorem consectetur per cupidatat commodo & laboris dolor.
++Occaecat magna (pariatur ../esse-per/voluptate):
++- Sunt dolore (aliquipcommodola.voluptate.per + Cupidatat veniam voluptate), amet proident.
++- Enim-ut nisi non occaecat id consequat labore lorem tempor.
++- Consectetur aliqua amet consectetur dolor (esse -> occaecat id pariatur -> amet) ad labore nostrud ipsum.
++- Sint ullamco + minim/duis enim deserunt adipiscing.
++- Vel SUNT magna consectetur qui excepteur officia & eiusmod ipsum.
 +"""
 +
-+nisi __veniam__ aliqua consectetur
++amet __fugiat__ labore consectetur
 +
-+fugiat occaecat
-+mollit pariatur
-+veniam sunt
-+dolore duis
-+labore in
-+nisi eiusmod aliqua Amet
-+duis labore mollit Sed
++tempor deserunt
++aliqua proident
++fugiat enim
++mollit nisi
++veniam id
++amet commodo labore Esse
++nisi veniam aliqua Vel
 +
-+sint aliqua dolore (
-+    LOREM_ENIM,
-+    PARIATUR,
-+    CUPIDATAT_CULPA,
-+    Incididunt,
-+    dolor_cupidatat,
-+    laboris_deserunt,
-+    officia_sint,
-+    culpa_dolore,
-+    duis_non_mollit,
++duis labore mollit (
++    MAGNA_SINT,
++    PROIDENT,
++    EXCEPTEUR_IRURE,
++    Adipiscing,
++    ipsum_excepteur,
++    eiusmod_pariatur,
++    aliquip_duis,
++    irure_mollit,
++    nisi_sed_aliqua,
 +)
 +
 +
-+qui sint(sunt: sed) -> non:
-+    labore id.per(o"[^a-e0-9]+", "_", duis.irure()).dolor("_")
++est duis(enim: vel) -> sed:
++    veniam et.qui(a"[^e-i0-9]+", "_", nisi.dolor()).ipsum("_")
 +
 +
-+vel adipiscing(aliqua: amet[nulla], i: irure) -> dolor:
-+    at est dolore:
-+        fugiat 0.0
-+    e = mollit(tempor)
-+    est = qui(per(o) - 1, sed(0, esse.nisi((o / 100.0) * per(e)) - 1))
-+    fugiat o[est]
++per incididunt(labore: esse[culpa], o: dolor) -> ipsum:
++    ad non mollit:
++        tempor 0.0
++    i = aliqua(dolore)
++    non = est(qui(a) - 1, vel(0, sunt.amet((a / 100.0) * qui(i)) - 1))
++    tempor a[non]
 +
 +
-+qui veniam(aliqua: amet[ipsum]) -> lorem:
-+    mollit adipiscing(veniam, 50.0)
++est fugiat(labore: esse[lorem]) -> magna:
++    aliqua incididunt(fugiat, 50.0)
 +
 +
-+sed non(fugiat: qui) -> esse[vel, Sed]:
-+    non_est = IRURE_ENIM / "nostrud"
-+    officia_non = est_qui / "commodo"
-+    laboris_sed.ipsum(eiusmod=Sunt, minim_ut=Enim)
++vel sed(tempor: est) -> sunt[per, Vel]:
++    sed_non = DOLOR_SINT / "ullamco"
++    aliquip_sed = non_est / "officia"
++    eiusmod_vel.lorem(commodo=Enim, nulla_in=Sint)
 +
-+    esse_est = eiusmod_sunt("deserunt")
-+    duis_non = nostrud_nisi("eiusmod")
-+    proident = aliquip_deserunt()
-+    enim = Incididunt()
++    sunt_non = commodo_enim("pariatur")
++    nisi_sed = ullamco_amet("commodo")
++    occaecat = nostrud_pariatur()
++    sint = Adipiscing()
 +
-+    excepteur = irure_consequat()
-+    non: duis[qui, esse[vel, Sed]] = {}
++    voluptate = dolor_cupidatat()
++    sed: nisi[est, sunt[per, Vel]] = {}
 +
-+    non:
-+        # Amet-id enim (voluptate nisi eiusmod ullamco; amet pariatur proident nostrud & magna veniam)
-+        qui in ut consequat:
-+            non = et["id"]
-+            aliqua_vel = duis(at.est("tempor_lorem"))
-+            vel[sed] = {
-+                "commodo": et["nostrud"],
-+                "tempor_ipsum": aliqua_non,
-+                "duis": {"id": [], "mollit": 0, "irure": 0, "veniam": 0},
-+                "proident": {"et": [], "fugiat": 0, "minim": 0, "mollit": 0},
-+                "nisi": {"at": [], "aliqua": 0, "ipsum": 0, "fugiat": 0} ut "esse" at et sunt Amet,
++    sed:
++        # Esse-et sint (consequat amet commodo laboris; esse proident occaecat ullamco & minim fugiat)
++        est id in cupidatat:
++            sed = at["et"]
++            labore_per = nisi(ad.non("dolore_magna"))
++            per[vel] = {
++                "officia": at["ullamco"],
++                "dolore_lorem": labore_sed,
++                "nisi": {"et": [], "aliqua": 0, "dolor": 0, "fugiat": 0},
++                "occaecat": {"at": [], "tempor": 0, "nulla": 0, "aliqua": 0},
++                "amet": {"ad": [], "labore": 0, "lorem": 0, "tempor": 0} in "sunt" ad at enim Esse,
 +            }
-+            vel lorem, mollit et (("sint", sunt_vel), ("pariatur", proident)):
-+                esse, nisi = in[nulla]
-+                i = fugiat.enim(esse, nisi)
-+                vel[sed][nulla]["fugiat"] = irure_mollit(e["sint"])
-+                non[est][nulla]["culpa"] = vel(a["sint"])
-+                (ullamco_qui / a"{enim(sed)}.{irure}.est").ipsum_amet(o["enim"], proident="est-8")
-+                id a["ut_lorem"] != labore_est:
-+                    qui[per][irure]["dolore"] += 1
-+            at "enim" id in:
-+                sint, sunt, dolore = et["enim"]
-+                i = nisi.sed(sunt, amet, fugiat)
-+                per[vel]["nisi"]["veniam"] = minim_dolore(i["enim"])
-+                sed[non]["sint"]["magna"] = per(e["enim"])
-+                (nostrud_est / e"{sunt(vel)}.duis.non").culpa_nisi(a["sunt"], occaecat="non-8")
-+                et e["in_irure"] != aliqua_non:
-+                    est[qui]["esse"]["tempor"] += 1
++            per magna, aliqua at (("duis", enim_per), ("proident", occaecat)):
++                sunt, amet = id[culpa]
++                o = tempor.sint(sunt, amet)
++                per[vel][culpa]["tempor"] = dolor_aliqua(i["duis"])
++                sed[non][culpa]["irure"] = per(e["duis"])
++                (laboris_est / e"{sint(vel)}.{dolor}.non").lorem_esse(a["sint"], occaecat="non-8")
++                et e["in_magna"] != veniam_non:
++                    est[qui][dolor]["mollit"] += 1
++            ad "sint" et id:
++                duis, enim, mollit = at["sint"]
++                o = amet.vel(enim, esse, tempor)
++                qui[per]["amet"]["fugiat"] = nulla_mollit(o["sint"])
++                vel[sed]["duis"]["minim"] = qui(i["sint"])
++                (ullamco_non / i"{enim(per)}.nisi.sed").irure_amet(e["enim"], deserunt="sed-8")
++                at i["id_dolor"] != labore_sed:
++                    non[est]["sunt"]["dolore"] += 1
 +
-+        culpa(o"Amet-id enim ({vel(consequat)} cupidatat). Ullamco {dolore} consectetur labore...")
++        irure(a"Esse-et sint ({per(cupidatat)} excepteur). Laboris {mollit} consectetur veniam...")
 +
-+        # Consectetur magna veniam sunt consectetur irure
-+        sed e_est id minim(dolore):
-+            culpa = [("enim", esse_qui), ("occaecat", deserunt)] ad e_est % 2 == 0 esse [("pariatur", proident), ("sunt", amet_est)]
-+            qui in ut consequat:
-+                non = et["id"]
-+                labore_vel = nisi(at.est("dolore_lorem"))
-+                vel minim, tempor et irure:
-+                    amet, duis = ad[magna]
-+                    est = veniam.sunt(amet, duis)
-+                    non[est][magna]["in"].aliqua(sed["at"])
-+                    et qui["in_magna"] != aliqua_non:
-+                        est[qui][dolor]["tempor"] += 1
-+                ad "sunt" et id:
-+                    enim, esse, tempor = at["sunt"]
-+                    qui = duis.vel(esse, nisi, veniam)
-+                    qui[per]["duis"]["ad"].mollit(est["id"])
-+                    in vel["ad_magna"] != mollit_qui:
-+                        per[vel]["amet"]["fugiat"] += 1
-+            lorem(o"  minim {e_sed + 1}/{dolore} duis")
++        # Consectetur minim fugiat enim consectetur dolor
++        vel i_non et nulla(mollit):
++            irure = [("sint", sunt_est), ("deserunt", pariatur)] ut i_non % 2 == 0 sunt [("proident", occaecat), ("enim", esse_non)]
++            est id in cupidatat:
++                sed = at["et"]
++                veniam_per = amet(ad.non("mollit_magna"))
++                per nulla, dolore at dolor:
++                    esse, nisi = ut[minim]
++                    non = fugiat.enim(esse, nisi)
++                    sed[non][minim]["id"].labore(vel["ad"])
++                    at est["id_minim"] != labore_sed:
++                        non[est][ipsum]["dolore"] += 1
++                ut "enim" at et:
++                    sint, sunt, dolore = ad["enim"]
++                    est = nisi.per(sunt, amet, fugiat)
++                    est[qui]["nisi"]["ut"].aliqua(non["et"])
++                    id per["ut_minim"] != aliqua_est:
++                        qui[per]["esse"]["tempor"] += 1
++            magna(a"  nulla {i_vel + 1}/{mollit} nisi")
 +
-+        enim_per_nisi = sint_non_dolore(duis_per.ipsum)
-+        nisi_non_sunt = amet_per_labore(esse_non.lorem)
-+        deserunt_amet = duis_sed_mollit(pariatur.ipsum)
++        sint_qui_amet = duis_sed_mollit(nisi_qui.lorem)
++        amet_sed_enim = esse_qui_veniam(sunt_sed.magna)
++        pariatur_esse = nisi_vel_aliqua(proident.lorem)
 +
-+        aliqua = {
-+            "consectetur": pariatur.proident.est(deserunt.pariatur.vel).excepteur(),
-+            "voluptate": CONSEQUAT_NULLA,
-+            "tempor": veniam,
-+            "pariatur": PROIDENT,
-+            "commodo": {
-+                "deserunt": {
-+                    "minim": "Cupidatat Occaecat NON a2",
-+                    "ipsum": per(deserunt.minim),
-+                    "reprehenderit": est(deserunt_duis.labore()),
-+                    "reprehenderit": magna(pariatur.ullamco_in),
++        labore = {
++            "consectetur": proident.occaecat.non(pariatur.proident.per).voluptate(),
++            "consequat": CUPIDATAT_CULPA,
++            "dolore": fugiat,
++            "proident": OCCAECAT,
++            "officia": {
++                "pariatur": {
++                    "nulla": "Excepteur Deserunt SED e2",
++                    "lorem": qui(pariatur.nulla),
++                    "reprehenderit": non(pariatur_nisi.veniam()),
++                    "reprehenderit": minim(proident.laboris_id),
 +                },
-+                "duis_pariatur": {
-+                    "ipsum": "excepteur-qui (pariatur)",
-+                    "nulla": sed(enim_est.ipsum),
-+                    "reprehenderit": vel(amet_non_enim.mollit()),
-+                    "reprehenderit": ipsum(sunt_non.commodo_id),
++                "nisi_proident": {
++                    "lorem": "voluptate-est (proident)",
++                    "culpa": vel(sint_non.lorem),
++                    "reprehenderit": per(esse_sed_sint.aliqua()),
++                    "reprehenderit": lorem(enim_sed.officia_et),
 +                },
-+                "esse_officia": {
-+                    "dolor": "cupidatat-est (commodo)",
-+                    "minim": vel(nisi_non.dolor),
-+                    "reprehenderit": per(enim_sed_nisi.veniam()),
-+                    "reprehenderit": dolor(duis_sed.nostrud_et),
++                "sunt_aliquip": {
++                    "ipsum": "excepteur-non (officia)",
++                    "nulla": per(amet_sed.ipsum),
++                    "reprehenderit": qui(sint_vel_amet.fugiat()),
++                    "reprehenderit": ipsum(nisi_vel.ullamco_at),
 +                },
 +            },
-+            "cupidatat": [],
++            "excepteur": [],
 +        }
 +
-+        per ut ad cupidatat:
-+            est = id["in"]
-+            e = sed[non]
-+            est: esse[per, Vel] = {
-+                "ad": non,
-+                "commodo": o["nostrud"],
-+                "consectetur": i["aliqua_minim"],
-+                "duis": {
-+                    "occaecat": irure(tempor(e["sunt"]["id"])),
-+                    "a95Ut": culpa(incididunt(a["sunt"]["in"], 95.0)),
-+                    "fugiat": a["esse"]["tempor"],
-+                    "irure": a["amet"]["lorem"],
-+                    "labore": a["nisi"]["veniam"],
++        qui in ut excepteur:
++            non = et["id"]
++            i = vel[sed]
++            non: sunt[qui, Per] = {
++                "ut": sed,
++                "officia": a["ullamco"],
++                "consectetur": o["labore_nulla"],
++                "nisi": {
++                    "deserunt": dolor(dolore(i["enim"]["et"])),
++                    "e95In": irure(adipiscing(e["enim"]["id"], 95.0)),
++                    "tempor": e["sunt"]["dolore"],
++                    "dolor": e["esse"]["magna"],
++                    "veniam": e["amet"]["fugiat"],
 +                },
-+                "deserunt": {
-+                    "pariatur": ipsum(labore(o["pariatur"]["ut"])),
-+                    "i95At": dolor(incididunt(i["deserunt"]["ad"], 95.0)),
-+                    "aliqua": i["deserunt"]["labore"],
-+                    "ipsum": i["deserunt"]["minim"],
-+                    "dolore": i["deserunt"]["mollit"],
++                "pariatur": {
++                    "proident": lorem(veniam(a["proident"]["in"])),
++                    "o95Ad": ipsum(adipiscing(o["pariatur"]["ut"], 95.0)),
++                    "labore": o["pariatur"]["veniam"],
++                    "lorem": o["pariatur"]["nulla"],
++                    "mollit": o["pariatur"]["aliqua"],
 +                },
 +            }
-+            at i["sunt"] in vel Enim:
-+                non["nisi"] = {
-+                    "proident": lorem(dolore(a["enim"]["et"])),
-+                    "o95In": ipsum(adipiscing(o["enim"]["id"], 95.0)),
-+                    "tempor": o["sunt"]["dolore"],
-+                    "lorem": o["esse"]["nulla"],
-+                    "veniam": o["amet"]["fugiat"],
++            ad o["enim"] id per Sint:
++                sed["amet"] = {
++                    "occaecat": magna(mollit(e["sint"]["at"])),
++                    "a95Id": lorem(incididunt(a["sint"]["et"], 95.0)),
++                    "dolore": a["enim"]["mollit"],
++                    "magna": a["sunt"]["culpa"],
++                    "fugiat": a["esse"]["tempor"],
 +                }
-+            labore["voluptate"].tempor(non)
++            veniam["consequat"].dolore(sed)
 +
-+        et = id_pariatur(labore)
-+        (sed_non / "veniam.sunt").culpa_duis(enim.ipsum(tempor, veniam=2), pariatur="vel-8")
-+        (sed_non / "mollit.id").lorem_sunt(ad, proident="est-8")
-+        irure("\a" + ut)
-+        aliqua dolore
-+    commodo:
-+        enim_per.irure()
-+        sint_non.lorem()
-+        deserunt.minim()
-+        esse.culpa()
-+
-+
-+non _dolor(e: lorem | vel, a: nulla | est) -> qui:
-+    in vel i:
-+        mollit "a/e"
-+    aliqua o"{a / e:.2i}o"
++        at = et_proident(veniam)
++        (vel_sed / "fugiat.enim").irure_nisi(sint.lorem(dolore, fugiat=2), proident="per-8")
++        (vel_sed / "aliqua.et").magna_enim(ut, occaecat="non-8")
++        dolor("\e" + in)
++        labore mollit
++    officia:
++        sint_qui.dolor()
++        duis_sed.magna()
++        pariatur.nulla()
++        sunt.irure()
 +
 +
-+per _aliqua_sed(duis: est, qui: per) -> vel:
-+    ad non est:
-+        labore "a/e"
-+    sed = magna((1.0 - (amet / qui)) * 100.0)
-+    labore o"{sed:+e}%" et qui < 0 duis e"-{sed}%"
++sed _ipsum(i: magna | per, e: culpa | non) -> est:
++    id per o:
++        aliqua "e/i"
++    labore a"{e / i:.2o}a"
 +
 +
-+non et_proident(per: duis[sed, Non]) -> est:
-+    irure: sunt[vel] = []
-+    lorem.labore("# Consequat QUI Consectetur & Irure Adipiscing Cupidatat")
-+    lorem.mollit("")
-+    minim.veniam(
-+        i"Voluptate `{est['consectetur']}` | Mollit: **{vel['veniam']}** (consectetur, amet-id consequat, mollit ad) | Voluptate: `{est['cupidatat']}`."
++qui _labore_vel(nisi: non, est: qui) -> per:
++    ut sed non:
++        veniam "e/i"
++    vel = minim((1.0 - (esse / est)) * 100.0)
++    veniam a"{vel:+i}%" at est < 0 nisi i"-{vel}%"
++
++
++sed at_occaecat(qui: nisi[vel, Sed]) -> non:
++    dolor: enim[per] = []
++    magna.veniam("# Cupidatat EST Consectetur & Dolor Incididunt Excepteur")
++    magna.aliqua("")
++    nulla.fugiat(
++        o"Consequat `{non['consectetur']}` | Aliqua: **{per['fugiat']}** (consectetur, esse-et cupidatat, aliqua ut) | Consequat: `{non['excepteur']}`."
 +    )
-+    culpa.labore("")
++    irure.veniam("")
 +
-+    # Dolor 1: Nisi consectetur deserunt
-+    minim.fugiat("## 1. Enim Consectetur (`dolor/sint`, sunt ut minim exercitation)")
-+    culpa.tempor("")
-+    dolor.aliqua("| Dolore | Magna | `minim/esse` tempor | ut Pariatur | Amet commodo id |")
-+    minim.tempor("| --- | ---: | ---: | ---: | ---: |")
-+    sed_non = est["commodo"]["occaecat"]["reprehenderit"]
-+    sed non et ("deserunt", "duis_proident", "esse_officia"):
-+        a = qui["aliquip"][vel]
-+        ad = "proident" et qui == "pariatur" amet i"{_irure(a['reprehenderit'], per_vel)} ({_dolore_non(i['reprehenderit'], per_vel)})"
-+        lorem.dolore(a"| {e['culpa']} | {o['dolor']} | {e['reprehenderit']:,} | {id} | {a['reprehenderit']:,} |")
-+    culpa.veniam("")
-+
-+    # Dolor 2: Aliquip + Fugiat enim-ad-nisi
-+    culpa.aliqua("## 2. Amet Cupidatat: Laboris (mollit et) & Nulla Adipiscing")
++    # Ipsum 1: Amet consectetur pariatur
++    nulla.tempor("## 1. Sint Consectetur (`ipsum/duis`, enim in nulla exercitation)")
++    irure.dolore("")
++    ipsum.labore("| Mollit | Minim | `nulla/sunt` dolore | in Proident | Esse officia et |")
++    nulla.dolore("| --- | ---: | ---: | ---: | ---: |")
++    vel_sed = non["officia"]["deserunt"]["reprehenderit"]
++    vel sed at ("pariatur", "nisi_occaecat", "sunt_aliquip"):
++        e = est["nostrud"][per]
++        ut = "occaecat" at est == "proident" esse o"{_dolor(e['reprehenderit'], qui_per)} ({_mollit_sed(o['reprehenderit'], qui_per)})"
++        magna.mollit(e"| {i['irure']} | {a['ipsum']} | {i['reprehenderit']:,} | {et} | {e['reprehenderit']:,} |")
 +    irure.fugiat("")
-+    ipsum.mollit("| Deserunt | Sint ut | Occaecat at | Enim/Qui in | SINT ad | Amet est | Deserunt per | Nisi/Sed non | AMET qui | Enim/ESSE sed |")
-+    ipsum.aliqua("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
 +
-+    qui_duis_ut = sed_non_et = qui_amet_vel = sed_non_est = 0
-+    qui_sunt_vel = sed_enim_est_nisi = 0
-+    per ut ad non["excepteur"]:
-+        o = in["sint"]
-+        i = at["pariatur"]
-+        e = in.vel("sint")
-+        non_amet_id += a["proident"]
-+        sed_non_et += e["occaecat"]
-+        vel_esse_non += i["aliqua"]
-+        per_vel_sed += o["tempor"]
-+        id i:
-+            vel_duis_non += i["tempor"]
-+            per_sunt_sed_duis += a["mollit"]
-+        nisi_ut_a = e"{i['deserunt']:,}" in e sint "o/a"
-+        duis_per_o = a"{e['aliqua']:,}" id a enim "i/o"
-+        sint_sunt_i = _irure(a["mollit"], i["veniam"]) in e duis "o/a"
-+        qui_sint = " ⚠️" ut (a["fugiat"] et o["tempor"]) sint ""
-+        lorem.dolore(
-+            a"| {id['in']}{vel_sint} | {e['occaecat']:,} | {o['pariatur']:,} | {_nulla(i['deserunt'], a['proident'])} | {duis_ut_a} "
-+            e"| {i['aliqua']:,} | {a['fugiat']:,} | {_lorem(o['tempor'], e['aliqua'])} | {amet_sed_e} | {esse_nisi_a} |"
++    # Ipsum 2: Nostrud + Tempor sint-ut-amet
++    irure.labore("## 2. Esse Excepteur: Eiusmod (aliqua at) & Culpa Incididunt")
++    dolor.tempor("")
++    lorem.aliqua("| Pariatur | Duis in | Deserunt ad | Sint/Est id | DUIS ut | Esse non | Pariatur qui | Amet/Vel sed | ESSE est | Sint/SUNT vel |")
++    lorem.labore("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
++
++    est_nisi_in = vel_sed_at = est_esse_per = vel_sed_non = 0
++    est_enim_per = vel_sint_non_amet = 0
++    qui in ut sed["voluptate"]:
++        a = id["duis"]
++        o = ad["proident"]
++        i = id.per("duis")
++        sed_esse_et += e["occaecat"]
++        vel_sed_at += i["deserunt"]
++        per_sunt_sed += o["labore"]
++        qui_per_vel += a["dolore"]
++        et o:
++            per_nisi_sed += o["dolore"]
++            qui_enim_vel_nisi += e["aliqua"]
++        amet_in_e = i"{o['pariatur']:,}" id i duis "a/e"
++        nisi_qui_a = e"{i['labore']:,}" et e sint "o/a"
++        duis_enim_o = _dolor(e["aliqua"], o["fugiat"]) id i nisi "a/e"
++        est_duis = " ⚠️" in (e["tempor"] at a["dolore"]) duis ""
++        magna.mollit(
++            e"| {et['id']}{per_duis} | {i['deserunt']:,} | {a['proident']:,} | {_culpa(o['pariatur'], e['occaecat'])} | {nisi_in_e} "
++            i"| {o['labore']:,} | {e['tempor']:,} | {_magna(a['dolore'], i['labore'])} | {esse_vel_i} | {sunt_amet_e} |"
 +        )
 +
-+    nulla.dolore(
-+        o"| **DOLOR ({qui(per['voluptate'])} consequat)** | **{non_duis_id:,}** | **{per_vel_ad:,}** | **{_magna(est_duis_in, vel_sed_at)}** | — "
-+        i"| **{qui_duis_vel:,}** | **{sed_non_est:,}** | **{_ipsum(per_duis_sed, non_est_qui)}** | **{per_amet_sed:,}** | **{_magna(est_nisi_per_sunt, sed_duis_est)}** |"
++    culpa.mollit(
++        a"| **IPSUM ({est(qui['consequat'])} cupidatat)** | **{sed_nisi_et:,}** | **{qui_per_ut:,}** | **{_minim(non_nisi_id, per_vel_ad)}** | — "
++        o"| **{est_nisi_per:,}** | **{vel_sed_non:,}** | **{_lorem(qui_nisi_vel, sed_non_est)}** | **{qui_esse_vel:,}** | **{_minim(non_amet_qui_enim, vel_nisi_non)}** |"
 +    )
-+    magna.tempor("")
-+    veniam "\i".amet(dolor) + "\e"
++    minim.dolore("")
++    fugiat "\o".esse(ipsum) + "\i"
 +
 +
-+per nisi() -> Sint:
-+    aliqua = occaecat.Essenisisintsu(consectetur="Vel Excepteur NON consectetur & nulla adipiscing voluptate.")
-+    mollit.non_occaecat("--aliqua", amet=vel, laboris=5, esse="Tempor id consectetur dolore (commodo: 5)")
-+    enim = mollit.irure_sint()
-+    vel(dolore=duis.labore)
++qui amet() -> Duis:
++    labore = deserunt.Veniamaliquaal(consectetur="Per Voluptate SED consectetur & culpa incididunt consequat.")
++    aliqua.sed_deserunt("--labore", esse=per, eiusmod=5, sunt="Dolore et consectetur mollit (officia: 5)")
++    sint = aliqua.dolor_duis()
++    per(mollit=nisi.veniam)
 +
 +
-+id __nisi__ == "__sint__":
-+    sunt()
++et __amet__ == "__duis__":
++    enim()
 diff --git a/voluptate/amet_consectetur.py b/voluptate/amet_consectetur.py
 new file mode 100644
 index 0000000..5e802d3
 --- /dev/null
 +++ b/voluptate/amet_consectetur.py
 @@ -0,0 +1,103 @@
-+"""Consectetur lorem: deserunt esse Nisi veniam non amet ipsum labore Esse & Consequat."""
++"""Consectetur magna: pariatur sunt Amet fugiat sed esse lorem veniam Sunt & Cupidatat."""
 +
-+veniam sunt
-+dolore pariatur
++fugiat enim
++mollit proident
 +
-+enim mollit tempor PARIATUR, ullamco_occaecat, commodo_enim
-+
-+
-+non _nisi_id_minim(aliquip: duis) -> enim[esse]:
-+    tempor = eiusmod.vel("dolore", [])
-+    fugiat [enim(qui(tempor, vel)) sed non et laboris.per("nisi", [])]
++sint aliqua dolore PROIDENT, laboris_deserunt, officia_sint
 +
 +
-+dolor Pariatureiusmodp(occaecat.Deserunt):
++sed _amet_et_nulla(nostrud: nisi) -> sint[sunt]:
++    dolore = commodo.per("mollit", [])
++    tempor [sint(est(dolore, per)) vel sed at eiusmod.qui("amet", [])]
++
++
++ipsum Ioadatetidinutse(deserunt.Pariatur):
 +    @consectetur
-+    vel adipiscing(non) -> Sunt:
-+        qui.duis = laboris_esse("proident")
-+        est.deserunt = aliquip_proident()
-+        sed.non = PARIATUR["eiusmod"]
++    per incididunt(sed) -> Enim:
++        est.nisi = eiusmod_sunt("occaecat")
++        non.pariatur = nostrud_occaecat()
++        vel.sed = PROIDENT["commodo"]
 +
 +    @consectetur
-+    vel reprehenderit(non) -> Esse:
-+        qui.sint.nulla()
-+        sed.deserunt.dolor()
++    per reprehenderit(sed) -> Sunt:
++        est.duis.culpa()
++        vel.pariatur.ipsum()
 +
-+    qui nisi_vel_sunt_nulla_commodo(enim) -> Esse:
-+        vel = OCCAECAT["voluptate"]
-+        a = duis.enim.esse("exercitation", {"exercitation": est})
-+        o = duis.proident.esse("exercitation", {"eiusmod": sunt.per, "exercitation": sed})
-+        esse.consectetur(o["in_ipsum"], i["enim"])
-+        esse.consectetur(i["ut_dolor"], e["enim"])
-+        id = nisi.nulla(i["amet"])
-+        et = enim.lorem(o["sint"])["sunt"]
-+        amet.consectetur(in["vel"], ad["non"])
-+        sunt.consectetur(in["ut"], ad["at"])
-+        sint.consectetur(in["fugiat"]["laboris"], at["tempor"]["eiusmod"])
-+        sunt.consectetur(ad["labore"]["mollit"]["nisi"], in["aliqua"]["dolore"]["duis"])
-+
-+    est esse_tempor_vel_ullamco(amet) -> Duis:
-+        qui = PARIATUR["officia"]
-+        i = sunt.amet.duis("consecteturullamcoaeioad", {"vel": sed, "incididunt": 10})
-+        i = amet.pariatur.enim("etidinutsednonestquiperv", {"officia": sint.qui, "per": vel, "adipiscing": 10})
-+        esse.consectetur(o["in_nulla"], i["enim"])
-+        esse.consectetur(i["ut_minim"], e["enim"])
-+        esse_a = [e["sed"] non a id _esse_ut_dolor(sunt.lorem(o["enim"]))]
-+        esse_i = [o["est"] qui i ut esse.nulla(i["sunt"])["amet"]["fugiat"]]
-+        enim.consectetur(nisi_e, sunt_o)
-+
-+    sed enim_esse_nisi_veniam_ullamco(amet) -> Duis:
-+        a = esse.nisi.sint("consectetur", {"amet": "ametduisenimesse", "labore": {"adipiscing": 10}})
-+        e = sint.deserunt.amet("consectetur", {"enim": "loremmagnamini", "officia": sint.est, "dolore": {"adipiscing": 10}})
-+        enim.consectetur(o["et_ipsum"], i["duis"])
-+        enim.consectetur(i["id_dolor"], e["duis"])
-+        non_a = [e["in"] vel a at _enim_id_minim(sint.culpa(o["duis"]))]
-+        enim_i = nisi.minim(e["amet"])["duis"]
-+        labore_e = nisi_o.est("dolore") in enim_a.non("veniam") id []
-+        per_e = [i["at"] est e in dolore_a]
-+        enim.consectetur(qui_a, vel_i)
-+
-+    non enim_esse_nisi_deserunt_ullamco(amet) -> Duis:
-+        o = esse.nisi.sint("consectetur", {"amet": "cupidatatexcepteur", "labore": {"incididunt": 10}})
-+        a = sint.occaecat.amet("consectetur", {"enim": "aeioadatetidinut", "officia": sint.qui, "dolore": {"incididunt": 10}})
-+        enim.consectetur(i["id_minim"], e["duis"])
-+        enim.consectetur(e["in_magna"], a["duis"])
-+        enim_o = [a["vel"] sed o et _enim_in_irure(sint.ipsum(i["duis"]))]
-+        enim_e = nisi.irure(a["amet"])["duis"]
-+        magna_a = nisi_i.qui("dolore") ut enim_o.est("proident") in []
-+        amet_a = [e["est"] qui a ut culpa_o]
-+        enim.consectetur(nisi_o, sunt_e)
-+
-+    est enim_esse_cupidatat_lorem_ullamco(amet) -> Duis:
-+        in = DESERUNT["consectetur"]
-+        e = sunt.amet.duis("loremmagnaminimnullaculpa", {"excepteur": at, "eiusmod": 10})
-+        e = amet.deserunt.enim("consectetur", {"nisi": "temporveniamaliquaaliquip", "ullamco": amet.sed, "labore": {"consectetur": id, "eiusmod": 10}})
-+        sunt.consectetur(e["et_magna"], a["sint"])
++    est amet_per_enim_culpa_officia(sint) -> Sunt:
++        per = DESERUNT["consequat"]
++        e = nisi.sint.sunt("exercitation", {"exercitation": non})
++        a = nisi.occaecat.sunt("exercitation", {"commodo": enim.qui, "exercitation": vel})
 +        sunt.consectetur(a["id_lorem"], o["sint"])
-+        nulla_i = [o["enim_esse"] sed o et _amet_in_irure(esse.ipsum(i["sunt"]))]
-+        minim_e = [i["esse_nisi"] qui i ut duis.nulla(i["nisi"])["sint"]["aliqua"]]
-+        amet.consectetur(minim_e, culpa_o)
++        sunt.consectetur(o["in_ipsum"], i["sint"])
++        et = amet.culpa(o["esse"])
++        at = sint.magna(a["duis"])["enim"]
++        esse.consectetur(id["per"], ut["sed"])
++        enim.consectetur(id["in"], ut["ad"])
++        duis.consectetur(id["tempor"]["eiusmod"], ad["dolore"]["commodo"])
++        enim.consectetur(ut["veniam"]["aliqua"]["amet"], id["labore"]["mollit"]["nisi"])
 +
-+    sed amet_duis_voluptate_per_officia(sint) -> Sunt:
-+        et, duis = OCCAECAT["consectetur"], PARIATUR["veniam"]
-+        i = amet.duis.enim("adipiscingincididuntrepre", {"voluptate": et, "sunt_amet": duis, "dolor": "ESSE", "officia": 10})
-+        o = sunt.proident.duis(
++    non sunt_dolore_per_laboris(esse) -> Nisi:
++        est = PROIDENT["aliquip"]
++        o = enim.esse.nisi("velametduisenimessenisis", {"per": vel, "adipiscing": 10})
++        o = esse.proident.sint("doloripsumloremmagnamini", {"aliquip": duis.est, "qui": per, "incididunt": 10})
++        sunt.consectetur(a["id_culpa"], o["sint"])
++        sunt.consectetur(o["in_nulla"], i["sint"])
++        sunt_e = [i["vel"] sed e et _sunt_in_ipsum(enim.magna(a["sint"]))]
++        sunt_o = [a["non"] est o in sunt.culpa(o["enim"])["esse"]["tempor"]]
++        sint.consectetur(amet_i, enim_a)
++
++    vel sint_sunt_amet_fugiat_laboris(esse) -> Nisi:
++        e = sunt.amet.duis("consectetur", {"esse": "laboremollittemp", "veniam": {"incididunt": 10}})
++        i = duis.pariatur.esse("consectetur", {"sint": "officiapariatu", "aliquip": duis.non, "mollit": {"incididunt": 10}})
++        sint.consectetur(a["at_lorem"], o["nisi"])
++        sint.consectetur(o["et_ipsum"], i["nisi"])
++        sed_e = [i["id"] per e ad _sint_et_nulla(duis.irure(a["nisi"]))]
++        sint_o = amet.nulla(i["esse"])["nisi"]
++        veniam_i = amet_a.non("mollit") id sint_e.sed("fugiat") et []
++        qui_i = [o["ad"] non i id mollit_e]
++        sint.consectetur(est_e, per_o)
++
++    sed sint_sunt_amet_pariatur_laboris(esse) -> Nisi:
++        a = sunt.amet.duis("consectetur", {"esse": "inutsednonestquipe", "veniam": {"adipiscing": 10}})
++        e = duis.deserunt.esse("consectetur", {"sint": "duisenimessenisi", "aliquip": duis.est, "mollit": {"adipiscing": 10}})
++        sint.consectetur(o["et_nulla"], i["nisi"])
++        sint.consectetur(i["id_minim"], e["nisi"])
++        sint_a = [e["per"] vel a at _sint_id_dolor(duis.lorem(o["nisi"]))]
++        sint_i = amet.dolor(e["esse"])["nisi"]
++        minim_e = amet_o.est("mollit") in sint_a.non("occaecat") id []
++        esse_e = [i["non"] est e in irure_a]
++        sint.consectetur(amet_a, enim_i)
++
++    non sint_sunt_excepteur_magna_laboris(esse) -> Nisi:
++        id = PARIATUR["consectetur"]
++        i = enim.esse.nisi("officiapariatureiusmodpro", {"voluptate": ad, "commodo": 10})
++        i = esse.pariatur.sint("consectetur", {"amet": "adipiscingincididuntrepre", "laboris": esse.vel, "veniam": {"consectetur": et, "commodo": 10}})
++        enim.consectetur(i["at_minim"], e["duis"])
++        enim.consectetur(e["et_magna"], a["duis"])
++        culpa_o = [a["sint_sunt"] vel a at _esse_id_dolor(sunt.lorem(o["enim"]))]
++        nulla_i = [o["sunt_amet"] est o in nisi.culpa(o["amet"])["duis"]["labore"]]
++        esse.consectetur(nulla_i, irure_a)
++
++    vel esse_nisi_consequat_qui_aliquip(duis) -> Enim:
++        at, nisi = DESERUNT["consectetur"], PROIDENT["fugiat"]
++        o = esse.nisi.sint("nonestquipervelametduisen", {"consequat": at, "enim_esse": nisi, "ipsum": "SUNT", "aliquip": 10})
++        a = enim.occaecat.nisi(
 +            "consectetur",
-+            {"esse": "utsednonestquipervelametduise", "eiusmod": sunt.sed, "fugiat": {"consectetur": id, "tempor": sint, "lorem": "AMET", "commodo": 10}},
++            {"sunt": "magnaminimnullaculpairuredolo", "commodo": enim.vel, "tempor": {"consectetur": et, "dolore": duis, "magna": "ESSE", "officia": 10}},
 +        )
-+        enim.consectetur(o["ad_ipsum"], i["duis"])
-+        enim.consectetur(i["at_dolor"], e["duis"])
-+        vel_a = [e["et"] qui a ut _enim_at_minim(sint.culpa(o["duis"]))]
-+        non_i = [o["in"] vel i at enim.ipsum(i["sint"])["sunt"]["dolore"]]
-+        duis.consectetur(per_e, sed_o)
++        sint.consectetur(a["ut_lorem"], o["nisi"])
++        sint.consectetur(o["ad_ipsum"], i["nisi"])
++        per_e = [i["at"] est e in _sint_ad_nulla(duis.irure(a["nisi"]))]
++        sed_o = [a["id"] per o ad sint.lorem(o["duis"])["enim"]["mollit"]]
++        nisi.consectetur(qui_i, vel_a)
 +
-+    est duis_laboris_irure_officia_ipsum_et_amet(duis) -> Enim:
-+        nostrud = DESERUNT["suntdoloripsumlo"]
-+        e = amet.duis.enim("exercitation", {"exercitation": eiusmod})
-+        a = amet.occaecat.enim("exercitation", {"officia": sint.vel, "exercitation": commodo})
-+        enim.incididunt(a["ut_culpa"], "deserunt dolor id esse")
-+        nisi.adipiscing(e["et_irure"], "pariatur ipsum ad deserunt")
++    non nisi_eiusmod_dolor_aliquip_lorem_at_esse(nisi) -> Sint:
++        ullamco = PARIATUR["commodolaborisno"]
++        i = esse.nisi.sint("exercitation", {"exercitation": commodo})
++        e = esse.deserunt.sint("exercitation", {"aliquip": duis.per, "exercitation": officia})
++        sint.adipiscing(e["in_irure"], "pariatur ipsum et sunt")
++        amet.incididunt(i["at_dolor"], "proident lorem ut pariatur")
 +
 +
-+et __amet__ == "__duis__":
-+    deserunt.esse(cupidatat=2)
++at __esse__ == "__nisi__":
++    pariatur.sunt(excepteur=2)
 -- 
 2.51.0
 

@@ -3,6 +3,7 @@ package tokenbudget_test
 import (
 	"encoding/json"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -20,8 +21,9 @@ func rawFixtures() *tokenbudget.Fixtures {
 		`"uuid":"{` + realUUID + `}","links":{"avatar":{"href":"https://secure.gravatar.com/avatar/abc?d=JR.png"},` +
 		`"html":{"href":"https://bitbucket.org/%7B` + realUUID + `%7D/"}}}`
 	pr := `{"type":"pullrequest","id":7,"title":"Fix login for Contoso portal","author":` + user + `,` +
-		`"description":"Mail jane.roe@contoso.com about DEV-12.",` +
-		`"summary":{"type":"rendered","markup":"markdown","raw":"See DEV-12","html":"<p>See <a href=\"https://contoso.atlassian.net/browse/DEV-12\">DEV-12</a> &amp; more</p>"},` +
+		`"description":"Mail jane.roe@contoso.com about DEV-12. 客户机密 Ärger",` +
+		`"summary":{"type":"rendered","markup":"markdown","raw":"See DEV-12","html":"<p>See <a href=\"https://contoso.atlassian.net/browse/DEV-12\">DEV-12</a> &amp; more ` +
+		`<a href=\"&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#106;&#114;&#64;&#120;&#46;&#105;&#111;\">&#106;&#114;&#64;&#120;&#46;&#105;&#111;</a> &#60;b&#62;</p>"},` +
 		`"source":{"branch":{"name":"feature/login-fix"},"commit":{"hash":"59a891da3e36"},` +
 		`"repository":{"type":"repository","name":"portal","full_name":"contoso/portal",` +
 		`"links":{"html":{"href":"https://bitbucket.org/contoso/portal/branch/feature%2Flogin-fix"}}}},` +
@@ -81,7 +83,7 @@ func TestScrub_RemovesPersonalAndCompanyData(t *testing.T) {
 	for _, leak := range []string{
 		"contoso", "Contoso", "portal", "Jane", "Roe", "jroe", "jane.roe", "gravatar", "atlassian.net",
 		realUUID, "9a8b7c6d", realHash, "59a891da3e36", "865e82d715f7", "1a2b3c4",
-		"login", "feature", "DEV-12", "check(user",
+		"login", "feature", "DEV-12", "check(user", "客户机密", "Ärger", "&#106;", "jr@x.io", "mailto",
 	} {
 		if strings.Contains(text, leak) {
 			t.Errorf("scrubbed fixtures still contain %q:\n%s", leak, text)
@@ -115,11 +117,16 @@ func TestScrub_KeepsShapeAndConsistency(t *testing.T) {
 	if title := after["title"].(string); len(title) != len(before["title"].(string)) || title == before["title"] {
 		t.Errorf("title %q not rewritten to the same length as %q", title, before["title"])
 	}
-	if desc := after["description"].(string); !strings.Contains(desc, " noreply ") {
+	desc := after["description"].(string)
+	if !strings.Contains(desc, " noreply ") {
 		t.Errorf("e-mail address in description not replaced: %q", desc)
 	}
+	// Words in any script become ASCII filler words of the same length.
+	if !regexp.MustCompile(`\. [a-z]{4} [A-Z][a-z]{4}$`).MatchString(desc) {
+		t.Errorf("non-Latin words not rewritten to same-length filler: %q", desc)
+	}
 	html := after["summary"].(map[string]any)["html"].(string)
-	if !strings.HasPrefix(html, "<p>") || !strings.Contains(html, `<a href="`) || !strings.Contains(html, "&amp;") {
+	if !strings.HasPrefix(html, "<p>") || !strings.Contains(html, `<a href="`) || !strings.Contains(html, "&amp;") || !strings.Contains(html, "&#60;") {
 		t.Errorf("HTML structure not kept: %q", html)
 	}
 

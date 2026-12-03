@@ -6,11 +6,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net/url"
 	"regexp"
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Scrub returns a copy of f that is safe to publish while keeping the shape
@@ -72,17 +74,20 @@ const AvatarURL = "https://avatar.example.invalid/avatar.png"
 const hashSalt = "bb-mcp-fixture-v1:"
 
 var (
-	uuidRe       = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
-	hashRe       = regexp.MustCompile(`(%0[dD]|\b)([0-9a-f]{7,40})\b`)
-	fullHash     = regexp.MustCompile(`\b[0-9a-f]{40}\b`)
-	emailRe      = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+`)
-	wordRe       = regexp.MustCompile(`[A-Za-z]+`)
-	keepRe       = regexp.MustCompile(`</?[A-Za-z][^<>]*>|&#?[A-Za-z0-9]+;`)
-	attrValue    = regexp.MustCompile(`="[^"]*"`)
-	diffPath     = regexp.MustCompile(`^diff --git a/(\S+) b/(\S+)`)
-	statLine     = regexp.MustCompile(`^ \S.* \| +\d+`)
-	patchSummary = regexp.MustCompile(`^ (\d+ files? changed|create mode|delete mode|mode change|rename )`)
-	subject      = regexp.MustCompile(`^(Subject: (?:\[[^\]]*\] )?)(.*)$`)
+	uuidRe   = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+	hashRe   = regexp.MustCompile(`(%0[dD]|\b)([0-9a-f]{7,40})\b`)
+	fullHash = regexp.MustCompile(`\b[0-9a-f]{40}\b`)
+	emailRe  = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+`)
+	wordRe   = regexp.MustCompile(`\p{L}[\p{L}\p{M}]*`)
+	// numericEntity matches numeric character references, which Bitbucket
+	// uses to obfuscate mailto links.
+	numericEntity = regexp.MustCompile(`&#(?:[0-9]+|[xX][0-9a-fA-F]+);`)
+	keepRe        = regexp.MustCompile(`</?[A-Za-z][^<>]*>|&#?[A-Za-z0-9]+;`)
+	attrValue     = regexp.MustCompile(`="[^"]*"`)
+	diffPath      = regexp.MustCompile(`^diff --git a/(\S+) b/(\S+)`)
+	statLine      = regexp.MustCompile(`^ \S.* \| +\d+`)
+	patchSummary  = regexp.MustCompile(`^ (\d+ files? changed|create mode|delete mode|mode change|rename )`)
+	subject       = regexp.MustCompile(`^(Subject: (?:\[[^\]]*\] )?)(.*)$`)
 )
 
 var userTypes = map[string]bool{"user": true, "team": true, "app_user": true, "account": true}
@@ -350,11 +355,15 @@ func (s *scrubber) common(v string) string {
 		}
 		return fake
 	})
-	v = hashRe.ReplaceAllStringFunc(v, func(m string) string {
+	v = s.mapHashes(v)
+	return emailRe.ReplaceAllString(v, "noreply")
+}
+
+func (s *scrubber) mapHashes(v string) string {
+	return hashRe.ReplaceAllStringFunc(v, func(m string) string {
 		sub := hashRe.FindStringSubmatch(m)
 		return sub[1] + s.hash(sub[2])
 	})
-	return emailRe.ReplaceAllString(v, "noreply")
 }
 
 // replaceBounded replaces from with to where from is not part of a longer
@@ -420,7 +429,17 @@ func fakeHash(h string, n int) string {
 
 // prose rewrites the words of free text, keeping HTML entities, tag names and
 // attribute names; attribute values (links, data keys) are rewritten too.
+// Numeric entities of non-markup characters are decoded first so the words
+// and e-mail addresses they spell are rewritten as well, and commit hashes are
+// mapped first so filling leaves no digits of real hashes.
 func (s *scrubber) prose(v string) string {
+	v = numericEntity.ReplaceAllStringFunc(v, func(e string) string {
+		if d := html.UnescapeString(e); !strings.ContainsAny(d, "<>&\"'") {
+			return d
+		}
+		return e
+	})
+	v = s.mapHashes(v)
 	var sb strings.Builder
 	last := 0
 	for _, loc := range keepRe.FindAllStringIndex(v, -1) {
@@ -438,12 +457,12 @@ func (s *scrubber) prose(v string) string {
 	return sb.String()
 }
 
-// fill replaces every ASCII word with a filler word of the same length and
-// capitalisation.
+// fill replaces every word, in any script, with an ASCII filler word of the
+// same number of characters and the same capitalisation.
 func (s *scrubber) fill(v string) string {
 	return wordRe.ReplaceAllStringFunc(v, func(w string) string {
 		s.words++
-		return matchCase(filler(len(w), s.words), w)
+		return matchCase(filler(utf8.RuneCountInString(w), s.words), w)
 	})
 }
 
@@ -539,10 +558,11 @@ func filler(length, n int) string {
 }
 
 func matchCase(fake, orig string) string {
+	first, _ := utf8.DecodeRuneInString(orig)
 	switch {
-	case len(orig) > 1 && strings.ToUpper(orig) == orig:
+	case utf8.RuneCountInString(orig) > 1 && unicode.IsUpper(first) && strings.ToUpper(orig) == orig:
 		return strings.ToUpper(fake)
-	case unicode.IsUpper(rune(orig[0])):
+	case unicode.IsUpper(first):
 		return strings.ToUpper(fake[:1]) + fake[1:]
 	}
 	return fake
