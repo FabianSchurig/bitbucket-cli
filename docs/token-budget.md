@@ -48,8 +48,9 @@ the message names every step over budget, its budget and the actual value.
 
 ## Budgets
 
-`cmd/bb-mcp/testdata/token-budget/budgets.yaml` holds one budget per MCP mode (today only
-`grouped`, the mode the default configuration serves): a limit per step, including
+`cmd/bb-mcp/testdata/token-budget/budgets.yaml` holds one budget per MCP mode (`grouped`, the
+default, and `tiered`; the session runs the default configuration in each mode and calls the
+mode's pull request read tool): a limit per step, including
 `tools/list`, and one for the session. Every measured step needs a budget, and every budgeted
 step must be measured.
 

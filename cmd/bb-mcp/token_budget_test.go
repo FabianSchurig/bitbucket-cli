@@ -27,8 +27,6 @@ import (
 const (
 	prReviewFixtures = "testdata/token-budget/pr-review"
 	budgetsFile      = "testdata/token-budget/budgets.yaml"
-	// currentMode is the MCP tool surface bb-mcp serves.
-	currentMode = mcptools.ModeGrouped
 
 	// recordEnv names a directory outside the repository for the raw
 	// recording. When it is set the session runs against it (recording
@@ -80,14 +78,17 @@ func prReviewSteps(params map[string]string) ([]sessionStep, error) {
 	}, nil
 }
 
-// runPRReviewSession serves the default configuration over the in-memory MCP
-// transport with all Bitbucket traffic going through transport, and measures
-// tools/list followed by every PR review step.
-func runPRReviewSession(t *testing.T, transport http.RoundTripper, c *client.BBClient, params map[string]string) []tokenbudget.Measurement {
+// budgetModes are the MCP modes the PR review session is measured in.
+var budgetModes = []mcptools.Mode{mcptools.ModeGrouped, mcptools.ModeTiered}
+
+// runPRReviewSession serves the default configuration in mode over the
+// in-memory MCP transport with all Bitbucket traffic going through transport,
+// and measures tools/list followed by every PR review step.
+func runPRReviewSession(t *testing.T, mode mcptools.Mode, transport http.RoundTripper, c *client.BBClient, params map[string]string) []tokenbudget.Measurement {
 	t.Helper()
 	c.SetTransport(transport)
 	server := mcp.NewServer(&mcp.Implementation{Name: "bitbucket-mcp", Version: "test"}, nil)
-	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), currentMode, c, mcptools.ResultOptions{}); err != nil {
+	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mode, c, mcptools.ResultOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	session := connect(t, server)
@@ -110,8 +111,9 @@ func runPRReviewSession(t *testing.T, transport http.RoundTripper, c *client.BBC
 	if err != nil {
 		t.Fatal(err)
 	}
+	prTool := mcptools.ModeToolName(mode, "pr", catalog.TierRead)
 	for _, step := range steps {
-		res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "bitbucket_pr", Arguments: step.args})
+		res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: prTool, Arguments: step.args})
 		if err != nil {
 			t.Fatalf("%s: %v", step.name, err)
 		}
@@ -158,25 +160,28 @@ func TestTokenBudget_PRReviewSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	budget, ok := budgets[string(currentMode)]
-	if !ok {
-		t.Fatalf("%s has no budget for MCP mode %q", budgetsFile, currentMode)
-	}
+	for _, mode := range budgetModes {
+		t.Run(string(mode), func(t *testing.T) {
+			budget, ok := budgets[string(mode)]
+			if !ok {
+				t.Fatalf("%s has no budget for MCP mode %q", budgetsFile, mode)
+			}
+			replay := tokenbudget.NewReplayTransport(fixtures)
+			c, err := client.NewClientWithConfig("fixture-user", "fixture-token", "https://api.bitbucket.org/2.0", "", "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			report := tokenbudget.Check(budget, runPRReviewSession(t, mode, replay, c, fixtures.Params))
 
-	replay := tokenbudget.NewReplayTransport(fixtures)
-	c, err := client.NewClientWithConfig("fixture-user", "fixture-token", "https://api.bitbucket.org/2.0", "", "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	report := tokenbudget.Check(budget, runPRReviewSession(t, replay, c, fixtures.Params))
-
-	t.Logf("token estimate (bytes/3.5), MCP mode %q:\n%s", currentMode, report.Table())
-	if !report.OK() {
-		t.Errorf("token budget exceeded (see docs/token-budget.md to adjust %s):\n%s",
-			budgetsFile, strings.Join(report.Failures(), "\n"))
-	}
-	if unused := replay.Unused(); len(unused) > 0 {
-		t.Errorf("recorded responses not requested by the session (re-record the fixtures):\n%s", strings.Join(unused, "\n"))
+			t.Logf("token estimate (bytes/3.5), MCP mode %q:\n%s", mode, report.Table())
+			if !report.OK() {
+				t.Errorf("token budget exceeded (see docs/token-budget.md to adjust %s):\n%s",
+					budgetsFile, strings.Join(report.Failures(), "\n"))
+			}
+			if unused := replay.Unused(); len(unused) > 0 {
+				t.Errorf("recorded responses not requested by the session (re-record the fixtures):\n%s", strings.Join(unused, "\n"))
+			}
+		})
 	}
 }
 
@@ -203,7 +208,7 @@ func recordPRReviewFixtures(t *testing.T, rawDir string) {
 			t.Fatal(err)
 		}
 		rec := &tokenbudget.Recorder{Next: http.DefaultTransport}
-		runPRReviewSession(t, rec, c, params)
+		runPRReviewSession(t, mcptools.ModeGrouped, rec, c, params)
 		raw = rec.Fixtures(params)
 		if err := tokenbudget.SaveFixtures(rawDir, raw); err != nil {
 			t.Fatal(err)
@@ -221,13 +226,14 @@ func recordPRReviewFixtures(t *testing.T, rawDir string) {
 		t.Fatal(err)
 	}
 
-	replay := tokenbudget.NewReplayTransport(scrubbed)
 	c, err := client.NewClientWithConfig("fixture-user", "fixture-token", "https://api.bitbucket.org/2.0", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	report := tokenbudget.Check(tokenbudget.Budget{}, runPRReviewSession(t, replay, c, scrubbed.Params))
-	t.Logf("re-recorded %s; measured (put these into %s):\n%s", prReviewFixtures, budgetsFile, report.Table())
+	for _, mode := range budgetModes {
+		report := tokenbudget.Check(tokenbudget.Budget{}, runPRReviewSession(t, mode, tokenbudget.NewReplayTransport(scrubbed), c, scrubbed.Params))
+		t.Logf("re-recorded %s; measured in MCP mode %q (put these into %s):\n%s", prReviewFixtures, mode, budgetsFile, report.Table())
+	}
 }
 
 var (

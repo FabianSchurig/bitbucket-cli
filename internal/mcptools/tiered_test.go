@@ -16,6 +16,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
+	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
 )
 
 const tieredGolden = "testdata/tools_list_tiered.golden.json"
@@ -438,11 +439,8 @@ func TestDefaultConfig_OverridesNameExistingOperations(t *testing.T) {
 	}
 }
 
-// estimateTokens is the token-budget estimator: payload bytes / 3.5.
-func estimateTokens(payload []byte) int {
-	return (2*len(payload) + 6) / 7
-}
-
+// TestTiered_ToolsListTokenBudget checks the tiered surfaces that the PR
+// review session in cmd/bb-mcp does not measure.
 func TestTiered_ToolsListTokenBudget(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -464,7 +462,7 @@ func TestTiered_ToolsListTokenBudget(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := estimateTokens(payload); got > tt.budget {
+			if got := tokenbudget.EstimateTokens(payload); got > tt.budget {
 				t.Errorf("tools/list is %d tokens (%d bytes), budget %d", got, len(payload), tt.budget)
 			} else {
 				t.Logf("tools/list is %d tokens (%d bytes), budget %d", got, len(payload), tt.budget)

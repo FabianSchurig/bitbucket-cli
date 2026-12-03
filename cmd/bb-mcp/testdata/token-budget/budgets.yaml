@@ -22,3 +22,13 @@ grouped:
     diffstat: 243
     commits: 227
     patch: 11775
+tiered:
+  session: 99999
+  steps:
+    tools/list: 99999
+    list_open_pull_requests: 186
+    get_pull_request: 720
+    list_comments: 4
+    diffstat: 243
+    commits: 227
+    patch: 11775
