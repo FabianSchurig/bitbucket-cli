@@ -81,24 +81,18 @@ func (d *GenericDataSource) Read(ctx context.Context, req datasource.ReadRequest
 		return
 	}
 
-	pathParams, queryParams := readDataSourceParams(ctx, req, resp, op)
-	if resp.Diagnostics.HasError() {
+	request, ok := buildRequest(ctx, op, withoutBody(op.definition()), req.Config, nil, &resp.Diagnostics)
+	if !ok || resp.Diagnostics.HasError() {
 		return
 	}
 
-	result, err := handlers.DispatchRaw(ctx, d.client, handlers.Request{
-		Method:      op.Method,
-		URLTemplate: op.Path,
-		PathParams:  pathParams,
-		QueryParams: queryParams,
-		All:         op.Paginated,
-	})
+	result, err := handlers.DispatchRaw(ctx, d.client, request)
 	if err != nil {
 		resp.Diagnostics.AddError("API Error", fmt.Sprintf("Read failed: %v", err))
 		return
 	}
 
-	setDataSourceResult(ctx, resp, op, pathParams, result)
+	setDataSourceResult(ctx, resp, op, request.PathParams, result)
 	copyDataSourceConfigToState(ctx, req, resp, op.Params)
 }
 
@@ -287,46 +281,6 @@ func dataSourceResponseAttr(rf BodyFieldDef) schema.Attribute {
 	return schema.StringAttribute{
 		Description: desc,
 		Computed:    true,
-	}
-}
-
-func readDataSourceParams(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse, op *OperationDef) (map[string]string, map[string]string) {
-	pathParams := map[string]string{}
-	queryParams := map[string]string{}
-	for _, p := range op.Params {
-		val, ok := getDataSourceParamValue(ctx, req, resp, op, p)
-		if !ok {
-			continue
-		}
-		assignDataSourceParam(pathParams, queryParams, p, val)
-	}
-	return pathParams, queryParams
-}
-
-func getDataSourceParamValue(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse, op *OperationDef, p ParamDef) (string, bool) {
-	attrName := ParamAttrName(p.Name)
-	var val types.String
-	dd := req.Config.GetAttribute(ctx, attrPath(attrName), &val)
-	resp.Diagnostics.Append(dd...)
-	if dd.HasError() {
-		return "", false
-	}
-	if val.IsNull() || val.IsUnknown() || val.ValueString() == "" {
-		if p.Required {
-			resp.Diagnostics.AddError("Missing Required Parameter",
-				fmt.Sprintf("Parameter %q is required for operation %s", p.Name, op.OperationID))
-		}
-		return "", false
-	}
-	return val.ValueString(), true
-}
-
-func assignDataSourceParam(pathParams, queryParams map[string]string, p ParamDef, val string) {
-	switch p.In {
-	case "path":
-		pathParams[p.Name] = val
-	case "query":
-		queryParams[p.Name] = val
 	}
 }
 

@@ -607,19 +607,13 @@ func (r *GenericResource) Delete(ctx context.Context, req resource.DeleteRequest
 		return
 	}
 
-	plan := &req.State
-	pathParams, queryParams := r.extractParams(ctx, op, plan, nil, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
+	request, ok := buildRequest(ctx, op, withoutBody(op.definition()), &req.State, nil, &resp.Diagnostics)
+	if !ok || resp.Diagnostics.HasError() {
 		return
 	}
+	request.All = false
 
-	_, err := handlers.DispatchRaw(ctx, r.client, handlers.Request{
-		Method:      op.Method,
-		URLTemplate: op.Path,
-		PathParams:  pathParams,
-		QueryParams: queryParams,
-		All:         false,
-	})
+	_, err := handlers.DispatchRaw(ctx, r.client, request)
 	if err != nil {
 		resp.Diagnostics.AddError("API Error", fmt.Sprintf("Delete failed: %v", err))
 		return
@@ -639,25 +633,13 @@ func (r *GenericResource) dispatch(ctx context.Context, op *OperationDef, source
 // path/query parameter is null/unknown/empty in the primary source. The body is
 // always built from the primary source.
 func (r *GenericResource) dispatchWithParamFallback(ctx context.Context, op *OperationDef, source, paramFallback stateAccessor, target stateAccessor, diags *diag.Diagnostics) {
-	pathParams, queryParams := r.extractParams(ctx, op, source, paramFallback, diags)
-	if diags.HasError() {
+	request, ok := buildRequest(ctx, op, op.definition(), source, paramFallback, diags)
+	if !ok || diags.HasError() {
 		return
 	}
+	pathParams := request.PathParams
 
-	body := r.buildBody(ctx, op, source, diags)
-	if diags.HasError() {
-		return
-	}
-
-	result, err := handlers.DispatchRaw(ctx, r.client, handlers.Request{
-		Method:       op.Method,
-		URLTemplate:  op.Path,
-		PathParams:   pathParams,
-		QueryParams:  queryParams,
-		Body:         body,
-		BodyEnvelope: op.BodyEnvelope,
-		All:          op.Paginated,
-	})
+	result, err := handlers.DispatchRaw(ctx, r.client, request)
 	if err != nil {
 		diags.AddError("API Error", fmt.Sprintf("Operation %s failed: %v", op.OperationID, err))
 		return
@@ -675,50 +657,18 @@ func (r *GenericResource) dispatchWithParamFallback(ctx context.Context, op *Ope
 	r.copyAttributes(ctx, op, source, target, diags)
 }
 
-// extractParams reads path and query params from the source state/plan. When a
-// value is null/unknown/empty in source and fallback is non-nil, the value is
-// looked up in fallback instead. This is used during Update where Computed-only
-// path params (e.g., a resource id returned by Create) are unknown in the plan
-// and must be read from prior state.
+// extractParams returns the path and query parameters of op read from source.
+// When a value is null/unknown/empty in source and fallback is non-nil, the
+// value is looked up in fallback instead. This is used during Update where
+// Computed-only path params (e.g., a resource id returned by Create) are
+// unknown in the plan and must be read from prior state.
 func (r *GenericResource) extractParams(ctx context.Context, op *OperationDef, source, fallback stateAccessor, diags *diag.Diagnostics) (map[string]string, map[string]string) {
-	pathParams := map[string]string{}
-	queryParams := map[string]string{}
-
-	for _, p := range op.Params {
-		attrName := ParamAttrName(p.Name)
-		var val types.String
-		d := source.GetAttribute(ctx, attrPath(attrName), &val)
-		diags.Append(d...)
-		if d.HasError() {
-			continue
-		}
-		if val.IsNull() || val.IsUnknown() || val.ValueString() == "" {
-			if fallback != nil {
-				var fb types.String
-				fd := fallback.GetAttribute(ctx, attrPath(attrName), &fb)
-				if !fd.HasError() && !fb.IsNull() && !fb.IsUnknown() && fb.ValueString() != "" {
-					val = fb
-				}
-			}
-		}
-		if val.IsNull() || val.IsUnknown() || val.ValueString() == "" {
-			if p.Required {
-				diags.AddError("Missing Required Parameter",
-					fmt.Sprintf("Parameter %q is required for operation %s", p.Name, op.OperationID))
-			}
-			continue
-		}
-		switch p.In {
-		case "path":
-			pathParams[p.Name] = val.ValueString()
-		case "query":
-			queryParams[p.Name] = val.ValueString()
-		}
-	}
-	return pathParams, queryParams
+	request, _ := buildRequest(ctx, op, withoutBody(op.definition()), source, fallback, diags)
+	return request.PathParams, request.QueryParams
 }
 
-// buildBody constructs the JSON request body from plan/state attributes.
+// buildBody returns the JSON request body of op read from plan/state
+// attributes, before any body envelope is applied.
 //
 // Precedence:
 //  1. If the user has set the explicit "request_body" attribute, that raw
@@ -726,10 +676,8 @@ func (r *GenericResource) extractParams(ctx context.Context, op *OperationDef, s
 //     callers pass fields the schema does not expose, or simply continue
 //     using the same body shape across provider upgrades that may add new
 //     individual attributes.
-//  2. Otherwise, when the operation declares BodyFields, the body is built
-//     from individual top-level attributes (e.g. is_private, project, …).
-//  3. Otherwise (no BodyFields), we fall back to whatever raw body was
-//     declared (always request_body — kept for the no-BodyFields path).
+//  2. Otherwise the body is built from the individual top-level attributes
+//     of the operation's BodyFields (e.g. is_private, project, …).
 //
 // Treating request_body as an override (rather than silently ignoring it
 // when BodyFields exist) avoids the foot-gun where adding BodyFields to a
@@ -737,25 +685,16 @@ func (r *GenericResource) extractParams(ctx context.Context, op *OperationDef, s
 // config into an empty POST body — which the Bitbucket API rejects with
 // `400 Bad request`.
 func (r *GenericResource) buildBody(ctx context.Context, op *OperationDef, source stateAccessor, diags *diag.Diagnostics) string {
-	if !op.HasBody {
-		return ""
-	}
-
-	if raw := rawRequestBody(ctx, source, diags); raw != "" {
-		return raw
-	}
-
-	if len(op.BodyFields) > 0 {
-		return marshalBodyObject(diags, buildExplicitBody(ctx, source, op.BodyFields, diags))
-	}
-
-	return ""
+	def := withoutParams(op.definition())
+	def.BodyEnvelope = ""
+	request, _ := buildRequest(ctx, op, def, source, nil, diags)
+	return request.Body
 }
 
 // readListNested reads a ListNestedAttribute from state and returns it as a
 // []map[string]any suitable for JSON marshaling. Returns nil if the list is
 // null, unknown, or empty.
-func readListNested(ctx context.Context, source stateAccessor, attrName string, itemFields []BodyFieldDef, diags *diag.Diagnostics) []map[string]any {
+func readListNested(ctx context.Context, source attributeReader, attrName string, itemFields []BodyFieldDef, diags *diag.Diagnostics) []map[string]any {
 	// Nested-object lists use setLikeListType as the schema CustomType, so
 	// the read target must be the matching setLikeListValue. The embedded
 	// basetypes.ListValue is then used for element extraction.
@@ -799,7 +738,7 @@ func readListNestedValue(list types.List, itemFields []BodyFieldDef) []map[strin
 // readSingleNested reads a SingleNestedAttribute from state and returns it as a
 // map[string]any suitable for JSON marshaling. Returns nil if the object is
 // null, unknown, or all fields are empty.
-func readSingleNested(ctx context.Context, source stateAccessor, attrName string, itemFields []BodyFieldDef, diags *diag.Diagnostics) map[string]any {
+func readSingleNested(ctx context.Context, source attributeReader, attrName string, itemFields []BodyFieldDef, diags *diag.Diagnostics) map[string]any {
 	var obj types.Object
 	d := source.GetAttribute(ctx, attrPath(attrName), &obj)
 	diags.Append(d...)
@@ -859,7 +798,7 @@ func readAttrValue(v attr.Value, f BodyFieldDef) (any, bool) {
 
 // readSimpleList reads a ListAttribute (list of strings) from state and returns
 // it as a []string suitable for JSON marshaling. Returns nil if null/unknown/empty.
-func readSimpleList(ctx context.Context, source stateAccessor, attrName string, diags *diag.Diagnostics) []string {
+func readSimpleList(ctx context.Context, source attributeReader, attrName string, diags *diag.Diagnostics) []string {
 	var list types.List
 	d := source.GetAttribute(ctx, attrPath(attrName), &list)
 	diags.Append(d...)
@@ -1293,17 +1232,7 @@ func fallbackResourceID(op *OperationDef, pathParams map[string]string) string {
 	return fallbackID
 }
 
-func buildExplicitBody(ctx context.Context, source stateAccessor, fields []BodyFieldDef, diags *diag.Diagnostics) map[string]any {
-	bodyObj := map[string]any{}
-	for _, bf := range fields {
-		if value, ok := bodyFieldValue(ctx, source, bf, diags); ok {
-			handlers.SetNested(bodyObj, bf.Path, value)
-		}
-	}
-	return bodyObj
-}
-
-func bodyFieldValue(ctx context.Context, source stateAccessor, bf BodyFieldDef, diags *diag.Diagnostics) (any, bool) {
+func bodyFieldValue(ctx context.Context, source attributeReader, bf BodyFieldDef, diags *diag.Diagnostics) (any, bool) {
 	attrName := toSnakeCase(strings.ReplaceAll(bf.Path, ".", "_"))
 	switch {
 	case bf.IsObject && len(bf.ItemFields) > 0:
@@ -1324,7 +1253,7 @@ func bodyFieldValue(ctx context.Context, source stateAccessor, bf BodyFieldDef, 
 	}
 }
 
-func readBodyStringValue(ctx context.Context, source stateAccessor, attrName string, diags *diag.Diagnostics) (string, bool) {
+func readBodyStringValue(ctx context.Context, source attributeReader, attrName string, diags *diag.Diagnostics) (string, bool) {
 	var val types.String
 	d := source.GetAttribute(ctx, attrPath(attrName), &val)
 	diags.Append(d...)
@@ -1334,7 +1263,7 @@ func readBodyStringValue(ctx context.Context, source stateAccessor, attrName str
 	return val.ValueString(), true
 }
 
-func readBodyInt64Value(ctx context.Context, source stateAccessor, attrName string, diags *diag.Diagnostics) (int64, bool) {
+func readBodyInt64Value(ctx context.Context, source attributeReader, attrName string, diags *diag.Diagnostics) (int64, bool) {
 	var val types.Int64
 	d := source.GetAttribute(ctx, attrPath(attrName), &val)
 	diags.Append(d...)
@@ -1349,7 +1278,7 @@ func readBodyInt64Value(ctx context.Context, source stateAccessor, attrName stri
 // "true"/"false"; it is parsed into a real bool so the request body carries a
 // JSON boolean (e.g. {"enabled": true}) instead of a string ({"enabled": "true"}).
 // If the value is not a recognized boolean it is passed through unchanged.
-func readBodyBoolValue(ctx context.Context, source stateAccessor, attrName string, diags *diag.Diagnostics) (any, bool) {
+func readBodyBoolValue(ctx context.Context, source attributeReader, attrName string, diags *diag.Diagnostics) (any, bool) {
 	var val types.String
 	d := source.GetAttribute(ctx, attrPath(attrName), &val)
 	diags.Append(d...)
@@ -1362,19 +1291,7 @@ func readBodyBoolValue(ctx context.Context, source stateAccessor, attrName strin
 	return val.ValueString(), true
 }
 
-func marshalBodyObject(diags *diag.Diagnostics, bodyObj map[string]any) string {
-	if len(bodyObj) == 0 {
-		return ""
-	}
-	b, err := json.Marshal(bodyObj)
-	if err != nil {
-		diags.AddError("Body Error", fmt.Sprintf("Failed to marshal request body: %v", err))
-		return ""
-	}
-	return string(b)
-}
-
-func rawRequestBody(ctx context.Context, source stateAccessor, diags *diag.Diagnostics) string {
+func rawRequestBody(ctx context.Context, source attributeReader, diags *diag.Diagnostics) string {
 	body, ok := readBodyStringValue(ctx, source, "request_body", diags)
 	if !ok {
 		return ""
