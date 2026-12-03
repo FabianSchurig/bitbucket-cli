@@ -46,7 +46,7 @@ func prSession(t *testing.T, results mcptools.ResultOptions) (context.Context, *
 	t.Cleanup(srv.Close)
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, newTestClient(t, srv.URL+"/2.0"), results); err != nil {
+	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, newTestClient(t, srv.URL+"/2.0"), results, nil); err != nil {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
@@ -255,7 +255,7 @@ func TestPRView_InvalidViewIsError(t *testing.T) {
 
 func TestRegister_RejectsUnknownFormat(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	_, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, nil, mcptools.ResultOptions{Format: "xml"})
+	_, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, nil, mcptools.ResultOptions{Format: "xml"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "unknown output format: xml") {
 		t.Errorf("err = %v", err)
 	}

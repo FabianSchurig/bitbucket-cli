@@ -13,8 +13,8 @@ A markdown-based template registered in `bb-mcp` that guides an LLM through a sp
 An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's `/review` skill) and helps the LLM reconcile, post, and manage them on the remote Bitbucket Pull Request. 
 * If no local review findings are present in the chat context, it runs a fallback code review along two axes: **Standards** and **Spec**.
 
-### PR Comments Griller Playbook (`bitbucket_comments_griller`)
-An MCP playbook that retrieves all unresolved comments from a Bitbucket Pull Request and guides the user through an interactive, step-by-step grilling session to address and resolve each comment.
+### PR Comments Griller prompt (`triage_pr_comments`)
+The MCP prompt of the `triage_pr_comments` Workflow (formerly the `bitbucket_comments_griller` Playbook): it calls the workflow tool, which returns the open blockers of the pull request, then guides the user through an interactive, step-by-step grilling session to address and resolve each one.
 
 ### Operation Catalog
 The generated, data-only list of every Bitbucket API operation `bb-mcp` can expose (`internal/catalog/catalog.gen.json`): id, group, method, path, tier, summary, description, parameters, nested body schema (with enum values), envelope, pagination, multipart and scopes. It contains no tool names or tool descriptions.
@@ -51,7 +51,8 @@ How a shaped result is written (`view.Encodings`, bb-mcp `--output`): `csv` (def
 A composite agent tool declared as data (`internal/workflow`, `New(defs, deps)` then `List()` / `Run(ctx, name, args)`): a **target** inferred from the git checkout (workspace and repository from the origin remote, the pull request from the open pull request of the current branch; several candidates are an error, never a guess), **steps** that call catalog operations by stable operation id (`op`) or transform earlier steps' items (**step kinds** such as `comment_filter` and `rank`, filtered by a closed `where` predicate set), and an **output** of dot-path fields within a token budget, continued by a Cursor. Text written by users is returned quoted, as data.
 * Definitions: embedded `workflows.yaml`; a user file replaces workflows by name; a repository file may only disable or narrow them. Every workflow is validated when the engine is built (fail closed).
 * New behaviour needs Go only for a new reusable step kind (one file calling `registerKind`); new workflows are YAML.
-* `triage_pr_comments` (open tasks and unresolved human comments, blockers first) is the first; `bb-cli wf <name>` runs it, `wf explain` shows the plan, `--trace` the per-step cost.
+* Exposure: one MCP tool per workflow (listed only when the configuration exposes every operation it calls; annotated with their highest tier), an MCP prompt, and `bb-cli wf <name>` (`wf explain` shows the plan, `--trace` the per-step cost).
+* `triage_pr_comments` (open tasks and unresolved human comments, blockers first) is the first.
 
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
@@ -66,8 +67,8 @@ Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`)
 5. **Post Comments:** Present draft comments to the user for approval, then post them using `createACommentOnAPullRequest`.
 
 ### 2. PR Comments Griller Flow
-1. **Fetch Open Comments:** Retrieve comments via `listCommentsOnAPullRequest` and filter for unresolved threads.
-2. **Consolidate:** Present a numbered, structured list of all open comments.
+1. **Fetch Open Blockers:** Call the `triage_pr_comments` workflow tool. It infers the pull request, drops bot comments and resolved, deleted or pending threads, and ranks tasks and comments.
+2. **Consolidate:** Present the numbered list of blockers it returns.
 3. **Grill and Resolve:** Step through each comment one-by-one:
    - Propose 2-3 code fixes or actions.
    - Prompt the user to choose (Apply fix, Ignore/Skip, or Discuss).

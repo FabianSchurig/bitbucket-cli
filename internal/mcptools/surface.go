@@ -12,6 +12,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/view"
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
 // Mode selects how catalog operations are shaped into tools.
@@ -83,13 +84,18 @@ func ModeToolName(mode Mode, group string, tier catalog.Tier) string {
 // toolsets and exclude_tools must name groups and tools of cat, and in
 // catalog mode primary_tools must name operations of cat.
 func Tools(cat *catalog.Catalog, policy *config.Config, mode Mode) ([]Tool, error) {
+	return tools(cat, policy, mode, nil)
+}
+
+// tools is Tools; exclude_tools may also name the workflows in workflows.
+func tools(cat *catalog.Catalog, policy *config.Config, mode Mode, workflows []string) ([]Tool, error) {
 	if mode != ModeGrouped && mode != ModeTiered && mode != ModeCatalog {
 		return nil, fmt.Errorf("unknown tool mode %q (valid: %s, %s, %s)", mode, ModeGrouped, ModeTiered, ModeCatalog)
 	}
 	if cat == nil || policy == nil {
 		return nil, fmt.Errorf("tool surface needs a catalog and a policy")
 	}
-	if err := checkPolicyNames(cat, policy); err != nil {
+	if err := checkPolicyNames(cat, policy, workflows); err != nil {
 		return nil, err
 	}
 	if mode == ModeCatalog {
@@ -129,11 +135,9 @@ func (e Exposure) Has(group string, tier catalog.Tier) bool {
 
 // Exposed returns what policy exposes of cat in every mode. Catalog-mode
 // tool names do not tell it: bitbucket_execute_read is listed as long as
-// any group has a read operation.
+// any group has a read operation. The names policy uses are checked by
+// Tools and Register, which may know workflow names.
 func Exposed(cat *catalog.Catalog, policy *config.Config) (Exposure, error) {
-	if err := checkPolicyNames(cat, policy); err != nil {
-		return nil, err
-	}
 	e := Exposure{}
 	for _, g := range cat.Groups {
 		ops, err := allowedOperations(g, policy)
@@ -149,9 +153,12 @@ func Exposed(cat *catalog.Catalog, policy *config.Config) (Exposure, error) {
 	return e, nil
 }
 
-func checkPolicyNames(cat *catalog.Catalog, policy *config.Config) error {
+func checkPolicyNames(cat *catalog.Catalog, policy *config.Config, workflows []string) error {
 	groups := map[string]bool{}
 	tools := map[string]bool{}
+	for _, name := range workflows {
+		tools[name] = true
+	}
 	for _, tier := range catalog.Tiers {
 		tools[ExecuteToolName(tier)] = true
 	}
@@ -169,7 +176,7 @@ func checkPolicyNames(cat *catalog.Catalog, policy *config.Config) error {
 	}
 	for _, name := range policy.Server.ExcludeTools {
 		if !tools[name] {
-			return fmt.Errorf("server.exclude_tools: unknown tool %q (valid: bitbucket_<group>, bitbucket_<group>_read|write|destructive or bitbucket_execute_read|write|destructive)", name)
+			return fmt.Errorf("server.exclude_tools: unknown tool %q (valid: bitbucket_<group>, bitbucket_<group>_read|write|destructive, bitbucket_execute_read|write|destructive or a workflow name)", name)
 		}
 	}
 	return nil
@@ -278,19 +285,24 @@ func tierAnnotations(tier catalog.Tier, ops []OperationDef) *mcp.ToolAnnotations
 	return a
 }
 
-// Register adds the tools that policy exposes in mode to server and returns
-// their names in registration order. Every call is sent through c; a nil c
-// still registers the tools, and calls then fail with an authentication error.
-// Results are encoded as results says.
-func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, mode Mode, c *client.BBClient, results ResultOptions) ([]string, error) {
+// Register adds the tools that policy exposes in mode to server, then the
+// workflow tools of wf (see WorkflowTools; nil for none), and returns their
+// names in registration order. Every call is sent through c; a nil c still
+// registers the tools, and calls then fail with an authentication error.
+// Results are encoded as results says; workflows render their own output.
+func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, mode Mode, c *client.BBClient, results ResultOptions, wf *workflow.Engine) ([]string, error) {
 	if err := results.check(); err != nil {
 		return nil, err
 	}
-	tools, err := Tools(cat, policy, mode)
+	tools, err := tools(cat, policy, mode, workflowNames(wf))
 	if err != nil {
 		return nil, err
 	}
-	names := make([]string, 0, len(tools))
+	specs, err := WorkflowTools(wf, cat, policy, mode)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(tools)+len(specs))
 	for _, t := range tools {
 		if t.handler != nil {
 			server.AddTool(t.Def, t.handler(c, results))
@@ -298,6 +310,10 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 			server.AddTool(t.Def, groupHandler(t.group, c, results))
 		}
 		names = append(names, t.Def.Name)
+	}
+	for _, s := range specs {
+		server.AddTool(workflowTool(s), workflowHandler(wf, s.Name))
+		names = append(names, s.Name)
 	}
 	return names, nil
 }

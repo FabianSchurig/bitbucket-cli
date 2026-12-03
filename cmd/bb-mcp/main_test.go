@@ -14,7 +14,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
-	"github.com/FabianSchurig/bitbucket-cli/internal/prompts"
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
 // connect starts an in-memory client session against server.
@@ -98,26 +98,17 @@ func TestNewSSEHandler_CrossOriginProtection(t *testing.T) {
 	}
 }
 
-// registerTools registers the Tool surface for cfg in its configured mode.
-func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []string {
+// registerAll registers the tools, workflow tools and prompts bb-mcp serves
+// for cfg, with the embedded workflows.
+func registerAll(t *testing.T, server *mcp.Server, cfg *config.Config) {
 	t.Helper()
-	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.Mode(cfg.Server.Mode), nil, mcptools.ResultOptions{})
-	if err != nil {
-		t.Fatalf("Register: %v", err)
-	}
-	return names
-}
-
-// registerPrompts registers the Tool surface and the Playbooks for cfg, as
-// main does.
-func registerPrompts(t *testing.T, server *mcp.Server, cfg *config.Config) {
-	t.Helper()
-	names := registerTools(t, server, cfg)
-	exposure, err := mcptools.Exposed(catalog.Default(), cfg)
+	engine, err := workflow.New(workflow.Embedded(), workflow.Deps{Catalog: catalog.Default(), Policy: cfg})
 	if err != nil {
 		t.Fatal(err)
 	}
-	prompts.Register(server, names, mcptools.Mode(cfg.Server.Mode), exposure)
+	if err := register(server, cfg, nil, mcptools.ResultOptions{}, engine); err != nil {
+		t.Fatalf("register: %v", err)
+	}
 }
 
 var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
@@ -136,7 +127,7 @@ func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 
 func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerPrompts(t, server, cfg)
+	registerAll(t, server, cfg)
 	session := connect(t, server)
 	tools := listedTools(t, session)
 
@@ -171,31 +162,45 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 			}
 		}
 	}
+	if tools["triage_pr_comments"] == nil {
+		t.Error("triage_pr_comments is not in tools/list")
+	}
 	if rendered != 2 {
-		t.Errorf("expected both playbooks to be listed, rendered %d", rendered)
+		t.Errorf("expected bitbucket_pr_reviewer and triage_pr_comments to be listed, rendered %d", rendered)
 	}
 }
 
-func TestPlaybooks_SkippedWhenToolHidden(t *testing.T) {
-	for name, yaml := range map[string]string{
-		"grouped, repos ignored": "server: {ignored_tools: [bitbucket_repos]}",
-		"tiered, read-only":      "server: {mode: tiered, read_only: true}",
-		"catalog, pr hidden":     "server: {mode: catalog, toolsets: [refs]}",
-		"catalog, read-only":     "server: {mode: catalog, read_only: true}",
+func TestPrompts_SkippedWhenToolHidden(t *testing.T) {
+	for name, tt := range map[string]struct {
+		yaml string
+		want string
+	}{
+		// triage_pr_comments needs only pull request tools.
+		"grouped, repos ignored": {"server: {ignored_tools: [bitbucket_repos]}", "triage_pr_comments"},
+		// Resolving threads needs bitbucket_pr_write.
+		"tiered, read-only":      {"server: {mode: tiered, read_only: true}", ""},
+		"catalog, pr hidden":     {"server: {mode: catalog, toolsets: [refs]}", ""},
+		"catalog, read-only":     {"server: {mode: catalog, read_only: true}", ""},
+		"workflow tool excluded": {"server: {exclude_tools: [triage_pr_comments]}", "bitbucket_pr_reviewer"},
+		"pull requests ignored":  {"server: {ignored_tools: [bitbucket_pr]}", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
-			cfg, err := config.Parse([]byte(yaml))
+			cfg, err := config.Parse([]byte(tt.yaml))
 			if err != nil {
 				t.Fatal(err)
 			}
 			server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-			registerPrompts(t, server, cfg)
+			registerAll(t, server, cfg)
 
+			var got []string
 			for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
 				if err != nil {
 					t.Fatalf("listing prompts: %v", err)
 				}
-				t.Errorf("prompt %s should not be listed", prompt.Name)
+				got = append(got, prompt.Name)
+			}
+			if strings.Join(got, ",") != tt.want {
+				t.Errorf("prompts = %v, want %q", got, tt.want)
 			}
 		})
 	}

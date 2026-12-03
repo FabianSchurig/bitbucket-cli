@@ -5,6 +5,8 @@ from the git checkout, calls Bitbucket operations, filters and ranks the
 results and returns a compact answer within a token budget. One call replaces
 the round trips and raw payloads an agent would otherwise pay for.
 
+`bb-mcp` lists every workflow exposed as a `tool` as one MCP tool, and as an
+MCP prompt when it is exposed as a `prompt` (see [Workflow tools](./mcp.md#workflow-tools)).
 `bb-cli` runs workflows as `bb-cli wf <name>`:
 
 ```bash
@@ -108,6 +110,12 @@ character, everything else — brackets included — is literal).
 `target.<field>` (`workspace`, `repo_slug`, `pull_request_id`, `branch`;
 resolved when it runs). A string that is a single reference takes the value
 as is, so `"${vars.bots}"` stays a list.
+
+**`prompt`** is the text of the workflow's MCP prompt, after an instruction
+to call the workflow's tool. It names other tools with `{{tool "pr"}}`,
+`{{tool "pr_write"}}` or `{{tool "repos"}}`, which resolve to the tool that
+holds those operations in the server's tool mode; the prompt is only listed
+when those tools are.
 
 **`output`** names the steps whose items are returned, the dot-path `fields`
 shown per item, and the fields to `quote`. Text values are cut to 600

@@ -32,13 +32,6 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
 )
 
-// Tiers of a workflow, from the HTTP methods of its operations.
-const (
-	TierRead        = "read"
-	TierWrite       = "write"
-	TierDestructive = "destructive"
-)
-
 // Deps are what the engine needs from its host.
 type Deps struct {
 	Catalog *catalog.Catalog
@@ -71,8 +64,11 @@ type Spec struct {
 	// Expose lists where the workflow appears: ExposeTool, ExposePrompt,
 	// ExposeCLI.
 	Expose []string
-	// Tier is the highest tier of the operations the steps call.
-	Tier   string
+	// Tier is the highest tier of Ops.
+	Tier catalog.Tier
+	// Ops are the catalog operations the workflow may call, target
+	// inference included, sorted by id.
+	Ops    []catalog.Operation
 	Tokens int
 	Prompt string
 	Steps  []StepSpec
@@ -249,7 +245,10 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 
 	w := &workflow{output: d.Output}
 	index := map[string]int{}
-	tier := TierRead
+	ops := map[string]catalog.Operation{}
+	if d.Target == TargetPR {
+		ops[e.listPRs.ID] = e.listPRs
+	}
 	for i, sd := range d.Steps {
 		cs, err := e.compileStep(sd, d.Target, index, resolveVar, checkRefs)
 		if err != nil {
@@ -259,7 +258,7 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 			return nil, fmt.Errorf("step %s: %w", sd.ID, err)
 		}
 		for _, op := range cs.step.Ops {
-			tier = maxTier(tier, methodTier(op.Method))
+			ops[op.ID] = op
 		}
 		index[sd.ID] = i
 		w.steps = append(w.steps, cs)
@@ -272,9 +271,18 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 	for i, s := range w.steps {
 		specs[i] = s.spec
 	}
+	tier := catalog.TierRead
+	allOps := make([]catalog.Operation, 0, len(ops))
+	for _, op := range ops {
+		allOps = append(allOps, op)
+		if slices.Index(catalog.Tiers, op.Tier) > slices.Index(catalog.Tiers, tier) {
+			tier = op.Tier
+		}
+	}
+	sort.Slice(allOps, func(i, j int) bool { return allOps[i].ID < allOps[j].ID })
 	w.spec = Spec{
 		Name: d.Name, Description: strings.TrimSpace(d.Description), Target: d.Target,
-		Expose: slices.Clone(d.Expose), Tier: tier, Tokens: d.tokens(), Prompt: d.Prompt,
+		Expose: slices.Clone(d.Expose), Tier: tier, Ops: allOps, Tokens: d.tokens(), Prompt: d.Prompt,
 		Steps: specs, Output: d.Output, Source: d.Source,
 	}
 	return w, nil
@@ -374,24 +382,6 @@ func checkName(name string) error {
 		return fmt.Errorf("invalid name %q: use lower-case letters, digits and _", name)
 	}
 	return nil
-}
-
-func methodTier(method string) string {
-	switch method {
-	case "GET", "HEAD", "OPTIONS":
-		return TierRead
-	case "DELETE":
-		return TierDestructive
-	}
-	return TierWrite
-}
-
-func maxTier(a, b string) string {
-	rank := map[string]int{TierRead: 0, TierWrite: 1, TierDestructive: 2}
-	if rank[b] > rank[a] {
-		return b
-	}
-	return a
 }
 
 // List returns the specs of all workflows, sorted by name.

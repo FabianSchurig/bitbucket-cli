@@ -45,8 +45,11 @@ func TestNew_ValidUserWorkflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	specs := e.List()
-	if len(specs) != 1 || specs[0].Name != "open_comments" || specs[0].Tier != workflow.TierRead || specs[0].Tokens != workflow.DefaultTokens {
+	if len(specs) != 1 || specs[0].Name != "open_comments" || specs[0].Tier != catalog.TierRead || specs[0].Tokens != workflow.DefaultTokens {
 		t.Errorf("List() = %+v", specs)
+	}
+	if len(specs[0].Ops) != 2 || specs[0].Ops[0].ID != "listCommentsOnAPullRequest" || specs[0].Ops[1].ID != "listPullRequests" {
+		t.Errorf("Ops = %v, want the step's operation and target inference", specs[0].Ops)
 	}
 	if got := specs[0].Steps[0].Where; len(got) != 1 || got[0] != "resolution exists false" {
 		t.Errorf("where = %v", got)

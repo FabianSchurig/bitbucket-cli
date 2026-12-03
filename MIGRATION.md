@@ -580,3 +580,13 @@ A third tool mode, `catalog` (`server.mode: catalog` or `bb-mcp --mode catalog`)
 - All policy settings apply. `--read-only` removes `bitbucket_execute_write` and `bitbucket_execute_destructive`, and `exclude_tools: [bitbucket_execute_destructive]` hides destructive operations in every mode.
 
 Clients or prompts that call tools by name must use the catalog names; the built-in Playbooks resolve them automatically. See [Catalog mode](./docs/mcp.md#catalog-mode).
+
+## `bb-mcp`: `bitbucket_comments_griller` is now the `triage_pr_comments` workflow
+
+The `bitbucket_comments_griller` Playbook prompt is replaced by the `triage_pr_comments` prompt. It calls the new `triage_pr_comments` tool, which fetches the open tasks and unresolved human comments of the pull request in one call, instead of telling the model to list and filter comments itself. The grilling guidance is unchanged.
+
+- Clients that request the prompt by name need to use `triage_pr_comments`.
+- The tool infers the pull request from the checked-out branch, so the prompt's `pull_request_id` argument is now optional.
+- Hide the tool and its prompt with `exclude_tools: [triage_pr_comments]`.
+
+See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).

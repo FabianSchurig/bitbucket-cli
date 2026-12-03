@@ -376,6 +376,20 @@ bb-mcp --mode catalog --exclude-tools bitbucket_execute_destructive
 
 The flags replace the matching `server.*` values from `mcp_config.yaml` when they are given and leave them unchanged otherwise. `--toolsets` and `--exclude-tools` take comma-separated lists; `--exclude-tools ""` clears the configured list.
 
+## Workflow tools
+
+Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workflows.md): a composite tool that runs several calls on the server and returns a compact answer. `triage_pr_comments` returns the open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens:
+
+```json
+{"name": "triage_pr_comments", "arguments": {}}
+```
+
+With no arguments, the workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch. The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, and `cursor` to continue a long result. Comment text is returned quoted, as data.
+
+A workflow tool is listed only when the configuration exposes every operation it calls, so `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` apply to it too. Its annotations follow the highest tier of those operations. Hide it by name with `ignored_tools` or `exclude_tools`. Its prompt (`triage_pr_comments`, which replaces the former `bitbucket_comments_griller` Playbook) calls the tool and then guides the grilling session.
+
+Workflows come from the embedded definitions, your user file (`$BB_WORKFLOWS` or `bb-cli/workflows.yaml` in the user configuration directory) and `.bb-cli/workflows.yaml` in the repository, which can only disable or narrow them. The server refuses to start when a user workflow is invalid; check one with `bb-cli wf validate <file>`.
+
 ## Workspace and repository inference
 
 When a tool requires `workspace` or `repo_slug` parameters, `bb-mcp` can infer them automatically from the server's working directory.
@@ -466,7 +480,7 @@ The server validates the merged configuration at startup and exits with an error
 
 Command-line flags (`--mode`, `--read-only`, `--toolsets`, `--exclude-tools`) are merged over the result with the same rule: a flag you give replaces the value, a flag you omit keeps it.
 
-The Playbook prompts (`bitbucket_pr_reviewer`, `bitbucket_comments_griller`) need `bitbucket_pr` and `bitbucket_repos` in grouped mode, `bitbucket_pr_read`, `bitbucket_pr_write` and `bitbucket_repos_read` in tiered mode, and `bitbucket_execute_read` and `bitbucket_execute_write` in catalog mode. In every mode they also need the pull request read and write operations and the repository read operations. If your configuration hides any of them (for example `--read-only` in tiered mode), the server does not list those prompts.
+The `bitbucket_pr_reviewer` Playbook prompt needs `bitbucket_pr` and `bitbucket_repos` in grouped mode, `bitbucket_pr_read`, `bitbucket_pr_write` and `bitbucket_repos_read` in tiered mode, and `bitbucket_execute_read` and `bitbucket_execute_write` in catalog mode. In every mode it also needs the pull request read and write operations and the repository read operations. The `triage_pr_comments` prompt needs its workflow tool and the pull request write operations (through `bitbucket_pr`, `bitbucket_pr_write` or `bitbucket_execute_write`) to resolve threads and tasks. If your configuration hides any of them (for example `--read-only` in tiered mode), the server does not list those prompts.
 
 ## Example VS Code configuration (direct `bb-mcp`)
 
