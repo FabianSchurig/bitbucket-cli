@@ -150,6 +150,8 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 - Parameters map closely to the Bitbucket API, so required path/query/body inputs stay easy to trace.
 - Request body fields are flattened into `body_<path>` parameters (for example `body_draft` for `draft`) and advertised with their JSON Schema type (`string`, `integer` or `boolean`). Boolean and integer values are sent with that JSON type in the request body, even when a client passes them as strings such as `"true"`. A parameter shared by operations that declare different types is advertised as `string`.
 - The grouped design keeps the MCP surface smaller while still exposing broad API coverage.
+- `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format.
+- Every call returns a tool result. If a handler fails unexpectedly, the call returns `isError: true` naming the operation, and the server keeps running.
 
 ## Workspace and repository inference
 

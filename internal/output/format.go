@@ -3,11 +3,13 @@ package output
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -412,54 +414,115 @@ func tableRowsFor(t reflect.Type) (headers []string, indices []int) {
 	return
 }
 
-// renderIDs prints only ID fields for scripting.
+// idKeys are the identifier keys the id format looks for, in priority order.
+// idFields are the matching Go struct field names.
+var (
+	idKeys   = []string{"id", "hash", "uuid", "name"}
+	idFields = []string{"Id", "Hash", "Uuid", "Name"}
+)
+
+var (
+	// ErrTextResponse is returned by the id format for plain-text responses such as diffs and patches.
+	ErrTextResponse = errors.New("operation returns text, which has no identifiers; use markdown, table or json output")
+	// ErrNoIdentifier is returned by the id format for objects without an id, hash, uuid or name field.
+	ErrNoIdentifier = errors.New("no identifier field (id, hash, uuid or name); use markdown, table or json output")
+)
+
+// renderIDs prints one identifier per object for scripting. Identifiers are
+// collected before anything is written so a failure never leaves partial output.
 func renderIDs(w io.Writer, v any) error {
-	if items, ok := v.([]any); ok {
-		return renderMapSliceIDs(w, items)
+	ids, err := collectIDs(v)
+	if err != nil {
+		return err
 	}
-	if m, ok := v.(map[string]any); ok {
-		return printMapID(w, m)
-	}
-
-	val := derefValue(reflect.ValueOf(v))
-
-	if val.Kind() != reflect.Slice {
-		return printFieldID(w, val)
-	}
-
-	for i := range val.Len() {
-		if err := printFieldID(w, derefValue(val.Index(i))); err != nil {
+	for _, id := range ids {
+		if _, err := fmt.Fprintln(w, id); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func renderMapSliceIDs(w io.Writer, items []any) error {
-	for _, item := range items {
-		if m, ok := item.(map[string]any); ok {
-			if err := printMapID(w, m); err != nil {
-				return err
+func collectIDs(v any) ([]string, error) {
+	switch t := v.(type) {
+	case nil:
+		return nil, nil
+	case string, []byte:
+		return nil, ErrTextResponse
+	case []any:
+		ids := make([]string, 0, len(t))
+		for i, item := range t {
+			id, err := itemID(item)
+			if err != nil {
+				return nil, fmt.Errorf("item %d: %w", i, err)
+			}
+			ids = append(ids, id)
+		}
+		return ids, nil
+	}
+
+	val := derefValue(reflect.ValueOf(v))
+	if val.Kind() != reflect.Slice {
+		id, err := itemID(v)
+		if err != nil {
+			return nil, err
+		}
+		return []string{id}, nil
+	}
+	ids := make([]string, 0, val.Len())
+	for i := range val.Len() {
+		id, err := fieldID(derefValue(val.Index(i)))
+		if err != nil {
+			return nil, fmt.Errorf("item %d: %w", i, err)
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+func itemID(v any) (string, error) {
+	if m, ok := v.(map[string]any); ok {
+		return mapID(m)
+	}
+	return fieldID(derefValue(reflect.ValueOf(v)))
+}
+
+func mapID(m map[string]any) (string, error) {
+	for _, k := range idKeys {
+		if id := scalarID(m[k]); id != "" {
+			return id, nil
+		}
+	}
+	return "", ErrNoIdentifier
+}
+
+// scalarID formats v verbatim so scripts can reuse it; unlike flatValue it
+// never reformats dates, and nested objects are not identifiers.
+func scalarID(v any) string {
+	switch val := v.(type) {
+	case nil, map[string]any, []any:
+		return ""
+	case string:
+		return val
+	case float64:
+		return strconv.FormatFloat(val, 'f', -1, 64)
+	default:
+		return fmt.Sprint(val)
+	}
+}
+
+func fieldID(val reflect.Value) (string, error) {
+	if val.Kind() != reflect.Struct {
+		return "", ErrNoIdentifier
+	}
+	for _, name := range idFields {
+		if f := val.FieldByName(name); f.IsValid() {
+			if id := fmt.Sprint(deref(f)); id != "" {
+				return id, nil
 			}
 		}
 	}
-	return nil
-}
-
-func printMapID(w io.Writer, m map[string]any) error {
-	if id, ok := m["id"]; ok {
-		_, err := fmt.Fprintln(w, flatValue(id))
-		return err
-	}
-	return nil
-}
-
-func printFieldID(w io.Writer, val reflect.Value) error {
-	if f := val.FieldByName("Id"); f.IsValid() {
-		_, err := fmt.Fprintln(w, deref(f))
-		return err
-	}
-	return nil
+	return "", ErrNoIdentifier
 }
 
 // mapPriorityKeys controls which keys appear in table output for maps.
