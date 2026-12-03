@@ -36,6 +36,7 @@ func NewBranchingModelCommand() *cobra.Command {
 		Use:   "branching-model",
 		Short: `Manage Bitbucket branching models`,
 		Long:  `Commands for viewing and updating branching model settings for repositories and projects.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -70,10 +71,10 @@ func newBranchingModelGetTheBranchingModelForARepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -115,10 +116,10 @@ func newBranchingModelGetTheBranchingModelConfigForARepositoryCmd() *cobra.Comma
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -169,10 +170,10 @@ func newBranchingModelUpdateTheBranchingModelConfigForARepositoryCmd() *cobra.Co
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -253,10 +254,10 @@ func newBranchingModelGetTheEffectiveOrCurrentlyAppliedBranchingModelForAReposit
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -298,10 +299,10 @@ func newBranchingModelGetTheBranchingModelForAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -343,10 +344,10 @@ func newBranchingModelGetTheBranchingModelConfigForAProjectCmd() *cobra.Command 
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -397,10 +398,10 @@ func newBranchingModelUpdateTheBranchingModelConfigForAProjectCmd() *cobra.Comma
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

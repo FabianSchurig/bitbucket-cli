@@ -36,6 +36,7 @@ func NewWorkspacesCommand() *cobra.Command {
 		Use:   "workspaces",
 		Short: `Manage Bitbucket workspaces`,
 		Long:  `Commands for listing workspaces and managing workspace members and permissions.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -179,7 +180,7 @@ func newWorkspacesGetUserPermissionOnAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -269,7 +270,7 @@ func newWorkspacesGetAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -308,7 +309,7 @@ func newWorkspacesSearchCodeInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -350,7 +351,7 @@ func newWorkspacesListWebhooksForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -401,7 +402,7 @@ func newWorkspacesCreateAWebhookForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -471,10 +472,10 @@ specified workspace.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -522,10 +523,10 @@ func newWorkspacesUpdateAWebhookForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -596,10 +597,10 @@ workspace.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -642,7 +643,7 @@ func newWorkspacesListUsersInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -689,10 +690,10 @@ func newWorkspacesGetUserMembershipForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["member"] == "" {
-				return fmt.Errorf("--member is required")
+				return usageErrorf("--member is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -736,7 +737,7 @@ func newWorkspacesListUserPermissionsInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -788,7 +789,7 @@ func newWorkspacesListAllRepositoryPermissionsForAWorkspaceCmd() *cobra.Command 
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -844,10 +845,10 @@ func newWorkspacesListARepositoryPermissionsForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -900,7 +901,7 @@ func newWorkspacesListProjectsInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -955,7 +956,7 @@ func newWorkspacesCreateAProjectInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1048,10 +1049,10 @@ func newWorkspacesGetAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1103,10 +1104,10 @@ func newWorkspacesUpdateAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1200,10 +1201,10 @@ func newWorkspacesDeleteAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1249,10 +1250,10 @@ func newWorkspacesListWorkspacePullRequestsForAUserCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1301,7 +1302,7 @@ During a key rotation period, two keys may be returned.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

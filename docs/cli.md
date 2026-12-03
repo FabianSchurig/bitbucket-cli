@@ -106,6 +106,7 @@ export BITBUCKET_TOKEN="your-access-token"
 - `--output table|json|id` controls rendering. `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds (commits print their hash). It fails with an error, and prints nothing, for text responses such as patches and for objects without any of those fields.
 - Pagination follows Bitbucket `next` links automatically unless you pass `--all=false`.
 - Nested request body fields become flattened flags such as `source.branch.name` → `--source-branch-name`.
+- The process exit code tells scripts what went wrong; see [Exit codes](#exit-codes).
 
 ## Workspace and repository inference
 
@@ -166,6 +167,33 @@ bb-cli repos create-a-commit-by-uploading-a-file --workspace myteam --repo-slug 
   --file docs/guide.pdf=build/guide.pdf \
   --file "docs/release notes.md=notes.md"
 ```
+
+## Exit codes
+
+`bb-cli` exits with a code that scripts (Jenkins, Bitbucket Pipelines, shell) can branch on. Errors are written to stderr; command output, including `--output json`, stays on stdout.
+
+| Code | Meaning |
+|---:|---|
+| 0 | success |
+| 1 | generic error, such as a 5xx response or a network failure |
+| 2 | usage error: unknown command or flag, invalid flag value (including `--output` and `--file`), missing required flag |
+| 3 | authentication or authorisation failure: no credentials, missing cookies for an internal-API command, 401 or 403 |
+| 4 | not found: 404 |
+| 5 | rate limited: 429 after the automatic retries |
+| 8 | `--exit-status`: the queried pipeline, pipeline step or commit status is not `SUCCESSFUL` |
+
+`--exit-status` is available on the commands that get a single pipeline, pipeline step or commit status, for example `pipelines get-pipeline-for-repository`, `pipelines get-pipeline-step-for-repository` and `commit-statuses get-a-build-status-for-a-commit`. The result is printed as usual. The command then exits with 8 when the result is `FAILED`, `ERROR`, `STOPPED` or still running:
+
+```bash
+bb-cli pipelines get-pipeline-for-repository --pipeline-uuid "$UUID" --output json --exit-status
+case $? in
+  0) echo "pipeline passed" ;;
+  8) echo "pipeline did not pass" ;;
+  *) echo "bb-cli failed" ;;
+esac
+```
+
+Command and flag names can be completed in the shell; see [Shell autocompletion](#shell-autocompletion).
 
 ## Discover commands quickly
 

@@ -36,6 +36,7 @@ func NewSnippetsCommand() *cobra.Command {
 		Use:   "snippets",
 		Short: `Manage Bitbucket snippets`,
 		Long:  `Commands for listing, creating, updating, and deleting snippets, including comments, commits, and file operations.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -210,7 +211,7 @@ func newSnippetsListSnippetsInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -265,7 +266,7 @@ func newSnippetsCreateASnippetForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -341,10 +342,10 @@ func newSnippetsGetASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -386,10 +387,10 @@ func newSnippetsUpdateASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -431,10 +432,10 @@ func newSnippetsDeleteASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -479,10 +480,10 @@ func newSnippetsListCommentsOnASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -535,10 +536,10 @@ func newSnippetsCreateACommentOnASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -605,13 +606,13 @@ func newSnippetsGetACommentOnASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -661,13 +662,13 @@ func newSnippetsUpdateACommentOnASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -737,13 +738,13 @@ Comments can only be removed by the comment author, snippet creator, or workspac
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -789,10 +790,10 @@ func newSnippetsListSnippetChangesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -842,13 +843,13 @@ func newSnippetsGetAPreviousSnippetChangeCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["revision"] == "" {
-				return fmt.Errorf("--revision is required")
+				return usageErrorf("--revision is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -895,13 +896,13 @@ out the versioned file links.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["path"] == "" {
-				return fmt.Errorf("--path is required")
+				return usageErrorf("--path is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -949,10 +950,10 @@ Hitting this endpoint anonymously always returns a 404.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -994,10 +995,10 @@ func newSnippetsWatchASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1040,10 +1041,10 @@ to indicate success.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1089,10 +1090,10 @@ func newSnippetsListUsersWatchingASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1142,13 +1143,13 @@ func newSnippetsGetAPreviousRevisionOfASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["node_id"] == "" {
-				return fmt.Errorf("--node-id is required")
+				return usageErrorf("--node-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1193,13 +1194,13 @@ func newSnippetsUpdateAPreviousRevisionOfASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["node_id"] == "" {
-				return fmt.Errorf("--node-id is required")
+				return usageErrorf("--node-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1244,13 +1245,13 @@ func newSnippetsDeleteAPreviousRevisionOfASnippetCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["node_id"] == "" {
-				return fmt.Errorf("--node-id is required")
+				return usageErrorf("--node-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1297,16 +1298,16 @@ func newSnippetsGetASnippetsRawFileCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["node_id"] == "" {
-				return fmt.Errorf("--node-id is required")
+				return usageErrorf("--node-id is required")
 			}
 			if pathParams["path"] == "" {
-				return fmt.Errorf("--path is required")
+				return usageErrorf("--path is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1353,13 +1354,13 @@ func newSnippetsGetSnippetChangesBetweenVersionsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["revision"] == "" {
-				return fmt.Errorf("--revision is required")
+				return usageErrorf("--revision is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1407,13 +1408,13 @@ func newSnippetsGetSnippetPatchBetweenVersionsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["encoded_id"] == "" {
-				return fmt.Errorf("--encoded-id is required")
+				return usageErrorf("--encoded-id is required")
 			}
 			if pathParams["revision"] == "" {
-				return fmt.Errorf("--revision is required")
+				return usageErrorf("--revision is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

@@ -12,6 +12,8 @@
 //   - For x-bb-multipart-files operations, adds a repeatable --file flag and
 //     sends the request as multipart/form-data
 //   - Calls handlers.Dispatch with method, URL template, params, etc.
+//   - For GET operations returning a pipeline, pipeline step or commit status,
+//     adds --exit-status (exit code 8 unless the outcome is SUCCESSFUL)
 //
 // This script is run in CI whenever the schema changes.
 package main
@@ -45,6 +47,7 @@ type CommandData struct {
 	// multipart/form-data (x-bb-multipart-files).
 	MultipartFiles bool
 	Paginated      bool
+	ExitStatus     bool
 }
 
 // FlagData holds the data for a single CLI flag.
@@ -70,6 +73,18 @@ type FileData struct {
 }
 
 // ─── Conversion: spec.OperationDef → CommandData ──────────────────────────────
+
+// exitStatusSchemas are the response schemas whose state carries a build
+// outcome that --exit-status turns into the process exit code.
+var exitStatusSchemas = map[string]bool{
+	"pipeline":      true,
+	"pipeline_step": true,
+	"commitstatus":  true,
+}
+
+func hasExitStatus(op spec.OperationDef) bool {
+	return op.Method == "GET" && !op.Paginated && exitStatusSchemas[op.ResponseSchema]
+}
 
 func paramToFlag(p spec.ParamDef) FlagData {
 	gt := spec.GoType(p.Type)
@@ -100,6 +115,10 @@ func operationToCommand(op spec.OperationDef) CommandData {
 	}
 	paramNames["body"] = true
 	paramNames["all"] = true
+	exitStatus := hasExitStatus(op)
+	if exitStatus {
+		paramNames["exit-status"] = true
+	}
 	for i := range bodyFields {
 		if paramNames[bodyFields[i].FlagName] {
 			bodyFields[i].FlagName = "body-" + bodyFields[i].FlagName
@@ -121,6 +140,7 @@ func operationToCommand(op spec.OperationDef) CommandData {
 		BodyEnvelope:   op.BodyEnvelope,
 		MultipartFiles: op.MultipartFiles,
 		Paginated:      op.Paginated,
+		ExitStatus:     exitStatus,
 	}
 }
 
@@ -164,6 +184,7 @@ cmd := &cobra.Command{
 Use:   "{{.CommandUse}}",
 Short: {{goStringLit .CommandShort}},
 Long:  {{goStringLit .CommandLong}},
+RunE:  helpOrUnknownSubcommand,
 }
 
 cmd.AddCommand(
@@ -178,7 +199,7 @@ return cmd
 // new{{$.CommandName}}{{toCamel .OperationID}}Cmd returns the "{{$.CommandUse}} {{.Use}}" cobra command.
 // operationId: {{.OperationID}}
 func new{{$.CommandName}}{{toCamel .OperationID}}Cmd() *cobra.Command {
-{{- if or .Flags .BodyFields .HasBody .Paginated .MultipartFiles}}
+{{- if or .Flags .BodyFields .HasBody .Paginated .MultipartFiles .ExitStatus}}
 var (
 {{- range .Flags}}
 {{.GoName}} {{.GoType}}
@@ -194,6 +215,9 @@ all bool
 {{- end}}
 {{- if .MultipartFiles}}
 uploadFiles []string
+{{- end}}
+{{- if .ExitStatus}}
+exitStatus bool
 {{- end}}
 )
 {{- end}}
@@ -222,15 +246,15 @@ handlers.InferRepoContext(pathParams)
 {{- if .Required}}
 {{- if and (eq .In "path") (eq .GoType "string")}}
 if pathParams["{{.RawName}}"] == "" {
-return fmt.Errorf("--{{.Name}} is required")
+return usageErrorf("--{{.Name}} is required")
 }
 {{- else if eq .GoType "int"}}
 if {{.GoName}} == 0 {
-return fmt.Errorf("--{{.Name}} is required")
+return usageErrorf("--{{.Name}} is required")
 }
 {{- else if eq .GoType "string"}}
 if {{.GoName}} == "" {
-return fmt.Errorf("--{{.Name}} is required")
+return usageErrorf("--{{.Name}} is required")
 }
 {{- end}}
 {{- end}}
@@ -282,10 +306,10 @@ body := ""
 {{- if .MultipartFiles}}
 uploads, err := handlers.ParseUploadFiles(uploadFiles)
 if err != nil {
-return err
+return &UsageError{Err: err}
 }
 {{- end}}
-return handlers.Dispatch(context.Background(), c, handlers.Request{
+return {{if .ExitStatus}}dispatchWithExitStatus{{else}}handlers.Dispatch{{end}}(context.Background(), c, handlers.Request{
 					Method:      "{{.Method}}",
 					URLTemplate: "{{.Path}}",
 					PathParams:  pathParams,
@@ -299,7 +323,7 @@ return handlers.Dispatch(context.Background(), c, handlers.Request{
 					Files:     uploads,
 {{- end}}
 					All:         {{if .Paginated}}all{{else}}false{{end}},
-				})
+				}{{if .ExitStatus}}, exitStatus{{end}})
 },
 }
 
@@ -317,6 +341,9 @@ cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' curso
 {{- end}}
 {{- if .MultipartFiles}}
 cmd.Flags().StringArrayVar(&uploadFiles, "file", nil, "File to upload, as <repository path>=<local file>; repeat for more files")
+{{- end}}
+{{- if .ExitStatus}}
+cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
 {{- end}}
 return cmd
 }

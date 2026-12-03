@@ -51,8 +51,17 @@ func RenderToFormat(w io.Writer, v any, format string) error {
 	case "id":
 		return renderIDs(w, v)
 	default:
-		return fmt.Errorf("unknown output format: %s (valid: table, markdown, json, id)", format)
+		return CheckFormat(format)
 	}
+}
+
+// CheckFormat returns an error unless format is one of the valid formats.
+func CheckFormat(format string) error {
+	switch format {
+	case "json", "table", "markdown", "id":
+		return nil
+	}
+	return fmt.Errorf("unknown output format: %s (valid: table, markdown, json, id)", format)
 }
 
 // padRight pads s with spaces to width n.

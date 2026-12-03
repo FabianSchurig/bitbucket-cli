@@ -36,6 +36,7 @@ func NewAddonCommand() *cobra.Command {
 		Use:   "addon",
 		Short: `Manage Bitbucket Connect addons`,
 		Long:  `Commands for managing Bitbucket Connect addon installations and linker values.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -124,7 +125,7 @@ func newAddonGetTheClientKeyOfAConnectAddonCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["addon_key"] == "" {
-				return fmt.Errorf("--addon-key is required")
+				return usageErrorf("--addon-key is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

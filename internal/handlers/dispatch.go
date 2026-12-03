@@ -189,10 +189,10 @@ func executeRequest(ctx context.Context, c *client.BBClient, r Request, fetchURL
 		if isInternalAPI(fetchURL) {
 			if c.CSRFToken == "" || c.CloudSessionToken == "" {
 				return nil, fmt.Errorf(
-					"internal Bitbucket API endpoint %s requires cookie auth: "+
+					"%w: internal Bitbucket API endpoint %s requires cookie auth: "+
 						"set BITBUCKET_CSRF_TOKEN and BITBUCKET_CLOUD_SESSION_TOKEN "+
 						"(HTTP Basic Auth is not supported by /!api/internal/ endpoints)",
-					fetchURL,
+					client.ErrAuthRequired, fetchURL,
 				)
 			}
 			applyInternalAPIAuth(req, c)

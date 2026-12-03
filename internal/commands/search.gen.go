@@ -36,6 +36,7 @@ func NewSearchCommand() *cobra.Command {
 		Use:   "search",
 		Short: `Search Bitbucket code`,
 		Long:  `Commands for searching code across Bitbucket repositories by user, workspace, or team.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -69,7 +70,7 @@ func newSearchSearchTeamCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -121,7 +122,7 @@ func newSearchSearchAccountCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -173,7 +174,7 @@ func newSearchSearchWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
