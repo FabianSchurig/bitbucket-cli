@@ -115,7 +115,7 @@ func newOperationCommand(op commandOperation) *cobra.Command {
 	}
 	if op.Paginated {
 		flags.Bool(allFlag, true, "Traverse all pages (follows 'next' cursor)")
-		flags.Int(limitFlag, 0, "Stop after this many items, at a page boundary (0: no limit)")
+		flags.Int(limitFlag, 0, "Return at most this many items (0: no limit)")
 	}
 	if op.Multipart {
 		flags.StringArray(fileFlag, nil, "File to upload, as <repository path>=<local file>; repeat for more files")
@@ -191,8 +191,8 @@ func runOperation(cmd *cobra.Command, op commandOperation, names operationFlags)
 }
 
 // budgetFor maps --all and --limit to a retrieval budget: every page by
-// default, the first page with --all=false, at least --limit items (whole
-// pages) with --limit.
+// default, the first page with --all=false, at most --limit items with
+// --limit.
 func budgetFor(flags *pflag.FlagSet, op commandOperation) (handlers.Budget, error) {
 	if !op.Paginated {
 		return handlers.Unlimited, nil

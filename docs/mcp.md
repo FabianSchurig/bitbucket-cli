@@ -162,7 +162,7 @@ List operations return at most `limit` items (default **30**, max **100**), not 
 
 | Argument | Meaning |
 |---|---|
-| `limit` | Maximum number of items, 1–100 (default 30). The server asks Bitbucket for pages of that size (`pagelen`, at most 50 per page), so one call with `limit: 10` sends one request. With a `limit` above 50 that is odd, the last page can add one more item. |
+| `limit` | Maximum number of items, 1–100 (default 30). The server asks Bitbucket for pages that add up to `limit` (`pagelen`, at most 50 per page), so one call with `limit: 10` sends one request. A larger page, e.g. from an explicit `pagelen`, is cut at `limit` and the cursor resumes inside it. |
 | `cursor` | Continues a truncated list. Repeat the operation and its parameters and add the cursor. |
 
 When more items exist, the result ends with a separate footer line:
@@ -173,7 +173,7 @@ When more items exist, the result ends with a separate footer line:
 
 `of 76` appears only when Bitbucket reports a total (`size`); the server never sends extra requests to count. `or narrow with q=…` appears for operations that support Bitbucket's `q` filter, which is usually cheaper than paging.
 
-- A cursor only works with the configured Bitbucket API host. A cursor that points anywhere else is rejected before any request, because credentials are sent with the request.
+- A cursor only resumes the operation and path parameters that returned it, and only while the same server process runs (it is signed with a per-process key). Any other cursor is rejected before a request is sent, because credentials are sent with the request. Bitbucket `next` links that point to another host than the configured API are not followed either.
 - If Bitbucket rate-limits a later page, the call still succeeds with the items collected so far and a footer `# showing 50 of 120 — stopped early: … 429 … — pass cursor=… to continue`. If the first page is rate-limited, the call fails as described in [`rate limited, retry in N s`](#rate-limited-retry-in-n-s).
 - `searchCodeInAWorkspace` pages with a cursor in its request body and is not bounded by `limit`.
 

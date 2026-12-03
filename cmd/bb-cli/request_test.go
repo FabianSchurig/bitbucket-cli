@@ -160,7 +160,7 @@ func TestListBudgetFromFlags(t *testing.T) {
 		wantItems    int
 	}{
 		{"default follows every page", nil, []string{"", "10", "10", "10", "10", "10", "10", "10"}, total},
-		{"--limit stops at a page boundary", []string{"--limit", "20"}, []string{"20"}, 20},
+		{"--limit caps the items", []string{"--limit", "20"}, []string{"20"}, 20},
 		{"--all=false fetches the first page", []string{"--all=false"}, []string{""}, 10},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

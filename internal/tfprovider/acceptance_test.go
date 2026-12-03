@@ -1672,6 +1672,7 @@ func testAccCheckBranchRestrictionDestroy(workspace, repoSlug, kind string, patt
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
 				PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
 				QueryParams: map[string]string{"kind": kind, "pattern": pattern},
+				Paginated:   true,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to list branch restrictions for destroy check: %v", err)
@@ -1734,6 +1735,7 @@ func testAccFindAnotherWorkspaceMemberUUID(ctx context.Context, c *client.BBClie
 		Method:      "GET",
 		URLTemplate: "/workspaces/{workspace}/permissions",
 		PathParams:  map[string]string{"workspace": workspace},
+		Paginated:   true,
 	})
 	if err != nil {
 		return "", err
@@ -1887,6 +1889,7 @@ func testAccDeleteBranchRestrictionsByPattern(ctx context.Context, c *client.BBC
 			URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
 			PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
 			QueryParams: map[string]string{"kind": kind, "pattern": pattern},
+			Paginated:   true,
 		})
 		if err != nil {
 			return err

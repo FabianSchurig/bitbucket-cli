@@ -50,10 +50,15 @@ type Request struct {
 	// field named after its repository path, as Bitbucket's /src endpoint expects.
 	Multipart bool
 	Files     []UploadFile
+	// Paginated marks a list operation: Retrieve follows its "next" links
+	// and applies the budget. Other page-shaped responses are returned as
+	// their first page.
+	Paginated bool
 }
 
 // pageResult holds extracted pagination data from a response.
 type pageResult struct {
+	url     string // the URL fetched, with its query
 	values  []any
 	nextURL string
 	total   *int
@@ -107,7 +112,11 @@ func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, b
 		return result, nil, nil
 	}
 
-	return result, extractPage(result), nil
+	page := extractPage(result)
+	if page != nil && resp.RawResponse != nil && resp.RawResponse.Request != nil {
+		page.url = resp.RawResponse.Request.URL.String()
+	}
+	return result, page, nil
 }
 
 // ApplyBodyEnvelope wraps a JSON body under the envelope key. Bodies that are

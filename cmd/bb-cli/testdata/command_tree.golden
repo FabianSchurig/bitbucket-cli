@@ -356,7 +356,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-branch-restrictions"
 local --kind shorthand="" type=string default="" hidden=false deprecated="" usage="kind (query parameter)"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --pattern shorthand="" type=string default="" hidden=false deprecated="" usage="pattern (query parameter)"
@@ -374,7 +374,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-branch-restrictions
       --kind string        kind (query parameter)
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --pattern string     pattern (query parameter)
@@ -926,7 +926,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commit-statuses-for-a-commit"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -945,7 +945,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for list-commit-statuses-for-a-commit
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -961,7 +961,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commit-statuses-for-a-pull-request"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
@@ -980,7 +980,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-commit-statuses-for-a-pull-request
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              Page number (query parameter)
       --pagelen int           Number of items per page (query parameter)
       --pull-request-id int   pull_request_id (path parameter)
@@ -1118,7 +1118,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for compare-two-commit-diff-stats"
 local --ignore-whitespace shorthand="" type=bool default="false" hidden=false deprecated="" usage="ignore_whitespace (query parameter)"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --merge shorthand="" type=bool default="false" hidden=false deprecated="" usage="merge (query parameter)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
@@ -1162,7 +1162,7 @@ Flags:
       --all                 Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                help for compare-two-commit-diff-stats
       --ignore-whitespace   ignore_whitespace (query parameter)
-      --limit int           Stop after this many items, at a page boundary (0: no limit)
+      --limit int           Return at most this many items (0: no limit)
       --merge               merge (query parameter)
       --page int            Page number (query parameter)
       --pagelen int         Number of items per page (query parameter)
@@ -1450,7 +1450,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-a-commits-comments"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -1473,7 +1473,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for list-a-commits-comments
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -1488,7 +1488,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1547,7 +1547,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-commits
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -1560,7 +1560,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits-for-revision"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1613,7 +1613,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-commits-for-revision
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -1627,7 +1627,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits-for-revision-using-includeexclude"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1647,7 +1647,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-commits-for-revision-using-includeexclude
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -1661,7 +1661,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits-with-includeexclude"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1680,7 +1680,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-commits-with-includeexclude
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -2100,7 +2100,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-deployments-for-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -2115,7 +2115,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-deployments-for-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -2150,7 +2150,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-environments-for-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -2165,7 +2165,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-environments-for-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -2178,7 +2178,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-project-deploy-keys"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
@@ -2193,7 +2193,7 @@ Usage:
 Flags:
       --all                  Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                 help for list-project-deploy-keys
-      --limit int            Stop after this many items, at a page boundary (0: no limit)
+      --limit int            Return at most this many items (0: no limit)
       --page int             Page number (query parameter)
       --pagelen int          Number of items per page (query parameter)
       --project-key string   project_key (path parameter)
@@ -2206,7 +2206,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repository-deploy-keys"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -2221,7 +2221,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-repository-deploy-keys
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -2695,7 +2695,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-subscribable-webhook-types"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --subject-type shorthand="" type=string default="" hidden=false deprecated="" usage="subject_type (path parameter)"
@@ -2712,7 +2712,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-subscribable-webhook-types
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              Page number (query parameter)
       --pagelen int           Number of items per page (query parameter)
       --subject-type string   subject_type (path parameter)
@@ -2724,7 +2724,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-webhooks-for-a-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -2739,7 +2739,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-webhooks-for-a-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -2752,7 +2752,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-webhooks-for-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -2766,7 +2766,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-webhooks-for-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -3868,7 +3868,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --environment-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="environment_uuid (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-deployment-variables"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -3884,7 +3884,7 @@ Flags:
       --all                       Traverse all pages (follows 'next' cursor) (default true)
       --environment-uuid string   environment_uuid (path parameter)
   -h, --help                      help for get-deployment-variables
-      --limit int                 Stop after this many items, at a page boundary (0: no limit)
+      --limit int                 Return at most this many items (0: no limit)
       --page int                  Page number (query parameter)
       --pagelen int               Number of items per page (query parameter)
       --repo-slug string          repo_slug (path parameter)
@@ -4037,7 +4037,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-steps-for-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
@@ -4053,7 +4053,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for get-pipeline-steps-for-repository
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --pipeline-uuid string   pipeline_uuid (path parameter)
@@ -4205,7 +4205,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-variables-for-team"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --username shorthand="" type=string default="" hidden=false deprecated="" usage="username (path parameter)"
@@ -4221,7 +4221,7 @@ Usage:
 Flags:
       --all               Traverse all pages (follows 'next' cursor) (default true)
   -h, --help              help for get-pipeline-variables-for-team
-      --limit int         Stop after this many items, at a page boundary (0: no limit)
+      --limit int         Return at most this many items (0: no limit)
       --page int          Page number (query parameter)
       --pagelen int       Number of items per page (query parameter)
       --username string   username (path parameter)
@@ -4233,7 +4233,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-variables-for-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
@@ -4249,7 +4249,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for get-pipeline-variables-for-user
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --selected-user string   selected_user (path parameter)
@@ -4261,7 +4261,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-variables-for-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -4275,7 +4275,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-pipeline-variables-for-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -4289,7 +4289,7 @@ local --all shorthand="" type=bool default="true" hidden=false deprecated="" usa
 local --created-on shorthand="" type=string default="" hidden=false deprecated="" usage="created_on (query parameter)"
 local --creator.uuid shorthand="" type=string default="" hidden=false deprecated="" usage="creator.uuid (query parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipelines-for-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="page (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4319,7 +4319,7 @@ Flags:
       --created-on string                created_on (query parameter)
       --creator.uuid string              creator.uuid (query parameter)
   -h, --help                             help for get-pipelines-for-repository
-      --limit int                        Stop after this many items, at a page boundary (0: no limit)
+      --limit int                        Return at most this many items (0: no limit)
       --page int                         page (query parameter)
       --pagelen int                      pagelen (query parameter)
       --repo-slug string                 repo_slug (path parameter)
@@ -4363,7 +4363,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-pipeline-caches"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4378,7 +4378,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-repository-pipeline-caches
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -4433,7 +4433,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-pipeline-known-hosts"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4448,7 +4448,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-repository-pipeline-known-hosts
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -4483,7 +4483,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-pipeline-schedule-executions"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4499,7 +4499,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for get-repository-pipeline-schedule-executions
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --repo-slug string       repo_slug (path parameter)
@@ -4513,7 +4513,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-pipeline-schedules"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4528,7 +4528,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-repository-pipeline-schedules
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -4583,7 +4583,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-pipeline-variables"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4598,7 +4598,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-repository-pipeline-variables
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -4633,7 +4633,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-repository-runners"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4648,7 +4648,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-repository-runners
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -4681,7 +4681,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-workspace-runners"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -4695,7 +4695,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for get-workspace-runners
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -5623,7 +5623,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pullrequests-for-commit"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="page (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -5639,7 +5639,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for get-pullrequests-for-commit
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           page (query parameter)
       --pagelen int        pagelen (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -6411,7 +6411,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-comments-on-a-pull-request"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
@@ -6436,7 +6436,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-comments-on-a-pull-request
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              Page number (query parameter)
       --pagelen int           Number of items per page (query parameter)
       --pull-request-id int   pull_request_id (path parameter)
@@ -6450,7 +6450,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commit-statuses-for-a-pull-request"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
@@ -6469,7 +6469,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-commit-statuses-for-a-pull-request
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              Page number (query parameter)
       --pagelen int           Number of items per page (query parameter)
       --pull-request-id int   pull_request_id (path parameter)
@@ -6510,7 +6510,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-default-reviewers"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6530,7 +6530,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-default-reviewers
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -6543,7 +6543,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-effective-default-reviewers"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6562,7 +6562,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-effective-default-reviewers
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -6624,7 +6624,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-pull-requests"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6648,7 +6648,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-pull-requests
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -6662,7 +6662,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-tasks-on-a-pull-request"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
@@ -6683,7 +6683,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-tasks-on-a-pull-request
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              Page number (query parameter)
       --pagelen int           pagelen (query parameter)
       --pull-request-id int   pull_request_id (path parameter)
@@ -6699,7 +6699,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-workspace-pull-requests-for-a-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
@@ -6723,7 +6723,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for list-workspace-pull-requests-for-a-user
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --selected-user string   selected_user (path parameter)
@@ -7546,7 +7546,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-explicit-group-permissions-for-a-project"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
@@ -7562,7 +7562,7 @@ Usage:
 Flags:
       --all                  Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                 help for list-explicit-group-permissions-for-a-project
-      --limit int            Stop after this many items, at a page boundary (0: no limit)
+      --limit int            Return at most this many items (0: no limit)
       --page int             Page number (query parameter)
       --pagelen int          Number of items per page (query parameter)
       --project-key string   project_key (path parameter)
@@ -7575,7 +7575,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-explicit-user-permissions-for-a-project"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
@@ -7591,7 +7591,7 @@ Usage:
 Flags:
       --all                  Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                 help for list-explicit-user-permissions-for-a-project
-      --limit int            Stop after this many items, at a page boundary (0: no limit)
+      --limit int            Return at most this many items (0: no limit)
       --page int             Page number (query parameter)
       --pagelen int          Number of items per page (query parameter)
       --project-key string   project_key (path parameter)
@@ -7604,7 +7604,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-projects-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -7618,7 +7618,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-projects-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -7630,7 +7630,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-the-default-reviewers-in-a-project"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
@@ -7646,7 +7646,7 @@ Usage:
 Flags:
       --all                  Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                 help for list-the-default-reviewers-in-a-project
-      --limit int            Stop after this many items, at a page boundary (0: no limit)
+      --limit int            Return at most this many items (0: no limit)
       --page int             Page number (query parameter)
       --pagelen int          Number of items per page (query parameter)
       --project-key string   project_key (path parameter)
@@ -8564,7 +8564,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-branches-and-tags"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -8592,7 +8592,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-branches-and-tags
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -8607,7 +8607,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-open-branches"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -8643,7 +8643,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-open-branches
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -8658,7 +8658,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-tags"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -8685,7 +8685,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-tags
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -9032,7 +9032,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-annotations-for-report"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -9049,7 +9049,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for get-annotations-for-report
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -9088,7 +9088,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-reports-for-commit"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -9104,7 +9104,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for get-reports-for-commit
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -9891,7 +9891,7 @@ local --all shorthand="" type=bool default="true" hidden=false deprecated="" usa
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --format shorthand="" type=string default="" hidden=false deprecated="" usage="format (query parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-file-or-directory-contents"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --max-depth shorthand="" type=int default="0" hidden=false deprecated="" usage="max_depth (query parameter)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
@@ -10114,7 +10114,7 @@ Flags:
       --commit string      commit (path parameter)
       --format string      format (query parameter)
   -h, --help               help for get-file-or-directory-contents
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --max-depth int      max_depth (query parameter)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
@@ -10132,7 +10132,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --format shorthand="" type=string default="" hidden=false deprecated="" usage="format (query parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-the-root-directory-of-the-main-branch"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -10155,7 +10155,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --format string      format (query parameter)
   -h, --help               help for get-the-root-directory-of-the-main-branch
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -10169,7 +10169,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits-that-modified-a-file"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --path shorthand="" type=string default="" hidden=false deprecated="" usage="path (path parameter)"
@@ -10215,7 +10215,7 @@ Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
       --commit string      commit (path parameter)
   -h, --help               help for list-commits-that-modified-a-file
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --path string        path (path parameter)
@@ -10232,7 +10232,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-explicit-group-permissions-for-a-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -10248,7 +10248,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-explicit-group-permissions-for-a-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -10261,7 +10261,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-explicit-user-permissions-for-a-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -10277,7 +10277,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-explicit-user-permissions-for-a-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -10291,7 +10291,7 @@ aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnabl
 local --after shorthand="" type=string default="" hidden=false deprecated="" usage="after (query parameter)"
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-public-repositories"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -10315,7 +10315,7 @@ Flags:
       --after string   after (query parameter)
       --all            Traverse all pages (follows 'next' cursor) (default true)
   -h, --help           help for list-public-repositories
-      --limit int      Stop after this many items, at a page boundary (0: no limit)
+      --limit int      Return at most this many items (0: no limit)
       --page int       Page number (query parameter)
       --pagelen int    Number of items per page (query parameter)
       --q string       q (query parameter)
@@ -10329,7 +10329,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repositories-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -10356,7 +10356,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-repositories-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -10371,7 +10371,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repositories-watchers"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -10387,7 +10387,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-repositories-watchers
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -10400,7 +10400,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repository-forks"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -10419,7 +10419,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-repository-forks
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -10435,7 +10435,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repository-permissions-for-a-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -10474,7 +10474,7 @@ Usage:
 Flags:
       --all           Traverse all pages (follows 'next' cursor) (default true)
   -h, --help          help for list-repository-permissions-for-a-user
-      --limit int     Stop after this many items, at a page boundary (0: no limit)
+      --limit int     Return at most this many items (0: no limit)
       --page int      Page number (query parameter)
       --pagelen int   Number of items per page (query parameter)
       --q string      q (query parameter)
@@ -10487,7 +10487,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repository-permissions-in-a-workspace-for-a-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -10523,7 +10523,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-repository-permissions-in-a-workspace-for-a-user
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -10537,7 +10537,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-webhooks-for-a-repository"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -10552,7 +10552,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-webhooks-for-a-repository
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --repo-slug string   repo_slug (path parameter)
@@ -10862,7 +10862,7 @@ Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for search-account"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="page (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --search-query shorthand="" type=string default="" hidden=false deprecated="" usage="search_query (query parameter)"
@@ -10893,7 +10893,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for search-account
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               page (query parameter)
       --pagelen int            pagelen (query parameter)
       --search-query string    search_query (query parameter)
@@ -10906,7 +10906,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for search-team"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="page (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --search-query shorthand="" type=string default="" hidden=false deprecated="" usage="search_query (query parameter)"
@@ -10939,7 +10939,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for search-team
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              page (query parameter)
       --pagelen int           pagelen (query parameter)
       --search-query string   search_query (query parameter)
@@ -10952,7 +10952,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for search-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="page (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="pagelen (query parameter)"
 local --search-query shorthand="" type=string default="" hidden=false deprecated="" usage="search_query (query parameter)"
@@ -10985,7 +10985,7 @@ Usage:
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for search-workspace
-      --limit int             Stop after this many items, at a page boundary (0: no limit)
+      --limit int             Return at most this many items (0: no limit)
       --page int              page (query parameter)
       --pagelen int           pagelen (query parameter)
       --search-query string   search_query (query parameter)
@@ -11806,7 +11806,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --encoded-id shorthand="" type=string default="" hidden=false deprecated="" usage="encoded_id (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-comments-on-a-snippet"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -11827,7 +11827,7 @@ Flags:
       --all                 Traverse all pages (follows 'next' cursor) (default true)
       --encoded-id string   encoded_id (path parameter)
   -h, --help                help for list-comments-on-a-snippet
-      --limit int           Stop after this many items, at a page boundary (0: no limit)
+      --limit int           Return at most this many items (0: no limit)
       --page int            Page number (query parameter)
       --pagelen int         Number of items per page (query parameter)
       --workspace string    workspace (path parameter)
@@ -11840,7 +11840,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --encoded-id shorthand="" type=string default="" hidden=false deprecated="" usage="encoded_id (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-snippet-changes"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -11855,7 +11855,7 @@ Flags:
       --all                 Traverse all pages (follows 'next' cursor) (default true)
       --encoded-id string   encoded_id (path parameter)
   -h, --help                help for list-snippet-changes
-      --limit int           Stop after this many items, at a page boundary (0: no limit)
+      --limit int           Return at most this many items (0: no limit)
       --page int            Page number (query parameter)
       --pagelen int         Number of items per page (query parameter)
       --workspace string    workspace (path parameter)
@@ -11867,7 +11867,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-snippets"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --role shorthand="" type=string default="" hidden=false deprecated="" usage="role (query parameter)"
@@ -11906,7 +11906,7 @@ Usage:
 Flags:
       --all           Traverse all pages (follows 'next' cursor) (default true)
   -h, --help          help for list-snippets
-      --limit int     Stop after this many items, at a page boundary (0: no limit)
+      --limit int     Return at most this many items (0: no limit)
       --page int      Page number (query parameter)
       --pagelen int   Number of items per page (query parameter)
       --role string   role (query parameter)
@@ -11918,7 +11918,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-snippets-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --role shorthand="" type=string default="" hidden=false deprecated="" usage="role (query parameter)"
@@ -11954,7 +11954,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-snippets-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --role string        role (query parameter)
@@ -11968,7 +11968,7 @@ aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnabl
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --encoded-id shorthand="" type=string default="" hidden=false deprecated="" usage="encoded_id (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-users-watching-a-snippet"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -11984,7 +11984,7 @@ Flags:
       --all                 Traverse all pages (follows 'next' cursor) (default true)
       --encoded-id string   encoded_id (path parameter)
   -h, --help                help for list-users-watching-a-snippet
-      --limit int           Stop after this many items, at a page boundary (0: no limit)
+      --limit int           Return at most this many items (0: no limit)
       --page int            Page number (query parameter)
       --pagelen int         Number of items per page (query parameter)
       --workspace string    workspace (path parameter)
@@ -12614,7 +12614,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-gpg-keys"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
@@ -12630,7 +12630,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for list-gpg-keys
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --selected-user string   selected_user (path parameter)
@@ -12642,7 +12642,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-ssh-keys"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
@@ -12656,7 +12656,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for list-ssh-keys
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --selected-user string   selected_user (path parameter)
@@ -13107,7 +13107,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --administrator shorthand="" type=bool default="false" hidden=false deprecated="" usage="administrator (query parameter)"
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-user-workspaces"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --sort shorthand="" type=string default="" hidden=false deprecated="" usage="sort (query parameter)"
@@ -13129,7 +13129,7 @@ Flags:
       --administrator   administrator (query parameter)
       --all             Traverse all pages (follows 'next' cursor) (default true)
   -h, --help            help for get-user-workspaces
-      --limit int       Stop after this many items, at a page boundary (0: no limit)
+      --limit int       Return at most this many items (0: no limit)
       --page int        Page number (query parameter)
       --pagelen int     Number of items per page (query parameter)
       --sort string     sort (query parameter)
@@ -13141,7 +13141,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-a-repository-permissions-for-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -13180,7 +13180,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-a-repository-permissions-for-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -13195,7 +13195,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-all-repository-permissions-for-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -13234,7 +13234,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-all-repository-permissions-for-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -13248,7 +13248,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-projects-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -13262,7 +13262,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-projects-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -13274,7 +13274,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-user-permissions-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -13306,7 +13306,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-user-permissions-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --q string           q (query parameter)
@@ -13319,7 +13319,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-users-in-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -13354,7 +13354,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-users-in-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -13366,7 +13366,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-webhooks-for-a-workspace"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -13380,7 +13380,7 @@ Usage:
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-webhooks-for-a-workspace
-      --limit int          Stop after this many items, at a page boundary (0: no limit)
+      --limit int          Return at most this many items (0: no limit)
       --page int           Page number (query parameter)
       --pagelen int        Number of items per page (query parameter)
       --workspace string   workspace (path parameter)
@@ -13392,7 +13392,7 @@ Global Flags:
 aliases: [] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-workspace-pull-requests-for-a-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
@@ -13416,7 +13416,7 @@ Usage:
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                   help for list-workspace-pull-requests-for-a-user
-      --limit int              Stop after this many items, at a page boundary (0: no limit)
+      --limit int              Return at most this many items (0: no limit)
       --page int               Page number (query parameter)
       --pagelen int            Number of items per page (query parameter)
       --selected-user string   selected_user (path parameter)
@@ -13430,7 +13430,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-workspaces-for-the-current-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -13475,7 +13475,7 @@ Usage:
 Flags:
       --all           Traverse all pages (follows 'next' cursor) (default true)
   -h, --help          help for list-workspaces-for-the-current-user
-      --limit int     Stop after this many items, at a page boundary (0: no limit)
+      --limit int     Return at most this many items (0: no limit)
       --page int      Page number (query parameter)
       --pagelen int   Number of items per page (query parameter)
       --q string      q (query parameter)
@@ -13488,7 +13488,7 @@ Global Flags:
 aliases: [] deprecated: "This API endpoint is deprecated." hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-workspaces-for-user"
-local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Stop after this many items, at a page boundary (0: no limit)"
+local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
 local --page shorthand="" type=int default="0" hidden=false deprecated="" usage="Page number (query parameter)"
 local --pagelen shorthand="" type=int default="0" hidden=false deprecated="" usage="Number of items per page (query parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -13520,7 +13520,7 @@ Usage:
 Flags:
       --all           Traverse all pages (follows 'next' cursor) (default true)
   -h, --help          help for list-workspaces-for-user
-      --limit int     Stop after this many items, at a page boundary (0: no limit)
+      --limit int     Return at most this many items (0: no limit)
       --page int      Page number (query parameter)
       --pagelen int   Number of items per page (query parameter)
       --q string      q (query parameter)

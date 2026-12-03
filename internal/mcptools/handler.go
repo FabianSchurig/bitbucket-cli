@@ -277,7 +277,7 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolH
 		}
 
 		res, err := handlers.Retrieve(ctx, c, request, budget, cursor)
-		if err != nil && !res.Truncated {
+		if err != nil && !isPartialResult(res) {
 			return errResult(fmt.Sprintf("API error: %v", err)), nil
 		}
 

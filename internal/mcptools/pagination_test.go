@@ -1,6 +1,7 @@
 package mcptools_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -14,7 +15,6 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -182,7 +182,7 @@ func TestToolHandler_ListRejectsInvalidArguments(t *testing.T) {
 		args    map[string]any
 		errText string
 	}{
-		"cursor for another host": {listItemsArgs("cursor", handlers.EncodeCursor("https://attacker.example"+itemsPath+"?page=2")), "invalid cursor"},
+		"cursor for another host": {listItemsArgs("cursor", base64.RawURLEncoding.EncodeToString([]byte(`{"u":"https://attacker.example`+itemsPath+`?page=2"}`))), "invalid cursor"},
 		"limit above maximum":     {listItemsArgs("limit", 101), "invalid limit"},
 		"limit below one":         {listItemsArgs("limit", 0), "invalid limit"},
 		"cursor for a non-list":   {map[string]any{"operation": "getItem", "workspace": "myws", "repo_slug": "myrepo", "item_id": 1, "cursor": "abc"}, "accepts no cursor"},
@@ -245,5 +245,24 @@ func TestRegisterToolGroup_AdvertisesLimitAndCursorForLists(t *testing.T) {
 				t.Errorf("limit/cursor advertised = %v, want %v (properties %v)", got, tc.want, props)
 			}
 		})
+	}
+}
+
+func TestToolHandler_ListRateLimitedWithNothingCollectedIsError(t *testing.T) {
+	setupEnv(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("page") == "2" {
+			w.Header().Set("Retry-After", "3600")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		w.Header().Set(headerContentType, contentTypeJSON)
+		_ = json.NewEncoder(w).Encode(map[string]any{"values": []any{}, "next": "http://" + r.Host + itemsPath + "?page=2"})
+	}))
+	defer srv.Close()
+
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), listItemsArgs())
+	if !res.IsError || !strings.Contains(textContent(t, res), "429") {
+		t.Fatalf("result = %q (isError %v), want a rate-limit error", textContent(t, res), res.IsError)
 	}
 }

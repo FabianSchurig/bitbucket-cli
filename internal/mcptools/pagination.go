@@ -63,6 +63,12 @@ func retrievalArgs(args map[string]any, op OperationDef) (handlers.Budget, strin
 	return handlers.Budget{MaxItems: limit}, s, nil
 }
 
+// isPartialResult reports whether a failed Retrieve still collected items
+// that can be returned with a cursor to continue.
+func isPartialResult(res handlers.Result) bool {
+	return res.Truncated && len(res.Items()) > 0
+}
+
 // paginationFooter tells the model that res is incomplete and how to get
 // the rest. fetchErr is the error that ended a partial result.
 func paginationFooter(op OperationDef, res handlers.Result, fetchErr error) string {
