@@ -355,3 +355,239 @@ workflows:
 		t.Errorf("checked-out branch = %q, want feature/wf-checkout", got)
 	}
 }
+
+func TestGitCheckout_WorktreeExistingBranchAndEdgeCases(t *testing.T) {
+	bare, work, prCommit := setupGitRepoWithRemoteBranch(t, "feature/wt-existing")
+
+	// First check out locally and switch back to main so local branch exists.
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:    work,
+		Branch: "feature/wt-existing",
+	}); err != nil {
+		t.Fatalf("initial checkout: %v", err)
+	}
+	if out, err := exec.Command("git", "-C", work, "checkout", "-q", "main").CombinedOutput(); err != nil {
+		t.Fatalf("git checkout main: %v\n%s", err, out)
+	}
+
+	// Push another commit to bare so the existing local branch must fast-forward inside the new worktree.
+	other := t.TempDir()
+	for _, a := range [][]string{
+		{"clone", "-q", "-b", "feature/wt-existing", bare, other},
+		{"-C", other, "config", "user.name", "Other"},
+		{"-C", other, "config", "user.email", "other@example.com"},
+		{"-C", other, "commit", "--allow-empty", "-q", "-m", "advance for worktree ff"},
+		{"-C", other, "push", "-q", "origin", "feature/wt-existing"},
+	} {
+		if out, err := exec.Command("git", a...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", a, err, out)
+		}
+	}
+
+	// Relative WorktreeDir resolved against opts.Dir, fast-forwarding the existing local branch.
+	res, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:         work,
+		Branch:      "feature/wt-existing",
+		Worktree:    true,
+		WorktreeDir: "../wt-rel-existing",
+	})
+	if err != nil {
+		t.Fatalf("worktree existing branch ff: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = exec.Command("git", "-C", work, "worktree", "remove", "--force", res.WorktreeDir).Run()
+	})
+	if res.Commit == prCommit {
+		t.Errorf("expected worktree fast-forward beyond %s", prCommit)
+	}
+	if got := gitCurrentBranch(t, res.WorktreeDir); got != "feature/wt-existing" {
+		t.Errorf("worktree branch = %q, want feature/wt-existing", got)
+	}
+
+	// Existing worktree directory is refused.
+	existingDir := t.TempDir()
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:         work,
+		Branch:      "feature/wt-existing",
+		Worktree:    true,
+		WorktreeDir: existingDir,
+	}); err == nil || !strings.Contains(err.Error(), "already exists") {
+		t.Errorf("existing worktree dir err = %v", err)
+	}
+
+	// Leading-dash worktree dir is refused.
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:         work,
+		Branch:      "feature/wt-existing",
+		Worktree:    true,
+		WorktreeDir: "-evil",
+	}); err == nil || !strings.Contains(err.Error(), "must not start with '-'") {
+		t.Errorf("dash worktree dir err = %v", err)
+	}
+
+	// Worktree with empty Label derives suffix from Branch (including sanitization).
+	if out, err := exec.Command("git", "-C", work, "worktree", "remove", "--force", res.WorktreeDir).CombinedOutput(); err != nil {
+		t.Fatalf("worktree remove: %v\n%s", err, out)
+	}
+	resNoLabel, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:      work,
+		Branch:   "feature/wt-existing",
+		Worktree: true,
+	})
+	if err != nil {
+		t.Fatalf("worktree no label: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = exec.Command("git", "-C", work, "worktree", "remove", "--force", resNoLabel.WorktreeDir).Run()
+	})
+	if !strings.HasSuffix(resNoLabel.WorktreeDir, "-feature-wt-existing") {
+		t.Errorf("derived worktree dir = %q", resNoLabel.WorktreeDir)
+	}
+
+	// Error cases: not a git repo, invalid remote, missing remote, leading-dash fetchURL, missing branch on remote.
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:    t.TempDir(),
+		Branch: "main",
+	}); err == nil || !strings.Contains(err.Error(), "not inside a git repository") {
+		t.Errorf("non-git dir err = %v", err)
+	}
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:    work,
+		Remote: "-bad",
+		Branch: "main",
+	}); err == nil {
+		t.Error("expected error for leading-dash remote")
+	}
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:    work,
+		Remote: "nonexistent",
+		Branch: "main",
+	}); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Errorf("missing remote err = %v", err)
+	}
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:      work,
+		FetchURL: "-evil-url",
+		Branch:   "main",
+	}); err == nil || !strings.Contains(err.Error(), "must not start with '-'") {
+		t.Errorf("dash fetchURL err = %v", err)
+	}
+	if _, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:    work,
+		Branch: "does-not-exist-anywhere",
+	}); err == nil || !strings.Contains(err.Error(), "fetching branch") {
+		t.Errorf("missing remote branch err = %v", err)
+	}
+}
+
+func TestGitStep_CheckoutCompileValidationAndWorktree(t *testing.T) {
+	_, work, prCommit := setupGitRepoWithRemoteBranch(t, "feature/wf-wt")
+
+	invalidDefs := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{
+			name: "status with worktree",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: status\n        worktree: true\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "git status does not accept worktree",
+		},
+		{
+			name: "push with worktree_dir",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: push\n        worktree_dir: foo\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "git push does not accept worktree",
+		},
+		{
+			name: "checkout with target_branch",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: checkout\n        branch: main\n        target_branch: main\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "git checkout does not accept target_branch",
+		},
+		{
+			name: "checkout with set_upstream",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: checkout\n        branch: main\n        set_upstream: true\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "git checkout does not accept set_upstream",
+		},
+		{
+			name: "checkout without branch",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: checkout\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "git checkout requires branch",
+		},
+		{
+			name: "checkout with leading-dash worktree_dir",
+			yaml: "workflows:\n  w:\n    description: d\n    target: repo\n    expose: [cli]\n    steps:\n      - id: s\n        kind: git\n        action: checkout\n        branch: main\n        worktree: true\n        worktree_dir: -bad\n    output:\n      from: [s]\n      fields: [branch]\n",
+			want: "must not start with '-'",
+		},
+	}
+	for _, tc := range invalidDefs {
+		t.Run(tc.name, func(t *testing.T) {
+			defs, err := workflow.Parse([]byte(tc.yaml), "test")
+			if err != nil {
+				t.Fatalf("parse: %v", err)
+			}
+			_, err = workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Dir: work})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Errorf("err = %v, want substring %q", err, tc.want)
+			}
+		})
+	}
+
+	// Valid worktree checkout workflow: plan + confirm + missing branch error.
+	wtDir := filepath.Join(t.TempDir(), "wf-wt-dir")
+	wtYAML := `
+workflows:
+  co_wt:
+    description: Worktree checkout
+    target: repo
+    expose: [cli]
+    inputs:
+      b:
+        type: string
+        required: true
+        description: Branch
+    steps:
+      - id: co
+        kind: git
+        action: checkout
+        branch: "${input.b}"
+        worktree: true
+        worktree_dir: ` + wtDir + `
+    output:
+      from: [co]
+      fields: [remote, branch, commit, worktree_dir]
+`
+	defs, err := workflow.Parse([]byte(wtYAML), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, err := workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Dir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Missing remote branch fails during planning (resolveRemoteBranchCommit).
+	if _, err := e.Run(t.Context(), "co_wt", workflow.Args{Inputs: map[string]any{"b": "no-such-branch"}}); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("missing remote branch plan err = %v", err)
+	}
+
+	planRes, err := e.Run(t.Context(), "co_wt", workflow.Args{Inputs: map[string]any{"b": "feature/wf-wt"}})
+	if err != nil {
+		t.Fatalf("plan worktree: %v", err)
+	}
+	if planRes.Plan == nil || !strings.Contains(planRes.Plan.Actions[0].Command, "git worktree add") {
+		t.Fatalf("unexpected worktree plan: %+v", planRes.Plan)
+	}
+	execRes, err := e.Run(t.Context(), "co_wt", workflow.Args{
+		Inputs:  map[string]any{"b": "feature/wf-wt"},
+		Confirm: planRes.Plan.Token,
+	})
+	if err != nil {
+		t.Fatalf("exec worktree: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = exec.Command("git", "-C", work, "worktree", "remove", "--force", wtDir).Run()
+	})
+	if !strings.Contains(execRes.Text, wtDir) || !strings.Contains(execRes.Text, prCommit) {
+		t.Errorf("exec worktree text = %q", execRes.Text)
+	}
+}
