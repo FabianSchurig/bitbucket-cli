@@ -138,7 +138,7 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "unknown kind",
 			old:     "kind: comment_filter",
 			new:     "kind: shell",
-			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, op, rank)`,
+			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, log_extract, op, pipeline_select, pipeline_steps, rank, test_reports)`,
 		},
 		{
 			name:    "step disallowed by allowed_methods",
@@ -229,6 +229,30 @@ func TestNew_LoadErrors(t *testing.T) {
 			new:     "verbatim: [content.raw] }",
 			wantErr: `output.verbatim: "content.raw" must be a top-level field`,
 		},
+		{
+			name:    "max_text out of range",
+			old:     "quote: [content.raw]",
+			new:     "quote: [content.raw], max_text: 9000",
+			wantErr: "output.max_text must be from 1 to 4000, got 9000",
+		},
+		{
+			name:    "invalid toolchain pattern",
+			old:     "kind: comment_filter\n        from: comments\n        exclude_authors: \"${vars.bots}\"",
+			new:     "kind: log_extract\n        from: comments\n        toolchains: [{ name: cc, match: [\"(\"] }]",
+			wantErr: "step human: toolchain cc: match[0]: error parsing regexp: missing closing ): `(`",
+		},
+		{
+			name:    "unknown toolchain key",
+			old:     "kind: comment_filter\n        from: comments\n        exclude_authors: \"${vars.bots}\"",
+			new:     "kind: log_extract\n        from: comments\n        toolchains: [{ name: cc, patterns: [error] }]",
+			wantErr: `step human: toolchains: json: unknown field "patterns" (each is {name, match, fallback})`,
+		},
+		{
+			name:    "log_extract widen smaller than tail",
+			old:     "kind: comment_filter\n        from: comments\n        exclude_authors: \"${vars.bots}\"",
+			new:     "kind: log_extract\n        from: comments\n        tail_bytes: 2048\n        widen_bytes: 1024",
+			wantErr: "step human: widen_bytes must be from tail_bytes (2048) to 16777216, got 1024",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -269,8 +293,8 @@ func TestNew_EmbeddedWorkflowDisallowedByPolicyIsDisabled(t *testing.T) {
 		t.Fatal(err)
 	}
 	specs := e.List()
-	if len(specs) != 3 {
-		t.Fatalf("List() = %+v, want all 3 embedded workflows exposed nowhere", specs)
+	if len(specs) != 4 {
+		t.Fatalf("List() = %+v, want all 4 embedded workflows exposed nowhere", specs)
 	}
 	for _, s := range specs {
 		if len(s.Expose) != 0 {
@@ -314,7 +338,7 @@ func TestLoad_UserReplacesByNameAndAdds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"get_pr_diff_chunk:tool+cli", "open_comments:cli", "pr_review_context:tool+prompt+cli", "triage_pr_comments:cli"}) {
+	if got := names(t, defs); !slices.Equal(got, []string{"diagnose_pipeline_failure:tool+cli", "get_pr_diff_chunk:tool+cli", "open_comments:cli", "pr_review_context:tool+prompt+cli", "triage_pr_comments:cli"}) {
 		t.Errorf("workflows = %v", got)
 	}
 	if defs["triage_pr_comments"].Source != user || len(defs["triage_pr_comments"].Steps) != 2 {

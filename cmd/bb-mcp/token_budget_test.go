@@ -358,7 +358,8 @@ var (
 // scrubbedFixtureDirs are the committed Bitbucket fixtures that must not
 // leak real data.
 var scrubbedFixtureDirs = []string{prReviewFixtures, largePRFixtures,
-	"../../internal/workflow/testdata/triage-pr-comments", "../../internal/workflow/testdata/pr-review-context"}
+	"../../internal/workflow/testdata/triage-pr-comments", "../../internal/workflow/testdata/pr-review-context",
+	"../../internal/workflow/testdata/diagnose-pipeline-failure"}
 
 func TestTokenBudget_FixturesAreScrubbed(t *testing.T) {
 	for _, dir := range scrubbedFixtureDirs {

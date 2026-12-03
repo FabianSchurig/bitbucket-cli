@@ -1,0 +1,28 @@
+{
+  "type": "pipeline",
+  "uuid": "{00000000-0000-4000-8000-000000000043}",
+  "build_number": 43,
+  "created_on": "2026-11-30T10:43:00.000000+00:00",
+  "state": {
+    "name": "COMPLETED",
+    "type": "pipeline_state_completed",
+    "result": {
+      "name": "FAILED",
+      "type": "pipeline_state_completed_failed"
+    }
+  },
+  "target": {
+    "type": "pipeline_ref_target",
+    "ref_type": "branch",
+    "ref_name": "main",
+    "commit": {
+      "type": "commit",
+      "hash": "0123456789abcdef0123456789abcdef01234543"
+    }
+  },
+  "trigger": {
+    "name": "PUSH",
+    "type": "pipeline_trigger_push"
+  },
+  "duration_in_seconds": 95
+}

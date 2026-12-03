@@ -29,6 +29,7 @@ Hand-written code lives in:
 - `internal/output/format.go` — table / markdown / json / id rendering
 - `internal/view/view.go` — Response view: what of a response is shown (presets, `fields`, strip rules, truncation) and its encoding
 - `internal/workflow/` — Workflow engine: composite tools declared in YAML (`workflows.yaml`), target inference, step kinds registered with `registerKind` (see docs/workflows.md)
+- `internal/logextract/` — isolates the errors of a build log (toolchain patterns in `toolchains.yaml`), used by the `log_extract` step kind
 - `internal/mcptools/handler.go` — generic MCP tool handler (CRUD-combined dispatch)
 - `internal/mcptools/surface.go` — Tool surface: builds tools from the catalog, applies the config policy, registers them
 

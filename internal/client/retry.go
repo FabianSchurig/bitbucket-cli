@@ -69,11 +69,12 @@ func ConfigureRetry(c *resty.Client) {
 
 // retryCondition determines whether a failed request should be retried.
 func retryCondition(resp *resty.Response, err error) bool {
-	// Never retry context cancellation, deadline exceeded or a cooldown that
-	// is too long to wait for.
+	// Never retry context cancellation, deadline exceeded, a cooldown that
+	// is too long to wait for or a body over the request's size limit.
 	if err != nil {
 		var rle *RateLimitError
-		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.As(err, &rle) {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.As(err, &rle) ||
+			errors.Is(err, resty.ErrResponseBodyTooLarge) {
 			return false
 		}
 	}

@@ -54,7 +54,19 @@ type Request struct {
 	// and applies the budget. Other page-shaped responses are returned as
 	// their first page.
 	Paginated bool
+	// Headers are sent with every request (e.g. Range) and survive
+	// redirects; Go's client drops only credentials on another host.
+	// Authorization and Cookie are ignored: credentials come from the
+	// client alone.
+	Headers map[string]string
+	// MaxBytes caps a response body; a larger one fails with
+	// ErrResponseTooLarge. 0 means no limit.
+	MaxBytes int
 }
+
+// ErrResponseTooLarge is wrapped by errors for a response body larger than
+// Request.MaxBytes.
+var ErrResponseTooLarge = errors.New("response body too large")
 
 // pageResult holds extracted pagination data from a response.
 type pageResult struct {
@@ -95,12 +107,9 @@ func DispatchRaw(ctx context.Context, c *client.BBClient, r Request) (any, error
 }
 
 func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, baseURL string) (any, *pageResult, error) {
-	resp, err := executeRequest(ctx, c, r, fetchURL, baseURL)
+	resp, err := send(ctx, c, r, fetchURL, baseURL)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s %s: %w", r.Method, fetchURL, err)
-	}
-	if resp.IsError() {
-		return nil, nil, client.ParseError(resp)
+		return nil, nil, err
 	}
 
 	result, nonJSON, err := parseResponseRaw(resp)
@@ -117,6 +126,21 @@ func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, b
 		page.url = resp.RawResponse.Request.URL.String()
 	}
 	return result, page, nil
+}
+
+// send executes one request and turns a non-2xx response into an error.
+func send(ctx context.Context, c *client.BBClient, r Request, fetchURL, baseURL string) (*resty.Response, error) {
+	resp, err := executeRequest(ctx, c, r, fetchURL, baseURL)
+	if errors.Is(err, resty.ErrResponseBodyTooLarge) {
+		return nil, fmt.Errorf("%s %s: %w (limit %d bytes)", r.Method, fetchURL, ErrResponseTooLarge, r.MaxBytes)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%s %s: %w", r.Method, fetchURL, err)
+	}
+	if resp.IsError() {
+		return nil, client.ParseError(resp)
+	}
+	return resp, nil
 }
 
 // ApplyBodyEnvelope wraps a JSON body under the envelope key. Bodies that are
@@ -178,6 +202,14 @@ func buildURL(template string, pathParams map[string]string) string {
 func executeRequest(ctx context.Context, c *client.BBClient, r Request, fetchURL, baseURL string) (*resty.Response, error) {
 	newRequest := func(withPublicAuth bool) (*resty.Request, error) {
 		req := c.R().SetContext(ctx)
+		for k, v := range r.Headers {
+			if !strings.EqualFold(k, "Authorization") && !strings.EqualFold(k, "Cookie") {
+				req.SetHeader(k, v)
+			}
+		}
+		if r.MaxBytes > 0 {
+			req.SetResponseBodyLimit(r.MaxBytes)
+		}
 
 		if isInternalAPI(fetchURL) {
 			if c.CSRFToken == "" || c.CloudSessionToken == "" {

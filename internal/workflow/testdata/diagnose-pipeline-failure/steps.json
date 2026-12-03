@@ -1,0 +1,114 @@
+{
+  "page": 1,
+  "pagelen": 3,
+  "size": 3,
+  "values": [
+    {
+      "type": "pipeline_step",
+      "uuid": "{00000000-0000-4000-8000-000000000101}",
+      "name": "Lint",
+      "image": {
+        "name": "golangci/golangci-lint:v2"
+      },
+      "pipeline": {
+        "type": "pipeline",
+        "uuid": "{00000000-0000-4000-8000-000000000043}"
+      },
+      "setup_commands": [
+        {
+          "name": "Clone",
+          "command": "git clone --branch=main --depth 50 origin $BUILD_DIR"
+        }
+      ],
+      "script_commands": [
+        {
+          "name": "make lint",
+          "command": "make lint"
+        }
+      ],
+      "state": {
+        "name": "COMPLETED",
+        "type": "pipeline_step_state_completed",
+        "result": {
+          "name": "SUCCESSFUL",
+          "type": "pipeline_step_state_completed_successful"
+        }
+      },
+      "duration_in_seconds": 40
+    },
+    {
+      "type": "pipeline_step",
+      "uuid": "{00000000-0000-4000-8000-000000000102}",
+      "name": "Build and test",
+      "image": {
+        "name": "atlassian/default-image:4"
+      },
+      "pipeline": {
+        "type": "pipeline",
+        "uuid": "{00000000-0000-4000-8000-000000000043}"
+      },
+      "setup_commands": [
+        {
+          "name": "Clone",
+          "command": "git clone --branch=main --depth 50 origin $BUILD_DIR"
+        }
+      ],
+      "script_commands": [
+        {
+          "name": "make build",
+          "command": "make build"
+        },
+        {
+          "name": "make test",
+          "command": "make test"
+        }
+      ],
+      "state": {
+        "name": "COMPLETED",
+        "type": "pipeline_step_state_completed",
+        "result": {
+          "name": "FAILED",
+          "type": "pipeline_step_state_completed_failed"
+        }
+      },
+      "duration_in_seconds": 40
+    },
+    {
+      "type": "pipeline_step",
+      "uuid": "{00000000-0000-4000-8000-000000000103}",
+      "name": "Unit tests",
+      "image": {
+        "name": "python:3.12"
+      },
+      "pipeline": {
+        "type": "pipeline",
+        "uuid": "{00000000-0000-4000-8000-000000000043}"
+      },
+      "setup_commands": [
+        {
+          "name": "Clone",
+          "command": "git clone --branch=main --depth 50 origin $BUILD_DIR"
+        }
+      ],
+      "script_commands": [
+        {
+          "name": "pip install -r requirements.txt",
+          "command": "pip install -r requirements.txt"
+        },
+        {
+          "name": "pytest -q --junitxml=test-reports/report.xml",
+          "command": "pytest -q --junitxml=test-reports/report.xml"
+        }
+      ],
+      "state": {
+        "name": "COMPLETED",
+        "type": "pipeline_step_state_completed",
+        "result": {
+          "name": "FAILED",
+          "type": "pipeline_step_state_completed_failed"
+        }
+      },
+      "duration_in_seconds": 40
+    }
+  ]
+}

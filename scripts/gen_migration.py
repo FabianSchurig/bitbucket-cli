@@ -489,6 +489,17 @@ Two new workflows (exposed as MCP tools, MCP prompt and `bb-cli wf` commands) le
 
 User workflow files can use the new building blocks: `inputs` (typed MCP tool properties and CLI flags), `${input.<name>}`, `${steps.<id>.<path>}`, `output.sections` (with `table` and `verbatim`), `{{tool "<workflow>"}}` in prompts, and the step kinds `diff_filter` and `diff_split`. See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).""",
     ),
+    (
+        "`bb-cli` and `bb-mcp`: `diagnose_pipeline_failure` workflow",
+        """\
+A new workflow explains a failed pipeline without downloading its logs. The `diagnose_pipeline_failure` MCP tool (optional `pipeline`, `cursor`) and `bb-cli wf diagnose-pipeline-failure [--pipeline <uuid>]` take the latest `FAILED` or `ERROR` pipeline of the checked-out branch (or the pipeline given) and return its failed steps, the failed tests of published test reports, and otherwise the error lines of each step log with three lines of context. It reads only the last 256 KB of a log with an HTTP `Range` request (1 MB when nothing matched); on the test fixture a 3 MB log costs about 400 tokens.
+
+- The tool is read-only and listed only when the configuration exposes the pipeline operations it calls (`read_only`, `toolsets`, `exclude_tools`, `allowed_methods`); hide it with `exclude_tools: [diagnose_pipeline_failure]`.
+- The error patterns (gcc/clang, Go, pytest, Maven, npm and a generic `exit code N`) are YAML: set `toolchains` on the `log_extract` step in your user workflow file to change them.
+- User workflow files can use the new step kinds `pipeline_select`, `pipeline_steps`, `test_reports` and `log_extract`, and `output.max_text`.
+
+See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).""",
+    ),
 ]
 
 

@@ -1,13 +1,21 @@
 package mcptools_test
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
+	"maps"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -37,20 +45,6 @@ func workflowServer(t *testing.T, policy *config.Config, mode mcptools.Mode) (*m
 
 func workflowServerWith(t *testing.T, defs workflow.Defs, fixtureDir string, policy *config.Config, mode mcptools.Mode) (*mcp.ClientSession, []string) {
 	t.Helper()
-	t.Setenv("BITBUCKET_WORKSPACE", "")
-	t.Setenv("BITBUCKET_REPO_SLUG", "")
-	dir := t.TempDir()
-	for _, args := range [][]string{
-		{"init", "-q"},
-		{"remote", "add", "origin", "git@bitbucket.org:acme/sample-repo.git"},
-		{"symbolic-ref", "HEAD", "refs/heads/feature/login-fix"},
-	} {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = dir
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("git %v: %v\n%s", args, err, out)
-		}
-	}
 	fixtures, err := tokenbudget.LoadFixtures(fixtureDir)
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +54,33 @@ func workflowServerWith(t *testing.T, defs workflow.Defs, fixtureDir string, pol
 		t.Fatal(err)
 	}
 	c.SetTransport(tokenbudget.NewReplayTransport(fixtures))
+	return serveWorkflows(t, defs, c, gitCheckout(t, "feature/login-fix"), policy, mode)
+}
+
+// gitCheckout returns a git checkout of acme/sample-repo on branch.
+func gitCheckout(t *testing.T, branch string) string {
+	t.Helper()
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	dir := t.TempDir()
+	for _, args := range [][]string{
+		{"init", "-q"},
+		{"remote", "add", "origin", "git@bitbucket.org:acme/sample-repo.git"},
+		{"symbolic-ref", "HEAD", "refs/heads/" + branch},
+	} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	return dir
+}
+
+// serveWorkflows registers the default surface plus defs for policy and
+// connects a client session to it.
+func serveWorkflows(t *testing.T, defs workflow.Defs, c *client.BBClient, dir string, policy *config.Config, mode mcptools.Mode) (*mcp.ClientSession, []string) {
+	t.Helper()
 	engine, err := workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Policy: policy, Client: c, Dir: dir})
 	if err != nil {
 		t.Fatal(err)
@@ -309,5 +330,207 @@ func TestWorkflowTool_ErrorsAreToolErrors(t *testing.T) {
 		if text := res.Content[0].(*mcp.TextContent).Text; !res.IsError || !strings.Contains(text, tt.want) {
 			t.Errorf("%s %s: IsError = %v, text %q; want an error containing %q", tt.tool, tt.args, res.IsError, text, tt.want)
 		}
+	}
+}
+
+const (
+	diagnoseFixtures = "../workflow/testdata/diagnose-pipeline-failure"
+	pipeline43       = "{00000000-0000-4000-8000-000000000043}"
+)
+
+// pipelinesAPI serves the diagnose-pipeline-failure fixtures for
+// acme/sample-repo, with the "Build and test" step log redirected to a
+// storage server that honours Range, and records the API paths requested.
+func pipelinesAPI(t *testing.T) (*client.BBClient, func() []string) {
+	t.Helper()
+	log, err := os.ReadFile(filepath.Join(diagnoseFixtures, "npm.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(log))
+	}))
+	t.Cleanup(storage.Close)
+
+	steps := "/" + pipeline43 + "/steps"
+	reports := steps + "/{00000000-0000-4000-8000-000000000103}/test_reports"
+	files := map[string]string{
+		"":                      "pipelines.json",
+		"/" + pipeline43:        "pipeline-43.json",
+		steps:                   "steps.json",
+		reports:                 "test-reports.json",
+		reports + "/test_cases": "test-cases.json",
+		reports + "/test_cases/{00000000-0000-4000-8000-000000000201}/test_case_reasons": "test-case-reasons-201.json",
+		reports + "/test_cases/{00000000-0000-4000-8000-000000000203}/test_case_reasons": "test-case-reasons-203.json",
+	}
+	var mu sync.Mutex
+	var paths []string
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		paths = append(paths, r.URL.Path)
+		mu.Unlock()
+		path, _ := strings.CutPrefix(r.URL.Path, "/2.0/repositories/acme/sample-repo/pipelines")
+		if strings.HasPrefix(path, steps+"/") && strings.HasSuffix(path, "/log") {
+			http.Redirect(w, r, storage.URL+"/logs/step.txt", http.StatusTemporaryRedirect)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		file, ok := files[path]
+		if !ok || path == r.URL.Path {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Not found"}}`))
+			return
+		}
+		data, err := os.ReadFile(filepath.Join(diagnoseFixtures, file))
+		if err != nil {
+			t.Error(err)
+		}
+		_, _ = w.Write(data)
+	}))
+	t.Cleanup(api.Close)
+
+	c, err := client.NewClientWithConfig("fixture-user", "fixture-token", api.URL+"/2.0", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(paths)
+	}
+}
+
+func TestWorkflowTool_DiagnosePipelineFailure(t *testing.T) {
+	c, requested := pipelinesAPI(t)
+	session, names := serveWorkflows(t, workflow.Embedded(), c, gitCheckout(t, "main"), config.DefaultConfig(), mcptools.ModeGrouped)
+	if !slices.Contains(names, "diagnose_pipeline_failure") {
+		t.Fatalf("registered %v, want diagnose_pipeline_failure", names)
+	}
+
+	list, err := session.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tool := toolsByName(list)["diagnose_pipeline_failure"]
+	if a := tool.Annotations; a == nil || !a.ReadOnlyHint || !a.IdempotentHint {
+		t.Errorf("annotations = %+v, want read-only and idempotent", a)
+	}
+	schema, err := json.Marshal(tool.InputSchema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s struct {
+		Properties map[string]map[string]any `json:"properties"`
+		Required   []string                  `json:"required"`
+	}
+	if err := json.Unmarshal(schema, &s); err != nil {
+		t.Fatal(err)
+	}
+	props := slices.Sorted(maps.Keys(s.Properties))
+	if got := strings.Join(props, ","); got != "branch,cursor,pipeline,repo_slug,workspace" || len(s.Required) != 0 {
+		t.Errorf("properties = %s, required = %v", got, s.Required)
+	}
+	if p := s.Properties["pipeline"]; p["type"] != "string" || !strings.Contains(fmt.Sprint(p["description"]), "Pipeline UUID") {
+		t.Errorf("pipeline schema = %+v, want a described string", p)
+	}
+
+	call := func(args map[string]any) string {
+		t.Helper()
+		res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "diagnose_pipeline_failure", Arguments: args})
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := res.Content[0].(*mcp.TextContent).Text
+		if res.IsError {
+			t.Fatalf("%v: tool error: %s", args, text)
+		}
+		if tokens := tokenbudget.EstimateTokens([]byte(text)); tokens > 3000 {
+			t.Errorf("%v: result costs %d tokens, budget 3000", args, tokens)
+		}
+		return text
+	}
+
+	// Without arguments: the latest failed pipeline of the checked-out branch.
+	text := call(map[string]any{})
+	for _, want := range []string{
+		"# diagnose_pipeline_failure: acme/sample-repo (branch main; inferred workspace, repo_slug, branch)",
+		"kind: step · pipeline: #43 " + pipeline43 + " · state: FAILED · failed_step: Build and test",
+		"   > npm ERR! command failed",
+		"kind: test · failed_step: Unit tests · test: tests.test_cart.test_total_with_tax",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("{}: result lacks %q:\n%s", want, text)
+		}
+	}
+	if !slices.Contains(requested(), "/2.0/repositories/acme/sample-repo/pipelines") {
+		t.Errorf("{}: did not list the branch's pipelines: %v", requested())
+	}
+
+	// With pipeline: that pipeline, without listing the branch's.
+	before := len(requested())
+	text = call(map[string]any{"pipeline": strings.Trim(pipeline43, "{}")})
+	if !strings.Contains(text, "kind: step · pipeline: #43 "+pipeline43) || !strings.Contains(text, "npm ERR! command failed") {
+		t.Errorf("pipeline: result lacks pipeline #43's failure:\n%s", text)
+	}
+	if got := requested()[before:]; slices.Contains(got, "/2.0/repositories/acme/sample-repo/pipelines") ||
+		!slices.Contains(got, "/2.0/repositories/acme/sample-repo/pipelines/"+pipeline43) {
+		t.Errorf("pipeline: requested %v, want pipeline #43 by UUID and no list", got)
+	}
+
+	for args, want := range map[string]string{
+		`{"pipeline": 43}`:       "invalid pipeline",
+		`{"pipelines": "x"}`:     `unknown argument "pipelines"`,
+		`{"pull_request_id": 2}`: `unknown argument "pull_request_id"`,
+	} {
+		var m map[string]any
+		if err := json.Unmarshal([]byte(args), &m); err != nil {
+			t.Fatal(err)
+		}
+		res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "diagnose_pipeline_failure", Arguments: m})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if text := res.Content[0].(*mcp.TextContent).Text; !res.IsError || !strings.Contains(text, want) {
+			t.Errorf("%s: IsError = %v, text %q; want an error containing %q", args, res.IsError, text, want)
+		}
+	}
+}
+
+func TestWorkflowTool_DiagnosePipelineFailurePolicy(t *testing.T) {
+	tests := []struct {
+		name string
+		yaml string
+		mode mcptools.Mode
+		want bool
+	}{
+		{"default", "", mcptools.ModeGrouped, true},
+		{"tiered", "server: {mode: tiered}", mcptools.ModeTiered, true},
+		{"tiered, read-only", "server: {mode: tiered, read_only: true}", mcptools.ModeTiered, true},
+		{"catalog", "server: {mode: catalog}", mcptools.ModeCatalog, true},
+		{"catalog, read-only", "server: {mode: catalog, read_only: true}", mcptools.ModeCatalog, true},
+		{"catalog, reads excluded", "server: {mode: catalog, exclude_tools: [bitbucket_execute_read]}", mcptools.ModeCatalog, false},
+		{"excluded by name", "server: {exclude_tools: [diagnose_pipeline_failure]}", mcptools.ModeGrouped, false},
+		{"ignored by name", "server: {ignored_tools: [diagnose_pipeline_failure]}", mcptools.ModeGrouped, false},
+		{"tiered, excluded by name", "server: {mode: tiered, exclude_tools: [diagnose_pipeline_failure]}", mcptools.ModeTiered, false},
+		{"catalog, excluded by name", "server: {mode: catalog, exclude_tools: [diagnose_pipeline_failure]}", mcptools.ModeCatalog, false},
+		{"pipelines group excluded", "server: {exclude_tools: [bitbucket_pipelines]}", mcptools.ModeGrouped, false},
+		{"pipelines read tier excluded", "server: {mode: tiered, exclude_tools: [bitbucket_pipelines_read]}", mcptools.ModeTiered, false},
+		{"pipelines toolset", "server: {toolsets: [pipelines]}", mcptools.ModeGrouped, true},
+		{"tiered, pipelines toolset", "server: {mode: tiered, toolsets: [pipelines]}", mcptools.ModeTiered, true},
+		{"catalog, pipelines toolset", "server: {mode: catalog, toolsets: [pipelines]}", mcptools.ModeCatalog, true},
+		{"other toolsets", "server: {toolsets: [pr, commits]}", mcptools.ModeGrouped, false},
+		{"tiered, other toolsets", "server: {mode: tiered, toolsets: [pr]}", mcptools.ModeTiered, false},
+		{"catalog, other toolsets", "server: {mode: catalog, toolsets: [pr]}", mcptools.ModeCatalog, false},
+		{"GET not allowed", `server: {allowed_methods: ["POST"]}`, mcptools.ModeGrouped, false},
+		{"tiered, GET not allowed", `server: {mode: tiered, allowed_methods: ["POST"]}`, mcptools.ModeTiered, false},
+		{"catalog, GET not allowed", `server: {mode: catalog, allowed_methods: ["POST"]}`, mcptools.ModeCatalog, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, names := workflowServer(t, parsePolicy(t, tt.yaml), tt.mode)
+			if got := slices.Contains(names, "diagnose_pipeline_failure"); got != tt.want {
+				t.Errorf("diagnose_pipeline_failure listed = %v, want %v (all tools %v)", got, tt.want, names)
+			}
+		})
 	}
 }

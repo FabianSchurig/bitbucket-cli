@@ -151,6 +151,9 @@ type OutputDef struct {
 	// Sections replace From, Fields, Quote and Verbatim with one titled
 	// group of items per entry, in order.
 	Sections []SectionDef `yaml:"sections"`
+	// MaxText caps each text value, in characters (default
+	// DefaultMaxText); verbatim fields are never cut.
+	MaxText int `yaml:"max_text"`
 }
 
 // SectionDef is one titled group of output items.
@@ -348,6 +351,13 @@ func (d Def) exposure() []string {
 		return []string{ExposeTool, ExposePrompt, ExposeCLI}
 	}
 	return []string{ExposeTool, ExposeCLI}
+}
+
+func (o OutputDef) maxText() int {
+	if o.MaxText == 0 {
+		return DefaultMaxText
+	}
+	return o.MaxText
 }
 
 func (d Def) tokens() int {

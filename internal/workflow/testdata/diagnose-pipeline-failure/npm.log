@@ -1,0 +1,13 @@
++ npm ci
+added 312 packages, and audited 313 packages in 9s
+found 0 vulnerabilities
++ npm run build
+
+> shop-web build
+> tsc -p .
+
+src/cart.ts(14,7): error TS2322: Type 'string' is not assignable to type 'number'.
+npm ERR! code 2
+npm ERR! path /build
+npm ERR! command failed
+npm ERR! command sh -c tsc -p .
