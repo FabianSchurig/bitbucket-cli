@@ -10,6 +10,10 @@ server:
   # Expose only read operations. Wins over every other setting below.
   read_only: false
 
+  # Allow destructive-tier workflows (e.g. merge, decline, DELETE). Write
+  # workflows are allowed whenever policy exposes their operations.
+  allow_destructive_workflows: false
+
   # Groups to expose, e.g. [pr, repos, pipelines]. Omit to expose all groups.
   # toolsets: [pr, repos]
 

@@ -216,12 +216,22 @@ func TestLoad_Errors(t *testing.T) {
 
 func TestParse_ToolSelectionDefaults(t *testing.T) {
 	s := DefaultConfig().Server
-	if s.Mode != "grouped" || s.ReadOnly || s.Toolsets != nil || len(s.ExcludeTools) != 0 {
-		t.Errorf("default: mode %q, read_only %v, toolsets %v, exclude_tools %v; want grouped, false, all, none",
-			s.Mode, s.ReadOnly, s.Toolsets, s.ExcludeTools)
+	if s.Mode != "grouped" || s.ReadOnly || s.AllowDestructiveWorkflows || s.Toolsets != nil || len(s.ExcludeTools) != 0 {
+		t.Errorf("default: mode %q, read_only %v, allow_destructive_workflows %v, toolsets %v, exclude_tools %v; want grouped, false, false, all, none",
+			s.Mode, s.ReadOnly, s.AllowDestructiveWorkflows, s.Toolsets, s.ExcludeTools)
 	}
 	if got := strings.Join(s.PrimaryTools, ","); got != "listPullRequests,getAPullRequest,listCommentsOnAPullRequest,getPipelinesForRepository" {
 		t.Errorf("default primary_tools %s", got)
+	}
+}
+
+func TestParse_AllowDestructiveWorkflows(t *testing.T) {
+	cfg, err := Parse([]byte("server: {allow_destructive_workflows: true}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Server.AllowDestructiveWorkflows {
+		t.Error("expected allow_destructive_workflows=true")
 	}
 }
 

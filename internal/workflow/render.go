@@ -32,6 +32,9 @@ type page struct {
 	offset int
 	// next is the paging step's next part, "" when it has none.
 	next string
+	// noCursor suppresses cursor emission for write/destructive workflows
+	// so pagination can never replay side effects.
+	noCursor bool
 }
 
 // entry is one output item, the section it belongs to and its number in
@@ -102,6 +105,12 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 		return encodeCursor(c, end)
 	}
 	footer := func(end int) string {
+		if p.noCursor {
+			if end < len(entries) {
+				return tail.String() + fmt.Sprintf("# showing %d–%d of %d (output truncated to %d tokens)\n", p.offset+1, end, len(entries), w.spec.Tokens)
+			}
+			return tail.String()
+		}
 		switch {
 		case end < len(entries):
 			return tail.String() + fmt.Sprintf("# showing %d–%d of %d — pass cursor=%s for more\n", p.offset+1, end, len(entries), cursorAt(end))
@@ -148,7 +157,7 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 	for _, en := range entries[p.offset:end] {
 		res.Data = append(res.Data, en.record)
 	}
-	if end < len(entries) || p.next != "" {
+	if !p.noCursor && (end < len(entries) || p.next != "") {
 		res.Next = cursorAt(end)
 	}
 	res.Text = head.String() + body.String() + footer(end)
@@ -204,7 +213,7 @@ func renderEntry(en entry, sec SectionDef, maxText int) string {
 	cells := make([]string, len(sec.Fields))
 	for i, f := range sec.Fields {
 		if v, ok := lookup(en.record, f); ok && v != nil {
-			cells[i] = capText(scalarText(v), maxText)
+			cells[i] = capField(sec, f, scalarText(v), maxText)
 		}
 	}
 	return csvRow(cells)

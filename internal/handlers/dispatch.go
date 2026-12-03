@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"path"
 	"strings"
 
@@ -180,13 +181,36 @@ func UnmarshalUseNumber(data []byte, v any) error {
 	return nil
 }
 
-// buildURL substitutes {param} placeholders in a URL template.
+// buildURL substitutes {param} placeholders in a URL template, escaping each
+// path parameter value with url.PathEscape so characters like '#', '?' or '%'
+// cannot alter the target URL path.
 func buildURL(template string, pathParams map[string]string) string {
-	url := template
+	resolved := template
 	for k, v := range pathParams {
-		url = strings.ReplaceAll(url, "{"+k+"}", v)
+		resolved = strings.ReplaceAll(resolved, "{"+k+"}", url.PathEscape(v))
 	}
-	return url
+	return resolved
+}
+
+// ResolveURL returns the exact path (with escaped path parameters and sorted
+// query string, unless Multipart sends query params as form fields) that
+// Dispatch and Retrieve send for r.
+func ResolveURL(r Request) string {
+	resolved := buildURL(r.URLTemplate, r.PathParams)
+	if len(r.QueryParams) == 0 || r.Multipart {
+		return resolved
+	}
+	q := url.Values{}
+	for k, v := range r.QueryParams {
+		if !r.ExplicitQuery && (v == "" || v == "0" || v == "false") {
+			continue
+		}
+		q.Set(k, v)
+	}
+	if enc := q.Encode(); enc != "" {
+		return resolved + "?" + enc
+	}
+	return resolved
 }
 
 // executeRequest builds and executes a single HTTP request.

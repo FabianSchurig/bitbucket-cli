@@ -1295,6 +1295,10 @@
             "description": "Body field: Explains what the pull request does. (use parameter name: body_description)",
             "type": "string"
           },
+          "body_destination_branch_name": {
+            "description": "Body field: name (use parameter name: body_destination_branch_name)",
+            "type": "string"
+          },
           "body_destination_commit_hash": {
             "description": "Body field: hash (use parameter name: body_destination_commit_hash)",
             "type": "string"
@@ -1381,6 +1385,10 @@
           },
           "body_reviewers": {
             "description": "Body field: The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL. (use parameter name: body_reviewers)",
+            "type": "string"
+          },
+          "body_source_branch_name": {
+            "description": "Body field: name (use parameter name: body_source_branch_name)",
             "type": "string"
           },
           "body_source_commit_hash": {

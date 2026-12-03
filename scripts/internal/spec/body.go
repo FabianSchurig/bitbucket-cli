@@ -459,7 +459,7 @@ func flattenProperty(schemas map[string]any, name, path string, prop map[string]
 
 func resolveRefProperty(schemas map[string]any, name, path, ref string, prop map[string]any, visited map[string]bool, opts FieldResolveOpts) []BodyField {
 	if opts.MaxRefDepth <= 0 {
-		if idField, ok := resolveReferencedIDField(schemas, ref); ok {
+		if idField, ok := resolveReferencedKeyField(schemas, ref); ok {
 			desc, _ := prop["description"].(string)
 			if desc == "" {
 				desc = name
@@ -509,6 +509,31 @@ func hasBodyFieldPath(fields []BodyField, path string) bool {
 		}
 	}
 	return false
+}
+
+// namedRefKeySchemas lists component schemas lifted from inline objects whose
+// identifying writable field at MaxRefDepth=0 is "name" rather than "id".
+var namedRefKeySchemas = map[string]bool{
+	"pullrequest_endpoint_branch": true,
+}
+
+func resolveReferencedKeyField(schemas map[string]any, ref string) (BodyField, bool) {
+	if f, ok := resolveReferencedIDField(schemas, ref); ok {
+		return f, true
+	}
+	if !namedRefKeySchemas[strings.TrimPrefix(ref, schemaRefPrefix)] {
+		return BodyField{}, false
+	}
+	prop, ok := resolveSchemaProperty(schemas, ref, "name", map[string]bool{})
+	if !ok {
+		return BodyField{}, false
+	}
+	propType, _ := prop["type"].(string)
+	if propType == "" {
+		propType = "string"
+	}
+	desc, _ := prop["description"].(string)
+	return MakeBodyField("name", propType, desc), true
 }
 
 func resolveReferencedIDField(schemas map[string]any, ref string) (BodyField, bool) {

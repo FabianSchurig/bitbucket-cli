@@ -945,6 +945,9 @@ Note that private projects cannot contain public repositories.`},
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -980,6 +983,9 @@ Note that private projects cannot contain public repositories.`},
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1924,6 +1930,9 @@ Note that private projects cannot contain public repositories.`},
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1959,6 +1968,9 @@ Note that private projects cannot contain public repositories.`},
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},

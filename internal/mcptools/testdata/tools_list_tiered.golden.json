@@ -1845,6 +1845,14 @@
               },
               "destination": {
                 "properties": {
+                  "branch": {
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "commit": {
                     "properties": {
                       "hash": {
@@ -1964,6 +1972,14 @@
               },
               "source": {
                 "properties": {
+                  "branch": {
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "commit": {
                     "properties": {
                       "hash": {

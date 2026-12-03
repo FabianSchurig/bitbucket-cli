@@ -16,9 +16,9 @@
 # session by the same amount) when Bitbucket's API changes; response budgets
 # are never re-baselined. See docs/token-budget.md.
 grouped:
-  session: 49498
+  session: 49571
   steps:
-    tools/list: 37203
+    tools/list: 37276
     list_open_pull_requests: 152
     get_pull_request: 720
     list_comments: 4
@@ -29,9 +29,9 @@ grouped:
     large_pr/diffstat: 1058
     large_pr/commits: 394
 tiered:
-  session: 27296
+  session: 27335
   steps:
-    tools/list: 15001
+    tools/list: 15040
     list_open_pull_requests: 152
     get_pull_request: 720
     list_comments: 4

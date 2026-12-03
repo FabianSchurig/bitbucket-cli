@@ -88,6 +88,9 @@ Available operations:
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -123,6 +126,9 @@ Available operations:
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -316,6 +322,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -351,6 +360,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -385,6 +397,9 @@ new pull request that is created.`,
 				{Path: `close_source_branch`, Type: `bool`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -397,6 +412,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -420,6 +438,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -455,6 +476,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -523,6 +547,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -558,6 +585,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -597,6 +627,9 @@ Only open pull requests can be mutated.`,
 				{Path: `close_source_branch`, Type: `bool`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -609,6 +642,9 @@ Only open pull requests can be mutated.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -632,6 +668,9 @@ Only open pull requests can be mutated.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -667,6 +706,9 @@ Only open pull requests can be mutated.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1347,6 +1389,9 @@ with the revspec that corresponds to the pull request.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1382,6 +1427,9 @@ with the revspec that corresponds to the pull request.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1479,6 +1527,9 @@ with the revspec that corresponds to the pull request.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -1514,6 +1565,9 @@ with the revspec that corresponds to the pull request.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2036,6 +2090,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2071,6 +2128,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2123,6 +2183,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2158,6 +2221,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2351,6 +2417,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2386,6 +2455,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2420,6 +2492,9 @@ new pull request that is created.`,
 				{Path: `close_source_branch`, Type: `bool`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2432,6 +2507,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2455,6 +2533,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2490,6 +2571,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2558,6 +2642,9 @@ new pull request that is created.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2593,6 +2680,9 @@ new pull request that is created.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2632,6 +2722,9 @@ Only open pull requests can be mutated.`,
 				{Path: `close_source_branch`, Type: `bool`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2644,6 +2737,9 @@ Only open pull requests can be mutated.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2667,6 +2763,9 @@ Only open pull requests can be mutated.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -2702,6 +2801,9 @@ Only open pull requests can be mutated.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -3382,6 +3484,9 @@ with the revspec that corresponds to the pull request.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -3417,6 +3522,9 @@ with the revspec that corresponds to the pull request.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -3514,6 +3622,9 @@ with the revspec that corresponds to the pull request.`,
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -3549,6 +3660,9 @@ with the revspec that corresponds to the pull request.`,
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -4071,6 +4185,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 				{Path: `created_on`, Type: `string`, Desc: `The ISO8601 timestamp the request was created.`},
 				{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
 				{Path: `destination`, Type: `string`, Desc: `destination`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},
@@ -4106,6 +4223,9 @@ will cause the task to appear below the comment on a pull request when viewed in
 					{Path: `uuid`, Type: `string`, Desc: `uuid`},
 				}},
 				{Path: `source`, Type: `string`, Desc: `source`, IsObject: true, ItemFields: []BodyFieldDef{
+					{Path: `branch`, Type: `string`, Desc: `branch`, IsObject: true, ItemFields: []BodyFieldDef{
+						{Path: `name`, Type: `string`, Desc: `name`},
+					}},
 					{Path: `commit`, Type: `string`, Desc: `commit`, IsObject: true, ItemFields: []BodyFieldDef{
 						{Path: `hash`, Type: `string`, Desc: `hash`},
 					}},

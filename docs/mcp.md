@@ -380,12 +380,14 @@ The flags replace the matching `server.*` values from `mcp_config.yaml` when the
 
 Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workflows.md): a composite tool that runs several calls on the server and returns a compact answer.
 
-| Tool | Purpose |
-|---|---|
-| `diagnose_pipeline_failure` | Why a pipeline failed: the latest `FAILED` or `ERROR` pipeline of the checked-out branch (or `pipeline`, a pipeline UUID), its failed steps, their failed tests from published test reports, else the error lines of each step log with context. Reads only the end of each log with a `Range` request (256 KB, widened to 1 MB when nothing matched); a 3 MB log costs about 400 tokens. Needs the `pipelines` read operations. |
-| `pr_review_context` | Review overview of a pull request (summary, changed files excluding lockfiles and generated files, build statuses and open blockers) within about 4,000 tokens, without the patch. Its prompt replaces the former `bitbucket_pr_reviewer` Playbook. |
-| `get_pr_diff_chunk` | Diff of a pull request one file and hunk at a time (`file`, `hunk`, `cursor`), splitting long hunks into parts and skipping generated-file headers when walking all files. |
-| `triage_pr_comments` | Open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens. Its prompt replaces the former `bitbucket_comments_griller` Playbook. |
+| Tool | Tier | Purpose |
+|---|---|---|
+| `diagnose_pipeline_failure` | `read` | Why a pipeline failed: the latest `FAILED` or `ERROR` pipeline of the checked-out branch (or `pipeline`, a pipeline UUID), its failed steps, their failed tests from published test reports, else the error lines of each step log with context. Reads only the end of each log with a `Range` request (256 KB, widened to 1 MB when nothing matched); a 3 MB log costs about 400 tokens. Needs the `pipelines` read operations. |
+| `pr_review_context` | `read` | Review overview of a pull request (summary, changed files excluding lockfiles and generated files, build statuses and open blockers) within about 4,000 tokens, without the patch. Its prompt replaces the former `bitbucket_pr_reviewer` Playbook. |
+| `get_pr_diff_chunk` | `read` | Diff of a pull request one file and hunk at a time (`file`, `hunk`, `cursor`), splitting long hunks into parts and skipping generated-file headers when walking all files. |
+| `triage_pr_comments` | `read` | Open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens. Its prompt replaces the former `bitbucket_comments_griller` Playbook. |
+| `prepare_pr_context` | `read` | Local git status and path+stat diff summary (never raw uncommitted diff text), current branch, Jira key (`[A-Z]+-\d+`), target branch and effective default reviewers. |
+| `open_pr` | `write` | Pushes the current branch (`git push`) and opens a pull request (`createAPullRequest`) with the caller's `title` and `description`. Requires confirmation before pushing or calling the API. |
 
 ```json
 {"name": "diagnose_pipeline_failure", "arguments": {}}
@@ -393,11 +395,15 @@ Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workfl
 {"name": "pr_review_context", "arguments": {}}
 {"name": "get_pr_diff_chunk", "arguments": {"file": "internal/x.go", "hunk": 2}}
 {"name": "triage_pr_comments", "arguments": {}}
+{"name": "prepare_pr_context", "arguments": {}}
+{"name": "open_pr", "arguments": {"title": "Fix login", "description": "Resolves PROJ-1234."}}
 ```
 
-With no target arguments, each workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch (`diagnose_pipeline_failure` needs only the repository and branch). The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, any declared workflow inputs (such as `file` and `hunk` on `get_pr_diff_chunk`, `pipeline` on `diagnose_pipeline_failure`), and `cursor` to continue a long result. Text written by users is returned quoted, as data.
+With no target arguments, each workflow infers the workspace and repository from the git checkout `bb-mcp` runs in (and for PR workflows, the open pull request of the checked-out branch; repository workflows such as `diagnose_pipeline_failure`, `prepare_pr_context` and `open_pr` need only the repository and branch). The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, any declared workflow inputs (such as `file` and `hunk` on `get_pr_diff_chunk`, `pipeline` on `diagnose_pipeline_failure`, or `title` and `description` on `open_pr`), and `cursor` to continue a long read-workflow result. Text written by users is returned quoted, as data.
 
-A workflow tool is listed only when the configuration exposes every operation it calls, so `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` apply to it too. Its annotations follow the highest tier of those operations. Hide it by name with `ignored_tools` or `exclude_tools`.
+Write and destructive workflows require stateless confirmation: all read steps run first and the server returns a resolved plan (resolved `git push` with commit SHA and push URL, and HTTP method/path/body) plus an HMAC confirmation token (signed with `BB_MCP_WORKFLOW_KEY`, or a random per-process key when unset; 10-minute expiry). Clients supporting MCP form elicitation receive an `input_required` result (`InputRequests` + `RequestState`); other clients receive the plan and `# confirm: <token>` and retry with `confirm`. Writes run only when the freshly resolved plan hashes to the same value; a tampered, expired or plan-mismatched token is rejected with a fresh plan and no side effects. Write workflows do not support pagination cursors.
+
+A workflow tool is listed only when the configuration exposes every operation it calls and allows its tier: `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` all apply, and destructive workflows additionally require `server.allow_destructive_workflows: true`. Each workflow's tier is shown in its tool description and MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`). Hide any workflow by name with `ignored_tools` or `exclude_tools`.
 
 Workflows come from the embedded definitions, your user file (`$BB_WORKFLOWS` or `bb-cli/workflows.yaml` in the user configuration directory) and `.bb-cli/workflows.yaml` in the repository, which can only disable or narrow them. The server refuses to start when a user workflow is invalid; check one with `bb-cli wf validate <file>`.
 
@@ -462,6 +468,7 @@ Your `mcp_config.yaml` is merged over the built-in default; it does not replace 
 |---|---|---|
 | `server.mode` | Replaces the default | `grouped` |
 | `server.read_only` | Replaces the default | `false` |
+| `server.allow_destructive_workflows` | Replaces the default | `false` |
 | `server.toolsets` | Replaces the default (`[]` is an error) | Every group |
 | `server.exclude_tools` | Replaces the default list (`[]` hides nothing) | Empty list |
 | `server.primary_tools` | Replaces the default list (`[]` lists none) | `listPullRequests`, `getAPullRequest`, `listCommentsOnAPullRequest`, `getPipelinesForRepository` |

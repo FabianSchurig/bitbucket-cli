@@ -254,3 +254,86 @@ workflows:
       ## Loop and Finalize
       * Repeat the loop for all open blockers until all are processed.
       * Once the list is exhausted, summarize the changes made and any decisions recorded.
+
+  prepare_pr_context:
+    description: >
+      Local git status and diff summary (paths and stats only), current branch,
+      Jira key extracted from the branch name, target branch and effective
+      default reviewers for drafting a pull request.
+    target: repo
+    expose: [tool, cli]
+    budget: { tokens: 2000 }
+    inputs:
+      target_branch:
+        type: string
+        description: Override the target branch (default is the repository main branch or origin/HEAD).
+    steps:
+      - id: repo
+        op: getARepository
+      - id: reviewers
+        op: listEffectiveDefaultReviewers
+      - id: git
+        kind: git
+        action: status
+        from: [repo]
+        target_branch: "${input.target_branch}"
+    output:
+      sections:
+        - title: Branch and git summary
+          from: [git]
+          fields: [branch, jira_key, target_branch, head, upstream, ahead, behind, dirty, uncommitted_summary, diff_summary, commits]
+        - title: Default reviewers
+          from: [reviewers]
+          fields: [user.display_name, user.uuid, reviewer_type]
+          table: true
+
+  open_pr:
+    description: >
+      Push the current branch to origin and open a pull request with the
+      caller's title and description. Requires confirmation before pushing or
+      creating the pull request.
+    target: repo
+    expose: [tool, cli]
+    budget: { tokens: 1500 }
+    inputs:
+      title:
+        type: string
+        required: true
+        description: Title of the pull request.
+      description:
+        type: string
+        description: Description of the pull request drafted by the caller.
+      target_branch:
+        type: string
+        description: Destination branch (default is the detected target branch; omitted lets Bitbucket use the repository main branch).
+      close_source_branch:
+        type: boolean
+        description: Close the source branch when the pull request is merged.
+      draft:
+        type: boolean
+        description: Open the pull request as a draft.
+    steps:
+      - id: git
+        kind: git
+        action: status
+        target_branch: "${input.target_branch}"
+      - id: push
+        kind: git
+        action: push
+        branch: "${steps.git.branch}"
+      - id: create_pr
+        op: createAPullRequest
+        body:
+          title: "${input.title}"
+          description: "${input.description}"
+          source:
+            branch:
+              name: "${steps.git.branch}"
+          destination:
+            branch:
+              name: "${steps.git.target_branch}"
+          close_source_branch: "${input.close_source_branch}"
+          draft: "${input.draft}"
+    output:
+      from: [create_pr]
+      fields: [id, title, state, source.branch.name, destination.branch.name, links.html.href]

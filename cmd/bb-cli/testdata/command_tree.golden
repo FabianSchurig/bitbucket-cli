@@ -5279,12 +5279,14 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="A boolean flag indicating if merging the pull request closes the source branch."
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="Explains what the pull request does."
+local --destination-branch-name shorthand="" type=string default="" hidden=false deprecated="" usage="name"
 local --destination-commit-hash shorthand="" type=string default="" hidden=false deprecated="" usage="hash"
 local --draft shorthand="" type=bool default="false" hidden=false deprecated="" usage="A boolean flag indicating whether the pull request is a draft."
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for create-a-pull-request"
 local --reason shorthand="" type=string default="" hidden=false deprecated="" usage="Explains why a pull request was declined. This field is only applicable to pull requests in rejected state."
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
 local --reviewers shorthand="" type=string default="" hidden=false deprecated="" usage="The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."
+local --source-branch-name shorthand="" type=string default="" hidden=false deprecated="" usage="name"
 local --source-commit-hash shorthand="" type=string default="" hidden=false deprecated="" usage="hash"
 local --state shorthand="" type=string default="" hidden=false deprecated="" usage="The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
 local --title shorthand="" type=string default="" hidden=false deprecated="" usage="Title of the pull request."
@@ -5365,12 +5367,14 @@ Flags:
       --body string                      Raw JSON request body (advanced)
       --close-source-branch              A boolean flag indicating if merging the pull request closes the source branch.
       --description string               Explains what the pull request does.
+      --destination-branch-name string   name
       --destination-commit-hash string   hash
       --draft                            A boolean flag indicating whether the pull request is a draft.
   -h, --help                             help for create-a-pull-request
       --reason string                    Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.
       --repo-slug string                 repo_slug (path parameter)
       --reviewers self                   The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's self URL.
+      --source-branch-name string        name
       --source-commit-hash string        hash
       --state string                     The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]
       --title string                     Title of the pull request.
@@ -6981,6 +6985,7 @@ aliases: [] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="A boolean flag indicating if merging the pull request closes the source branch."
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="Explains what the pull request does."
+local --destination-branch-name shorthand="" type=string default="" hidden=false deprecated="" usage="name"
 local --destination-commit-hash shorthand="" type=string default="" hidden=false deprecated="" usage="hash"
 local --draft shorthand="" type=bool default="false" hidden=false deprecated="" usage="A boolean flag indicating whether the pull request is a draft."
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for update-a-pull-request"
@@ -6988,6 +6993,7 @@ local --pull-request-id shorthand="" type=int default="0" hidden=false deprecate
 local --reason shorthand="" type=string default="" hidden=false deprecated="" usage="Explains why a pull request was declined. This field is only applicable to pull requests in rejected state."
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
 local --reviewers shorthand="" type=string default="" hidden=false deprecated="" usage="The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."
+local --source-branch-name shorthand="" type=string default="" hidden=false deprecated="" usage="name"
 local --source-commit-hash shorthand="" type=string default="" hidden=false deprecated="" usage="hash"
 local --state shorthand="" type=string default="" hidden=false deprecated="" usage="The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
 local --title shorthand="" type=string default="" hidden=false deprecated="" usage="Title of the pull request."
@@ -7007,6 +7013,7 @@ Flags:
       --body string                      Raw JSON request body (advanced)
       --close-source-branch              A boolean flag indicating if merging the pull request closes the source branch.
       --description string               Explains what the pull request does.
+      --destination-branch-name string   name
       --destination-commit-hash string   hash
       --draft                            A boolean flag indicating whether the pull request is a draft.
   -h, --help                             help for update-a-pull-request
@@ -7014,6 +7021,7 @@ Flags:
       --reason string                    Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.
       --repo-slug string                 repo_slug (path parameter)
       --reviewers self                   The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's self URL.
+      --source-branch-name string        name
       --source-commit-hash string        hash
       --state string                     The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]
       --title string                     Title of the pull request.
@@ -12732,7 +12740,9 @@ Available Commands:
   diagnose-pipeline-failure Why a pipeline failed
   explain                   Show the static plan of a workflow
   get-pr-diff-chunk         The diff of the pull request of the current branch, one file and hunk at a time
+  open-pr                   Push the current branch to origin and open a pull request with the caller's title and description
   pr-review-context         Review overview of the pull request of the current branch, without the patch
+  prepare-pr-context        Local git status and diff summary (paths and stats only), current branch, Jira key extracted from the branch name, target branch and effective default reviewers for drafting a pull request
   triage-pr-comments        Open tasks and unresolved human review comments on the pull request of the current branch, blockers first
   validate                  Check the workflow definitions
 
@@ -12809,6 +12819,40 @@ Flags:
       --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
       --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
 
+=== bb-cli wf open-pr
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="Close the source branch when the pull request is merged."
+local --description shorthand="" type=string default="" hidden=false deprecated="" usage="Description of the pull request drafted by the caller."
+local --draft shorthand="" type=bool default="false" hidden=false deprecated="" usage="Open the pull request as a draft."
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for open-pr"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --target-branch shorthand="" type=string default="" hidden=false deprecated="" usage="Destination branch (default is the detected target branch; omitted lets Bitbucket use the repository main branch)."
+local --title shorthand="" type=string default="" hidden=false deprecated="" usage="Title of the pull request."
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+local --yes shorthand="" type=bool default="false" hidden=false deprecated="" usage="Skip confirmation prompt and execute the planned actions"
+--- help
+Push the current branch to origin and open a pull request with the caller's title and description. Requires confirmation before pushing or creating the pull request.
+
+Target: a repository. --workspace and --repo-slug default to the git remote, --branch to the checked-out branch.
+
+Usage:
+  bb-cli wf open-pr [flags]
+
+Flags:
+      --branch string          Branch (default: the checked-out branch)
+      --close-source-branch    Close the source branch when the pull request is merged.
+      --description string     Description of the pull request drafted by the caller.
+      --draft                  Open the pull request as a draft.
+  -h, --help                   help for open-pr
+      --repo-slug string       Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --target-branch string   Destination branch (default is the detected target branch; omitted lets Bitbucket use the repository main branch).
+      --title string           Title of the pull request.
+      --trace                  Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string       Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+      --yes                    Skip confirmation prompt and execute the planned actions
+
 === bb-cli wf pr-review-context
 aliases: [] deprecated: "" hidden: false runnable: true
 local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
@@ -12834,6 +12878,32 @@ Flags:
       --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
       --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
       --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+
+=== bb-cli wf prepare-pr-context
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for prepare-pr-context"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --target-branch shorthand="" type=string default="" hidden=false deprecated="" usage="Override the target branch (default is the repository main branch or origin/HEAD)."
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+Local git status and diff summary (paths and stats only), current branch, Jira key extracted from the branch name, target branch and effective default reviewers for drafting a pull request.
+
+Target: a repository. --workspace and --repo-slug default to the git remote, --branch to the checked-out branch.
+
+Usage:
+  bb-cli wf prepare-pr-context [flags]
+
+Flags:
+      --branch string          Branch (default: the checked-out branch)
+      --cursor string          Continue a result from the cursor of its last line
+  -h, --help                   help for prepare-pr-context
+      --repo-slug string       Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --target-branch string   Override the target branch (default is the repository main branch or origin/HEAD).
+      --trace                  Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string       Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
 
 === bb-cli wf triage-pr-comments
 aliases: [] deprecated: "" hidden: false runnable: true
