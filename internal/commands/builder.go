@@ -44,15 +44,29 @@ const (
 
 func newGroupCommand(g commandGroup) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   g.Use,
-		Short: g.Short,
-		Long:  g.Long,
-		RunE:  helpOrUnknownSubcommand,
+		Use:               g.Use,
+		Aliases:           groupAliases[g.Use],
+		Short:             g.Short,
+		Long:              g.Long,
+		RunE:              helpOrUnknownSubcommand,
+		ValidArgsFunction: CompleteSubcommandAliases,
 	}
 	for _, op := range g.Operations {
-		cmd.AddCommand(newOperationCommand(op))
+		cmd.AddCommand(newOperationCommand(g.Use, op))
+	}
+	for _, extra := range extraCommands(g.Use) {
+		cmd.AddCommand(extra)
 	}
 	return cmd
+}
+
+func findOperation(g commandGroup, id string) (commandOperation, bool) {
+	for _, op := range g.Operations {
+		if op.ID == id {
+			return op, true
+		}
+	}
+	return commandOperation{}, false
 }
 
 // operationFlags maps parameter names and body field paths of one
@@ -89,12 +103,13 @@ func flagsFor(op commandOperation) operationFlags {
 	return f
 }
 
-func newOperationCommand(op commandOperation) *cobra.Command {
+func newOperationCommand(groupUse string, op commandOperation) *cobra.Command {
 	names := flagsFor(op)
 	cmd := &cobra.Command{
-		Use:   op.Use,
-		Short: op.Short,
-		Long:  op.Long,
+		Use:     op.Use,
+		Aliases: operationAliases[groupUse][op.ID],
+		Short:   op.Short,
+		Long:    op.Long,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runOperation(cmd, op, names)
 		},

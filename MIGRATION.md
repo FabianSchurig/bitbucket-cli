@@ -633,3 +633,14 @@ A new workflow, `apply_pr_feedback` (exposed as an MCP tool, an MCP prompt exten
 - Infers workspace, repository and pull request from the current git checkout with zero arguments, and stays within 3,000 tokens per page (about 854 tokens on the benchmark pull request fixture). Hide the tool and prompt with `exclude_tools: [apply_pr_feedback]`.
 
 See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).
+
+## `bb-cli`: everyday commands (`pr checkout`, `pr create --fill`, `pipeline logs --failed`) and short aliases
+
+`bb-cli` now adds `gh`-style everyday commands and short command aliases backed by the same workflows and `operation.Build` request pipeline as `bb-mcp`:
+
+- `bb-cli pr checkout <id> [--worktree] [--worktree-dir <dir>]` fetches the PR source branch via `getAPullRequest` and checks it out locally via the `git` step kind (`workflow.GitCheckout`), refusing when the working tree has uncommitted changes unless `--worktree` is passed.
+- `bb-cli pr create --fill [--yes]` runs `prepare_pr_context` then `open_pr`, pre-filling the title, description and destination branch from local commits and the Jira key in the branch name, showing the write plan and asking `Proceed? [y/N]: ` before pushing or creating the PR.
+- `bb-cli pipeline logs --failed [--pipeline <uuid>] [--raw]` wraps `diagnose_pipeline_failure` with human-friendly terminal output (`--raw` prints only the extracted log sections; `--output json` outputs the exact workflow data).
+- Short aliases (`bb-cli pr list`, `pr view`, `pr merge`, `pipeline list`, `repo view`, singular group aliases such as `pipeline` and `repo`, and `workflow` for `wf`) appear in `--help` and shell completion without breaking any existing canonical command names.
+
+See [Everyday commands](./docs/cli.md#everyday-commands).

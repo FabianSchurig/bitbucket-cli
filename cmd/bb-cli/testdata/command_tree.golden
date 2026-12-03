@@ -26,25 +26,25 @@ Available Commands:
   branch-restrictions         Manage Bitbucket branch restrictions
   branching-model             Manage Bitbucket branching models
   commit-statuses             Manage Bitbucket commit statuses
-  commits                     Manage Bitbucket commits
+  commits                     Manage Bitbucket commits (alias: commit)
   completion                  Generate the autocompletion script for the specified shell
-  deployments                 Manage Bitbucket deployments
-  downloads                   Manage Bitbucket repository downloads
+  deployments                 Manage Bitbucket deployments (alias: deployment)
+  downloads                   Manage Bitbucket repository downloads (alias: download)
   help                        Help about any command
-  hooks                       Manage Bitbucket webhooks
-  pipelines                   Manage Bitbucket Pipelines
+  hooks                       Manage Bitbucket webhooks (alias: hook)
+  pipelines                   Manage Bitbucket Pipelines (alias: pipeline)
   pr                          Manage Bitbucket pull requests
   project-branch-restrictions Manage Bitbucket project-level branch restrictions (internal API)
-  projects                    Manage Bitbucket projects
+  projects                    Manage Bitbucket projects (alias: project)
   properties                  Manage Bitbucket application properties
-  refs                        Manage Bitbucket branches and tags
-  reports                     Manage Bitbucket commit reports and annotations
-  repos                       Manage Bitbucket repositories
+  refs                        Manage Bitbucket branches and tags (alias: ref)
+  reports                     Manage Bitbucket commit reports and annotations (alias: report)
+  repos                       Manage Bitbucket repositories (alias: repo)
   search                      Search Bitbucket code
-  snippets                    Manage Bitbucket snippets
-  users                       Manage Bitbucket users
-  wf                          Run workflows: composite commands declared as data
-  workspaces                  Manage Bitbucket workspaces
+  snippets                    Manage Bitbucket snippets (alias: snippet)
+  users                       Manage Bitbucket users (alias: user)
+  wf                          Run workflows: composite commands declared as data (alias: workflow)
+  workspaces                  Manage Bitbucket workspaces (alias: workspace)
 
 Flags:
   -h, --help      help for bb-cli
@@ -802,9 +802,9 @@ Usage:
   bb-cli commit-statuses [command]
 
 Available Commands:
-  create-a-build-status-for-a-commit      Create a build status for a commit
-  get-a-build-status-for-a-commit         Get a build status for a commit
-  list-commit-statuses-for-a-commit       List commit statuses for a commit
+  create-a-build-status-for-a-commit      Create a build status for a commit (alias: create)
+  get-a-build-status-for-a-commit         Get a build status for a commit (aliases: view, get)
+  list-commit-statuses-for-a-commit       List commit statuses for a commit (aliases: list, ls)
   list-commit-statuses-for-a-pull-request List commit statuses for a pull request
   update-a-build-status-for-a-commit      Update a build status for a commit
 
@@ -815,7 +815,7 @@ Flags:
 Use "bb-cli commit-statuses [command] --help" for more information about a command.
 
 === bb-cli commit-statuses create-a-build-status-for-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["create"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="A description of the build (e.g. \"Unit tests in Bamboo\")"
@@ -871,6 +871,8 @@ curl https://api.bitbucket.org/2.0/repositories/my-workspace/my-repo/commit/e10d
 Usage:
   bb-cli commit-statuses create-a-build-status-for-a-commit [flags]
 
+Aliases: create-a-build-status-for-a-commit, create
+
 Flags:
       --body string          Raw JSON request body (advanced)
       --commit string        commit (path parameter)
@@ -897,7 +899,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commit-statuses get-a-build-status-for-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --exit-status shorthand="" type=bool default="false" hidden=false deprecated="" usage="Exit with status 8 unless the result is SUCCESSFUL"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-build-status-for-a-commit"
@@ -911,6 +913,8 @@ Returns the specified build status for a commit.
 Usage:
   bb-cli commit-statuses get-a-build-status-for-a-commit [flags]
 
+Aliases: get-a-build-status-for-a-commit, view, get
+
 Flags:
       --commit string      commit (path parameter)
       --exit-status        Exit with status 8 unless the result is SUCCESSFUL
@@ -923,7 +927,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commit-statuses list-commit-statuses-for-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commit-statuses-for-a-commit"
@@ -941,6 +945,8 @@ Returns all statuses (e.g. build results) for a specific commit.
 
 Usage:
   bb-cli commit-statuses list-commit-statuses-for-a-commit [flags]
+
+Aliases: list-commit-statuses-for-a-commit, list, ls
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -1053,7 +1059,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commits
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["commit"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for commits"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -1063,22 +1069,24 @@ Usage:
   bb-cli commits [flags]
   bb-cli commits [command]
 
+Aliases: commits, commit
+
 Available Commands:
-  approve-a-commit                               Approve a commit
+  approve-a-commit                               Approve a commit (alias: approve)
   compare-two-commit-diff-stats                  Compare two commit diff stats
-  compare-two-commits                            Compare two commits
+  compare-two-commits                            Compare two commits (aliases: diff, compare)
   create-comment-for-a-commit                    Create comment for a commit
   delete-a-commit-comment                        Delete a commit comment
-  get-a-commit                                   Get a commit
+  get-a-commit                                   Get a commit (aliases: view, get)
   get-a-commit-comment                           Get a commit comment
   get-a-patch-for-two-commits                    Get a patch for two commits
   get-the-common-ancestor-between-two-commits    Get the common ancestor between two commits
   list-a-commits-comments                        List a commit's comments
-  list-commits                                   List commits
+  list-commits                                   List commits (aliases: list, ls)
   list-commits-for-revision                      List commits for revision
   list-commits-for-revision-using-includeexclude List commits for revision using include/exclude
   list-commits-with-includeexclude               List commits with include/exclude
-  unapprove-a-commit                             Unapprove a commit
+  unapprove-a-commit                             Unapprove a commit (alias: unapprove)
   update-a-commit-comment                        Update a commit comment
 
 Flags:
@@ -1088,7 +1096,7 @@ Flags:
 Use "bb-cli commits [command] --help" for more information about a command.
 
 === bb-cli commits approve-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["approve"] deprecated: "" hidden: false runnable: true
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for approve-a-commit"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1104,6 +1112,8 @@ commits.
 
 Usage:
   bb-cli commits approve-a-commit [flags]
+
+Aliases: approve-a-commit, approve
 
 Flags:
       --commit string      commit (path parameter)
@@ -1178,7 +1188,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commits compare-two-commits
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["diff" "compare"] deprecated: "" hidden: false runnable: true
 local --binary shorthand="" type=bool default="false" hidden=false deprecated="" usage="binary (query parameter)"
 local --context shorthand="" type=int default="0" hidden=false deprecated="" usage="context (query parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for compare-two-commits"
@@ -1231,6 +1241,8 @@ content-type is `text/plain`.
 
 Usage:
   bb-cli commits compare-two-commits [flags]
+
+Aliases: compare-two-commits, diff, compare
 
 Flags:
       --binary              binary (query parameter)
@@ -1337,7 +1349,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commits get-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-commit"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1348,6 +1360,8 @@ Returns the specified commit.
 
 Usage:
   bb-cli commits get-a-commit [flags]
+
+Aliases: get-a-commit, view, get
 
 Flags:
       --commit string      commit (path parameter)
@@ -1486,7 +1500,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commits list-commits
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -1544,6 +1558,8 @@ query string, clients can use a `x-www-form-urlencoded` POST instead.
 
 Usage:
   bb-cli commits list-commits [flags]
+
+Aliases: list-commits, list, ls
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -1691,7 +1707,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli commits unapprove-a-commit
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["unapprove"] deprecated: "" hidden: false runnable: true
 local --commit shorthand="" type=string default="" hidden=false deprecated="" usage="commit (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for unapprove-a-commit"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -1707,6 +1723,8 @@ commits.
 
 Usage:
   bb-cli commits unapprove-a-commit [flags]
+
+Aliases: unapprove-a-commit, unapprove
 
 Flags:
       --commit string      commit (path parameter)
@@ -1775,7 +1793,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli deployments
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["deployment"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for deployments"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -1784,6 +1802,8 @@ Commands for managing deploy keys, deployments, and environments in Bitbucket re
 Usage:
   bb-cli deployments [flags]
   bb-cli deployments [command]
+
+Aliases: deployments, deployment
 
 Available Commands:
   add-a-repository-deploy-key        Add a repository deploy key
@@ -1794,10 +1814,10 @@ Available Commands:
   delete-environment-for-repository  Delete an environment
   get-a-project-deploy-key           Get a project deploy key
   get-a-repository-deploy-key        Get a repository deploy key
-  get-deployment-for-repository      Get a deployment
-  get-deployments-for-repository     List deployments
+  get-deployment-for-repository      Get a deployment (aliases: view, get)
+  get-deployments-for-repository     List deployments (aliases: list, ls)
   get-environment-for-repository     Get an environment
-  get-environments-for-repository    List environments
+  get-environments-for-repository    List environments (aliases: environments, envs)
   list-project-deploy-keys           List project deploy keys
   list-repository-deploy-keys        List repository deploy keys
   update-a-repository-deploy-key     Update a repository deploy key
@@ -2076,7 +2096,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli deployments get-deployment-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --deployment-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="deployment_uuid (path parameter)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-deployment-for-repository"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -2088,6 +2108,8 @@ Retrieve a deployment
 Usage:
   bb-cli deployments get-deployment-for-repository [flags]
 
+Aliases: get-deployment-for-repository, view, get
+
 Flags:
       --deployment-uuid string   deployment_uuid (path parameter)
   -h, --help                     help for get-deployment-for-repository
@@ -2098,7 +2120,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli deployments get-deployments-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-deployments-for-repository"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -2112,6 +2134,8 @@ Find deployments
 
 Usage:
   bb-cli deployments get-deployments-for-repository [flags]
+
+Aliases: get-deployments-for-repository, list, ls
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -2148,7 +2172,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli deployments get-environments-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["environments" "envs"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-environments-for-repository"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -2162,6 +2186,8 @@ Find environments
 
 Usage:
   bb-cli deployments get-environments-for-repository [flags]
+
+Aliases: get-environments-for-repository, environments, envs
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -2300,7 +2326,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli downloads
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["download"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for downloads"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -2309,6 +2335,8 @@ Commands for listing, uploading, and deleting download artifacts in Bitbucket re
 Usage:
   bb-cli downloads [flags]
   bb-cli downloads [command]
+
+Aliases: downloads, download
 
 Available Commands:
   delete-a-download-artifact   Delete a download artifact
@@ -2422,7 +2450,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli hooks
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["hook"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for hooks"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -2431,6 +2459,8 @@ Commands for listing, creating, updating, and deleting Bitbucket webhooks.
 Usage:
   bb-cli hooks [flags]
   bb-cli hooks [command]
+
+Aliases: hooks, hook
 
 Available Commands:
   create-a-webhook-for-a-repository Create a webhook for a repository
@@ -2876,7 +2906,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["pipeline"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for pipelines"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -2886,9 +2916,11 @@ Usage:
   bb-cli pipelines [flags]
   bb-cli pipelines [command]
 
+Aliases: pipelines, pipeline
+
 Available Commands:
   create-deployment-variable                  Create a variable for an environment
-  create-pipeline-for-repository              Run a pipeline
+  create-pipeline-for-repository              Run a pipeline (aliases: run, trigger)
   create-pipeline-variable-for-workspace      Create a variable for a workspace
   create-repository-pipeline-known-host       Create a known host
   create-repository-pipeline-schedule         Create a schedule
@@ -2909,16 +2941,16 @@ Available Commands:
   get-oidc-configuration                      Get OpenID configuration for OIDC in Pipelines
   get-oidc-keys                               Get keys for OIDC in Pipelines
   get-pipeline-container-log                  Get the logs for the build container or a service container for a given step of a pipeline.
-  get-pipeline-for-repository                 Get a pipeline
-  get-pipeline-step-for-repository            Get a step of a pipeline
-  get-pipeline-step-log-for-repository        Get log file for a step
-  get-pipeline-steps-for-repository           List steps for a pipeline
+  get-pipeline-for-repository                 Get a pipeline (aliases: view, get)
+  get-pipeline-step-for-repository            Get a step of a pipeline (alias: step)
+  get-pipeline-step-log-for-repository        Get log file for a step (alias: step-log)
+  get-pipeline-steps-for-repository           List steps for a pipeline (alias: steps)
   get-pipeline-test-report-test-case-reasons  Get test case reasons (output) for a given test case in a step of a pipeline.
   get-pipeline-test-report-test-cases         Get test cases for a given step of a pipeline.
-  get-pipeline-test-reports                   Get a summary of test reports for a given step of a pipeline.
+  get-pipeline-test-reports                   Get a summary of test reports for a given step of a pipeline. (alias: test-reports)
   get-pipeline-variable-for-workspace         Get variable for a workspace
   get-pipeline-variables-for-workspace        List variables for a workspace
-  get-pipelines-for-repository                List pipelines
+  get-pipelines-for-repository                List pipelines (aliases: list, ls)
   get-repository-pipeline-cache-content-uri   Get cache content URI
   get-repository-pipeline-caches              List caches
   get-repository-pipeline-config              Get configuration
@@ -2934,7 +2966,8 @@ Available Commands:
   get-repository-runners                      Get repository runners
   get-workspace-runner                        Get workspace runner
   get-workspace-runners                       Get workspace runners
-  stop-pipeline                               Stop a pipeline
+  logs                                        Inspect failed pipeline logs and test failures
+  stop-pipeline                               Stop a pipeline (alias: stop)
   update-deployment-variable                  Update a variable for an environment
   update-pipeline-variable-for-workspace      Update variable for a workspace
   update-repository-build-number              Update the next build number
@@ -2985,7 +3018,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines create-pipeline-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["run" "trigger"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --build-number shorthand="" type=int default="0" hidden=false deprecated="" usage="The build number of the pipeline."
 local --build-seconds-used shorthand="" type=int default="0" hidden=false deprecated="" usage="The number of build seconds used by this pipeline."
@@ -3329,6 +3362,8 @@ pipelines:
 
 Usage:
   bb-cli pipelines create-pipeline-for-repository [flags]
+
+Aliases: create-pipeline-for-repository, run, trigger
 
 Flags:
       --body string                          Raw JSON request body (advanced)
@@ -3959,7 +3994,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipeline-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --exit-status shorthand="" type=bool default="false" hidden=false deprecated="" usage="Exit with status 8 unless the result is SUCCESSFUL"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-for-repository"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
@@ -3972,6 +4007,8 @@ Retrieve a specified pipeline
 Usage:
   bb-cli pipelines get-pipeline-for-repository [flags]
 
+Aliases: get-pipeline-for-repository, view, get
+
 Flags:
       --exit-status            Exit with status 8 unless the result is SUCCESSFUL
   -h, --help                   help for get-pipeline-for-repository
@@ -3983,7 +4020,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipeline-step-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["step"] deprecated: "" hidden: false runnable: true
 local --exit-status shorthand="" type=bool default="false" hidden=false deprecated="" usage="Exit with status 8 unless the result is SUCCESSFUL"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-step-for-repository"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
@@ -3997,6 +4034,8 @@ Retrieve a given step of a pipeline.
 Usage:
   bb-cli pipelines get-pipeline-step-for-repository [flags]
 
+Aliases: get-pipeline-step-for-repository, step
+
 Flags:
       --exit-status            Exit with status 8 unless the result is SUCCESSFUL
   -h, --help                   help for get-pipeline-step-for-repository
@@ -4009,7 +4048,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipeline-step-log-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["step-log"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-step-log-for-repository"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4024,6 +4063,8 @@ This endpoint supports (and encourages!) the use of [HTTP Range requests](https:
 Usage:
   bb-cli pipelines get-pipeline-step-log-for-repository [flags]
 
+Aliases: get-pipeline-step-log-for-repository, step-log
+
 Flags:
   -h, --help                   help for get-pipeline-step-log-for-repository
       --pipeline-uuid string   pipeline_uuid (path parameter)
@@ -4035,7 +4076,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipeline-steps-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["steps"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-steps-for-repository"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -4050,6 +4091,8 @@ Find steps for the given pipeline.
 
 Usage:
   bb-cli pipelines get-pipeline-steps-for-repository [flags]
+
+Aliases: get-pipeline-steps-for-repository, steps
 
 Flags:
       --all                    Traverse all pages (follows 'next' cursor) (default true)
@@ -4115,7 +4158,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipeline-test-reports
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["test-reports"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pipeline-test-reports"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4127,6 +4170,8 @@ Get a summary of test reports for a given step of a pipeline.
 
 Usage:
   bb-cli pipelines get-pipeline-test-reports [flags]
+
+Aliases: get-pipeline-test-reports, test-reports
 
 Flags:
   -h, --help                   help for get-pipeline-test-reports
@@ -4285,7 +4330,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pipelines get-pipelines-for-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --created-on shorthand="" type=string default="" hidden=false deprecated="" usage="created_on (query parameter)"
 local --creator.uuid shorthand="" type=string default="" hidden=false deprecated="" usage="creator.uuid (query parameter)"
@@ -4314,6 +4359,8 @@ for specific details.
 
 Usage:
   bb-cli pipelines get-pipelines-for-repository [flags]
+
+Aliases: get-pipelines-for-repository, list, ls
 
 Flags:
       --all                              Traverse all pages (follows 'next' cursor) (default true)
@@ -4704,8 +4751,47 @@ Flags:
 Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
-=== bb-cli pipelines stop-pipeline
+=== bb-cli pipelines logs
 aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --failed shorthand="" type=bool default="false" hidden=false deprecated="" usage="Show failed steps, failed tests and extracted error logs via diagnose_pipeline_failure"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for logs"
+local --pipeline shorthand="" type=string default="" hidden=false deprecated="" usage="Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)"
+local --raw shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print only the extracted log sections without headers or quoting"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
+--- help
+Inspect the logs and test failures of a failed pipeline via the
+diagnose_pipeline_failure workflow.
+
+With --failed, selects the latest FAILED or ERROR pipeline of the checked-out
+branch (or the UUID passed with --pipeline), prefers published test reports,
+and otherwise extracts only the error lines from the tail of each failed step's
+log. Pass --raw to print only the extracted log sections without metadata or
+quoting.
+
+Usage:
+  bb-cli pipelines logs [flags]
+
+Flags:
+      --branch string      Branch (default: the checked-out branch)
+      --cursor string      Continue a result from the cursor of its last line
+      --failed             Show failed steps, failed tests and extracted error logs via diagnose_pipeline_failure
+  -h, --help               help for logs
+      --pipeline string    Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)
+      --raw                Print only the extracted log sections without headers or quoting
+      --repo-slug string   Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace              Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string   Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+
+Global Flags:
+      --output string   Output format: table, markdown, json, id (default "table")
+
+=== bb-cli pipelines stop-pipeline
+aliases: ["stop"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for stop-pipeline"
 local --pipeline-uuid shorthand="" type=string default="" hidden=false deprecated="" usage="pipeline_uuid (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -4716,6 +4802,8 @@ Signal the stop of a pipeline and all of its steps that not have completed yet.
 
 Usage:
   bb-cli pipelines stop-pipeline [flags]
+
+Aliases: stop-pipeline, stop
 
 Flags:
   -h, --help                   help for stop-pipeline
@@ -5120,43 +5208,45 @@ Usage:
 
 Available Commands:
   add-a-user-to-the-default-reviewers          Add a user to the default reviewers
-  approve-a-pull-request                       Approve a pull request
-  create-a-comment-on-a-pull-request           Create a comment on a pull request
+  approve-a-pull-request                       Approve a pull request (alias: approve)
+  checkout                                     Fetch a pull request's source branch and check it out locally (alias: co)
+  create                                       Push the current branch and open a pull request
+  create-a-comment-on-a-pull-request           Create a comment on a pull request (alias: comment)
   create-a-pull-request                        Create a pull request
   create-a-task-on-a-pull-request              Create a task on a pull request
-  decline-a-pull-request                       Decline a pull request
+  decline-a-pull-request                       Decline a pull request (aliases: decline, close)
   delete-a-comment-on-a-pull-request           Delete a comment on a pull request
   delete-a-task-on-a-pull-request              Delete a task on a pull request
   get-a-comment-on-a-pull-request              Get a comment on a pull request
   get-a-default-reviewer                       Get a default reviewer
-  get-a-pull-request                           Get a pull request
+  get-a-pull-request                           Get a pull request (aliases: view, get)
   get-a-task-on-a-pull-request                 Get a task on a pull request
   get-file-conflicts-for-a-pull-request        Get file conflicts for a pull request
   get-pullrequests-for-commit                  List pull requests that contain a commit
   get-repositories-pullrequests-activity       List a pull request activity log
-  get-the-diff-stat-for-a-pull-request         Get the diff stat for a pull request
+  get-the-diff-stat-for-a-pull-request         Get the diff stat for a pull request (alias: diffstat)
   get-the-merge-task-status-for-a-pull-request Get the merge task status for a pull request
-  get-the-patch-for-a-pull-request             Get the patch for a pull request
+  get-the-patch-for-a-pull-request             Get the patch for a pull request (alias: patch)
   list-a-pull-request-activity-log             List a pull request activity log
-  list-changes-in-a-pull-request               List changes in a pull request
-  list-comments-on-a-pull-request              List comments on a pull request
-  list-commit-statuses-for-a-pull-request      List commit statuses for a pull request
-  list-commits-on-a-pull-request               List commits on a pull request
+  list-changes-in-a-pull-request               List changes in a pull request (alias: diff)
+  list-comments-on-a-pull-request              List comments on a pull request (alias: comments)
+  list-commit-statuses-for-a-pull-request      List commit statuses for a pull request (aliases: checks, statuses)
+  list-commits-on-a-pull-request               List commits on a pull request (alias: commits)
   list-default-reviewers                       List default reviewers
   list-effective-default-reviewers             List effective default reviewers
-  list-pull-request-mergeability-checks        List pull request mergeability checks
-  list-pull-requests                           List pull requests
-  list-tasks-on-a-pull-request                 List tasks on a pull request
+  list-pull-request-mergeability-checks        List pull request mergeability checks (alias: merge-checks)
+  list-pull-requests                           List pull requests (aliases: list, ls)
+  list-tasks-on-a-pull-request                 List tasks on a pull request (alias: tasks)
   list-workspace-pull-requests-for-a-user      List workspace pull requests for a user
-  merge-a-pull-request                         Merge a pull request
+  merge-a-pull-request                         Merge a pull request (alias: merge)
   remove-a-user-from-the-default-reviewers     Remove a user from the default reviewers
   remove-change-request-for-a-pull-request     Remove change request for a pull request
   reopen-a-comment-thread                      Reopen a comment thread
-  request-changes-for-a-pull-request           Request changes for a pull request
+  request-changes-for-a-pull-request           Request changes for a pull request (alias: request-changes)
   resolve-a-comment-thread                     Resolve a comment thread
-  unapprove-a-pull-request                     Unapprove a pull request
+  unapprove-a-pull-request                     Unapprove a pull request (alias: unapprove)
   update-a-comment-on-a-pull-request           Update a comment on a pull request
-  update-a-pull-request                        Update a pull request
+  update-a-pull-request                        Update a pull request (aliases: edit, update)
   update-a-task-on-a-pull-request              Update a task on a pull request
 
 Flags:
@@ -5191,7 +5281,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr approve-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["approve"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for approve-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -5203,6 +5293,8 @@ Approve the specified pull request as the authenticated user.
 Usage:
   bb-cli pr approve-a-pull-request [flags]
 
+Aliases: approve-a-pull-request, approve
+
 Flags:
   -h, --help                  help for approve-a-pull-request
       --pull-request-id int   pull_request_id (path parameter)
@@ -5212,8 +5304,89 @@ Flags:
 Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
-=== bb-cli pr create-a-comment-on-a-pull-request
+=== bb-cli pr checkout
+aliases: ["co"] deprecated: "" hidden: false runnable: true
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for checkout"
+local --remote shorthand="" type=string default="origin" hidden=false deprecated="" usage="Git remote to fetch the source branch from"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+local --worktree shorthand="" type=bool default="false" hidden=false deprecated="" usage="Check out the branch in a new linked git worktree"
+local --worktree-dir shorthand="" type=string default="" hidden=false deprecated="" usage="Directory for the new worktree (implies --worktree)"
+inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
+--- help
+Fetch the source branch of a pull request from Bitbucket and check it out
+in the local git repository.
+
+Workspace and repository are inferred from the origin remote (or
+BITBUCKET_WORKSPACE / BITBUCKET_REPO_SLUG) unless overridden with flags.
+
+Refuses when the working tree has uncommitted changes. Pass --worktree (or
+--worktree-dir) to check out the pull request into a new linked git worktree
+without modifying your current working tree.
+
+Usage:
+  bb-cli pr checkout <pull-request-id> [flags]
+
+Aliases: checkout, co
+
+Flags:
+  -h, --help                  help for checkout
+      --remote string         Git remote to fetch the source branch from (default "origin")
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+      --worktree              Check out the branch in a new linked git worktree
+      --worktree-dir string   Directory for the new worktree (implies --worktree)
+
+Global Flags:
+      --output string   Output format: table, markdown, json, id (default "table")
+
+=== bb-cli pr create
 aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Source branch (default: the checked-out branch)"
+local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="Close the source branch when the pull request is merged"
+local --description shorthand="" type=string default="" hidden=false deprecated="" usage="Pull request description (overrides --fill)"
+local --destination shorthand="" type=string default="" hidden=false deprecated="" usage="Destination branch (default: repository main branch)"
+local --draft shorthand="" type=bool default="false" hidden=false deprecated="" usage="Open the pull request as a draft"
+local --fill shorthand="" type=bool default="false" hidden=false deprecated="" usage="Pre-fill title and description from commits and the Jira key via prepare_pr_context"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for create"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --title shorthand="" type=string default="" hidden=false deprecated="" usage="Pull request title (overrides --fill)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+local --yes shorthand="" type=bool default="false" hidden=false deprecated="" usage="Skip confirmation prompt and execute the planned actions"
+inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
+--- help
+Push the current branch to origin and open a pull request via the open_pr
+workflow, showing the planned git push and API request for confirmation before
+making any remote changes.
+
+Pass --fill to run prepare_pr_context first and pre-fill the title, description
+and destination branch from local commits, the Jira key in the branch name and
+the repository's main branch. Explicit --title, --description and --destination
+flags override the pre-filled values.
+
+Usage:
+  bb-cli pr create [flags]
+
+Flags:
+      --branch string         Source branch (default: the checked-out branch)
+      --close-source-branch   Close the source branch when the pull request is merged
+      --description string    Pull request description (overrides --fill)
+      --destination string    Destination branch (default: repository main branch)
+      --draft                 Open the pull request as a draft
+      --fill                  Pre-fill title and description from commits and the Jira key via prepare_pr_context
+  -h, --help                  help for create
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --title string          Pull request title (overrides --fill)
+      --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+      --yes                   Skip confirmation prompt and execute the planned actions
+
+Global Flags:
+      --output string   Output format: table, markdown, json, id (default "table")
+
+=== bb-cli pr create-a-comment-on-a-pull-request
+aliases: ["comment"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --content-markup shorthand="" type=string default="" hidden=false deprecated="" usage="The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
 local --content-raw shorthand="" type=string default="" hidden=false deprecated="" usage="The text as it was typed by a user."
@@ -5245,6 +5418,8 @@ Returns the newly created pull request comment.
 
 Usage:
   bb-cli pr create-a-comment-on-a-pull-request [flags]
+
+Aliases: create-a-comment-on-a-pull-request, comment
 
 Flags:
       --body string                       Raw JSON request body (advanced)
@@ -5435,7 +5610,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr decline-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["decline" "close"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for decline-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -5446,6 +5621,8 @@ Declines the pull request.
 
 Usage:
   bb-cli pr decline-a-pull-request [flags]
+
+Aliases: decline-a-pull-request, decline, close
 
 Flags:
   -h, --help                  help for decline-a-pull-request
@@ -5555,7 +5732,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr get-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -5566,6 +5743,8 @@ Returns the specified pull request.
 
 Usage:
   bb-cli pr get-a-pull-request [flags]
+
+Aliases: get-a-pull-request, view, get
 
 Flags:
   -h, --help                  help for get-a-pull-request
@@ -5961,7 +6140,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr get-the-diff-stat-for-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["diffstat"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-the-diff-stat-for-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -5973,6 +6152,8 @@ with the revspec that corresponds to the pull request.
 
 Usage:
   bb-cli pr get-the-diff-stat-for-a-pull-request [flags]
+
+Aliases: get-the-diff-stat-for-a-pull-request, diffstat
 
 Flags:
   -h, --help                  help for get-the-diff-stat-for-a-pull-request
@@ -6062,7 +6243,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr get-the-patch-for-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["patch"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-the-patch-for-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6074,6 +6255,8 @@ with the revspec that corresponds to pull request.
 
 Usage:
   bb-cli pr get-the-patch-for-a-pull-request [flags]
+
+Aliases: get-the-patch-for-a-pull-request, patch
 
 Flags:
   -h, --help                  help for get-the-patch-for-a-pull-request
@@ -6390,7 +6573,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-changes-in-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["diff"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-changes-in-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6403,6 +6586,8 @@ with the revspec that corresponds to the pull request.
 Usage:
   bb-cli pr list-changes-in-a-pull-request [flags]
 
+Aliases: list-changes-in-a-pull-request, diff
+
 Flags:
   -h, --help                  help for list-changes-in-a-pull-request
       --pull-request-id int   pull_request_id (path parameter)
@@ -6413,7 +6598,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-comments-on-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["comments"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-comments-on-a-pull-request"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -6438,6 +6623,8 @@ details.
 Usage:
   bb-cli pr list-comments-on-a-pull-request [flags]
 
+Aliases: list-comments-on-a-pull-request, comments
+
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-comments-on-a-pull-request
@@ -6452,7 +6639,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-commit-statuses-for-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["checks" "statuses"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commit-statuses-for-a-pull-request"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -6471,6 +6658,8 @@ request.
 Usage:
   bb-cli pr list-commit-statuses-for-a-pull-request [flags]
 
+Aliases: list-commit-statuses-for-a-pull-request, checks, statuses
+
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
   -h, --help                  help for list-commit-statuses-for-a-pull-request
@@ -6487,7 +6676,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-commits-on-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["commits"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-commits-on-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6501,6 +6690,8 @@ branch when the pull requests gets accepted.
 
 Usage:
   bb-cli pr list-commits-on-a-pull-request [flags]
+
+Aliases: list-commits-on-a-pull-request, commits
 
 Flags:
   -h, --help                  help for list-commits-on-a-pull-request
@@ -6577,7 +6768,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-pull-request-mergeability-checks
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["merge-checks"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-pull-request-mergeability-checks"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --q shorthand="" type=string default="" hidden=false deprecated="" usage="q (query parameter)"
@@ -6615,6 +6806,8 @@ since the real merge action requires them too and would fail the same way.
 Usage:
   bb-cli pr list-pull-request-mergeability-checks [flags]
 
+Aliases: list-pull-request-mergeability-checks, merge-checks
+
 Flags:
   -h, --help                  help for list-pull-request-mergeability-checks
       --pull-request-id int   pull_request_id (path parameter)
@@ -6626,7 +6819,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-pull-requests
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-pull-requests"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -6650,6 +6843,8 @@ This endpoint also supports filtering and sorting of the results. See
 Usage:
   bb-cli pr list-pull-requests [flags]
 
+Aliases: list-pull-requests, list, ls
+
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-pull-requests
@@ -6664,7 +6859,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr list-tasks-on-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["tasks"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-tasks-on-a-pull-request"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -6684,6 +6879,8 @@ See [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more det
 
 Usage:
   bb-cli pr list-tasks-on-a-pull-request [flags]
+
+Aliases: list-tasks-on-a-pull-request, tasks
 
 Flags:
       --all                   Traverse all pages (follows 'next' cursor) (default true)
@@ -6739,7 +6936,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr merge-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["merge"] deprecated: "" hidden: false runnable: true
 local --async shorthand="" type=bool default="false" hidden=false deprecated="" usage="async (query parameter)"
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether the source branch should be deleted. If this is not provided, we fallback to the value used when the pull request was created, which defaults to False"
@@ -6765,6 +6962,8 @@ strategies. If no strategy is given, the queue's default is used.
 
 Usage:
   bb-cli pr merge-a-pull-request [flags]
+
+Aliases: merge-a-pull-request, merge
 
 Flags:
       --async                   async (query parameter)
@@ -6850,7 +7049,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr request-changes-for-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["request-changes"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for request-changes-for-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6861,6 +7060,8 @@ Request changes for a pull request
 
 Usage:
   bb-cli pr request-changes-for-a-pull-request [flags]
+
+Aliases: request-changes-for-a-pull-request, request-changes
 
 Flags:
   -h, --help                  help for request-changes-for-a-pull-request
@@ -6896,7 +7097,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr unapprove-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["unapprove"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for unapprove-a-pull-request"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="pull_request_id (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -6908,6 +7109,8 @@ request.
 
 Usage:
   bb-cli pr unapprove-a-pull-request [flags]
+
+Aliases: unapprove-a-pull-request, unapprove
 
 Flags:
   -h, --help                  help for unapprove-a-pull-request
@@ -6981,7 +7184,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli pr update-a-pull-request
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["edit" "update"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --close-source-branch shorthand="" type=bool default="false" hidden=false deprecated="" usage="A boolean flag indicating if merging the pull request closes the source branch."
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="Explains what the pull request does."
@@ -7008,6 +7211,8 @@ Only open pull requests can be mutated.
 
 Usage:
   bb-cli pr update-a-pull-request [flags]
+
+Aliases: update-a-pull-request, edit, update
 
 Flags:
       --body string                      Raw JSON request body (advanced)
@@ -7203,7 +7408,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["project"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for projects"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -7213,22 +7418,24 @@ Usage:
   bb-cli projects [flags]
   bb-cli projects [command]
 
+Aliases: projects, project
+
 Available Commands:
   add-the-specific-user-as-a-default-reviewer-for-the-project  Add the specific user as a default reviewer for the project
-  create-a-project-in-a-workspace                              Create a project in a workspace
-  delete-a-project-for-a-workspace                             Delete a project for a workspace
+  create-a-project-in-a-workspace                              Create a project in a workspace (alias: create)
+  delete-a-project-for-a-workspace                             Delete a project for a workspace (alias: delete)
   delete-an-explicit-group-permission-for-a-project            Delete an explicit group permission for a project
   delete-an-explicit-user-permission-for-a-project             Delete an explicit user permission for a project
-  get-a-project-for-a-workspace                                Get a project for a workspace
+  get-a-project-for-a-workspace                                Get a project for a workspace (aliases: view, get)
   get-an-explicit-group-permission-for-a-project               Get an explicit group permission for a project
   get-an-explicit-user-permission-for-a-project                Get an explicit user permission for a project
   get-workspaces-projects-default-reviewers                    Get a default reviewer
   list-explicit-group-permissions-for-a-project                List explicit group permissions for a project
   list-explicit-user-permissions-for-a-project                 List explicit user permissions for a project
-  list-projects-in-a-workspace                                 List projects in a workspace
+  list-projects-in-a-workspace                                 List projects in a workspace (aliases: list, ls)
   list-the-default-reviewers-in-a-project                      List the default reviewers in a project
   remove-the-specific-user-from-the-projects-default-reviewers Remove the specific user from the project's default reviewers
-  update-a-project-for-a-workspace                             Update a project for a workspace
+  update-a-project-for-a-workspace                             Update a project for a workspace (aliases: edit, update)
   update-an-explicit-group-permission-for-a-project            Update an explicit group permission for a project
   update-an-explicit-user-permission-for-a-project             Update an explicit user permission for a project
 
@@ -7262,7 +7469,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects create-a-project-in-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["create"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="description"
 local --enforced-signed-commits shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether signed commits are required for this project:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the project or the\n  workspace level;\n- otherwise false."
@@ -7339,6 +7546,8 @@ $ curl -H "Content-Type: application/json" \
 Usage:
   bb-cli projects create-a-project-in-a-workspace [flags]
 
+Aliases: create-a-project-in-a-workspace, create
+
 Flags:
       --body string                  Raw JSON request body (advanced)
       --description string           description
@@ -7366,7 +7575,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects delete-a-project-for-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["delete"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for delete-a-project-for-a-workspace"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -7385,6 +7594,8 @@ $ curl -X DELETE https://api.bitbucket.org/2.0/workspaces/bbworkspace1/projects/
 
 Usage:
   bb-cli projects delete-a-project-for-a-workspace [flags]
+
+Aliases: delete-a-project-for-a-workspace, delete
 
 Flags:
   -h, --help                 help for delete-a-project-for-a-workspace
@@ -7446,7 +7657,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects get-a-project-for-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-project-for-a-workspace"
 local --project-key shorthand="" type=string default="" hidden=false deprecated="" usage="project_key (path parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -7456,6 +7667,8 @@ Returns the requested project.
 
 Usage:
   bb-cli projects get-a-project-for-a-workspace [flags]
+
+Aliases: get-a-project-for-a-workspace, view, get
 
 Flags:
   -h, --help                 help for get-a-project-for-a-workspace
@@ -7610,7 +7823,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects list-projects-in-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-projects-in-a-workspace"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -7623,6 +7836,8 @@ Returns the list of projects in this workspace.
 
 Usage:
   bb-cli projects list-projects-in-a-workspace [flags]
+
+Aliases: list-projects-in-a-workspace, list, ls
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -7694,7 +7909,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli projects update-a-project-for-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["edit" "update"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="description"
 local --enforced-signed-commits shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether signed commits are required for this project:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the project or the\n  workspace level;\n- otherwise false."
@@ -7739,6 +7954,8 @@ at the workspace level.
 
 Usage:
   bb-cli projects update-a-project-for-a-workspace [flags]
+
+Aliases: update-a-project-for-a-workspace, edit, update
 
 Flags:
       --body string                  Raw JSON request body (advanced)
@@ -8208,7 +8425,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["ref"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for refs"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -8218,16 +8435,18 @@ Usage:
   bb-cli refs [flags]
   bb-cli refs [command]
 
+Aliases: refs, ref
+
 Available Commands:
-  create-a-branch        Create a branch
-  create-a-tag           Create a tag
-  delete-a-branch        Delete a branch
-  delete-a-tag           Delete a tag
-  get-a-branch           Get a branch
-  get-a-tag              Get a tag
+  create-a-branch        Create a branch (alias: create-branch)
+  create-a-tag           Create a tag (alias: create-tag)
+  delete-a-branch        Delete a branch (alias: delete-branch)
+  delete-a-tag           Delete a tag (alias: delete-tag)
+  get-a-branch           Get a branch (alias: branch)
+  get-a-tag              Get a tag (alias: tag)
   list-branches-and-tags List branches and tags
-  list-open-branches     List open branches
-  list-tags              List tags
+  list-open-branches     List open branches (alias: branches)
+  list-tags              List tags (alias: tags)
 
 Flags:
   -h, --help            help for refs
@@ -8236,7 +8455,7 @@ Flags:
 Use "bb-cli refs [command] --help" for more information about a command.
 
 === bb-cli refs create-a-branch
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["create-branch"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for create-a-branch"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -8271,6 +8490,8 @@ approach.
 Usage:
   bb-cli refs create-a-branch [flags]
 
+Aliases: create-a-branch, create-branch
+
 Flags:
   -h, --help               help for create-a-branch
       --repo-slug string   repo_slug (path parameter)
@@ -8280,7 +8501,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs create-a-tag
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["create-tag"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --date shorthand="" type=string default="" hidden=false deprecated="" usage="The date that the tag was created, if available"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for create-a-tag"
@@ -8323,6 +8544,8 @@ omitted or the provided message is empty, a default message of
 Usage:
   bb-cli refs create-a-tag [flags]
 
+Aliases: create-a-tag, create-tag
+
 Flags:
       --body string             Raw JSON request body (advanced)
       --date string             The date that the tag was created, if available
@@ -8342,7 +8565,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs delete-a-branch
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["delete-branch"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for delete-a-branch"
 local --name shorthand="" type=string default="" hidden=false deprecated="" usage="name (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -8360,6 +8583,8 @@ refs/heads).
 Usage:
   bb-cli refs delete-a-branch [flags]
 
+Aliases: delete-a-branch, delete-branch
+
 Flags:
   -h, --help               help for delete-a-branch
       --name string        name (path parameter)
@@ -8370,7 +8595,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs delete-a-tag
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["delete-tag"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for delete-a-tag"
 local --name shorthand="" type=string default="" hidden=false deprecated="" usage="name (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -8384,6 +8609,8 @@ The tag name should not include any prefixes (e.g. refs/tags).
 Usage:
   bb-cli refs delete-a-tag [flags]
 
+Aliases: delete-a-tag, delete-tag
+
 Flags:
   -h, --help               help for delete-a-tag
       --name string        name (path parameter)
@@ -8394,7 +8621,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs get-a-branch
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["branch"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-branch"
 local --name shorthand="" type=string default="" hidden=false deprecated="" usage="name (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -8413,6 +8640,8 @@ refs/heads).
 Usage:
   bb-cli refs get-a-branch [flags]
 
+Aliases: get-a-branch, branch
+
 Flags:
   -h, --help               help for get-a-branch
       --name string        name (path parameter)
@@ -8423,7 +8652,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs get-a-tag
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["tag"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-tag"
 local --name shorthand="" type=string default="" hidden=false deprecated="" usage="name (path parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -8560,6 +8789,8 @@ $ curl -s https://api.bitbucket.org/2.0/repositories/seanfarley/hg/refs/tags/3.8
 Usage:
   bb-cli refs get-a-tag [flags]
 
+Aliases: get-a-tag, tag
+
 Flags:
   -h, --help               help for get-a-tag
       --name string        name (path parameter)
@@ -8613,7 +8844,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs list-open-branches
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["branches"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-open-branches"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -8649,6 +8880,8 @@ Bitbucket will apply natural sorting and interpret numerical values as numbers i
 Usage:
   bb-cli refs list-open-branches [flags]
 
+Aliases: list-open-branches, branches
+
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-open-branches
@@ -8664,7 +8897,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli refs list-tags
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["tags"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-tags"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -8691,6 +8924,8 @@ Bitbucket will apply natural sorting and interpret numerical values as numbers i
 Usage:
   bb-cli refs list-tags [flags]
 
+Aliases: list-tags, tags
+
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
   -h, --help               help for list-tags
@@ -8706,7 +8941,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli reports
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["report"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for reports"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -8715,6 +8950,8 @@ Commands for listing, creating, updating, and deleting commit reports and annota
 Usage:
   bb-cli reports [flags]
   bb-cli reports [command]
+
+Aliases: reports, report
 
 Available Commands:
   bulk-create-or-update-annotations Bulk create or update annotations
@@ -9123,7 +9360,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["repo"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for repos"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -9133,16 +9370,18 @@ Usage:
   bb-cli repos [flags]
   bb-cli repos [command]
 
+Aliases: repos, repo
+
 Available Commands:
   create-a-commit-by-uploading-a-file                    Create a commit by uploading a file
-  create-a-repository                                    Create a repository
+  create-a-repository                                    Create a repository (alias: create)
   create-a-webhook-for-a-repository                      Create a webhook for a repository
-  delete-a-repository                                    Delete a repository
+  delete-a-repository                                    Delete a repository (alias: delete)
   delete-a-webhook-for-a-repository                      Delete a webhook for a repository
   delete-an-explicit-group-permission-for-a-repository   Delete an explicit group permission for a repository
   delete-an-explicit-user-permission-for-a-repository    Delete an explicit user permission for a repository
-  fork-a-repository                                      Fork a repository
-  get-a-repository                                       Get a repository
+  fork-a-repository                                      Fork a repository (alias: fork)
+  get-a-repository                                       Get a repository (aliases: view, get)
   get-a-webhook-for-a-repository                         Get a webhook for a repository
   get-an-explicit-group-permission-for-a-repository      Get an explicit group permission for a repository
   get-an-explicit-user-permission-for-a-repository       Get an explicit user permission for a repository
@@ -9151,7 +9390,7 @@ Available Commands:
   list-commits-that-modified-a-file                      List commits that modified a file
   list-explicit-group-permissions-for-a-repository       List explicit group permissions for a repository
   list-explicit-user-permissions-for-a-repository        List explicit user permissions for a repository
-  list-repositories-in-a-workspace                       List repositories in a workspace
+  list-repositories-in-a-workspace                       List repositories in a workspace (aliases: list, ls)
   list-repositories-watchers                             List repositories watchers
   list-repository-forks                                  List repository forks
   list-repository-permissions-in-a-workspace-for-a-user  List repository permissions in a workspace for a user
@@ -9159,7 +9398,7 @@ Available Commands:
   retrieve-the-inheritance-state-for-repository-settings Retrieve the inheritance state for repository settings
   set-the-inheritance-state-for-repository-settings      Set the inheritance state for repository settings
                 
-  update-a-repository                                    Update a repository
+  update-a-repository                                    Update a repository (aliases: edit, update)
   update-a-webhook-for-a-repository                      Update a webhook for a repository
   update-an-explicit-group-permission-for-a-repository   Update an explicit group permission for a repository
   update-an-explicit-user-permission-for-a-repository    Update an explicit user permission for a repository
@@ -9326,7 +9565,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos create-a-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["create"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="description"
 local --enforced-signed-commits shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false."
@@ -9404,6 +9643,8 @@ and/or the repository name `hablanding` can be replaced by UUIDs.
 
 Usage:
   bb-cli repos create-a-repository [flags]
+
+Aliases: create-a-repository, create
 
 Flags:
       --body string                                Raw JSON request body (advanced)
@@ -9535,7 +9776,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos delete-a-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["delete"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for delete-a-repository"
 local --redirect-to shorthand="" type=string default="" hidden=false deprecated="" usage="redirect_to (query parameter)"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
@@ -9548,6 +9789,8 @@ This does not affect its forks.
 
 Usage:
   bb-cli repos delete-a-repository [flags]
+
+Aliases: delete-a-repository, delete
 
 Flags:
   -h, --help                 help for delete-a-repository
@@ -9634,7 +9877,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos fork-a-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["fork"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="description"
 local --enforced-signed-commits shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false."
@@ -9727,6 +9970,8 @@ Properties that cannot be modified include:
 Usage:
   bb-cli repos fork-a-repository [flags]
 
+Aliases: fork-a-repository, fork
+
 Flags:
       --body string                                Raw JSON request body (advanced)
       --description string                         description
@@ -9790,7 +10035,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos get-a-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-repository"
 local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="repo_slug (path parameter)"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
@@ -9800,6 +10045,8 @@ Returns the object describing this repository.
 
 Usage:
   bb-cli repos get-a-repository [flags]
+
+Aliases: get-a-repository, view, get
 
 Flags:
   -h, --help               help for get-a-repository
@@ -10335,7 +10582,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos list-repositories-in-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for list-repositories-in-a-workspace"
 local --limit shorthand="" type=int default="0" hidden=false deprecated="" usage="Return at most this many items (0: no limit)"
@@ -10361,6 +10608,8 @@ This endpoint also supports filtering and sorting of the results. See
 
 Usage:
   bb-cli repos list-repositories-in-a-workspace [flags]
+
+Aliases: list-repositories-in-a-workspace, list, ls
 
 Flags:
       --all                Traverse all pages (follows 'next' cursor) (default true)
@@ -10611,7 +10860,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli repos update-a-repository
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["edit" "update"] deprecated: "" hidden: false runnable: true
 local --body shorthand="" type=string default="" hidden=false deprecated="" usage="Raw JSON request body (advanced)"
 local --description shorthand="" type=string default="" hidden=false deprecated="" usage="description"
 local --enforced-signed-commits shorthand="" type=bool default="false" hidden=false deprecated="" usage="Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false."
@@ -10667,6 +10916,8 @@ at the project or workspace level.
 
 Usage:
   bb-cli repos update-a-repository [flags]
+
+Aliases: update-a-repository, edit, update
 
 Flags:
       --body string                                Raw JSON request body (advanced)
@@ -11004,7 +11255,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli snippets
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["snippet"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for snippets"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -11013,6 +11264,8 @@ Commands for listing, creating, updating, and deleting snippets, including comme
 Usage:
   bb-cli snippets [flags]
   bb-cli snippets [command]
+
+Aliases: snippets, snippet
 
 Available Commands:
   check-if-the-current-user-is-watching-a-snippet Check if the current user is watching a snippet
@@ -12331,7 +12584,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli users
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["user"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for users"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -12341,6 +12594,8 @@ Usage:
   bb-cli users [flags]
   bb-cli users [command]
 
+Aliases: users, user
+
 Available Commands:
   add-a-new-gpg-key                     Add a new GPG key
   add-a-new-ssh-key                     Add a new SSH key
@@ -12348,9 +12603,9 @@ Available Commands:
   delete-a-ssh-key                      Delete a SSH key
   get-a-gpg-key                         Get a GPG key
   get-a-ssh-key                         Get a SSH key
-  get-a-user                            Get a user
+  get-a-user                            Get a user (aliases: view, get)
   get-an-email-address-for-current-user Get an email address for current user
-  get-current-user                      Get current user
+  get-current-user                      Get current user (aliases: me, whoami)
   list-email-addresses-for-current-user List email addresses for current user
   list-gpg-keys                         List GPG keys
   list-ssh-keys                         List SSH keys
@@ -12541,7 +12796,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli users get-a-user
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-user"
 local --selected-user shorthand="" type=string default="" hidden=false deprecated="" usage="selected_user (path parameter)"
 inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
@@ -12556,6 +12811,8 @@ See the [announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket
 
 Usage:
   bb-cli users get-a-user [flags]
+
+Aliases: get-a-user, view, get
 
 Flags:
   -h, --help                   help for get-a-user
@@ -12587,7 +12844,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli users get-current-user
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["me" "whoami"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-current-user"
 inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -12595,6 +12852,8 @@ Returns the currently logged in user.
 
 Usage:
   bb-cli users get-current-user [flags]
+
+Aliases: get-current-user, me, whoami
 
 Flags:
   -h, --help   help for get-current-user
@@ -12722,7 +12981,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli wf
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["workflow"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for wf"
 --- help
 Run workflows: composite commands declared as data (see docs/workflows.md).
@@ -12735,6 +12994,8 @@ what is inferred.
 Usage:
   bb-cli wf [flags]
   bb-cli wf [command]
+
+Aliases: wf, workflow
 
 Available Commands:
   apply-pr-feedback         Unresolved human review comments on the pull request of the current branch, mapped onto current local file paths and line numbers (following commits, renames and uncommitted edits) and grouped by local file
@@ -12974,7 +13235,7 @@ Flags:
   -h, --help   help for validate
 
 === bb-cli workspaces
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["workspace"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for workspaces"
 local --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
 --- help
@@ -12984,6 +13245,8 @@ Usage:
   bb-cli workspaces [flags]
   bb-cli workspaces [command]
 
+Aliases: workspaces, workspace
+
 Available Commands:
   create-a-project-in-a-workspace                 Create a project in a workspace
   create-a-webhook-for-a-workspace                Create a webhook for a workspace
@@ -12991,11 +13254,11 @@ Available Commands:
   delete-a-webhook-for-a-workspace                Delete a webhook for a workspace
   get-a-project-for-a-workspace                   Get a project for a workspace
   get-a-webhook-for-a-workspace                   Get a webhook for a workspace
-  get-a-workspace                                 Get a workspace
+  get-a-workspace                                 Get a workspace (aliases: view, get)
   get-the-workspace-system-gpg-public-keys        Get the workspace system GPG public key(s)
   get-user-membership-for-a-workspace             Get user membership for a workspace
   get-user-permission-on-a-workspace              Get user permission on a workspace
-  get-user-workspaces                             List workspaces for the current user
+  get-user-workspaces                             List workspaces for the current user (aliases: list, ls)
   list-a-repository-permissions-for-a-workspace   List a repository permissions for a workspace
   list-all-repository-permissions-for-a-workspace List all repository permissions for a workspace
   list-projects-in-a-workspace                    List projects in a workspace
@@ -13276,7 +13539,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli workspaces get-a-workspace
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["view" "get"] deprecated: "" hidden: false runnable: true
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-a-workspace"
 local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="workspace (path parameter)"
 inherited --output shorthand="" type=string default="table" hidden=false deprecated="" usage="Output format: table, markdown, json, id"
@@ -13285,6 +13548,8 @@ Returns the requested workspace.
 
 Usage:
   bb-cli workspaces get-a-workspace [flags]
+
+Aliases: get-a-workspace, view, get
 
 Flags:
   -h, --help               help for get-a-workspace
@@ -13364,7 +13629,7 @@ Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
 
 === bb-cli workspaces get-user-workspaces
-aliases: [] deprecated: "" hidden: false runnable: true
+aliases: ["list" "ls"] deprecated: "" hidden: false runnable: true
 local --administrator shorthand="" type=bool default="false" hidden=false deprecated="" usage="administrator (query parameter)"
 local --all shorthand="" type=bool default="true" hidden=false deprecated="" usage="Traverse all pages (follows 'next' cursor)"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-user-workspaces"
@@ -13385,6 +13650,8 @@ be [paginated](/cloud/bitbucket/rest/intro/#pagination).
 
 Usage:
   bb-cli workspaces get-user-workspaces [flags]
+
+Aliases: get-user-workspaces, list, ls
 
 Flags:
       --administrator   administrator (query parameter)

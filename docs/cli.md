@@ -140,12 +140,59 @@ bb-cli pr list-pull-requests --workspace myteam --repo-slug myrepo
 
 If inference fails (not inside a git repo, or the remote is not on Bitbucket), the command reports the usual `--workspace is required` / `--repo-slug is required` error.
 
+## Everyday commands
+
+`bb-cli` provides short, `gh`-style commands built on the same workflow engine and `operation.Build` request pipeline used by `bb-mcp`:
+
+### Check out a pull request (`bb-cli pr checkout`)
+
+Fetch the source branch of a pull request and check it out locally:
+
+```bash
+bb-cli pr checkout 42                      # fetch and switch to PR #42's source branch
+bb-cli pr checkout 42 --worktree           # check out into a sibling git worktree
+bb-cli pr checkout 42 --worktree-dir ../wt # check out into an explicit worktree directory
+```
+
+Workspace and repository are inferred from the `origin` remote (or `BITBUCKET_WORKSPACE` / `BITBUCKET_REPO_SLUG`). An in-place checkout refuses when the working tree has uncommitted changes; pass `--worktree` to leave your current working tree untouched.
+
+### Create a pull request (`bb-cli pr create`)
+
+Push the current branch and open a pull request via `prepare_pr_context` and `open_pr`:
+
+```bash
+bb-cli pr create --fill                    # pre-fill title, description and destination from commits + Jira key
+bb-cli pr create --fill --draft            # open as draft
+bb-cli pr create --title "Fix bug" --yes   # explicit title and skip y/N prompt
+```
+
+`pr create` prints the resolved write plan (the `git push` commit and the `POST /pullrequests` payload) and prompts `Proceed? [y/N]: ` before making any remote changes. Pass `--title`, `--description` or `--destination` to override pre-filled values, or `--yes` to skip the prompt.
+
+### Inspect failed pipeline logs (`bb-cli pipeline logs --failed`)
+
+Thin human-friendly alias over `diagnose_pipeline_failure`:
+
+```bash
+bb-cli pipeline logs --failed                  # latest FAILED/ERROR pipeline of the current branch
+bb-cli pipeline logs --failed --pipeline '{u}' # specific pipeline UUID
+bb-cli pipeline logs --failed --raw            # only the extracted log sections (no headers or quoting)
+bb-cli pipeline logs --failed --output json    # structured diagnosis items matching the MCP tool
+```
+
+### Short aliases
+
+Common long generated command names and plural groups have short aliases that appear in `--help` and shell completion:
+
+- Groups: `pipeline` (`pipelines`), `repo` (`repos`), `workspace` (`workspaces`), `project` (`projects`), `commit` (`commits`), `ref` (`refs`), `deployment` (`deployments`), `hook` (`hooks`), `report` (`reports`), `snippet` (`snippets`), `user` (`users`), `download` (`downloads`), `workflow` (`wf`).
+- Pull requests: `bb-cli pr list` / `ls`, `pr view` / `get`, `pr edit`, `pr merge`, `pr decline` / `close`, `pr approve`, `pr diff`, `pr diffstat`, `pr patch`, `pr comments`, `pr comment`, `pr commits`, `pr checks`, `pr tasks`, `pr co` (`checkout`).
+- Pipelines & repos: `bb-cli pipeline list` / `ls`, `pipeline view`, `pipeline run`, `pipeline stop`, `pipeline steps`, `bb-cli repo list`, `repo view`, `repo create`, `repo edit`, `repo delete`, `repo fork`.
+
 ## Common workflows
 
 List pull requests:
 
 ```bash
-bb-cli pr list-pull-requests --workspace myteam --repo-slug myrepo
+bb-cli pr list --workspace myteam --repo-slug myrepo
 ```
 
 Show machine-readable output:

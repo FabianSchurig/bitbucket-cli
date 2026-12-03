@@ -26,15 +26,17 @@ import (
 // listed and every workflow command reports the error.
 func NewWorkflowCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "wf",
-		Short: "Run workflows: composite commands declared as data",
+		Use:     "wf",
+		Aliases: []string{"workflow"},
+		Short:   "Run workflows: composite commands declared as data",
 		Long: `Run workflows: composite commands declared as data (see docs/workflows.md).
 
 A workflow infers its target from the git checkout — workspace and repository
 from the origin remote, the pull request from the open pull request of the
 current branch — runs its steps and prints a compact result. Flags override
 what is inferred.`,
-		RunE: helpOrUnknownSubcommand,
+		RunE:              helpOrUnknownSubcommand,
+		ValidArgsFunction: CompleteSubcommandAliases,
 	}
 	defs, loadErr := workflow.Load(workflow.DefaultSources(""))
 	var specs []workflow.Spec
@@ -106,32 +108,9 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 					args.Inputs[in.Name] = *strInputs[in.Name]
 				}
 			}
-			res, err := e.Run(cmd.Context(), spec.Name, args)
-			if err == nil && res.Plan != nil {
-				if !yes {
-					_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
-					_, _ = io.WriteString(cmd.ErrOrStderr(), "\nProceed? [y/N]: ")
-					ok, readErr := readYesNo(cmd.InOrStdin())
-					if readErr != nil {
-						return readErr
-					}
-					if !ok {
-						_, _ = io.WriteString(cmd.ErrOrStderr(), "Aborted.\n")
-						return errors.New("aborted")
-					}
-				}
-				args.Confirm = res.Plan.Token
-				res, err = e.Run(cmd.Context(), spec.Name, args)
-				if err == nil && res.Plan != nil {
-					_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
-					return fmt.Errorf("confirmation rejected: %s", res.Plan.Rejected)
-				}
-			}
-			if trace {
-				writeTrace(cmd.ErrOrStderr(), res)
-			}
+			res, err := runWorkflowWithConfirm(cmd, e, spec.Name, args, yes, trace)
 			if err != nil {
-				return runError(err)
+				return err
 			}
 			_, err = io.WriteString(cmd.OutOrStdout(), res.Text)
 			return err
@@ -173,6 +152,55 @@ func readYesNo(r io.Reader) (bool, error) {
 	}
 	ans := strings.ToLower(strings.TrimSpace(line))
 	return ans == "y" || ans == "yes", nil
+}
+
+// loadWorkflowEngine loads workflow definitions from default sources and
+// builds an engine backed by a freshly configured Bitbucket client.
+func loadWorkflowEngine() (*workflow.Engine, error) {
+	defs, err := workflow.Load(workflow.DefaultSources(""))
+	if err != nil {
+		return nil, err
+	}
+	c, err := client.NewClient()
+	if err != nil {
+		return nil, err
+	}
+	return workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Client: c})
+}
+
+// runWorkflowWithConfirm executes workflow name on e, prompting y/N on stderr
+// when the engine returns a write plan (unless yes is set), printing the step
+// trace when trace is set, and mapping workflow input/target errors to
+// UsageError.
+func runWorkflowWithConfirm(cmd *cobra.Command, e *workflow.Engine, name string, args workflow.Args, yes, trace bool) (workflow.Result, error) {
+	res, err := e.Run(cmd.Context(), name, args)
+	if err == nil && res.Plan != nil {
+		if !yes {
+			_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
+			_, _ = io.WriteString(cmd.ErrOrStderr(), "\nProceed? [y/N]: ")
+			ok, readErr := readYesNo(cmd.InOrStdin())
+			if readErr != nil {
+				return res, readErr
+			}
+			if !ok {
+				_, _ = io.WriteString(cmd.ErrOrStderr(), "Aborted.\n")
+				return res, errors.New("aborted")
+			}
+		}
+		args.Confirm = res.Plan.Token
+		res, err = e.Run(cmd.Context(), name, args)
+		if err == nil && res.Plan != nil {
+			_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
+			return res, fmt.Errorf("confirmation rejected: %s", res.Plan.Rejected)
+		}
+	}
+	if trace {
+		writeTrace(cmd.ErrOrStderr(), res)
+	}
+	if err != nil {
+		return res, runError(err)
+	}
+	return res, nil
 }
 
 // runError marks errors the caller fixes by passing flags as usage errors.

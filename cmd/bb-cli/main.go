@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -83,6 +84,7 @@ Set authentication environment variables before running:
 
 	setColoredHelp(rootCmd)
 	rootCmd.SetFlagErrorFunc(commands.FlagErrorFunc)
+	rootCmd.ValidArgsFunction = commands.CompleteSubcommandAliases
 
 	prCmd := commands.NewPRCommand()
 	commands.AddOutputFlag(prCmd)
@@ -164,6 +166,16 @@ func setColoredHelp(cmd *cobra.Command) {
 	cobra.AddTemplateFunc("bold", bold)
 	cobra.AddTemplateFunc("yellow", yellow)
 	cobra.AddTemplateFunc("cyan", cyan)
+	cobra.AddTemplateFunc("aliasHint", func(aliases []string) string {
+		switch len(aliases) {
+		case 0:
+			return ""
+		case 1:
+			return " (alias: " + aliases[0] + ")"
+		default:
+			return " (aliases: " + strings.Join(aliases, ", ") + ")"
+		}
+	})
 
 	cmd.SetUsageTemplate(`{{bold "Usage:"}}{{if .Runnable}}
   {{yellow .UseLine}}{{end}}{{if .HasAvailableSubCommands}}
@@ -172,13 +184,13 @@ func setColoredHelp(cmd *cobra.Command) {
 {{bold "Aliases:"}} {{.NameAndAliases}}{{end}}{{if .HasAvailableSubCommands}}{{$cmds := .Commands}}{{if eq (len .Groups) 0}}
 
 {{bold "Available Commands:"}}{{range $cmds}}{{if (or .IsAvailableCommand (eq .Name "help"))}}
-  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{end}}{{end}}{{else}}{{range $group := .Groups}}
+  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{aliasHint .Aliases}}{{end}}{{end}}{{else}}{{range $group := .Groups}}
 
 {{bold .Title}}{{range $cmds}}{{if (and (eq .GroupID $group.ID) (or .IsAvailableCommand (eq .Name "help")))}}
-  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{end}}{{end}}{{end}}{{if not .AllChildCommandsHaveGroup}}
+  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{aliasHint .Aliases}}{{end}}{{end}}{{end}}{{if not .AllChildCommandsHaveGroup}}
 
 {{bold "Additional Commands:"}}{{range $cmds}}{{if (and (eq .GroupID "") (or .IsAvailableCommand (eq .Name "help")))}}
-  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{end}}{{end}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
+  {{cyan (rpad .Name .NamePadding)}} {{.Short}}{{aliasHint .Aliases}}{{end}}{{end}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
 
 {{bold "Flags:"}}
 {{.LocalFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}{{if .HasAvailableInheritedFlags}}

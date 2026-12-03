@@ -41,6 +41,7 @@ type PlannedAction struct {
 	Body     string   `json:"body,omitempty"`
 	Command  string   `json:"command,omitempty"`
 	Remote   string   `json:"remote,omitempty"`
+	FetchURL string   `json:"fetch_url,omitempty"`
 	PushURLs []string `json:"push_urls,omitempty"`
 	Branch   string   `json:"branch,omitempty"`
 	Commit   string   `json:"commit,omitempty"`
@@ -83,6 +84,8 @@ func (p *Plan) Format(target Target, includeToken bool) string {
 			}
 			if len(a.PushURLs) > 0 {
 				line += fmt.Sprintf(" -> %s", strings.Join(a.PushURLs, ", "))
+			} else if a.FetchURL != "" {
+				line += fmt.Sprintf(" <- %s", a.FetchURL)
 			}
 			b.WriteString(line + "\n")
 		case a.Method != "":
