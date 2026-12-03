@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-resty/resty/v2"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
@@ -312,7 +313,6 @@ func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
 		limitedAt  time.Time
 		earlyCalls int
 	)
-	limited := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		switch {
@@ -321,7 +321,6 @@ func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
 			mu.Unlock()
 			w.Header().Set("Retry-After", "1")
 			w.WriteHeader(http.StatusTooManyRequests)
-			close(limited)
 			return
 		case time.Since(limitedAt) < retryAfter:
 			earlyCalls++
@@ -332,7 +331,19 @@ func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	ctx, clientSession, serverSession := newConnectedServerClientWith(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"))
+	c := newTestClient(t, srv.URL+"/2.0")
+	// Response hooks run in registration order, so this one fires after the
+	// client has recorded the cooldown.
+	limited := make(chan struct{})
+	var once sync.Once
+	c.OnAfterResponse(func(_ *resty.Client, resp *resty.Response) error {
+		if resp.StatusCode() == http.StatusTooManyRequests {
+			once.Do(func() { close(limited) })
+		}
+		return nil
+	})
+
+	ctx, clientSession, serverSession := newConnectedServerClientWith(t, testToolGroup(), c)
 	defer func() { _ = serverSession.Close() }()
 	defer func() { _ = clientSession.Close() }()
 
@@ -352,8 +363,6 @@ func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
 		results[0], errs[0] = call()
 	}()
 	<-limited
-	// Give call A's client time to record the cooldown before call B starts.
-	time.Sleep(100 * time.Millisecond)
 	go func() {
 		defer wg.Done()
 		results[1], errs[1] = call()

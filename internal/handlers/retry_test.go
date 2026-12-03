@@ -305,3 +305,83 @@ func TestRetry_429_ExhaustedRetries_ReturnsRateLimitError(t *testing.T) {
 		t.Errorf("expected status code in error, got %v", err)
 	}
 }
+
+func TestRetry_429_SharedCooldownBeyondDeadline_ReturnsRateLimitError(t *testing.T) {
+	output.Format = "json"
+	arrived := make(chan struct{})
+	release := make(chan struct{})
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/long" {
+			w.Header().Set("Retry-After", "60")
+		} else {
+			close(arrived)
+			<-release
+			w.Header().Set("Retry-After", "1")
+		}
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer srv.Close()
+
+	// Production retry waits: a capped backoff sleep would outlast the deadline.
+	r := resty.New().SetBaseURL(srv.URL)
+	client.ConfigureRetry(r)
+	c := &client.BBClient{Client: r, Token: "test-token"}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		_, err := handlers.DispatchRaw(ctx, c, handlers.Request{Method: "GET", URLTemplate: "/short"})
+		done <- err
+	}()
+
+	// While /short is in flight, /long installs a 60 s shared cooldown.
+	<-arrived
+	if _, err := handlers.DispatchRaw(context.Background(), c, handlers.Request{Method: "GET", URLTemplate: "/long"}); err == nil {
+		t.Fatal("expected /long to be rate limited")
+	}
+	start := time.Now()
+	close(release)
+	err := <-done
+
+	var rle *client.RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *client.RateLimitError, got %v", err)
+	}
+	if rle.RetryAfter <= 30*time.Second {
+		t.Errorf("expected the shared 60s cooldown, got RetryAfter %v", rle.RetryAfter)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Errorf("expected an immediate failure, waited %v", elapsed)
+	}
+}
+
+func TestRetry_429_OverflowingRetryAfter_ReturnsRateLimitError(t *testing.T) {
+	output.Format = "json"
+
+	for _, v := range []string{"9223372037", "99999999999999999999"} {
+		t.Run(v, func(t *testing.T) {
+			var attempts int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				atomic.AddInt32(&attempts, 1)
+				w.Header().Set("Retry-After", v)
+				w.WriteHeader(http.StatusTooManyRequests)
+			}))
+			defer srv.Close()
+
+			c := newRetryTestClient(t, srv.URL)
+			_, err := handlers.DispatchRaw(context.Background(), c, handlers.Request{Method: "GET", URLTemplate: "/test"})
+			var rle *client.RateLimitError
+			if !errors.As(err, &rle) {
+				t.Fatalf("expected *client.RateLimitError, got %v", err)
+			}
+			if rle.RetryAfter <= client.MaxRetryAfter {
+				t.Errorf("expected RetryAfter beyond the cap, got %v", rle.RetryAfter)
+			}
+			if got := atomic.LoadInt32(&attempts); got != 1 {
+				t.Errorf("expected 1 attempt, got %d", got)
+			}
+		})
+	}
+}

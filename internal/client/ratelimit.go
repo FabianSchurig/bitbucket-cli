@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -31,7 +32,7 @@ func (e *RateLimitError) Error() string {
 	if e.RetryAfter <= 0 {
 		return "bitbucket API error 429: rate limited, retry later"
 	}
-	return fmt.Sprintf("bitbucket API error 429: rate limited, retry in %d s", int(math.Ceil(e.RetryAfter.Seconds())))
+	return fmt.Sprintf("bitbucket API error 429: rate limited, retry in %d s", int64(math.Ceil(e.RetryAfter.Seconds())))
 }
 
 // cooldown is the rate-limit state shared by every request sent through one
@@ -103,16 +104,25 @@ func (cd *cooldown) afterResponse(_ *resty.Client, resp *resty.Response) error {
 }
 
 // retryWait makes resty's backoff sleep for the shared cooldown after a 429;
-// beforeRequest covers whatever resty's max wait cuts off.
+// beforeRequest covers whatever resty's max wait cuts off. The shared
+// cooldown can be longer than this response's own Retry-After, so it is
+// checked against the cap and deadline again.
 func (cd *cooldown) retryWait(_ *resty.Client, resp *resty.Response) (time.Duration, error) {
 	if resp == nil || resp.StatusCode() != http.StatusTooManyRequests {
 		return 0, nil
 	}
-	if d := cd.remaining(); d > 0 {
-		return d, nil
+	d := cd.remaining()
+	if d <= 0 {
+		return 0, nil
 	}
-	return 0, nil
+	if !fitsWait(resp.Request.Context(), d) {
+		return 0, &RateLimitError{RetryAfter: d}
+	}
+	return d, nil
 }
+
+// maxRetryAfterSeconds is the largest delay-seconds value a time.Duration holds.
+const maxRetryAfterSeconds = math.MaxInt64 / int64(time.Second)
 
 // retryAfter parses the Retry-After header (delay-seconds or HTTP-date).
 func retryAfter(resp *resty.Response) (time.Duration, bool) {
@@ -120,11 +130,13 @@ func retryAfter(resp *resty.Response) (time.Duration, bool) {
 	if v == "" {
 		return 0, false
 	}
-	if secs, err := strconv.Atoi(v); err == nil {
+	// ParseInt saturates out-of-range values, which then saturate to the
+	// largest Duration instead of overflowing.
+	if secs, err := strconv.ParseInt(v, 10, 64); err == nil || errors.Is(err, strconv.ErrRange) {
 		if secs < 0 {
 			return 0, false
 		}
-		return time.Duration(secs) * time.Second, true
+		return time.Duration(min(secs, maxRetryAfterSeconds)) * time.Second, true
 	}
 	if t, err := http.ParseTime(v); err == nil {
 		return max(time.Until(t), 0), true
