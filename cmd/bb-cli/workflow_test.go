@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -24,6 +25,13 @@ var (
 // runWorkflowCLI runs bb-cli in a git checkout of acme/sample-repo on
 // branch feature/login-fix, answering requests from the workflow fixtures.
 func runWorkflowCLI(t *testing.T, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	return runWorkflowCLIWithRepoFile(t, "", args...)
+}
+
+// runWorkflowCLIWithRepoFile is runWorkflowCLI with repoFile as the
+// checkout's .bb-cli/workflows.yaml.
+func runWorkflowCLIWithRepoFile(t *testing.T, repoFile string, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	fixtures, err := tokenbudget.LoadFixtures(workflowFixtures)
 	if err != nil {
@@ -65,6 +73,14 @@ func runWorkflowCLI(t *testing.T, args ...string) (code int, stdout, stderr stri
 		cmd.Dir = dir
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", a, err, out)
+		}
+	}
+	if repoFile != "" {
+		if err := os.MkdirAll(filepath.Join(dir, ".bb-cli"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, workflow.RepoFileName), []byte(repoFile), 0o644); err != nil {
+			t.Fatal(err)
 		}
 	}
 	t.Chdir(dir)
@@ -119,6 +135,25 @@ func TestWorkflow_InvalidCursorIsUsageError(t *testing.T) {
 	}
 }
 
+func TestWorkflow_CursorWorksAcrossInvocations(t *testing.T) {
+	narrow := "workflows:\n  triage_pr_comments: { budget: { tokens: 150 } }\n"
+	code, first, stderr := runWorkflowCLIWithRepoFile(t, narrow, "wf", "triage-pr-comments")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	m := regexp.MustCompile(`pass cursor=(\S+) for more`).FindStringSubmatch(first)
+	if m == nil {
+		t.Fatalf("no cursor in:\n%s", first)
+	}
+	code, second, stderr := runWorkflowCLIWithRepoFile(t, narrow, "wf", "triage-pr-comments", "--cursor", m[1])
+	if code != 0 {
+		t.Fatalf("second invocation: exit %d: %s", code, stderr)
+	}
+	if !strings.Contains(first, "1. kind: task") || strings.Contains(second, "1. kind: task") || !strings.Contains(second, "2. kind: comment · id: 101") {
+		t.Errorf("pages do not continue each other:\n--- first\n%s--- second\n%s", first, second)
+	}
+}
+
 func TestWorkflow_Explain(t *testing.T) {
 	code, stdout, stderr := runWorkflowCLI(t, "wf", "explain", "triage-pr-comments")
 	if code != 0 {
@@ -156,6 +191,10 @@ func TestWorkflow_Validate(t *testing.T) {
 	code, _, stderr = runWorkflowCLI(t, "wf", "validate", bad)
 	if code != commands.ExitError || !strings.Contains(stderr, `workflow mine (`+bad+`): step a: unknown operation id "listComments"`) {
 		t.Errorf("exit %d, stderr %q", code, stderr)
+	}
+
+	if code, _, _ = runWorkflowCLI(t, "wf", "validate", filepath.Join(t.TempDir(), "missing.yaml")); code != commands.ExitError {
+		t.Errorf("validating a missing file: exit %d, want %d", code, commands.ExitError)
 	}
 
 	t.Setenv(workflow.UserFileEnv, bad)

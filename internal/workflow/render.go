@@ -1,14 +1,12 @@
 package workflow
 
 import (
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
@@ -17,9 +15,6 @@ import (
 
 // maxText caps each text value of an output item, in characters.
 const maxText = 600
-
-// cursorReserve is room left in the budget for the cursor line.
-const cursorReserve = 60
 
 // render fills res.Text, Data, Total and Next with the output items from
 // offset on, as many as fit the token budget (at least one).
@@ -57,16 +52,23 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, offset int
 	for _, n := range notes {
 		fmt.Fprintf(&tail, "# note: %s\n", n)
 	}
-	if elided := shaped.Elided(); len(elided) > 0 {
+	if elided := cutFields(shaped.Elided(), records, w.output.Fields); len(elided) > 0 {
 		fmt.Fprintf(&tail, "# long text cut to %d characters: %s\n", maxText, strings.Join(elided, ", "))
 	}
 
+	footer := func(end int) string {
+		if end >= len(records) {
+			return tail.String()
+		}
+		next := encodeCursor(cursor{Workflow: w.spec.Name, Target: res.Target.key(), Offset: end})
+		return tail.String() + fmt.Sprintf("# showing %d–%d of %d — pass cursor=%s for more\n", offset+1, end, len(records), next)
+	}
 	var body strings.Builder
 	end := offset
 	for end < len(records) {
 		block := renderItem(end+1, records[end], w.output)
-		size := head.Len() + body.Len() + len(block) + tail.Len()
-		if end > offset && tokenbudget.TokensForBytes(size)+cursorReserve > w.spec.Tokens {
+		size := head.Len() + body.Len() + len(block) + len(footer(end+1))
+		if end > offset && tokenbudget.TokensForBytes(size) > w.spec.Tokens {
 			break
 		}
 		body.WriteString(block)
@@ -75,9 +77,8 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, offset int
 	res.Data = records[offset:end]
 	if end < len(records) {
 		res.Next = encodeCursor(cursor{Workflow: w.spec.Name, Target: res.Target.key(), Offset: end})
-		fmt.Fprintf(&tail, "# showing %d–%d of %d — pass cursor=%s for more\n", offset+1, end, len(records), res.Next)
 	}
-	res.Text = head.String() + body.String() + tail.String()
+	res.Text = head.String() + body.String() + footer(end)
 	return nil
 }
 
@@ -90,7 +91,7 @@ func renderItem(n int, record any, out OutputDef) string {
 			continue
 		}
 		if v, ok := lookup(record, f); ok && v != nil {
-			line = append(line, f+": "+scalarText(v))
+			line = append(line, f+": "+capText(scalarText(v)))
 		}
 	}
 	var b strings.Builder
@@ -103,11 +104,36 @@ func renderItem(n int, record any, out OutputDef) string {
 		if len(out.Quote) > 1 {
 			fmt.Fprintf(&b, "   %s:\n", f)
 		}
-		for _, l := range strings.Split(scalarText(v), "\n") {
+		for _, l := range strings.Split(capText(scalarText(v)), "\n") {
 			b.WriteString(strings.TrimRight("   > "+l, " ") + "\n")
 		}
 	}
 	return b.String()
+}
+
+// cutFields adds the fields capText cuts to the paths the view elided.
+func cutFields(elided []string, records []any, fields []string) []string {
+	for _, f := range fields {
+		if slices.Contains(elided, f) {
+			continue
+		}
+		for _, r := range records {
+			if v, ok := lookup(r, f); ok && v != nil && utf8.RuneCountInString(scalarText(v)) > maxText {
+				elided = append(elided, f)
+				break
+			}
+		}
+	}
+	return elided
+}
+
+// capText cuts s to maxText characters. The view already cuts text, but
+// keeps values that look like URLs whole.
+func capText(s string) string {
+	if utf8.RuneCountInString(s) <= maxText {
+		return s
+	}
+	return string([]rune(s)[:maxText]) + "…"
 }
 
 func scalarText(v any) string {
@@ -123,14 +149,10 @@ func scalarText(v any) string {
 
 // ─── Cursor ──────────────────────────────────────────────────────────────────
 
-// cursorKey signs cursors, so a cursor only resumes the workflow and target
-// that issued it, within the running process.
-var cursorKey = func() []byte {
-	key := make([]byte, 32)
-	_, _ = rand.Read(key)
-	return key
-}()
-
+// cursor is where an output continues. It holds no URLs or credentials, only
+// an offset bound to the workflow and target, so it is not signed and stays
+// valid across processes (bb-cli invocations); decodeCursor checks all of it
+// against the run.
 type cursor struct {
 	Workflow string `json:"w"`
 	Target   string `json:"t"`
@@ -139,23 +161,18 @@ type cursor struct {
 
 func encodeCursor(c cursor) string {
 	payload, _ := json.Marshal(c)
-	return base64.RawURLEncoding.EncodeToString(payload) + "." + base64.RawURLEncoding.EncodeToString(sign(payload))
+	return base64.RawURLEncoding.EncodeToString(payload)
 }
 
 // decodeCursor returns the offset of raw ("" is 0) after checking it was
-// issued for workflow and target by this process.
+// issued for workflow and target.
 func decodeCursor(raw, workflow string, target Target) (int, error) {
 	if raw == "" {
 		return 0, nil
 	}
-	data, sig, _ := strings.Cut(raw, ".")
-	payload, err1 := base64.RawURLEncoding.DecodeString(data)
-	mac, err2 := base64.RawURLEncoding.DecodeString(sig)
-	if err1 != nil || err2 != nil || !hmac.Equal(mac, sign(payload)) {
-		return 0, fmt.Errorf("%w: not issued by this process", handlers.ErrInvalidCursor)
-	}
+	payload, err := base64.RawURLEncoding.DecodeString(raw)
 	var c cursor
-	if err := json.Unmarshal(payload, &c); err != nil || c.Offset < 0 {
+	if err != nil || json.Unmarshal(payload, &c) != nil || c.Offset < 1 {
 		return 0, fmt.Errorf("%w: malformed", handlers.ErrInvalidCursor)
 	}
 	if c.Workflow != workflow || c.Target != target.key() {
@@ -163,10 +180,4 @@ func decodeCursor(raw, workflow string, target Target) (int, error) {
 			handlers.ErrInvalidCursor, c.Workflow, c.Target, workflow, target.key())
 	}
 	return c.Offset, nil
-}
-
-func sign(payload []byte) []byte {
-	m := hmac.New(sha256.New, cursorKey)
-	m.Write(payload)
-	return m.Sum(nil)
 }

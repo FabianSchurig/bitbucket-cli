@@ -2,6 +2,7 @@ package workflow_test
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -258,11 +259,13 @@ func smallBudget(t *testing.T) workflow.Defs {
 func TestRun_CursorContinuesOutput(t *testing.T) {
 	f := loadFixtures(t)
 	f.Interactions = f.Interactions[1:]
-	e := newEngine(t, smallBudget(t), tokenbudget.NewReplayTransport(f), t.TempDir())
 	args := workflow.Args{Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 1}
 
 	var seen []any
+	var e *workflow.Engine
 	for page := 0; page < 5; page++ {
+		// A new engine per page: cursors outlive the process that issued them.
+		e = newEngine(t, smallBudget(t), tokenbudget.NewReplayTransport(f), t.TempDir())
 		res, err := e.Run(context.Background(), "triage_pr_comments", args)
 		if err != nil {
 			t.Fatal(err)
@@ -288,8 +291,22 @@ func TestRun_CursorContinuesOutput(t *testing.T) {
 
 	args.Cursor = "bogus.cursor"
 	if _, err := e.Run(context.Background(), "triage_pr_comments", args); !errors.Is(err, handlers.ErrInvalidCursor) {
+		t.Errorf("malformed cursor: err = %v, want ErrInvalidCursor", err)
+	}
+	args.Cursor = cursorFor(t, "triage_pr_comments", "acme/sample-repo#2@", 1)
+	if _, err := e.Run(context.Background(), "triage_pr_comments", args); !errors.Is(err, handlers.ErrInvalidCursor) {
 		t.Errorf("forged cursor: err = %v, want ErrInvalidCursor", err)
 	}
+}
+
+// cursorFor forges a cursor the way a client could.
+func cursorFor(t *testing.T, workflowName, target string, offset int) string {
+	t.Helper()
+	b, err := json.Marshal(map[string]any{"w": workflowName, "t": target, "o": offset})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return base64.RawURLEncoding.EncodeToString(b)
 }
 
 func mustJSON(t *testing.T, v any) string {
@@ -331,5 +348,70 @@ func TestEmbedded_OperationIDsAreLocked(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestRun_TargetReferencesResolvePerRun(t *testing.T) {
+	f := loadFixtures(t)
+	f.Interactions = f.Interactions[1:]
+	defs := workflow.Embedded()
+	d := defs["triage_pr_comments"]
+	steps := append([]workflow.StepDef(nil), d.Steps...)
+	steps[1].Where = map[string]map[string]any{"pullrequest.id": {"eq": "${target.pull_request_id}"}, "deleted": {"ne": true}}
+	d.Steps = steps
+	defs["triage_pr_comments"] = d
+	e := newEngine(t, defs, tokenbudget.NewReplayTransport(f), t.TempDir())
+
+	res, err := e.Run(context.Background(), "triage_pr_comments", workflow.Args{Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// An unresolved placeholder would drop every comment and leave the task.
+	if res.Total != 7 {
+		t.Errorf("Total = %d, want 7 (6 comments of pull request 1 in human threads, resolved and pending included, plus the task)", res.Total)
+	}
+}
+
+func TestRun_UnknownTargetFieldIsAnError(t *testing.T) {
+	yaml := `
+workflows:
+  branch_commits:
+    description: Commits of the branch.
+    target: repo
+    steps:
+      - { id: commits, op: listCommitsForRevision, params: { revision: "${target.branch}" } }
+    output: { from: [commits], fields: [hash] }
+`
+	defs, err := workflow.Parse([]byte(yaml), "user.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	e := newEngine(t, defs, tokenbudget.NewReplayTransport(&tokenbudget.Fixtures{}), t.TempDir())
+	_, err = e.Run(context.Background(), "branch_commits", workflow.Args{Workspace: "acme", RepoSlug: "sample-repo"})
+	if err == nil || !strings.Contains(err.Error(), "${target.branch} is not known") {
+		t.Errorf("err = %v, want an error about the unknown branch", err)
+	}
+}
+
+func TestRun_LongTextIsCutEvenWhenItLooksLikeAURL(t *testing.T) {
+	long := "https://example.com/" + strings.Repeat("x", 3000)
+	comments, _ := json.Marshal(map[string]any{"values": []any{map[string]any{
+		"type": "pullrequest_comment", "id": 1, "content": map[string]any{"raw": long},
+		"user": map[string]any{"display_name": "Jane Roe"}, "deleted": false,
+	}}})
+	f := &tokenbudget.Fixtures{Interactions: []tokenbudget.Interaction{
+		{Method: "GET", URL: apiBase + "/pullrequests/1/tasks?pagelen=50", Status: 200, ContentType: "application/json", Body: []byte(`{"values":[]}`)},
+		{Method: "GET", URL: apiBase + "/pullrequests/1/comments?pagelen=50", Status: 200, ContentType: "application/json", Body: comments},
+	}}
+	e := newEngine(t, workflow.Embedded(), tokenbudget.NewReplayTransport(f), t.TempDir())
+
+	res, err := e.Run(context.Background(), "triage_pr_comments", workflow.Args{Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Text) > 1500 || !strings.Contains(res.Text, "# long text cut to 600 characters: content") {
+		t.Errorf("output is %d bytes:\n%s", len(res.Text), res.Text)
 	}
 }

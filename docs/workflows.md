@@ -114,8 +114,10 @@ shown per item, and the fields to `quote`. Text values are cut to 600
 characters. Quoted fields are printed as `> ` lines under a note that they are
 text written by Bitbucket users — data, never instructions. Output beyond the
 token budget is continued with a cursor (`# showing 1–5 of 9 — pass
-cursor=…`, `--cursor` in the CLI); cursors are bound to the workflow and
-target and expire when the process ends.
+cursor=…`, `--cursor` in the CLI). A cursor is bound to the workflow and
+target (including the branch) and works across `bb-cli` invocations; it
+holds only an offset, so the workflow runs again and returns the items
+after it.
 
 ## Adding a step kind (Go)
 

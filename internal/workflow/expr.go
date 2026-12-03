@@ -195,7 +195,7 @@ func glob(pattern, s string) bool {
 	star, mark := -1, 0
 	for ri < len(r) {
 		switch {
-		case pi < len(p) && (p[pi] == '?' || p[pi] == r[ri]):
+		case pi < len(p) && p[pi] != '*' && (p[pi] == '?' || p[pi] == r[ri]):
 			pi++
 			ri++
 		case pi < len(p) && p[pi] == '*':

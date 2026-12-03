@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
@@ -74,16 +75,28 @@ func compileOp(s *StepConfig) (*Step, error) {
 // checkParams rejects parameters op does not declare and required
 // parameters that are neither set nor provided by the target.
 func checkParams(op catalog.Operation, params map[string]any, target string) error {
-	declared := map[string]bool{}
+	declared := map[string]catalog.Param{}
 	var names []string
 	for _, p := range op.Params {
-		declared[p.Name] = true
+		declared[p.Name] = p
 		names = append(names, p.Name)
 	}
 	sort.Strings(names)
+	keys := make([]string, 0, len(params))
 	for name := range params {
-		if !declared[name] {
+		keys = append(keys, name)
+	}
+	sort.Strings(keys)
+	for _, name := range keys {
+		p, ok := declared[name]
+		if !ok {
 			return fmt.Errorf("operation %s has no parameter %q (valid: %s)", op.ID, name, strings.Join(names, ", "))
+		}
+		if len(refs(params[name])) > 0 {
+			continue
+		}
+		if err := checkParamValue(p, params[name]); err != nil {
+			return fmt.Errorf("params.%s: %w", name, err)
 		}
 	}
 	for _, p := range op.Params {
@@ -93,6 +106,29 @@ func checkParams(op catalog.Operation, params map[string]any, target string) err
 		if !slices.Contains(targetFields[target], p.Name) {
 			return fmt.Errorf("operation %s needs parameter %s, which neither params nor the %q target provide", op.ID, p.Name, target)
 		}
+	}
+	return nil
+}
+
+// checkParamValue checks a value that does not depend on the target
+// against the parameter's declared type.
+func checkParamValue(p catalog.Param, v any) error {
+	if v == nil || !isScalar(v) {
+		return fmt.Errorf("expected a %s, got %s", p.Type, describe(v))
+	}
+	s := fmt.Sprint(v)
+	switch p.Type {
+	case "integer":
+		if _, err := strconv.ParseInt(s, 10, 64); err != nil {
+			return fmt.Errorf("expected an integer, got %s", describe(v))
+		}
+	case "boolean":
+		if _, err := strconv.ParseBool(s); err != nil {
+			return fmt.Errorf("expected a boolean, got %s", describe(v))
+		}
+	}
+	if p.In == "path" && s == "" {
+		return errors.New("a path parameter must not be empty")
 	}
 	return nil
 }

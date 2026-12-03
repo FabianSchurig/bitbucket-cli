@@ -12752,7 +12752,7 @@ Flags:
 
 === bb-cli wf triage-pr-comments
 aliases: [] deprecated: "" hidden: false runnable: true
-local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Source branch of the pull request (default: the checked-out branch)"
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
 local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
 local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for triage-pr-comments"
 local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="Pull request ID (default: the open pull request of --branch)"
@@ -12768,7 +12768,7 @@ Usage:
   bb-cli wf triage-pr-comments [flags]
 
 Flags:
-      --branch string         Source branch of the pull request (default: the checked-out branch)
+      --branch string         Branch (default: the checked-out branch)
       --cursor string         Continue a result from the cursor of its last line
   -h, --help                  help for triage-pr-comments
       --pull-request-id int   Pull request ID (default: the open pull request of --branch)

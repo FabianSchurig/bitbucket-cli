@@ -115,11 +115,29 @@ type Input struct {
 	Client *client.BBClient
 }
 
-// Resolve replaces ${target.…} references in v.
+// Resolve replaces ${target.…} references in v. A reference to a target
+// field that is not known (e.g. no branch is checked out) is an error.
 func (in *Input) Resolve(v any) (any, error) {
-	return interpolate(v, func(ref string) (any, bool) {
-		return in.Target.field(strings.TrimPrefix(ref, "target."))
+	return resolveTarget(v, in.Target)
+}
+
+func resolveTarget(v any, t Target) (any, error) {
+	out, err := interpolate(v, func(ref string) (any, bool) {
+		name, ok := strings.CutPrefix(ref, "target.")
+		if !ok {
+			return nil, false
+		}
+		return t.field(name)
 	})
+	if err != nil {
+		return nil, err
+	}
+	for _, ref := range refs(out) {
+		if strings.HasPrefix(ref, "target.") {
+			return nil, fmt.Errorf("${%s} is not known for %s; pass it explicitly", ref, t)
+		}
+	}
+	return out, nil
 }
 
 // Output is what a step produced.

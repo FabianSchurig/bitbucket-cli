@@ -155,7 +155,10 @@ type compiledStep struct {
 	spec  StepSpec
 	from  []int
 	where []predicate
-	step  *Step
+	// targetWhere is the where clause when it references ${target.…}; it
+	// is compiled again for each run's target.
+	targetWhere map[string]map[string]any
+	step        *Step
 }
 
 // New validates and compiles defs. Every invalid workflow is an error,
@@ -322,6 +325,9 @@ func (e *Engine) compileStep(sd StepDef, target string, index map[string]int,
 	if cs.where, err = compileWhere(where); err != nil {
 		return nil, err
 	}
+	if len(refs(toAny(where))) > 0 {
+		cs.targetWhere = where
+	}
 	for _, p := range cs.where {
 		cs.spec.Where = append(cs.spec.Where, p.String())
 	}
@@ -430,11 +436,14 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 			opID = s.step.Ops[0].ID
 		}
 		tr, err := traced(ctx, s.spec.ID, s.spec.Kind, opID, func(ctx context.Context) (int, error) {
-			var err error
+			where, err := s.whereFor(target)
+			if err != nil {
+				return 0, err
+			}
 			if out, err = s.step.Run(ctx, in); err != nil {
 				return 0, err
 			}
-			out.Items = filter(out.Items, s.where)
+			out.Items = filter(out.Items, where)
 			return len(out.Items), nil
 		})
 		res.Trace = append(res.Trace, tr)
@@ -448,6 +457,30 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 		return res, err
 	}
 	return res, nil
+}
+
+// whereFor returns the step's predicates with ${target.…} resolved.
+func (s *compiledStep) whereFor(t Target) ([]predicate, error) {
+	if s.targetWhere == nil {
+		return s.where, nil
+	}
+	resolved, err := resolveTarget(toAny(s.targetWhere), t)
+	if err != nil {
+		return nil, fmt.Errorf("where: %w", err)
+	}
+	where := map[string]map[string]any{}
+	for field, ops := range resolved.(map[string]any) {
+		where[field] = ops.(map[string]any)
+	}
+	return compileWhere(where)
+}
+
+func toAny(where map[string]map[string]any) map[string]any {
+	out := make(map[string]any, len(where))
+	for field, ops := range where {
+		out[field] = ops
+	}
+	return out
 }
 
 func filter(items []any, where []predicate) []any {

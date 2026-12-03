@@ -83,7 +83,7 @@ func (t Target) String() string {
 }
 
 func (t Target) key() string {
-	return fmt.Sprintf("%s/%s#%d", t.Workspace, t.RepoSlug, t.PullRequestID)
+	return fmt.Sprintf("%s/%s#%d@%s", t.Workspace, t.RepoSlug, t.PullRequestID, t.Branch)
 }
 
 // ErrNoTarget is wrapped by Run errors when the target is neither passed
@@ -120,7 +120,8 @@ func (e *Engine) resolveTarget(ctx context.Context, kind string, args Args, trac
 		return Target{}, nil
 	}
 	needPR := kind == TargetPR && t.PullRequestID == 0
-	if t.Workspace == "" || t.RepoSlug == "" || (needPR && t.Branch == "") {
+	needBranch := (kind == TargetRepo || needPR) && t.Branch == ""
+	if t.Workspace == "" || t.RepoSlug == "" || needBranch {
 		repo := gitcontext.Discover(e.deps.Dir)
 		infer := func(dst *string, v, name string) {
 			if *dst == "" && v != "" {

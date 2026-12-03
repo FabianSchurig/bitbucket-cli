@@ -45,7 +45,15 @@ func compileCommentFilter(s *StepConfig) (*Step, error) {
 	return &Step{
 		Explain: explain,
 		Run: func(_ context.Context, in *Input) (Output, error) {
-			return Output{Items: filterComments(in.From[0], authors)}, nil
+			resolved := make([]string, len(authors))
+			for i, a := range authors {
+				v, err := in.Resolve(a)
+				if err != nil {
+					return Output{}, fmt.Errorf("exclude_authors: %w", err)
+				}
+				resolved[i] = fmt.Sprint(v)
+			}
+			return Output{Items: filterComments(in.From[0], resolved)}, nil
 		},
 	}, nil
 }

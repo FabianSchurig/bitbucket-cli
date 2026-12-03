@@ -114,6 +114,18 @@ func TestNew_LoadErrors(t *testing.T) {
 			wantErr: `step comments: operation listCommentsOnAPullRequest has no parameter "sort" (valid: page, pagelen, pull_request_id, repo_slug, workspace)`,
 		},
 		{
+			name:    "parameter value of the wrong type",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listCommentsOnAPullRequest\n        params: { pagelen: banana }",
+			wantErr: `step comments: params.pagelen: expected an integer, got "banana"`,
+		},
+		{
+			name:    "empty path parameter",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listCommentsOnAPullRequest\n        params: { repo_slug: \"\" }",
+			wantErr: "step comments: params.repo_slug: a path parameter must not be empty",
+		},
+		{
 			name:    "unknown predicate operator",
 			old:     "exists: false",
 			new:     "like: none",

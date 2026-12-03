@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -101,10 +102,10 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 	if spec.Target != workflow.TargetNone {
 		f.StringVar(&args.Workspace, "workspace", "", "Workspace (default: from the git remote or BITBUCKET_WORKSPACE)")
 		f.StringVar(&args.RepoSlug, "repo-slug", "", "Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)")
+		f.StringVar(&args.Branch, "branch", "", "Branch (default: the checked-out branch)")
 	}
 	if spec.Target == workflow.TargetPR {
 		f.IntVar(&args.PullRequestID, "pull-request-id", 0, "Pull request ID (default: the open pull request of --branch)")
-		f.StringVar(&args.Branch, "branch", "", "Source branch of the pull request (default: the checked-out branch)")
 	}
 	f.StringVar(&args.Cursor, "cursor", "", "Continue a result from the cursor of its last line")
 	f.BoolVar(&trace, "trace", false, "Print each step's operation, requests, bytes, tokens and duration to stderr")
@@ -126,7 +127,7 @@ func targetHelp(target string) string {
 		return "Target: a pull request. --workspace and --repo-slug default to the git remote; --pull-request-id defaults to " +
 			"the open pull request of --branch (the checked-out branch). Several open pull requests for the branch are an error."
 	case workflow.TargetRepo:
-		return "Target: a repository. --workspace and --repo-slug default to the git remote."
+		return "Target: a repository. --workspace and --repo-slug default to the git remote, --branch to the checked-out branch."
 	}
 	return "Target: none."
 }
@@ -171,6 +172,9 @@ user file, so CI can check a workflow file before it is installed.`,
 		RunE: func(cmd *cobra.Command, files []string) error {
 			src := workflow.DefaultSources("")
 			if len(files) == 1 {
+				if _, err := os.Stat(files[0]); err != nil {
+					return err
+				}
 				src.User = files[0]
 			}
 			defs, err := workflow.Load(src)
