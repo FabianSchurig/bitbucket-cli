@@ -18,6 +18,19 @@ const (
 // addPaginationProperties advertises limit and cursor when the group has a
 // paginated operation.
 func addPaginationProperties(properties map[string]any, operations []OperationDef) {
+	addPaginationPropertiesWith(properties, operations,
+		fmt.Sprintf("List operations only: maximum number of items to return (default %d, max %d).", DefaultLimit, MaxLimit),
+		"List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.")
+}
+
+// addShortPaginationProperties is addPaginationProperties for tiered tools:
+// the limit schema speaks for itself, and a truncated result's footer says
+// how to pass the cursor.
+func addShortPaginationProperties(properties map[string]any, operations []OperationDef) {
+	addPaginationPropertiesWith(properties, operations, "", "")
+}
+
+func addPaginationPropertiesWith(properties map[string]any, operations []OperationDef, limitDesc, cursorDesc string) {
 	paginated := false
 	for _, op := range operations {
 		paginated = paginated || op.Paginated
@@ -25,17 +38,21 @@ func addPaginationProperties(properties map[string]any, operations []OperationDe
 	if !paginated {
 		return
 	}
-	properties[limitKey] = map[string]any{
-		"type":        "integer",
-		"minimum":     1,
-		"maximum":     MaxLimit,
-		"default":     DefaultLimit,
-		"description": fmt.Sprintf("List operations only: maximum number of items to return (default %d, max %d).", DefaultLimit, MaxLimit),
+	limit := map[string]any{
+		"type":    "integer",
+		"minimum": 1,
+		"maximum": MaxLimit,
+		"default": DefaultLimit,
 	}
-	properties[cursorKey] = map[string]any{
-		"type":        "string",
-		"description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+	if limitDesc != "" {
+		limit["description"] = limitDesc
 	}
+	properties[limitKey] = limit
+	cursor := map[string]any{"type": "string"}
+	if cursorDesc != "" {
+		cursor["description"] = cursorDesc
+	}
+	properties[cursorKey] = cursor
 }
 
 // retrievalArgs reads limit and cursor for op. Operations that are not

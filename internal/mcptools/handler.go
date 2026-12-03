@@ -177,7 +177,8 @@ func buildToolProperties(group ToolGroup) map[string]any {
 
 // tieredToolProperties builds the input schema of a tiered-mode tool: short
 // operation labels, typed parameters without descriptions and one typed body
-// object instead of body_* fields.
+// object instead of body_* fields. List operations page with limit and
+// cursor only; page and pagelen are still accepted but not advertised.
 func tieredToolProperties(ops []OperationDef) map[string]any {
 	opIDs := make([]any, 0, len(ops))
 	desc := "The API operation to execute."
@@ -194,6 +195,9 @@ func tieredToolProperties(ops []OperationDef) map[string]any {
 	}
 	for _, op := range ops {
 		for _, p := range op.Params {
+			if op.Paginated && (p.Name == "page" || p.Name == "pagelen") {
+				continue
+			}
 			addTypedProperty(properties, p.Name, p.Type, "")
 		}
 	}
@@ -201,6 +205,7 @@ func tieredToolProperties(ops []OperationDef) map[string]any {
 		properties["body"] = body
 	}
 	addUploadsProperty(properties, ops)
+	addShortPaginationProperties(properties, ops)
 	return properties
 }
 

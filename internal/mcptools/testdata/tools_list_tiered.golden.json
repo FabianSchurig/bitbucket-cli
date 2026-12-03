@@ -17,11 +17,20 @@
       "description": "Manage Bitbucket branch restrictions\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
           "kind": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.",
@@ -30,12 +39,6 @@
               "getABranchRestrictionRule"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "pattern": {
             "type": "string"
@@ -285,8 +288,17 @@
           "commit": {
             "type": "string"
           },
+          "cursor": {
+            "type": "string"
+          },
           "key": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.",
@@ -296,12 +308,6 @@
               "listCommitStatusesForAPullRequest"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "pull_request_id": {
             "type": "integer"
@@ -411,8 +417,17 @@
           "context": {
             "type": "integer"
           },
+          "cursor": {
+            "type": "string"
+          },
           "ignore_whitespace": {
             "type": "boolean"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "merge": {
             "type": "boolean"
@@ -433,12 +448,6 @@
               "getAPatchForTwoCommits"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "path": {
             "type": "string"
@@ -587,6 +596,9 @@
       "description": "Track deployments across environments (staging, production, etc.).\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
           "deployment_uuid": {
             "type": "string"
           },
@@ -595,6 +607,12 @@
           },
           "key_id": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- getDeploymentsForRepository: List deployments\n- getDeploymentForRepository: Get a deployment\n- getEnvironmentsForRepository: List environments\n- getEnvironmentForRepository: Get an environment",
@@ -609,12 +627,6 @@
               "getAProjectDeployKey"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "project_key": {
             "type": "string"
@@ -845,6 +857,15 @@
       "description": "Manage Bitbucket webhooks\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.",
             "enum": [
@@ -856,12 +877,6 @@
               "getAWebhookForAWorkspace"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "repo_slug": {
             "type": "string"
@@ -1003,11 +1018,20 @@
           "creator.uuid": {
             "type": "string"
           },
+          "cursor": {
+            "type": "string"
+          },
           "environment_uuid": {
             "type": "string"
           },
           "known_host_uuid": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "log_uuid": {
             "type": "string"
@@ -1050,12 +1074,6 @@
               "getPipelineVariableForWorkspace"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "pipeline_uuid": {
             "type": "string"
@@ -1437,6 +1455,15 @@
           "commit": {
             "type": "string"
           },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- getPullrequestsForCommit: List pull requests that contain a commit\n- getRepositoriesPullrequestsActivity: List a pull request activity log",
             "enum": [
@@ -1463,12 +1490,6 @@
               "listWorkspacePullRequestsForAUser"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "pull_request_id": {
             "type": "integer"
@@ -1903,8 +1924,17 @@
       "description": "Manage Bitbucket projects\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
           "group_slug": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer",
@@ -1919,12 +1949,6 @@
               "getAnExplicitUserPermissionForAProject"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "project_key": {
             "type": "string"
@@ -2039,6 +2063,15 @@
       "description": "Manage branches and tags in a Bitbucket repository.\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "name": {
             "type": "string"
           },
@@ -2052,12 +2085,6 @@
               "getATag"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "q": {
             "type": "string"
@@ -2167,6 +2194,15 @@
           "commit": {
             "type": "string"
           },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- getReportsForCommit: List reports\n- getReport: Get a report\n- getAnnotationsForReport: List annotations\n- getAnnotation: Get an annotation",
             "enum": [
@@ -2176,12 +2212,6 @@
               "getAnnotation"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "repo_slug": {
             "type": "string"
@@ -2321,11 +2351,20 @@
           "commit": {
             "type": "string"
           },
+          "cursor": {
+            "type": "string"
+          },
           "format": {
             "type": "string"
           },
           "group_slug": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "max_depth": {
             "type": "integer"
@@ -2352,12 +2391,6 @@
               "listRepositoryPermissionsInAWorkspaceForAUser"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "path": {
             "type": "string"
@@ -2585,6 +2618,15 @@
       "description": "Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- searchTeam: Search for code in a team's repositories\n- searchAccount: Search for code in a user's repositories\n- searchWorkspace: Search for code in a workspace",
             "enum": [
@@ -2593,12 +2635,6 @@
               "searchWorkspace"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "search_query": {
             "type": "string"
@@ -2631,8 +2667,17 @@
           "comment_id": {
             "type": "integer"
           },
+          "cursor": {
+            "type": "string"
+          },
           "encoded_id": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "node_id": {
             "type": "string"
@@ -2656,12 +2701,6 @@
               "getSnippetPatchBetweenVersions"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "path": {
             "type": "string"
@@ -2789,6 +2828,9 @@
       "description": "Manage Bitbucket users\n\nRead-only.",
       "inputSchema": {
         "properties": {
+          "cursor": {
+            "type": "string"
+          },
           "email": {
             "type": "string"
           },
@@ -2797,6 +2839,12 @@
           },
           "key_id": {
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.",
@@ -2811,12 +2859,6 @@
               "getASshKey"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "selected_user": {
             "type": "string"
@@ -2928,6 +2970,15 @@
           "administrator": {
             "type": "boolean"
           },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "member": {
             "type": "string"
           },
@@ -2953,12 +3004,6 @@
               "getTheWorkspaceSystemGpgPublicKeys"
             ],
             "type": "string"
-          },
-          "page": {
-            "type": "integer"
-          },
-          "pagelen": {
-            "type": "integer"
           },
           "project_key": {
             "type": "string"

@@ -163,8 +163,12 @@ func TestTiered_BodyIsOneTypedObject(t *testing.T) {
 	if strings.Contains(desc, "- createAPullRequest:") {
 		t.Errorf("a summary that only restates the id should not be labelled:\n%s", desc)
 	}
-	if read := tieredTools(t, config.DefaultConfig())["bitbucket_pr_read"]; schemaProperties(t, read.Def)["body"] != nil {
+	readProps := schemaProperties(t, tieredTools(t, config.DefaultConfig())["bitbucket_pr_read"].Def)
+	if readProps["body"] != nil {
 		t.Error("a tool without body operations should not advertise body")
+	}
+	if readProps["limit"] == nil || readProps["cursor"] == nil {
+		t.Error("a read tool with list operations should advertise limit and cursor")
 	}
 }
 
