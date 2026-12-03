@@ -20,12 +20,14 @@ type Param struct {
 	In       string // "path" or "query"
 	Type     string // "string", "integer" or "boolean"
 	Required bool
+	Desc     string // help text, e.g. a CLI flag's usage; not used by Build
 }
 
 // BodyField describes a flattened request body field.
 type BodyField struct {
 	Path string // dot-separated, e.g. "source.branch.name"
 	Type string // "string", "integer" or "boolean"
+	Desc string // help text, e.g. a CLI flag's usage; not used by Build
 }
 
 // Def describes one API operation.

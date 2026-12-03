@@ -7,1045 +7,321 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewDeploymentsCommand returns the "deployments" cobra command with all sub-commands registered.
 func NewDeploymentsCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "deployments",
-		Short: `Manage Bitbucket deployments`,
-		Long:  `Commands for managing deploy keys, deployments, and environments in Bitbucket repositories and projects.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newDeploymentsListRepositoryDeployKeysCmd(),
-		newDeploymentsAddARepositoryDeployKeyCmd(),
-		newDeploymentsGetARepositoryDeployKeyCmd(),
-		newDeploymentsUpdateARepositoryDeployKeyCmd(),
-		newDeploymentsDeleteARepositoryDeployKeyCmd(),
-		newDeploymentsGetDeploymentsForRepositoryCmd(),
-		newDeploymentsGetDeploymentForRepositoryCmd(),
-		newDeploymentsGetEnvironmentsForRepositoryCmd(),
-		newDeploymentsCreateEnvironmentCmd(),
-		newDeploymentsGetEnvironmentForRepositoryCmd(),
-		newDeploymentsDeleteEnvironmentForRepositoryCmd(),
-		newDeploymentsUpdateEnvironmentForRepositoryCmd(),
-		newDeploymentsListProjectDeployKeysCmd(),
-		newDeploymentsCreateAProjectDeployKeyCmd(),
-		newDeploymentsGetAProjectDeployKeyCmd(),
-		newDeploymentsDeleteADeployKeyFromAProjectCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupDeployments)
 }
 
-// newDeploymentsListRepositoryDeployKeysCmd returns the "deployments list-repository-deploy-keys" cobra command.
-// operationId: listRepositoryDeployKeys
-func newDeploymentsListRepositoryDeployKeysCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-repository-deploy-keys",
-		Short: `List repository deploy keys`,
-		Long:  `Returns all deploy-keys belonging to a repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deploy-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupDeployments = commandGroup{
+	Use:   `deployments`,
+	Short: `Manage Bitbucket deployments`,
+	Long:  `Commands for managing deploy keys, deployments, and environments in Bitbucket repositories and projects.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `listRepositoryDeployKeys`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deploy-keys`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-repository-deploy-keys`,
+			Short: `List repository deploy keys`,
+			Long:  `Returns all deploy-keys belonging to a repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newDeploymentsAddARepositoryDeployKeyCmd returns the "deployments add-a-repository-deploy-key" cobra command.
-// operationId: addARepositoryDeployKey
-func newDeploymentsAddARepositoryDeployKeyCmd() *cobra.Command {
-	var (
-		repoSlug                            string
-		workspace                           string
-		bodyAddedOn                         string
-		bodyComment                         string
-		bodyKey                             string
-		bodyLabel                           string
-		bodyLastUsed                        string
-		bodyOwnerDisplayName                string
-		bodyOwnerUuid                       string
-		bodyRepositoryDescription           string
-		bodyRepositoryEnforcedSignedCommits bool
-		bodyRepositoryForkPolicy            string
-		bodyRepositoryFullName              string
-		bodyRepositoryHasIssues             bool
-		bodyRepositoryHasWiki               bool
-		bodyRepositoryIsPrivate             bool
-		bodyRepositoryLanguage              string
-		bodyRepositoryName                  string
-		bodyRepositoryScm                   string
-		bodyRepositorySize                  int
-		bodyRepositoryUuid                  string
-		body                                string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "add-a-repository-deploy-key",
-		Short: `Add a repository deploy key`,
-		Long:  "Create a new deploy key in a repository. Note: If authenticating a deploy key\nwith an OAuth consumer, any changes to the OAuth consumer will subsequently\ninvalidate the deploy key.\n\n\nExample:\n```\n$ curl -X POST \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/repositories/mleu/test/deploy-keys -d \\\n'{\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 mleu@C02W454JHTD8\",\n    \"label\": \"mydeploykey\"\n}'\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAddedOn != "" {
-					handlers.SetNested(bodyObj, "added_on", bodyAddedOn)
-				}
-				if bodyComment != "" {
-					handlers.SetNested(bodyObj, "comment", bodyComment)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyLabel != "" {
-					handlers.SetNested(bodyObj, "label", bodyLabel)
-				}
-				if bodyLastUsed != "" {
-					handlers.SetNested(bodyObj, "last_used", bodyLastUsed)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyRepositoryDescription != "" {
-					handlers.SetNested(bodyObj, "repository.description", bodyRepositoryDescription)
-				}
-				if cmd.Flags().Changed("repository-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "repository.enforced_signed_commits", bodyRepositoryEnforcedSignedCommits)
-				}
-				if bodyRepositoryForkPolicy != "" {
-					handlers.SetNested(bodyObj, "repository.fork_policy", bodyRepositoryForkPolicy)
-				}
-				if bodyRepositoryFullName != "" {
-					handlers.SetNested(bodyObj, "repository.full_name", bodyRepositoryFullName)
-				}
-				if cmd.Flags().Changed("repository-has-issues") {
-					handlers.SetNested(bodyObj, "repository.has_issues", bodyRepositoryHasIssues)
-				}
-				if cmd.Flags().Changed("repository-has-wiki") {
-					handlers.SetNested(bodyObj, "repository.has_wiki", bodyRepositoryHasWiki)
-				}
-				if cmd.Flags().Changed("repository-is-private") {
-					handlers.SetNested(bodyObj, "repository.is_private", bodyRepositoryIsPrivate)
-				}
-				if bodyRepositoryLanguage != "" {
-					handlers.SetNested(bodyObj, "repository.language", bodyRepositoryLanguage)
-				}
-				if bodyRepositoryName != "" {
-					handlers.SetNested(bodyObj, "repository.name", bodyRepositoryName)
-				}
-				if bodyRepositoryScm != "" {
-					handlers.SetNested(bodyObj, "repository.scm", bodyRepositoryScm)
-				}
-				if bodyRepositorySize != 0 {
-					handlers.SetNested(bodyObj, "repository.size", bodyRepositorySize)
-				}
-				if bodyRepositoryUuid != "" {
-					handlers.SetNested(bodyObj, "repository.uuid", bodyRepositoryUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deploy-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyAddedOn, "added-on", "", `added_on`)
-	cmd.Flags().StringVar(&bodyComment, "comment", "", `The comment parsed from the deploy key (if present)`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The deploy key value.`)
-	cmd.Flags().StringVar(&bodyLabel, "label", "", `The user-defined label for the deploy key`)
-	cmd.Flags().StringVar(&bodyLastUsed, "last-used", "", `last_used`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyRepositoryDescription, "repository-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyRepositoryEnforcedSignedCommits, "repository-enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `addARepositoryDeployKey`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deploy-keys`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `added_on`, Type: `string`, Desc: `added_on`},
+					{Path: `comment`, Type: `string`, Desc: `The comment parsed from the deploy key (if present)`},
+					{Path: `key`, Type: `string`, Desc: `The deploy key value.`},
+					{Path: `label`, Type: `string`, Desc: `The user-defined label for the deploy key`},
+					{Path: `last_used`, Type: `string`, Desc: `last_used`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `repository.description`, Type: `string`, Desc: `description`},
+					{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyRepositoryForkPolicy, "repository-fork-policy", "", `
+- otherwise false.`},
+					{Path: `repository.fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyRepositoryFullName, "repository-full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasIssues, "repository-has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasWiki, "repository-has-wiki", false, `
+`},
+					{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryIsPrivate, "repository-is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyRepositoryLanguage, "repository-language", "", `language`)
-	cmd.Flags().StringVar(&bodyRepositoryName, "repository-name", "", `name`)
-	cmd.Flags().StringVar(&bodyRepositoryScm, "repository-scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodyRepositorySize, "repository-size", 0, `size`)
-	cmd.Flags().StringVar(&bodyRepositoryUuid, "repository-uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newDeploymentsGetARepositoryDeployKeyCmd returns the "deployments get-a-repository-deploy-key" cobra command.
-// operationId: getARepositoryDeployKey
-func newDeploymentsGetARepositoryDeployKeyCmd() *cobra.Command {
-	var (
-		keyId     string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-repository-deploy-key",
-		Short: `Get a repository deploy key`,
-		Long:  `Returns the deploy key belonging to a specific key.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":    keyId,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+`},
+					{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `repository.language`, Type: `string`, Desc: `language`},
+					{Path: `repository.name`, Type: `string`, Desc: `name`},
+					{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
+					{Path: `repository.size`, Type: `integer`, Desc: `size`},
+					{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+				},
+				HasBody: true,
+			},
+			Use:   `add-a-repository-deploy-key`,
+			Short: `Add a repository deploy key`,
+			Long:  "Create a new deploy key in a repository. Note: If authenticating a deploy key\nwith an OAuth consumer, any changes to the OAuth consumer will subsequently\ninvalidate the deploy key.\n\n\nExample:\n```\n$ curl -X POST \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/repositories/mleu/test/deploy-keys -d \\\n'{\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 mleu@C02W454JHTD8\",\n    \"label\": \"mydeploykey\"\n}'\n```",
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newDeploymentsUpdateARepositoryDeployKeyCmd returns the "deployments update-a-repository-deploy-key" cobra command.
-// operationId: updateARepositoryDeployKey
-func newDeploymentsUpdateARepositoryDeployKeyCmd() *cobra.Command {
-	var (
-		keyId     string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-repository-deploy-key",
-		Short: `Update a repository deploy key`,
-		Long:  "Update an existing deploy key in a repository.\n\nThe same key needs to be passed in but the comment and label can change.\n\nExample:\n```\n$ curl -X PUT \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/repositories/mleu/test/deploy-keys/1234 -d \\\n'{\n    \"label\": \"newlabel\",\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 newcomment\",\n}'\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":    keyId,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getARepositoryDeployKey`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-repository-deploy-key`,
+			Short: `Get a repository deploy key`,
+			Long:  `Returns the deploy key belonging to a specific key.`,
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newDeploymentsDeleteARepositoryDeployKeyCmd returns the "deployments delete-a-repository-deploy-key" cobra command.
-// operationId: deleteARepositoryDeployKey
-func newDeploymentsDeleteARepositoryDeployKeyCmd() *cobra.Command {
-	var (
-		keyId     string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-repository-deploy-key",
-		Short: `Delete a repository deploy key`,
-		Long:  `This deletes a deploy key from a repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":    keyId,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateARepositoryDeployKey`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `update-a-repository-deploy-key`,
+			Short: `Update a repository deploy key`,
+			Long:  "Update an existing deploy key in a repository.\n\nThe same key needs to be passed in but the comment and label can change.\n\nExample:\n```\n$ curl -X PUT \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/repositories/mleu/test/deploy-keys/1234 -d \\\n'{\n    \"label\": \"newlabel\",\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 newcomment\",\n}'\n```",
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newDeploymentsGetDeploymentsForRepositoryCmd returns the "deployments get-deployments-for-repository" cobra command.
-// operationId: getDeploymentsForRepository
-func newDeploymentsGetDeploymentsForRepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-deployments-for-repository",
-		Short: `List deployments`,
-		Long:  `Find deployments`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteARepositoryDeployKey`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-repository-deploy-key`,
+			Short: `Delete a repository deploy key`,
+			Long:  `This deletes a deploy key from a repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newDeploymentsGetDeploymentForRepositoryCmd returns the "deployments get-deployment-for-repository" cobra command.
-// operationId: getDeploymentForRepository
-func newDeploymentsGetDeploymentForRepositoryCmd() *cobra.Command {
-	var (
-		workspace      string
-		repoSlug       string
-		deploymentUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-deployment-for-repository",
-		Short: `Get a deployment`,
-		Long:  `Retrieve a deployment`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":       workspace,
-				"repo_slug":       repoSlug,
-				"deployment_uuid": deploymentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["deployment_uuid"] == "" {
-				return usageErrorf("--deployment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments/{deployment_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getDeploymentsForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-deployments-for-repository`,
+			Short: `List deployments`,
+			Long:  `Find deployments`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&deploymentUuid, "deployment-uuid", "", "deployment_uuid (path parameter)")
-	return cmd
-}
-
-// newDeploymentsGetEnvironmentsForRepositoryCmd returns the "deployments get-environments-for-repository" cobra command.
-// operationId: getEnvironmentsForRepository
-func newDeploymentsGetEnvironmentsForRepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-environments-for-repository",
-		Short: `List environments`,
-		Long:  `Find environments`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/environments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getDeploymentForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments/{deployment_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `deployment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `deployment_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-deployment-for-repository`,
+			Short: `Get a deployment`,
+			Long:  `Retrieve a deployment`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newDeploymentsCreateEnvironmentCmd returns the "deployments create-environment" cobra command.
-// operationId: createEnvironment
-func newDeploymentsCreateEnvironmentCmd() *cobra.Command {
-	var (
-		workspace                 string
-		repoSlug                  string
-		bodyEnvironmentTypeName   string
-		bodyName                  string
-		bodyRestrictionsAdminOnly bool
-		bodyUuid                  string
-		body                      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-environment",
-		Short: `Create an environment`,
-		Long:  `Create an environment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyEnvironmentTypeName != "" {
-					handlers.SetNested(bodyObj, "environment_type.name", bodyEnvironmentTypeName)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if cmd.Flags().Changed("restrictions-admin-only") {
-					handlers.SetNested(bodyObj, "restrictions.admin_only", bodyRestrictionsAdminOnly)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/environments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getEnvironmentsForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/environments`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-environments-for-repository`,
+			Short: `List environments`,
+			Long:  `Find environments`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&bodyEnvironmentTypeName, "environment-type-name", "", `The name of the environment type. [Test, Staging, Production]`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the environment.`)
-	cmd.Flags().BoolVar(&bodyRestrictionsAdminOnly, "restrictions-admin-only", false, `Only workspace and repository admins can deploy to this environment.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the environment.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newDeploymentsGetEnvironmentForRepositoryCmd returns the "deployments get-environment-for-repository" cobra command.
-// operationId: getEnvironmentForRepository
-func newDeploymentsGetEnvironmentForRepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-environment-for-repository",
-		Short: `Get an environment`,
-		Long:  `Retrieve an environment`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createEnvironment`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/environments`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `environment_type.name`, Type: `string`, Desc: `The name of the environment type. [Test, Staging, Production]`},
+					{Path: `name`, Type: `string`, Desc: `The name of the environment.`},
+					{Path: `restrictions.admin_only`, Type: `boolean`, Desc: `Only workspace and repository admins can deploy to this environment.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the environment.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-environment`,
+			Short: `Create an environment`,
+			Long:  `Create an environment.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	return cmd
-}
-
-// newDeploymentsDeleteEnvironmentForRepositoryCmd returns the "deployments delete-environment-for-repository" cobra command.
-// operationId: deleteEnvironmentForRepository
-func newDeploymentsDeleteEnvironmentForRepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-environment-for-repository",
-		Short: `Delete an environment`,
-		Long:  `Delete an environment`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getEnvironmentForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-environment-for-repository`,
+			Short: `Get an environment`,
+			Long:  `Retrieve an environment`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	return cmd
-}
-
-// newDeploymentsUpdateEnvironmentForRepositoryCmd returns the "deployments update-environment-for-repository" cobra command.
-// operationId: updateEnvironmentForRepository
-func newDeploymentsUpdateEnvironmentForRepositoryCmd() *cobra.Command {
-	var (
-		workspace                 string
-		repoSlug                  string
-		environmentUuid           string
-		bodyEnvironmentTypeName   string
-		bodyName                  string
-		bodyRestrictionsAdminOnly bool
-		bodyUuid                  string
-		body                      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-environment-for-repository",
-		Short: `Update an environment`,
-		Long:  `Update an environment`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyEnvironmentTypeName != "" {
-					handlers.SetNested(bodyObj, "environment_type.name", bodyEnvironmentTypeName)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if cmd.Flags().Changed("restrictions-admin-only") {
-					handlers.SetNested(bodyObj, "restrictions.admin_only", bodyRestrictionsAdminOnly)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:       "POST",
-				URLTemplate:  "/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes",
-				PathParams:   pathParams,
-				QueryParams:  queryParams,
-				Body:         body,
+		{
+			Def: operation.Def{
+				ID:     `deleteEnvironmentForRepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-environment-for-repository`,
+			Short: `Delete an environment`,
+			Long:  `Delete an environment`,
+		},
+		{
+			Def: operation.Def{
+				ID:     `updateEnvironmentForRepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `environment_type.name`, Type: `string`, Desc: `The name of the environment type. [Test, Staging, Production]`},
+					{Path: `name`, Type: `string`, Desc: `The name of the environment.`},
+					{Path: `restrictions.admin_only`, Type: `boolean`, Desc: `Only workspace and repository admins can deploy to this environment.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the environment.`},
+				},
+				HasBody:      true,
 				BodyEnvelope: `change`,
-				All:          false,
-			})
+			},
+			Use:   `update-environment-for-repository`,
+			Short: `Update an environment`,
+			Long:  `Update an environment`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyEnvironmentTypeName, "environment-type-name", "", `The name of the environment type. [Test, Staging, Production]`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the environment.`)
-	cmd.Flags().BoolVar(&bodyRestrictionsAdminOnly, "restrictions-admin-only", false, `Only workspace and repository admins can deploy to this environment.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the environment.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newDeploymentsListProjectDeployKeysCmd returns the "deployments list-project-deploy-keys" cobra command.
-// operationId: listProjectDeployKeys
-func newDeploymentsListProjectDeployKeysCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-		page       int
-		pagelen    int
-		all        bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-project-deploy-keys",
-		Short: `List project deploy keys`,
-		Long:  `Returns all deploy keys belonging to a project.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/deploy-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listProjectDeployKeys`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/deploy-keys`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-project-deploy-keys`,
+			Short: `List project deploy keys`,
+			Long:  `Returns all deploy keys belonging to a project.`,
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newDeploymentsCreateAProjectDeployKeyCmd returns the "deployments create-a-project-deploy-key" cobra command.
-// operationId: createAProjectDeployKey
-func newDeploymentsCreateAProjectDeployKeyCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-project-deploy-key",
-		Short: `Create a project deploy key`,
-		Long:  "Create a new deploy key in a project.\n\nExample:\n```\n$ curl -X POST \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/workspaces/standard/projects/TEST_PROJECT/deploy-keys/ -d \\\n'{\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 mleu@C02W454JHTD8\",\n    \"label\": \"mydeploykey\"\n}'\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/deploy-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAProjectDeployKey`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/deploy-keys`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `create-a-project-deploy-key`,
+			Short: `Create a project deploy key`,
+			Long:  "Create a new deploy key in a project.\n\nExample:\n```\n$ curl -X POST \\\n-H \"Authorization <auth header>\" \\\n-H \"Content-type: application/json\" \\\nhttps://api.bitbucket.org/2.0/workspaces/standard/projects/TEST_PROJECT/deploy-keys/ -d \\\n'{\n    \"key\": \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAK/b1cHHDr/TEV1JGQl+WjCwStKG6Bhrv0rFpEsYlyTBm1fzN0VOJJYn4ZOPCPJwqse6fGbXntEs+BbXiptR+++HycVgl65TMR0b5ul5AgwrVdZdT7qjCOCgaSV74/9xlHDK8oqgGnfA7ZoBBU+qpVyaloSjBdJfLtPY/xqj4yHnXKYzrtn/uFc4Kp9Tb7PUg9Io3qohSTGJGVHnsVblq/rToJG7L5xIo0OxK0SJSQ5vuId93ZuFZrCNMXj8JDHZeSEtjJzpRCBEXHxpOPhAcbm4MzULgkFHhAVgp4JbkrT99/wpvZ7r9AdkTg7HGqL3rlaDrEcWfL7Lu6TnhBdq5 mleu@C02W454JHTD8\",\n    \"label\": \"mydeploykey\"\n}'\n```",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newDeploymentsGetAProjectDeployKeyCmd returns the "deployments get-a-project-deploy-key" cobra command.
-// operationId: getAProjectDeployKey
-func newDeploymentsGetAProjectDeployKeyCmd() *cobra.Command {
-	var (
-		keyId      string
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-project-deploy-key",
-		Short: `Get a project deploy key`,
-		Long:  `Returns the deploy key belonging to a specific key ID.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":      keyId,
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAProjectDeployKey`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-project-deploy-key`,
+			Short: `Get a project deploy key`,
+			Long:  `Returns the deploy key belonging to a specific key ID.`,
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newDeploymentsDeleteADeployKeyFromAProjectCmd returns the "deployments delete-a-deploy-key-from-a-project" cobra command.
-// operationId: deleteADeployKeyFromAProject
-func newDeploymentsDeleteADeployKeyFromAProjectCmd() *cobra.Command {
-	var (
-		keyId      string
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-deploy-key-from-a-project",
-		Short: `Delete a deploy key from a project`,
-		Long:  `This deletes a deploy key from a project.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":      keyId,
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteADeployKeyFromAProject`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-deploy-key-from-a-project`,
+			Short: `Delete a deploy key from a project`,
+			Long:  `This deletes a deploy key from a project.`,
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
+	},
 }

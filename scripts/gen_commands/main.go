@@ -1,19 +1,15 @@
-// gen_commands reads a schema YAML file and generates Cobra command boilerplate
-// for each operation, writing the output to the specified Go file.
+// gen_commands reads a schema YAML file and generates the CLI operation table
+// of one command group, writing the output to the specified Go file.
 //
 // Usage: go run scripts/gen_commands/main.go <schema.yaml> <output.go>
 //
-// The generated file defines NewXxxCommand() which wires all operations as
-// sub-commands under a parent command. Each generated command:
-//   - Reads path parameters as required --flags
-//   - Reads query parameters as optional --flags (typed from schema)
-//   - For POST/PUT/PATCH operations, generates typed --flags from the request body schema
-//   - Falls back to --body for raw JSON input (advanced)
-//   - For x-bb-multipart-files operations, adds a repeatable --file flag and
-//     sends the request as multipart/form-data
-//   - Calls handlers.Dispatch with method, URL template, params, etc.
-//   - For GET operations returning a pipeline, pipeline step or commit status,
-//     adds --exit-status (exit code 8 unless the outcome is SUCCESSFUL)
+// The generated file holds data only: NewXxxCommand() hands the table to the
+// runtime builder in internal/commands (builder.go), which creates one Cobra
+// sub-command per operation with typed flags for path and query parameters
+// and flattened request body fields, --body for raw JSON, --all for
+// paginated operations, --file for x-bb-multipart-files operations and
+// --exit-status for GET operations returning a pipeline, pipeline step or
+// commit status.
 //
 // This script is run in CI whenever the schema changes.
 package main
@@ -30,36 +26,38 @@ import (
 
 // ─── Template data types ──────────────────────────────────────────────────────
 
-// CommandData holds the data for a single generated Cobra command.
+// CommandData holds the table entry of a single generated command.
 type CommandData struct {
-	OperationID  string
-	Use          string
-	Short        string
-	Long         string
-	Deprecated   bool
-	Method       string
-	Path         string
-	Flags        []FlagData
-	BodyFields   []spec.BodyField
-	HasBody      bool
-	BodyEnvelope string
-	// MultipartFiles adds a repeatable --file flag and sends the request as
-	// multipart/form-data (x-bb-multipart-files).
+	OperationID    string
+	Use            string
+	Short          string
+	Long           string
+	Deprecated     bool
+	Method         string
+	Path           string
+	Params         []ParamData
+	BodyFields     []BodyFieldData
+	HasBody        bool
+	BodyEnvelope   string
 	MultipartFiles bool
 	Paginated      bool
 	ExitStatus     bool
 }
 
-// FlagData holds the data for a single CLI flag.
-type FlagData struct {
+// ParamData holds a path or query parameter of a command.
+type ParamData struct {
 	Name     string
-	GoName   string
-	GoType   string
-	Default  string
-	Usage    string
-	Required bool
 	In       string
-	RawName  string
+	Type     string // "string", "integer" or "boolean"
+	Required bool
+	Desc     string
+}
+
+// BodyFieldData holds a flattened request body field of a command.
+type BodyFieldData struct {
+	Path string
+	Type string // "string", "integer" or "boolean"
+	Desc string
 }
 
 // FileData holds the complete template data for one generated file.
@@ -86,44 +84,25 @@ func hasExitStatus(op spec.OperationDef) bool {
 	return op.Method == "GET" && !op.Paginated && exitStatusSchemas[op.ResponseSchema]
 }
 
-func paramToFlag(p spec.ParamDef) FlagData {
-	gt := spec.GoType(p.Type)
-	return FlagData{
-		Name:     spec.FlagName(p.Name),
-		GoName:   spec.ToGoName(p.Name),
-		GoType:   gt,
-		Default:  spec.DefaultValue(gt),
-		Usage:    spec.DescribeParam(p),
-		Required: p.Required,
-		In:       p.In,
-		RawName:  p.Name,
-	}
-}
-
 func operationToCommand(op spec.OperationDef) CommandData {
-	flags := make([]FlagData, 0, len(op.Params))
+	params := make([]ParamData, 0, len(op.Params))
 	for _, p := range op.Params {
-		flags = append(flags, paramToFlag(p))
+		params = append(params, ParamData{
+			Name:     p.Name,
+			In:       p.In,
+			Type:     spec.OpenAPIType(spec.GoType(p.Type)),
+			Required: p.Required,
+			Desc:     spec.DescribeParam(p),
+		})
 	}
-
-	bodyFields := spec.FlattenBodyFields(op.BodyFields)
-
-	// Resolve body field flag name collisions with parameter flags.
-	paramNames := make(map[string]bool, len(flags))
-	for _, f := range flags {
-		paramNames[f.Name] = true
-	}
-	paramNames["body"] = true
-	paramNames["all"] = true
-	exitStatus := hasExitStatus(op)
-	if exitStatus {
-		paramNames["exit-status"] = true
-	}
-	for i := range bodyFields {
-		if paramNames[bodyFields[i].FlagName] {
-			bodyFields[i].FlagName = "body-" + bodyFields[i].FlagName
-			bodyFields[i].GoName = "body" + spec.ToCamel(bodyFields[i].Path)
-		}
+	flat := spec.FlattenBodyFields(op.BodyFields)
+	bodyFields := make([]BodyFieldData, 0, len(flat))
+	for _, bf := range flat {
+		bodyFields = append(bodyFields, BodyFieldData{
+			Path: bf.Path,
+			Type: spec.OpenAPIType(bf.GoType),
+			Desc: bf.Desc,
+		})
 	}
 
 	return CommandData{
@@ -134,13 +113,13 @@ func operationToCommand(op spec.OperationDef) CommandData {
 		Deprecated:     op.Deprecated,
 		Method:         op.Method,
 		Path:           op.Path,
-		Flags:          flags,
+		Params:         params,
 		BodyFields:     bodyFields,
 		HasBody:        op.HasBody,
 		BodyEnvelope:   op.BodyEnvelope,
 		MultipartFiles: op.MultipartFiles,
 		Paginated:      op.Paginated,
-		ExitStatus:     exitStatus,
+		ExitStatus:     hasExitStatus(op),
 	}
 }
 
@@ -155,216 +134,73 @@ const fileTemplate = `// Code generated by scripts/gen_commands/main.go DO NOT E
 package commands
 
 import (
-"context"
-"encoding/json"
-"fmt"
-"strconv"
-
 "github.com/spf13/cobra"
 
-"github.com/FabianSchurig/bitbucket-cli/internal/client"
-"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-_ = context.Background
-_ = fmt.Errorf
-_ = json.Marshal
-_ = strconv.Itoa
-_ = client.NewClient
-_ = handlers.Dispatch
-_ = output.Format
+"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // New{{.CommandName}}Command returns the "{{.CommandUse}}" cobra command with all sub-commands registered.
 func New{{.CommandName}}Command() *cobra.Command {
-cmd := &cobra.Command{
-Use:   "{{.CommandUse}}",
+return newGroupCommand(group{{.CommandName}})
+}
+
+var group{{.CommandName}} = commandGroup{
+Use:   {{goStringLit .CommandUse}},
 Short: {{goStringLit .CommandShort}},
 Long:  {{goStringLit .CommandLong}},
-RunE:  helpOrUnknownSubcommand,
-}
-
-cmd.AddCommand(
+Operations: []commandOperation{
 {{- range .Commands}}
-new{{$.CommandName}}{{toCamel .OperationID}}Cmd(),
+{
+Def: operation.Def{
+ID:     {{goStringLit .OperationID}},
+Method: {{goStringLit .Method}},
+Path:   {{goStringLit .Path}},
+{{- if .Params}}
+Params: []operation.Param{
+{{- range .Params}}
+{Name: {{goStringLit .Name}}, In: {{goStringLit .In}}, Type: {{goStringLit .Type}}{{if .Required}}, Required: true{{end}}, Desc: {{goStringLit .Desc}}},
 {{- end}}
-)
-
-return cmd
-}
-{{range .Commands}}
-// new{{$.CommandName}}{{toCamel .OperationID}}Cmd returns the "{{$.CommandUse}} {{.Use}}" cobra command.
-// operationId: {{.OperationID}}
-func new{{$.CommandName}}{{toCamel .OperationID}}Cmd() *cobra.Command {
-{{- if or .Flags .BodyFields .HasBody .Paginated .MultipartFiles .ExitStatus}}
-var (
-{{- range .Flags}}
-{{.GoName}} {{.GoType}}
+},
 {{- end}}
+{{- if .BodyFields}}
+BodyFields: []operation.BodyField{
 {{- range .BodyFields}}
-{{.GoName}} {{.GoType}}
+{Path: {{goStringLit .Path}}, Type: {{goStringLit .Type}}, Desc: {{goStringLit .Desc}}},
+{{- end}}
+},
 {{- end}}
 {{- if .HasBody}}
-body string
+HasBody: true,
+{{- end}}
+{{- if .BodyEnvelope}}
+BodyEnvelope: {{goStringLit .BodyEnvelope}},
 {{- end}}
 {{- if .Paginated}}
-all bool
+Paginated: true,
 {{- end}}
 {{- if .MultipartFiles}}
-uploadFiles []string
+Multipart: true,
 {{- end}}
-{{- if .ExitStatus}}
-exitStatus bool
-{{- end}}
-)
-{{- end}}
-
-cmd := &cobra.Command{
-Use:   "{{.Use}}",
+},
+Use:   {{goStringLit .Use}},
 Short: {{goStringLit .Short}},
 Long:  {{goStringLit .Long}},
 {{- if .Deprecated}}
-Deprecated: "This API endpoint is deprecated.",
-{{- end}}
-RunE: func(cmd *cobra.Command, args []string) error {
-pathParams := map[string]string{
-{{- range .Flags}}
-{{- if eq .In "path"}}
-{{- if eq .GoType "int"}}
-"{{.RawName}}": strconv.Itoa({{.GoName}}),
-{{- else}}
-"{{.RawName}}": {{.GoName}},
-{{- end}}
-{{- end}}
-{{- end}}
-}
-handlers.InferRepoContext(pathParams)
-{{- range .Flags}}
-{{- if .Required}}
-{{- if and (eq .In "path") (eq .GoType "string")}}
-if pathParams["{{.RawName}}"] == "" {
-return usageErrorf("--{{.Name}} is required")
-}
-{{- else if eq .GoType "int"}}
-if {{.GoName}} == 0 {
-return usageErrorf("--{{.Name}} is required")
-}
-{{- else if eq .GoType "string"}}
-if {{.GoName}} == "" {
-return usageErrorf("--{{.Name}} is required")
-}
-{{- end}}
-{{- end}}
-{{- end}}
-c, err := client.NewClient()
-if err != nil {
-return err
-}
-queryParams := map[string]string{
-{{- range .Flags}}
-{{- if eq .In "query"}}
-{{- if eq .GoType "int"}}
-"{{.RawName}}": strconv.Itoa({{.GoName}}),
-{{- else if eq .GoType "bool"}}
-"{{.RawName}}": strconv.FormatBool({{.GoName}}),
-{{- else}}
-"{{.RawName}}": {{.GoName}},
-{{- end}}
-{{- end}}
-{{- end}}
-}
-{{- if .HasBody}}
-if body == "" {
-bodyObj := map[string]any{}
-{{- range .BodyFields}}
-{{- if eq .GoType "string"}}
-if {{.GoName}} != "" {
-handlers.SetNested(bodyObj, "{{.Path}}", {{.GoName}})
-}
-{{- else if eq .GoType "int"}}
-if {{.GoName}} != 0 {
-handlers.SetNested(bodyObj, "{{.Path}}", {{.GoName}})
-}
-{{- else if eq .GoType "bool"}}
-if cmd.Flags().Changed("{{.FlagName}}") {
-handlers.SetNested(bodyObj, "{{.Path}}", {{.GoName}})
-}
-{{- end}}
-{{- end}}
-if len(bodyObj) > 0 {
-b, _ := json.Marshal(bodyObj)
-body = string(b)
-}
-}
-{{- end}}
-{{- if not .HasBody}}
-body := ""
-{{- end}}
-{{- if .MultipartFiles}}
-uploads, err := handlers.ParseUploadFiles(uploadFiles)
-if err != nil {
-return &UsageError{Err: err}
-}
-{{- end}}
-return {{if .ExitStatus}}dispatchWithExitStatus{{else}}handlers.Dispatch{{end}}(context.Background(), c, handlers.Request{
-					Method:      "{{.Method}}",
-					URLTemplate: "{{.Path}}",
-					PathParams:  pathParams,
-					QueryParams: queryParams,
-					Body:        body,
-{{- if .BodyEnvelope}}
-					BodyEnvelope: {{goStringLit .BodyEnvelope}},
-{{- end}}
-{{- if .MultipartFiles}}
-					Multipart: true,
-					Files:     uploads,
-{{- end}}
-					All:         {{if .Paginated}}all{{else}}false{{end}},
-				}{{if .ExitStatus}}, exitStatus{{end}})
-},
-}
-
-{{- range .Flags}}
-cmd.Flags().{{flagFuncName .GoType}}Var(&{{.GoName}}, "{{.Name}}", {{.Default}}, "{{.Usage}}")
-{{- end}}
-{{- range .BodyFields}}
-cmd.Flags().{{flagFuncName .GoType}}Var(&{{.GoName}}, "{{.FlagName}}", {{.Default}}, {{goStringLit .Desc}})
-{{- end}}
-{{- if .HasBody}}
-cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-{{- end}}
-{{- if .Paginated}}
-cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-{{- end}}
-{{- if .MultipartFiles}}
-cmd.Flags().StringArrayVar(&uploadFiles, "file", nil, "File to upload, as <repository path>=<local file>; repeat for more files")
+Deprecated: true,
 {{- end}}
 {{- if .ExitStatus}}
-cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
+ExitStatus: true,
 {{- end}}
-return cmd
+},
+{{- end}}
+},
 }
-{{end}}
 `
 
 // ─── Template functions ───────────────────────────────────────────────────────
 
 var templateFuncMap = template.FuncMap{
-	"toCamel":     spec.ToCamel,
 	"goStringLit": spec.GoStringLit,
-	"flagFuncName": func(goType string) string {
-		switch goType {
-		case "int":
-			return "Int"
-		case "bool":
-			return "Bool"
-		default:
-			return "String"
-		}
-	},
 }
 
 func generate(data FileData, outputPath string) error {

@@ -7,1125 +7,337 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewCommitsCommand returns the "commits" cobra command with all sub-commands registered.
 func NewCommitsCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "commits",
-		Short: `Manage Bitbucket commits`,
-		Long:  `Commands for listing, viewing, approving, and commenting on commits in Bitbucket repositories.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newCommitsGetACommitCmd(),
-		newCommitsApproveACommitCmd(),
-		newCommitsUnapproveACommitCmd(),
-		newCommitsListACommitsCommentsCmd(),
-		newCommitsCreateCommentForACommitCmd(),
-		newCommitsGetACommitCommentCmd(),
-		newCommitsUpdateACommitCommentCmd(),
-		newCommitsDeleteACommitCommentCmd(),
-		newCommitsListCommitsCmd(),
-		newCommitsListCommitsWithIncludeexcludeCmd(),
-		newCommitsListCommitsForRevisionCmd(),
-		newCommitsListCommitsForRevisionUsingIncludeexcludeCmd(),
-		newCommitsCompareTwoCommitsCmd(),
-		newCommitsCompareTwoCommitDiffStatsCmd(),
-		newCommitsGetTheCommonAncestorBetweenTwoCommitsCmd(),
-		newCommitsGetAPatchForTwoCommitsCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupCommits)
 }
 
-// newCommitsGetACommitCmd returns the "commits get-a-commit" cobra command.
-// operationId: getACommit
-func newCommitsGetACommitCmd() *cobra.Command {
-	var (
-		commit    string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-commit",
-		Short: `Get a commit`,
-		Long:  `Returns the specified commit.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+var groupCommits = commandGroup{
+	Use:   `commits`,
+	Short: `Manage Bitbucket commits`,
+	Long:  `Commands for listing, viewing, approving, and commenting on commits in Bitbucket repositories.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getACommit`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-commit`,
+			Short: `Get a commit`,
+			Long:  `Returns the specified commit.`,
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsApproveACommitCmd returns the "commits approve-a-commit" cobra command.
-// operationId: approveACommit
-func newCommitsApproveACommitCmd() *cobra.Command {
-	var (
-		commit    string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "approve-a-commit",
-		Short: `Approve a commit`,
-		Long: `Approve the specified commit as the authenticated user.
+		{
+			Def: operation.Def{
+				ID:     `approveACommit`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/approve`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `approve-a-commit`,
+			Short: `Approve a commit`,
+			Long: `Approve the specified commit as the authenticated user.
 
 This operation is only available to users that have explicit access to
 the repository. In contrast, just the fact that a repository is
 publicly accessible to users does not give them the ability to approve
 commits.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/approve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsUnapproveACommitCmd returns the "commits unapprove-a-commit" cobra command.
-// operationId: unapproveACommit
-func newCommitsUnapproveACommitCmd() *cobra.Command {
-	var (
-		commit    string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "unapprove-a-commit",
-		Short: `Unapprove a commit`,
-		Long: `Redact the authenticated user's approval of the specified commit.
+		{
+			Def: operation.Def{
+				ID:     `unapproveACommit`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/approve`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `unapprove-a-commit`,
+			Short: `Unapprove a commit`,
+			Long: `Redact the authenticated user's approval of the specified commit.
 
 This operation is only available to users that have explicit access to
 the repository. In contrast, just the fact that a repository is
 publicly accessible to users does not give them the ability to approve
 commits.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/approve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsListACommitsCommentsCmd returns the "commits list-a-commits-comments" cobra command.
-// operationId: listACommitsComments
-func newCommitsListACommitsCommentsCmd() *cobra.Command {
-	var (
-		commit    string
-		repoSlug  string
-		workspace string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-a-commits-comments",
-		Short: `List a commit's comments`,
-		Long:  "Returns the commit's comments.\n\nThis includes both global and inline comments.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listACommitsComments`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/comments`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-a-commits-comments`,
+			Short: `List a commit's comments`,
+			Long:  "Returns the commit's comments.\n\nThis includes both global and inline comments.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.",
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsCreateCommentForACommitCmd returns the "commits create-comment-for-a-commit" cobra command.
-// operationId: createCommentForACommit
-func newCommitsCreateCommentForACommitCmd() *cobra.Command {
-	var (
-		commit              string
-		repoSlug            string
-		workspace           string
-		bodyCommitDate      string
-		bodyCommitHash      string
-		bodyCommitMessage   string
-		bodyCommitParents   string
-		bodyContentMarkup   string
-		bodyContentRaw      string
-		bodyInlineFrom      int
-		bodyInlinePath      string
-		bodyInlineStartFrom int
-		bodyInlineStartTo   int
-		bodyInlineTo        int
-		bodyParentId        int
-		body                string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-comment-for-a-commit",
-		Short: `Create comment for a commit`,
-		Long:  "Creates new comment on the specified commit.\n\nTo post a reply to an existing comment, include the `parent.id` field:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/commit/db9ba1e031d07a02603eae0e559a7adc010257fc/comments/ \\\n  -X POST -u evzijst \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"content\": {\"raw\": \"One more thing!\"},\n       \"parent\": {\"id\": 5728901}}'\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCommitDate != "" {
-					handlers.SetNested(bodyObj, "commit.date", bodyCommitDate)
-				}
-				if bodyCommitHash != "" {
-					handlers.SetNested(bodyObj, "commit.hash", bodyCommitHash)
-				}
-				if bodyCommitMessage != "" {
-					handlers.SetNested(bodyObj, "commit.message", bodyCommitMessage)
-				}
-				if bodyCommitParents != "" {
-					handlers.SetNested(bodyObj, "commit.parents", bodyCommitParents)
-				}
-				if bodyContentMarkup != "" {
-					handlers.SetNested(bodyObj, "content.markup", bodyContentMarkup)
-				}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if bodyInlineFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.from", bodyInlineFrom)
-				}
-				if bodyInlinePath != "" {
-					handlers.SetNested(bodyObj, "inline.path", bodyInlinePath)
-				}
-				if bodyInlineStartFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.start_from", bodyInlineStartFrom)
-				}
-				if bodyInlineStartTo != 0 {
-					handlers.SetNested(bodyObj, "inline.start_to", bodyInlineStartTo)
-				}
-				if bodyInlineTo != 0 {
-					handlers.SetNested(bodyObj, "inline.to", bodyInlineTo)
-				}
-				if bodyParentId != 0 {
-					handlers.SetNested(bodyObj, "parent.id", bodyParentId)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createCommentForACommit`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/comments`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `commit.date`, Type: `string`, Desc: `date`},
+					{Path: `commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `commit.message`, Type: `string`, Desc: `message`},
+					{Path: `commit.parents`, Type: `string`, Desc: `parents (JSON array)`},
+					{Path: `content.markup`, Type: `string`, Desc: `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`},
+					{Path: `content.raw`, Type: `string`, Desc: `The text as it was typed by a user.`},
+					{Path: `inline.from`, Type: `integer`, Desc: `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`},
+					{Path: `inline.path`, Type: `string`, Desc: `The path of the file this comment is anchored to.`},
+					{Path: `inline.start_from`, Type: `integer`, Desc: `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.start_to`, Type: `integer`, Desc: `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.to`, Type: `integer`, Desc: `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`},
+					{Path: `parent.id`, Type: `integer`, Desc: `id`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-comment-for-a-commit`,
+			Short: `Create comment for a commit`,
+			Long:  "Creates new comment on the specified commit.\n\nTo post a reply to an existing comment, include the `parent.id` field:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/commit/db9ba1e031d07a02603eae0e559a7adc010257fc/comments/ \\\n  -X POST -u evzijst \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"content\": {\"raw\": \"One more thing!\"},\n       \"parent\": {\"id\": 5728901}}'\n```",
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyCommitDate, "commit-date", "", `date`)
-	cmd.Flags().StringVar(&bodyCommitHash, "commit-hash", "", `hash`)
-	cmd.Flags().StringVar(&bodyCommitMessage, "commit-message", "", `message`)
-	cmd.Flags().StringVar(&bodyCommitParents, "commit-parents", "", `parents (JSON array)`)
-	cmd.Flags().StringVar(&bodyContentMarkup, "content-markup", "", `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`)
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The text as it was typed by a user.`)
-	cmd.Flags().IntVar(&bodyInlineFrom, "inline-from", 0, `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`)
-	cmd.Flags().StringVar(&bodyInlinePath, "inline-path", "", `The path of the file this comment is anchored to.`)
-	cmd.Flags().IntVar(&bodyInlineStartFrom, "inline-start-from", 0, `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineStartTo, "inline-start-to", 0, `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineTo, "inline-to", 0, `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`)
-	cmd.Flags().IntVar(&bodyParentId, "parent-id", 0, `id`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newCommitsGetACommitCommentCmd returns the "commits get-a-commit-comment" cobra command.
-// operationId: getACommitComment
-func newCommitsGetACommitCommentCmd() *cobra.Command {
-	var (
-		commentId int
-		commit    string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-commit-comment",
-		Short: `Get a commit comment`,
-		Long:  `Returns the specified commit comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"commit":     commit,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getACommitComment`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-commit-comment`,
+			Short: `Get a commit comment`,
+			Long:  `Returns the specified commit comment.`,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsUpdateACommitCommentCmd returns the "commits update-a-commit-comment" cobra command.
-// operationId: updateACommitComment
-func newCommitsUpdateACommitCommentCmd() *cobra.Command {
-	var (
-		commentId           int
-		commit              string
-		repoSlug            string
-		workspace           string
-		bodyCommitDate      string
-		bodyCommitHash      string
-		bodyCommitMessage   string
-		bodyCommitParents   string
-		bodyContentMarkup   string
-		bodyContentRaw      string
-		bodyInlineFrom      int
-		bodyInlinePath      string
-		bodyInlineStartFrom int
-		bodyInlineStartTo   int
-		bodyInlineTo        int
-		bodyParentId        int
-		body                string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-commit-comment",
-		Short: `Update a commit comment`,
-		Long:  "Used to update the contents of a comment. Only the content of the comment can be updated.\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/commit/7f71b5/comments/5728901 \\\n  -X PUT -u evzijst \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"content\": {\"raw\": \"One more thing!\"}'\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"commit":     commit,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCommitDate != "" {
-					handlers.SetNested(bodyObj, "commit.date", bodyCommitDate)
-				}
-				if bodyCommitHash != "" {
-					handlers.SetNested(bodyObj, "commit.hash", bodyCommitHash)
-				}
-				if bodyCommitMessage != "" {
-					handlers.SetNested(bodyObj, "commit.message", bodyCommitMessage)
-				}
-				if bodyCommitParents != "" {
-					handlers.SetNested(bodyObj, "commit.parents", bodyCommitParents)
-				}
-				if bodyContentMarkup != "" {
-					handlers.SetNested(bodyObj, "content.markup", bodyContentMarkup)
-				}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if bodyInlineFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.from", bodyInlineFrom)
-				}
-				if bodyInlinePath != "" {
-					handlers.SetNested(bodyObj, "inline.path", bodyInlinePath)
-				}
-				if bodyInlineStartFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.start_from", bodyInlineStartFrom)
-				}
-				if bodyInlineStartTo != 0 {
-					handlers.SetNested(bodyObj, "inline.start_to", bodyInlineStartTo)
-				}
-				if bodyInlineTo != 0 {
-					handlers.SetNested(bodyObj, "inline.to", bodyInlineTo)
-				}
-				if bodyParentId != 0 {
-					handlers.SetNested(bodyObj, "parent.id", bodyParentId)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateACommitComment`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `commit.date`, Type: `string`, Desc: `date`},
+					{Path: `commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `commit.message`, Type: `string`, Desc: `message`},
+					{Path: `commit.parents`, Type: `string`, Desc: `parents (JSON array)`},
+					{Path: `content.markup`, Type: `string`, Desc: `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`},
+					{Path: `content.raw`, Type: `string`, Desc: `The text as it was typed by a user.`},
+					{Path: `inline.from`, Type: `integer`, Desc: `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`},
+					{Path: `inline.path`, Type: `string`, Desc: `The path of the file this comment is anchored to.`},
+					{Path: `inline.start_from`, Type: `integer`, Desc: `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.start_to`, Type: `integer`, Desc: `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.to`, Type: `integer`, Desc: `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`},
+					{Path: `parent.id`, Type: `integer`, Desc: `id`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-commit-comment`,
+			Short: `Update a commit comment`,
+			Long:  "Used to update the contents of a comment. Only the content of the comment can be updated.\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/commit/7f71b5/comments/5728901 \\\n  -X PUT -u evzijst \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"content\": {\"raw\": \"One more thing!\"}'\n```",
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyCommitDate, "commit-date", "", `date`)
-	cmd.Flags().StringVar(&bodyCommitHash, "commit-hash", "", `hash`)
-	cmd.Flags().StringVar(&bodyCommitMessage, "commit-message", "", `message`)
-	cmd.Flags().StringVar(&bodyCommitParents, "commit-parents", "", `parents (JSON array)`)
-	cmd.Flags().StringVar(&bodyContentMarkup, "content-markup", "", `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`)
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The text as it was typed by a user.`)
-	cmd.Flags().IntVar(&bodyInlineFrom, "inline-from", 0, `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`)
-	cmd.Flags().StringVar(&bodyInlinePath, "inline-path", "", `The path of the file this comment is anchored to.`)
-	cmd.Flags().IntVar(&bodyInlineStartFrom, "inline-start-from", 0, `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineStartTo, "inline-start-to", 0, `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineTo, "inline-to", 0, `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`)
-	cmd.Flags().IntVar(&bodyParentId, "parent-id", 0, `id`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newCommitsDeleteACommitCommentCmd returns the "commits delete-a-commit-comment" cobra command.
-// operationId: deleteACommitComment
-func newCommitsDeleteACommitCommentCmd() *cobra.Command {
-	var (
-		commentId int
-		commit    string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-commit-comment",
-		Short: `Delete a commit comment`,
-		Long:  "Deletes the specified commit comment.\n\nNote that deleting comments that have visible replies that point to\nthem will not really delete the resource. This is to retain the integrity\nof the original comment tree. Instead, the `deleted` element is set to\n`true` and the content is blanked out. The comment will continue to be\nreturned by the collections and self endpoints.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"commit":     commit,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteACommitComment`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-commit-comment`,
+			Short: `Delete a commit comment`,
+			Long:  "Deletes the specified commit comment.\n\nNote that deleting comments that have visible replies that point to\nthem will not really delete the resource. This is to retain the integrity\nof the original comment tree. Instead, the `deleted` element is set to\n`true` and the content is blanked out. The comment will continue to be\nreturned by the collections and self endpoints.",
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsListCommitsCmd returns the "commits list-commits" cobra command.
-// operationId: listCommits
-func newCommitsListCommitsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits",
-		Short: `List commits`,
-		Long:  "These are the repository's commits. They are paginated and returned\nin reverse chronological order, similar to the output of `git log`.\nLike these tools, the DAG can be filtered.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/\n\nReturns all commits in the repo in topological order (newest commit\nfirst). All branches and tags are included (similar to\n`git log --all`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?exclude=master\n\nReturns all commits in the repo that are not on master\n(similar to `git log --all ^master`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?include=foo&include=bar&exclude=fu&exclude=fubar\n\nReturns all commits that are on refs `foo` or `bar`, but not on `fu` or\n`fubar` (similar to `git log foo bar ^fu ^fubar`).\n\nAn optional `path` parameter can be specified that will limit the\nresults to commits that affect that path. `path` can either be a file\nor a directory. If a directory is specified, commits are returned that\nhave modified any file in the directory tree rooted by `path`. It is\nimportant to note that if the `path` parameter is specified, the commits\nreturned by this endpoint may no longer be a DAG, parent commits that\ndo not modify the path will be omitted from the response.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?path=README.md&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `foo` or `bar`, but not on `master`\nthat changed the file README.md.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?path=src/&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `foo` or `bar`, but not on `master`\nthat changed to a file in any file in the directory src or its children.\n\nBecause the response could include a very large number of commits, it\nis paginated. Follow the 'next' link in the response to navigate to the\nnext page of commits. As with other paginated resources, do not\nconstruct your own links.\n\nWhen the include and exclude parameters are more than can fit in a\nquery string, clients can use a `x-www-form-urlencoded` POST instead.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commits",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommits`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commits`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commits`,
+			Short: `List commits`,
+			Long:  "These are the repository's commits. They are paginated and returned\nin reverse chronological order, similar to the output of `git log`.\nLike these tools, the DAG can be filtered.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/\n\nReturns all commits in the repo in topological order (newest commit\nfirst). All branches and tags are included (similar to\n`git log --all`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?exclude=master\n\nReturns all commits in the repo that are not on master\n(similar to `git log --all ^master`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?include=foo&include=bar&exclude=fu&exclude=fubar\n\nReturns all commits that are on refs `foo` or `bar`, but not on `fu` or\n`fubar` (similar to `git log foo bar ^fu ^fubar`).\n\nAn optional `path` parameter can be specified that will limit the\nresults to commits that affect that path. `path` can either be a file\nor a directory. If a directory is specified, commits are returned that\nhave modified any file in the directory tree rooted by `path`. It is\nimportant to note that if the `path` parameter is specified, the commits\nreturned by this endpoint may no longer be a DAG, parent commits that\ndo not modify the path will be omitted from the response.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?path=README.md&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `foo` or `bar`, but not on `master`\nthat changed the file README.md.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/?path=src/&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `foo` or `bar`, but not on `master`\nthat changed to a file in any file in the directory src or its children.\n\nBecause the response could include a very large number of commits, it\nis paginated. Follow the 'next' link in the response to navigate to the\nnext page of commits. As with other paginated resources, do not\nconstruct your own links.\n\nWhen the include and exclude parameters are more than can fit in a\nquery string, clients can use a `x-www-form-urlencoded` POST instead.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsListCommitsWithIncludeexcludeCmd returns the "commits list-commits-with-includeexclude" cobra command.
-// operationId: listCommitsWithIncludeexclude
-func newCommitsListCommitsWithIncludeexcludeCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits-with-includeexclude",
-		Short: `List commits with include/exclude`,
-		Long:  "Identical to `GET /repositories/{workspace}/{repo_slug}/commits`,\nexcept that POST allows clients to place the include and exclude\nparameters in the request body to avoid URL length issues.\n\n**Note that this resource does NOT support new commit creation.**",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commits",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommitsWithIncludeexclude`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commits`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commits-with-includeexclude`,
+			Short: `List commits with include/exclude`,
+			Long:  "Identical to `GET /repositories/{workspace}/{repo_slug}/commits`,\nexcept that POST allows clients to place the include and exclude\nparameters in the request body to avoid URL length issues.\n\n**Note that this resource does NOT support new commit creation.**",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsListCommitsForRevisionCmd returns the "commits list-commits-for-revision" cobra command.
-// operationId: listCommitsForRevision
-func newCommitsListCommitsForRevisionCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		revision  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits-for-revision",
-		Short: `List commits for revision`,
-		Long:  "These are the repository's commits. They are paginated and returned\nin reverse chronological order, similar to the output of `git log`.\nLike these tools, the DAG can be filtered.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/master\n\nReturns all commits on ref `master` (similar to `git log master`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?include=foo&exclude=master\n\nReturns all commits on ref `dev` or `foo`, except those that are reachable on\n`master` (similar to `git log dev foo ^master`).\n\nAn optional `path` parameter can be specified that will limit the\nresults to commits that affect that path. `path` can either be a file\nor a directory. If a directory is specified, commits are returned that\nhave modified any file in the directory tree rooted by `path`. It is\nimportant to note that if the `path` parameter is specified, the commits\nreturned by this endpoint may no longer be a DAG, parent commits that\ndo not modify the path will be omitted from the response.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?path=README.md&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `dev` or `foo` or `bar`, but not on `master`\nthat changed the file README.md.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?path=src/&include=foo&exclude=master\n\nReturns all commits that are on refs `dev` or `foo`, but not on `master`\nthat changed to a file in any file in the directory src or its children.\n\nBecause the response could include a very large number of commits, it\nis paginated. Follow the 'next' link in the response to navigate to the\nnext page of commits. As with other paginated resources, do not\nconstruct your own links.\n\nWhen the include and exclude parameters are more than can fit in a\nquery string, clients can use a `x-www-form-urlencoded` POST instead.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"revision":  revision,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["revision"] == "" {
-				return usageErrorf("--revision is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commits/{revision}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommitsForRevision`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commits/{revision}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `revision`, In: `path`, Type: `string`, Required: true, Desc: `revision (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commits-for-revision`,
+			Short: `List commits for revision`,
+			Long:  "These are the repository's commits. They are paginated and returned\nin reverse chronological order, similar to the output of `git log`.\nLike these tools, the DAG can be filtered.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/master\n\nReturns all commits on ref `master` (similar to `git log master`).\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?include=foo&exclude=master\n\nReturns all commits on ref `dev` or `foo`, except those that are reachable on\n`master` (similar to `git log dev foo ^master`).\n\nAn optional `path` parameter can be specified that will limit the\nresults to commits that affect that path. `path` can either be a file\nor a directory. If a directory is specified, commits are returned that\nhave modified any file in the directory tree rooted by `path`. It is\nimportant to note that if the `path` parameter is specified, the commits\nreturned by this endpoint may no longer be a DAG, parent commits that\ndo not modify the path will be omitted from the response.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?path=README.md&include=foo&include=bar&exclude=master\n\nReturns all commits that are on refs `dev` or `foo` or `bar`, but not on `master`\nthat changed the file README.md.\n\n#### GET /repositories/{workspace}/{repo_slug}/commits/dev?path=src/&include=foo&exclude=master\n\nReturns all commits that are on refs `dev` or `foo`, but not on `master`\nthat changed to a file in any file in the directory src or its children.\n\nBecause the response could include a very large number of commits, it\nis paginated. Follow the 'next' link in the response to navigate to the\nnext page of commits. As with other paginated resources, do not\nconstruct your own links.\n\nWhen the include and exclude parameters are more than can fit in a\nquery string, clients can use a `x-www-form-urlencoded` POST instead.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&revision, "revision", "", "revision (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsListCommitsForRevisionUsingIncludeexcludeCmd returns the "commits list-commits-for-revision-using-includeexclude" cobra command.
-// operationId: listCommitsForRevisionUsingIncludeexclude
-func newCommitsListCommitsForRevisionUsingIncludeexcludeCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		revision  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits-for-revision-using-includeexclude",
-		Short: `List commits for revision using include/exclude`,
-		Long:  "Identical to `GET /repositories/{workspace}/{repo_slug}/commits/{revision}`,\nexcept that POST allows clients to place the include and exclude\nparameters in the request body to avoid URL length issues.\n\n**Note that this resource does NOT support new commit creation.**",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"revision":  revision,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["revision"] == "" {
-				return usageErrorf("--revision is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commits/{revision}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommitsForRevisionUsingIncludeexclude`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commits/{revision}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `revision`, In: `path`, Type: `string`, Required: true, Desc: `revision (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commits-for-revision-using-includeexclude`,
+			Short: `List commits for revision using include/exclude`,
+			Long:  "Identical to `GET /repositories/{workspace}/{repo_slug}/commits/{revision}`,\nexcept that POST allows clients to place the include and exclude\nparameters in the request body to avoid URL length issues.\n\n**Note that this resource does NOT support new commit creation.**",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&revision, "revision", "", "revision (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsCompareTwoCommitsCmd returns the "commits compare-two-commits" cobra command.
-// operationId: compareTwoCommits
-func newCommitsCompareTwoCommitsCmd() *cobra.Command {
-	var (
-		repoSlug         string
-		spec             string
-		workspace        string
-		contextParam     int
-		path             string
-		ignoreWhitespace bool
-		binary           bool
-		renames          bool
-		merge            bool
-		topic            bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "compare-two-commits",
-		Short: `Compare two commits`,
-		Long:  "Produces a raw git-style diff.\n\n#### Single commit spec\n\nIf the `spec` argument to this API is a single commit, the diff is\nproduced against the first parent of the specified commit.\n\n#### Two commit spec\n\nTwo commits separated by `..` may be provided as the `spec`, e.g.,\n`3a8b42..9ff173`. When two commits are provided and the `topic` query\nparameter is true, this API produces a 2-way three dot diff.\nThis is the diff between source commit and the merge base of the source\ncommit and the destination commit. When the `topic` query param is false,\na simple git-style diff is produced.\n\nThe two commits are interpreted as follows:\n\n* First commit: the commit containing the changes we wish to preview\n* Second commit: the commit representing the state to which we want to\n  compare the first commit\n* **Note**: This is the opposite of the order used in `git diff`.\n\n#### Comparison to patches\n\nWhile similar to patches, diffs:\n\n* Don't have a commit header (username, commit message, etc)\n* Support the optional `path=foo/bar.py` query param to filter\n  the diff to just that one file diff\n\n#### Response\n\nThe raw diff is returned as-is, in whatever encoding the files in the\nrepository use. It is not decoded into unicode. As such, the\ncontent-type is `text/plain`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"spec":      spec,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["spec"] == "" {
-				return usageErrorf("--spec is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"context":           strconv.Itoa(contextParam),
-				"path":              path,
-				"ignore_whitespace": strconv.FormatBool(ignoreWhitespace),
-				"binary":            strconv.FormatBool(binary),
-				"renames":           strconv.FormatBool(renames),
-				"merge":             strconv.FormatBool(merge),
-				"topic":             strconv.FormatBool(topic),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/diff/{spec}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `compareTwoCommits`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/diff/{spec}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `spec`, In: `path`, Type: `string`, Required: true, Desc: `spec (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `context`, In: `query`, Type: `integer`, Desc: `context (query parameter)`},
+					{Name: `path`, In: `query`, Type: `string`, Desc: `path (query parameter)`},
+					{Name: `ignore_whitespace`, In: `query`, Type: `boolean`, Desc: `ignore_whitespace (query parameter)`},
+					{Name: `binary`, In: `query`, Type: `boolean`, Desc: `binary (query parameter)`},
+					{Name: `renames`, In: `query`, Type: `boolean`, Desc: `renames (query parameter)`},
+					{Name: `merge`, In: `query`, Type: `boolean`, Desc: `merge (query parameter)`},
+					{Name: `topic`, In: `query`, Type: `boolean`, Desc: `topic (query parameter)`},
+				},
+			},
+			Use:   `compare-two-commits`,
+			Short: `Compare two commits`,
+			Long:  "Produces a raw git-style diff.\n\n#### Single commit spec\n\nIf the `spec` argument to this API is a single commit, the diff is\nproduced against the first parent of the specified commit.\n\n#### Two commit spec\n\nTwo commits separated by `..` may be provided as the `spec`, e.g.,\n`3a8b42..9ff173`. When two commits are provided and the `topic` query\nparameter is true, this API produces a 2-way three dot diff.\nThis is the diff between source commit and the merge base of the source\ncommit and the destination commit. When the `topic` query param is false,\na simple git-style diff is produced.\n\nThe two commits are interpreted as follows:\n\n* First commit: the commit containing the changes we wish to preview\n* Second commit: the commit representing the state to which we want to\n  compare the first commit\n* **Note**: This is the opposite of the order used in `git diff`.\n\n#### Comparison to patches\n\nWhile similar to patches, diffs:\n\n* Don't have a commit header (username, commit message, etc)\n* Support the optional `path=foo/bar.py` query param to filter\n  the diff to just that one file diff\n\n#### Response\n\nThe raw diff is returned as-is, in whatever encoding the files in the\nrepository use. It is not decoded into unicode. As such, the\ncontent-type is `text/plain`.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&spec, "spec", "", "spec (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&contextParam, "context", 0, "context (query parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (query parameter)")
-	cmd.Flags().BoolVar(&ignoreWhitespace, "ignore-whitespace", false, "ignore_whitespace (query parameter)")
-	cmd.Flags().BoolVar(&binary, "binary", false, "binary (query parameter)")
-	cmd.Flags().BoolVar(&renames, "renames", false, "renames (query parameter)")
-	cmd.Flags().BoolVar(&merge, "merge", false, "merge (query parameter)")
-	cmd.Flags().BoolVar(&topic, "topic", false, "topic (query parameter)")
-	return cmd
-}
-
-// newCommitsCompareTwoCommitDiffStatsCmd returns the "commits compare-two-commit-diff-stats" cobra command.
-// operationId: compareTwoCommitDiffStats
-func newCommitsCompareTwoCommitDiffStatsCmd() *cobra.Command {
-	var (
-		ignoreWhitespace bool
-		merge            bool
-		path             string
-		renames          bool
-		repoSlug         string
-		spec             string
-		topic            bool
-		workspace        string
-		page             int
-		pagelen          int
-		all              bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "compare-two-commit-diff-stats",
-		Short: `Compare two commit diff stats`,
-		Long:  "Produces a response in JSON format with a record for every path\nmodified, including information on the type of the change and the\nnumber of lines added and removed.\n\n#### Single commit spec\n\nIf the `spec` argument to this API is a single commit, the diff is\nproduced against the first parent of the specified commit.\n\n#### Two commit spec\n\nTwo commits separated by `..` may be provided as the `spec`, e.g.,\n`3a8b42..9ff173`. When two commits are provided and the `topic` query\nparameter is true, this API produces a 2-way three dot diff.\nThis is the diff between source commit and the merge base of the source\ncommit and the destination commit. When the `topic` query param is false,\na simple git-style diff is produced.\n\nThe two commits are interpreted as follows:\n\n* First commit: the commit containing the changes we wish to preview\n* Second commit: the commit representing the state to which we want to\n  compare the first commit\n* **Note**: This is the opposite of the order used in `git diff`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"spec":      spec,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["spec"] == "" {
-				return usageErrorf("--spec is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"ignore_whitespace": strconv.FormatBool(ignoreWhitespace),
-				"merge":             strconv.FormatBool(merge),
-				"path":              path,
-				"renames":           strconv.FormatBool(renames),
-				"topic":             strconv.FormatBool(topic),
-				"page":              strconv.Itoa(page),
-				"pagelen":           strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/diffstat/{spec}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `compareTwoCommitDiffStats`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/diffstat/{spec}`,
+				Params: []operation.Param{
+					{Name: `ignore_whitespace`, In: `query`, Type: `boolean`, Desc: `ignore_whitespace (query parameter)`},
+					{Name: `merge`, In: `query`, Type: `boolean`, Desc: `merge (query parameter)`},
+					{Name: `path`, In: `query`, Type: `string`, Desc: `path (query parameter)`},
+					{Name: `renames`, In: `query`, Type: `boolean`, Desc: `renames (query parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `spec`, In: `path`, Type: `string`, Required: true, Desc: `spec (path parameter)`},
+					{Name: `topic`, In: `query`, Type: `boolean`, Desc: `topic (query parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `compare-two-commit-diff-stats`,
+			Short: `Compare two commit diff stats`,
+			Long:  "Produces a response in JSON format with a record for every path\nmodified, including information on the type of the change and the\nnumber of lines added and removed.\n\n#### Single commit spec\n\nIf the `spec` argument to this API is a single commit, the diff is\nproduced against the first parent of the specified commit.\n\n#### Two commit spec\n\nTwo commits separated by `..` may be provided as the `spec`, e.g.,\n`3a8b42..9ff173`. When two commits are provided and the `topic` query\nparameter is true, this API produces a 2-way three dot diff.\nThis is the diff between source commit and the merge base of the source\ncommit and the destination commit. When the `topic` query param is false,\na simple git-style diff is produced.\n\nThe two commits are interpreted as follows:\n\n* First commit: the commit containing the changes we wish to preview\n* Second commit: the commit representing the state to which we want to\n  compare the first commit\n* **Note**: This is the opposite of the order used in `git diff`.",
 		},
-	}
-	cmd.Flags().BoolVar(&ignoreWhitespace, "ignore-whitespace", false, "ignore_whitespace (query parameter)")
-	cmd.Flags().BoolVar(&merge, "merge", false, "merge (query parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (query parameter)")
-	cmd.Flags().BoolVar(&renames, "renames", false, "renames (query parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&spec, "spec", "", "spec (path parameter)")
-	cmd.Flags().BoolVar(&topic, "topic", false, "topic (query parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newCommitsGetTheCommonAncestorBetweenTwoCommitsCmd returns the "commits get-the-common-ancestor-between-two-commits" cobra command.
-// operationId: getTheCommonAncestorBetweenTwoCommits
-func newCommitsGetTheCommonAncestorBetweenTwoCommitsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		revspec   string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-common-ancestor-between-two-commits",
-		Short: `Get the common ancestor between two commits`,
-		Long: `Returns the best common ancestor between two commits, specified in a revspec
+		{
+			Def: operation.Def{
+				ID:     `getTheCommonAncestorBetweenTwoCommits`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/merge-base/{revspec}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `revspec`, In: `path`, Type: `string`, Required: true, Desc: `revspec (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-common-ancestor-between-two-commits`,
+			Short: `Get the common ancestor between two commits`,
+			Long: `Returns the best common ancestor between two commits, specified in a revspec
 of 2 commits (e.g. 3a8b42..9ff173).
 
 If more than one best common ancestor exists, only one will be returned. It is
 unspecified which will be returned.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"revspec":   revspec,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["revspec"] == "" {
-				return usageErrorf("--revspec is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/merge-base/{revspec}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&revspec, "revspec", "", "revspec (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newCommitsGetAPatchForTwoCommitsCmd returns the "commits get-a-patch-for-two-commits" cobra command.
-// operationId: getAPatchForTwoCommits
-func newCommitsGetAPatchForTwoCommitsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		spec      string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-patch-for-two-commits",
-		Short: `Get a patch for two commits`,
-		Long:  "Produces a raw patch for a single commit (diffed against its first\nparent), or a patch-series for a revspec of 2 commits (e.g.\n`3a8b42..9ff173` where the first commit represents the source and the\nsecond commit the destination).\n\nIn case of the latter (diffing a revspec), a patch series is returned\nfor the commits on the source branch (`3a8b42` and its ancestors in\nour example).\n\nWhile similar to diffs, patches:\n\n* Have a commit header (username, commit message, etc)\n* Do not support the `path=foo/bar.py` query parameter\n\nThe raw patch is returned as-is, in whatever encoding the files in the\nrepository use. It is not decoded into unicode. As such, the\ncontent-type is `text/plain`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"spec":      spec,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["spec"] == "" {
-				return usageErrorf("--spec is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/patch/{spec}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAPatchForTwoCommits`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/patch/{spec}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `spec`, In: `path`, Type: `string`, Required: true, Desc: `spec (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-patch-for-two-commits`,
+			Short: `Get a patch for two commits`,
+			Long:  "Produces a raw patch for a single commit (diffed against its first\nparent), or a patch-series for a revspec of 2 commits (e.g.\n`3a8b42..9ff173` where the first commit represents the source and the\nsecond commit the destination).\n\nIn case of the latter (diffing a revspec), a patch series is returned\nfor the commits on the source branch (`3a8b42` and its ancestors in\nour example).\n\nWhile similar to diffs, patches:\n\n* Have a commit header (username, commit message, etc)\n* Do not support the `path=foo/bar.py` query parameter\n\nThe raw patch is returned as-is, in whatever encoding the files in the\nrepository use. It is not decoded into unicode. As such, the\ncontent-type is `text/plain`.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&spec, "spec", "", "spec (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
+	},
 }

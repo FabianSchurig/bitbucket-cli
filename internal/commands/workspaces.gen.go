@@ -7,1319 +7,433 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewWorkspacesCommand returns the "workspaces" cobra command with all sub-commands registered.
 func NewWorkspacesCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "workspaces",
-		Short: `Manage Bitbucket workspaces`,
-		Long:  `Commands for listing workspaces and managing workspace members and permissions.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newWorkspacesListWorkspacesForTheCurrentUserCmd(),
-		newWorkspacesGetUserWorkspacesCmd(),
-		newWorkspacesGetUserPermissionOnAWorkspaceCmd(),
-		newWorkspacesListWorkspacesForUserCmd(),
-		newWorkspacesGetAWorkspaceCmd(),
-		newWorkspacesSearchCodeInAWorkspaceCmd(),
-		newWorkspacesListWebhooksForAWorkspaceCmd(),
-		newWorkspacesCreateAWebhookForAWorkspaceCmd(),
-		newWorkspacesGetAWebhookForAWorkspaceCmd(),
-		newWorkspacesUpdateAWebhookForAWorkspaceCmd(),
-		newWorkspacesDeleteAWebhookForAWorkspaceCmd(),
-		newWorkspacesListUsersInAWorkspaceCmd(),
-		newWorkspacesGetUserMembershipForAWorkspaceCmd(),
-		newWorkspacesListUserPermissionsInAWorkspaceCmd(),
-		newWorkspacesListAllRepositoryPermissionsForAWorkspaceCmd(),
-		newWorkspacesListARepositoryPermissionsForAWorkspaceCmd(),
-		newWorkspacesListProjectsInAWorkspaceCmd(),
-		newWorkspacesCreateAProjectInAWorkspaceCmd(),
-		newWorkspacesGetAProjectForAWorkspaceCmd(),
-		newWorkspacesUpdateAProjectForAWorkspaceCmd(),
-		newWorkspacesDeleteAProjectForAWorkspaceCmd(),
-		newWorkspacesListWorkspacePullRequestsForAUserCmd(),
-		newWorkspacesGetTheWorkspaceSystemGpgPublicKeysCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupWorkspaces)
 }
 
-// newWorkspacesListWorkspacesForTheCurrentUserCmd returns the "workspaces list-workspaces-for-the-current-user" cobra command.
-// operationId: listWorkspacesForTheCurrentUser
-func newWorkspacesListWorkspacesForTheCurrentUserCmd() *cobra.Command {
-	var (
-		q       string
-		sort    string
-		page    int
-		pagelen int
-		all     bool
-	)
-
-	cmd := &cobra.Command{
-		Use:        "list-workspaces-for-the-current-user",
-		Short:      `List workspaces for the current user`,
-		Long:       "**This endpoint is deprecated. Please use the supported alternatives:**\n* [List workspaces for user](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get)\n* [Get user permission on a workspace](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-workspace-permission-get)\n\nReturns an object for each workspace the caller is a member of, and\ntheir effective role - the highest level of privilege the caller has.\nIf a user is a member of multiple groups with distinct roles, only the\nhighest level is returned.\n\nPermissions can be:\n\n* `owner`\n* `collaborator`\n* `member`\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**\n\n**When you move your administration from Bitbucket Cloud to admin.atlassian.com, the following fields on\n`workspace_membership` will no longer be present: `last_accessed` and `added_on`. See the\n[deprecation announcement](/cloud/bitbucket/announcement-breaking-change-workspace-membership/).**\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nworkspace or permission by adding the following query string parameters:\n\n* `q=workspace.slug=\"bbworkspace1\"` or `q=permission=\"owner\"`\n* `sort=workspace.slug`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/permissions/workspaces",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupWorkspaces = commandGroup{
+	Use:   `workspaces`,
+	Short: `Manage Bitbucket workspaces`,
+	Long:  `Commands for listing workspaces and managing workspace members and permissions.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `listWorkspacesForTheCurrentUser`,
+				Method: `GET`,
+				Path:   `/user/permissions/workspaces`,
+				Params: []operation.Param{
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:        `list-workspaces-for-the-current-user`,
+			Short:      `List workspaces for the current user`,
+			Long:       "**This endpoint is deprecated. Please use the supported alternatives:**\n* [List workspaces for user](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get)\n* [Get user permission on a workspace](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-workspace-permission-get)\n\nReturns an object for each workspace the caller is a member of, and\ntheir effective role - the highest level of privilege the caller has.\nIf a user is a member of multiple groups with distinct roles, only the\nhighest level is returned.\n\nPermissions can be:\n\n* `owner`\n* `collaborator`\n* `member`\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**\n\n**When you move your administration from Bitbucket Cloud to admin.atlassian.com, the following fields on\n`workspace_membership` will no longer be present: `last_accessed` and `added_on`. See the\n[deprecation announcement](/cloud/bitbucket/announcement-breaking-change-workspace-membership/).**\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nworkspace or permission by adding the following query string parameters:\n\n* `q=workspace.slug=\"bbworkspace1\"` or `q=permission=\"owner\"`\n* `sort=workspace.slug`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesGetUserWorkspacesCmd returns the "workspaces get-user-workspaces" cobra command.
-// operationId: getUserWorkspaces
-func newWorkspacesGetUserWorkspacesCmd() *cobra.Command {
-	var (
-		sort          string
-		administrator bool
-		page          int
-		pagelen       int
-		all           bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-user-workspaces",
-		Short: `List workspaces for the current user`,
-		Long:  "Returns an object for each workspace accessible to the caller. This object\nalso contains details on whether the caller has admin permissions on the workspace\n(`\"administrator\" = true`) or not (`\"administrator\" = false`).\n\nQueries support filtering based on administrator permissions,\n[sorting](/cloud/bitbucket/rest/intro/#sorting-query-results) or\n[filtering](/cloud/bitbucket/rest/intro/#filtering) by `slug`. Results can\nbe [paginated](/cloud/bitbucket/rest/intro/#pagination).",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"sort":          sort,
-				"administrator": strconv.FormatBool(administrator),
-				"page":          strconv.Itoa(page),
-				"pagelen":       strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/workspaces",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getUserWorkspaces`,
+				Method: `GET`,
+				Path:   `/user/workspaces`,
+				Params: []operation.Param{
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `administrator`, In: `query`, Type: `boolean`, Desc: `administrator (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-user-workspaces`,
+			Short: `List workspaces for the current user`,
+			Long:  "Returns an object for each workspace accessible to the caller. This object\nalso contains details on whether the caller has admin permissions on the workspace\n(`\"administrator\" = true`) or not (`\"administrator\" = false`).\n\nQueries support filtering based on administrator permissions,\n[sorting](/cloud/bitbucket/rest/intro/#sorting-query-results) or\n[filtering](/cloud/bitbucket/rest/intro/#filtering) by `slug`. Results can\nbe [paginated](/cloud/bitbucket/rest/intro/#pagination).",
 		},
-	}
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().BoolVar(&administrator, "administrator", false, "administrator (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesGetUserPermissionOnAWorkspaceCmd returns the "workspaces get-user-permission-on-a-workspace" cobra command.
-// operationId: getUserPermissionOnAWorkspace
-func newWorkspacesGetUserPermissionOnAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-user-permission-on-a-workspace",
-		Short: `Get user permission on a workspace`,
-		Long:  "Returns the caller's effective role; as in, the highest level of privilege\nthe caller has for the workspace.\nIf the calling user is a member of multiple groups with distinct roles, only the\nhighest level is returned.\n\nPermissions can be:\n\n* `owner`\n* `create-project`\n* `collaborator` (deprecated; see this\n[deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/) for more details)\n* `member`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/workspaces/{workspace}/permission",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getUserPermissionOnAWorkspace`,
+				Method: `GET`,
+				Path:   `/user/workspaces/{workspace}/permission`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-user-permission-on-a-workspace`,
+			Short: `Get user permission on a workspace`,
+			Long:  "Returns the caller's effective role; as in, the highest level of privilege\nthe caller has for the workspace.\nIf the calling user is a member of multiple groups with distinct roles, only the\nhighest level is returned.\n\nPermissions can be:\n\n* `owner`\n* `create-project`\n* `collaborator` (deprecated; see this\n[deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/) for more details)\n* `member`",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesListWorkspacesForUserCmd returns the "workspaces list-workspaces-for-user" cobra command.
-// operationId: listWorkspacesForUser
-func newWorkspacesListWorkspacesForUserCmd() *cobra.Command {
-	var (
-		role    string
-		q       string
-		sort    string
-		page    int
-		pagelen int
-		all     bool
-	)
-
-	cmd := &cobra.Command{
-		Use:        "list-workspaces-for-user",
-		Short:      `List workspaces for user`,
-		Long:       "**This endpoint is deprecated. Please use the\n[supported alternative](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get).**\n\nReturns a list of workspaces accessible by the authenticated user.\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nworkspace or permission by adding the following query string parameters:\n\n* `q=slug=\"bbworkspace1\"` or `q=is_private=true`\n* `sort=created_on`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**",
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"role":    role,
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listWorkspacesForUser`,
+				Method: `GET`,
+				Path:   `/workspaces`,
+				Params: []operation.Param{
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:        `list-workspaces-for-user`,
+			Short:      `List workspaces for user`,
+			Long:       "**This endpoint is deprecated. Please use the\n[supported alternative](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get).**\n\nReturns a list of workspaces accessible by the authenticated user.\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nworkspace or permission by adding the following query string parameters:\n\n* `q=slug=\"bbworkspace1\"` or `q=is_private=true`\n* `sort=created_on`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**",
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesGetAWorkspaceCmd returns the "workspaces get-a-workspace" cobra command.
-// operationId: getAWorkspace
-func newWorkspacesGetAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-workspace",
-		Short: `Get a workspace`,
-		Long:  `Returns the requested workspace.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-workspace`,
+			Short: `Get a workspace`,
+			Long:  `Returns the requested workspace.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesSearchCodeInAWorkspaceCmd returns the "workspaces search-code-in-a-workspace" cobra command.
-// operationId: searchCodeInAWorkspace
-func newWorkspacesSearchCodeInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "search-code-in-a-workspace",
-		Short: `Search code in a workspace`,
-		Long:  "Search code across repositories in a workspace.\n\nResults are limited to the repositories that the calling user can\naccess.\n\n#### Supported authentication\n\nThe endpoint requires a credential that identifies the calling user.\nThe following authentication modes are accepted:\n\n- Browser session cookie (Bitbucket web UI)\n- Atlassian API token (Basic auth using your email and a scoped API\n  token that includes both `repository:read` and `workspace:read`)\n- OAuth 2.0 via Forge or an Atlassian app (3LO or 2LO, with both\n  `repository:read` and `workspace:read` granted to the app)\n- Bitbucket repository, project, or workspace access tokens\n\nAuthentication modes that **do not** identify the user, including\nAtlassian Connect JWT, legacy Bitbucket OAuth not migrated to\nidentity, app passwords, and API keys, are rejected with a `403`.\n\n#### Request body\n\nRequires `Content-Type: application/json`. Anything else returns `415`.\n\n`query.search_term` is required. These fields are accepted:\n\n- `query.search_term`: non-blank, at most 1024 characters\n- `query.filters`\n- `config.max_results`: a JSON integer (a string or float is rejected),\n  1 to 100, default 50\n- `config.search_mode`: `LEXICAL` or omitted\n- `request_id` and `pagination.next_cursor`: see \"Pagination\"\n\nAny other field is ignored.\n\n```json\n{\n  \"query\": {\n    \"search_term\": \"logr\",\n    \"filters\": { \"attribute\": \"language\", \"eq\": \"go\" }\n  },\n  \"config\": {\n    \"max_results\": 10\n  }\n}\n```\n\n#### Search mode\n\nThis endpoint performs lexical code search only. `config.search_mode`\nis fixed to `LEXICAL` server-side, so callers may omit the field or\nset it explicitly to `LEXICAL`. Any other value returns a `400`.\n\n#### Filters\n\nUse `query.filters` to narrow a search. For example, to search for\n`logr` only in Go files whose path matches `cmd/*/main.go`:\n\n```json\n{\n  \"query\": {\n    \"search_term\": \"logr\",\n    \"filters\": {\n      \"and\": [\n        { \"attribute\": \"language\", \"eq\": \"go\" },\n        { \"attribute\": \"path\", \"wildcard\": \"cmd/*/main.go\" }\n      ]\n    }\n  }\n}\n```\n\nA filter names an `attribute` and exactly one operator:\n\n* `eq` matches a value, and works with every attribute. Values are\n  not case-sensitive.\n* `wildcard` matches a pattern, and works only with `path` and\n  `repository`. In a pattern, `*` matches any run of characters and `?`\n  matches one character. A pattern must match the whole value. On\n  `repository` it ignores case, and on `path` it is case-sensitive.\n\nSetting both `eq` and `wildcard` on one filter returns `400`.\n\nThese attributes are supported:\n\n* `repository`: a repository slug, such as `my-repo`. Use a wildcard\n  such as `my-*` to match every slug that starts with `my-`.\n* `path`: with `eq`, a value such as `src/main` matches any path that\n  contains those folder or file names in that order, such as\n  `app/src/main/App.java`. Each name must match in full. With\n  `wildcard`, the pattern must match the whole file path, such as\n  `*/main.go`.\n* `language`: a language name, such as `go`, `python`, or\n  `javascript`. To filter by file extension, use `extension`.\n* `extension`: a file extension without the dot, such as `go` or `py`.\n* `project`: a project key or name.\n* `scm`: the source control host of the repository.\n* `branches`: searches run on the default branch only. Set `branches`\n  to `\"true\"` to search all indexed branches.\n* `forks`: by default, results include repositories that are forks. Set\n  `forks` to `\"true\"` to get results from forks only, or to `\"false\"` to\n  get results from repositories that are not forks.\n\n`branches` only accepts the value `\"true\"`. `branches` and `forks` only\nwork when they are the whole of `query.filters`. You cannot combine\nthem with other filters.\n\nCombine filters with `and`, `or`, and `not`. Filters can nest up to 5\nlevels deep, and the workspace filter this endpoint adds uses one of\nthem. That leaves 3 levels of `and`, `or`, or `not` around a filter.\nDeeper filters return `400`. This filter uses all 3 levels:\n\n```json\n{\n  \"and\": [\n    { \"or\": [\n      { \"not\": { \"attribute\": \"language\", \"eq\": \"python\" } }\n    ] },\n    { \"attribute\": \"extension\", \"eq\": \"go\" }\n  ]\n}\n```\n\n#### Workspace scoping\n\nThe endpoint always applies a `namespace = <workspace_slug>` filter\nand passes the workspace's wrapped UUID as `scope.workspace_ids`.\nCallers must **not** include a `namespace` filter in `query.filters`\n(anywhere in the tree, including nested AND/OR/NOT). Doing so returns\n`400`. A `scope.workspace_ids` value in the request body is ignored.\nThe workspace in the URL always sets the scope.\n\n#### Pagination\n\nPagination uses a cursor. To page beyond the first result set, include\nthe `id` from the previous response as `request_id`, and the previous\nresponse's `pagination.next_cursor` as `pagination.next_cursor`.\n`request_id` is required whenever `pagination` is sent. Repeat\nuntil `pagination.has_more` is `false`.\n\nOn every page, `query.search_term` and `query.filters` must be the\nsame as on the first page, including the order of items inside\n`and`/`or`. A different value returns `400`. `config.max_results` may\nchange between pages.\n\n```json\n{\n  \"query\": { \"search_term\": \"logr\" },\n  \"config\": { \"max_results\": 10 },\n  \"request_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"pagination\": { \"next_cursor\": \"eyJlbnRyaWVzIjpbeyJsZXhpY2FsS2V5Ijoi...\" }\n}\n```\n\n#### Response\n\nYou can rely on these fields:\n\n- `id`, `pagination.next_cursor`, `pagination.has_more`\n- `repositories[]`: `url`, `host`, `ns`, `name`\n- `matched_files[]`: `path`, `name`, `language`, `url`, `repositoryId`,\n  `version` (the commit hash), `branch_or_tag_name`, `is_default_branch`\n- `matched_files[].matched_chunks[]`: `source_code`, `line_range`,\n  `matched_line_numbers`, `matched_ranges`\n- `metadata.total_count`: an approximate size, meaningful on page 1 only\n\n`branch_or_tag_name` and `is_default_branch` are left out when not\nknown, and `language` can be `null`.\n\nLine numbers start at 1, and `line_range.end` is the last line of the\nchunk. Each `matched_ranges` entry is `[line, start_column,\nend_column]`, where `line` is the line number in the file, the columns\nstart at 0, and `end_column` is exclusive.\n\n`matched_line_numbers` and `matched_ranges` mark where a search term\nappears as a whole word in the chunk. They can be empty even when the\nchunk matched.\n\nOther fields can change or be removed without notice, so ignore any\nfield not listed here. Treat ids and `pagination.next_cursor` as opaque.\n\nErrors from this endpoint, including errors from the search backend, use\nthe standard Bitbucket error envelope:\n`{\"type\": \"error\", \"error\": {\"message\": ..., \"code\": ...}}`.\nA backend error keeps its status code, except that a backend 5xx is\nreturned as `502 Bad Gateway`. The backend's own error code, when there\nis one, is in `error.detail.upstream_code`. A `429` includes the\nbackend's `Retry-After` header when the backend sends one.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/codesearch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `searchCodeInAWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/codesearch`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `search-code-in-a-workspace`,
+			Short: `Search code in a workspace`,
+			Long:  "Search code across repositories in a workspace.\n\nResults are limited to the repositories that the calling user can\naccess.\n\n#### Supported authentication\n\nThe endpoint requires a credential that identifies the calling user.\nThe following authentication modes are accepted:\n\n- Browser session cookie (Bitbucket web UI)\n- Atlassian API token (Basic auth using your email and a scoped API\n  token that includes both `repository:read` and `workspace:read`)\n- OAuth 2.0 via Forge or an Atlassian app (3LO or 2LO, with both\n  `repository:read` and `workspace:read` granted to the app)\n- Bitbucket repository, project, or workspace access tokens\n\nAuthentication modes that **do not** identify the user, including\nAtlassian Connect JWT, legacy Bitbucket OAuth not migrated to\nidentity, app passwords, and API keys, are rejected with a `403`.\n\n#### Request body\n\nRequires `Content-Type: application/json`. Anything else returns `415`.\n\n`query.search_term` is required. These fields are accepted:\n\n- `query.search_term`: non-blank, at most 1024 characters\n- `query.filters`\n- `config.max_results`: a JSON integer (a string or float is rejected),\n  1 to 100, default 50\n- `config.search_mode`: `LEXICAL` or omitted\n- `request_id` and `pagination.next_cursor`: see \"Pagination\"\n\nAny other field is ignored.\n\n```json\n{\n  \"query\": {\n    \"search_term\": \"logr\",\n    \"filters\": { \"attribute\": \"language\", \"eq\": \"go\" }\n  },\n  \"config\": {\n    \"max_results\": 10\n  }\n}\n```\n\n#### Search mode\n\nThis endpoint performs lexical code search only. `config.search_mode`\nis fixed to `LEXICAL` server-side, so callers may omit the field or\nset it explicitly to `LEXICAL`. Any other value returns a `400`.\n\n#### Filters\n\nUse `query.filters` to narrow a search. For example, to search for\n`logr` only in Go files whose path matches `cmd/*/main.go`:\n\n```json\n{\n  \"query\": {\n    \"search_term\": \"logr\",\n    \"filters\": {\n      \"and\": [\n        { \"attribute\": \"language\", \"eq\": \"go\" },\n        { \"attribute\": \"path\", \"wildcard\": \"cmd/*/main.go\" }\n      ]\n    }\n  }\n}\n```\n\nA filter names an `attribute` and exactly one operator:\n\n* `eq` matches a value, and works with every attribute. Values are\n  not case-sensitive.\n* `wildcard` matches a pattern, and works only with `path` and\n  `repository`. In a pattern, `*` matches any run of characters and `?`\n  matches one character. A pattern must match the whole value. On\n  `repository` it ignores case, and on `path` it is case-sensitive.\n\nSetting both `eq` and `wildcard` on one filter returns `400`.\n\nThese attributes are supported:\n\n* `repository`: a repository slug, such as `my-repo`. Use a wildcard\n  such as `my-*` to match every slug that starts with `my-`.\n* `path`: with `eq`, a value such as `src/main` matches any path that\n  contains those folder or file names in that order, such as\n  `app/src/main/App.java`. Each name must match in full. With\n  `wildcard`, the pattern must match the whole file path, such as\n  `*/main.go`.\n* `language`: a language name, such as `go`, `python`, or\n  `javascript`. To filter by file extension, use `extension`.\n* `extension`: a file extension without the dot, such as `go` or `py`.\n* `project`: a project key or name.\n* `scm`: the source control host of the repository.\n* `branches`: searches run on the default branch only. Set `branches`\n  to `\"true\"` to search all indexed branches.\n* `forks`: by default, results include repositories that are forks. Set\n  `forks` to `\"true\"` to get results from forks only, or to `\"false\"` to\n  get results from repositories that are not forks.\n\n`branches` only accepts the value `\"true\"`. `branches` and `forks` only\nwork when they are the whole of `query.filters`. You cannot combine\nthem with other filters.\n\nCombine filters with `and`, `or`, and `not`. Filters can nest up to 5\nlevels deep, and the workspace filter this endpoint adds uses one of\nthem. That leaves 3 levels of `and`, `or`, or `not` around a filter.\nDeeper filters return `400`. This filter uses all 3 levels:\n\n```json\n{\n  \"and\": [\n    { \"or\": [\n      { \"not\": { \"attribute\": \"language\", \"eq\": \"python\" } }\n    ] },\n    { \"attribute\": \"extension\", \"eq\": \"go\" }\n  ]\n}\n```\n\n#### Workspace scoping\n\nThe endpoint always applies a `namespace = <workspace_slug>` filter\nand passes the workspace's wrapped UUID as `scope.workspace_ids`.\nCallers must **not** include a `namespace` filter in `query.filters`\n(anywhere in the tree, including nested AND/OR/NOT). Doing so returns\n`400`. A `scope.workspace_ids` value in the request body is ignored.\nThe workspace in the URL always sets the scope.\n\n#### Pagination\n\nPagination uses a cursor. To page beyond the first result set, include\nthe `id` from the previous response as `request_id`, and the previous\nresponse's `pagination.next_cursor` as `pagination.next_cursor`.\n`request_id` is required whenever `pagination` is sent. Repeat\nuntil `pagination.has_more` is `false`.\n\nOn every page, `query.search_term` and `query.filters` must be the\nsame as on the first page, including the order of items inside\n`and`/`or`. A different value returns `400`. `config.max_results` may\nchange between pages.\n\n```json\n{\n  \"query\": { \"search_term\": \"logr\" },\n  \"config\": { \"max_results\": 10 },\n  \"request_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"pagination\": { \"next_cursor\": \"eyJlbnRyaWVzIjpbeyJsZXhpY2FsS2V5Ijoi...\" }\n}\n```\n\n#### Response\n\nYou can rely on these fields:\n\n- `id`, `pagination.next_cursor`, `pagination.has_more`\n- `repositories[]`: `url`, `host`, `ns`, `name`\n- `matched_files[]`: `path`, `name`, `language`, `url`, `repositoryId`,\n  `version` (the commit hash), `branch_or_tag_name`, `is_default_branch`\n- `matched_files[].matched_chunks[]`: `source_code`, `line_range`,\n  `matched_line_numbers`, `matched_ranges`\n- `metadata.total_count`: an approximate size, meaningful on page 1 only\n\n`branch_or_tag_name` and `is_default_branch` are left out when not\nknown, and `language` can be `null`.\n\nLine numbers start at 1, and `line_range.end` is the last line of the\nchunk. Each `matched_ranges` entry is `[line, start_column,\nend_column]`, where `line` is the line number in the file, the columns\nstart at 0, and `end_column` is exclusive.\n\n`matched_line_numbers` and `matched_ranges` mark where a search term\nappears as a whole word in the chunk. They can be empty even when the\nchunk matched.\n\nOther fields can change or be removed without notice, so ignore any\nfield not listed here. Treat ids and `pagination.next_cursor` as opaque.\n\nErrors from this endpoint, including errors from the search backend, use\nthe standard Bitbucket error envelope:\n`{\"type\": \"error\", \"error\": {\"message\": ..., \"code\": ...}}`.\nA backend error keeps its status code, except that a backend 5xx is\nreturned as `502 Bad Gateway`. The backend's own error code, when there\nis one, is in `error.detail.upstream_code`. A `429` includes the\nbackend's `Retry-After` header when the backend sends one.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesListWebhooksForAWorkspaceCmd returns the "workspaces list-webhooks-for-a-workspace" cobra command.
-// operationId: listWebhooksForAWorkspace
-func newWorkspacesListWebhooksForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-webhooks-for-a-workspace",
-		Short: `List webhooks for a workspace`,
-		Long:  `Returns a paginated list of webhooks installed on this workspace.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listWebhooksForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-webhooks-for-a-workspace`,
+			Short: `List webhooks for a workspace`,
+			Long:  `Returns a paginated list of webhooks installed on this workspace.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesCreateAWebhookForAWorkspaceCmd returns the "workspaces create-a-webhook-for-a-workspace" cobra command.
-// operationId: createAWebhookForAWorkspace
-func newWorkspacesCreateAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace       string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-webhook-for-a-workspace",
-		Short: `Create a webhook for a workspace`,
-		Long:  "Creates a new webhook on the specified workspace.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n\nOnly workspace owners can install webhooks on workspaces.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAWebhookForAWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-webhook-for-a-workspace`,
+			Short: `Create a webhook for a workspace`,
+			Long:  "Creates a new webhook on the specified workspace.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n\nOnly workspace owners can install webhooks on workspaces.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newWorkspacesGetAWebhookForAWorkspaceCmd returns the "workspaces get-a-webhook-for-a-workspace" cobra command.
-// operationId: getAWebhookForAWorkspace
-func newWorkspacesGetAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-webhook-for-a-workspace",
-		Short: `Get a webhook for a workspace`,
-		Long: `Returns the webhook with the specified id installed on the
+		{
+			Def: operation.Def{
+				ID:     `getAWebhookForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `get-a-webhook-for-a-workspace`,
+			Short: `Get a webhook for a workspace`,
+			Long: `Returns the webhook with the specified id installed on the
 specified workspace.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newWorkspacesUpdateAWebhookForAWorkspaceCmd returns the "workspaces update-a-webhook-for-a-workspace" cobra command.
-// operationId: updateAWebhookForAWorkspace
-func newWorkspacesUpdateAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace       string
-		uid             string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-webhook-for-a-workspace",
-		Short: `Update a webhook for a workspace`,
-		Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the X-Hub-Signature header at delivery time.\nThis signature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the secret field\n. Passing a null value in the secret field will remove the secret\nfrom the hook. The hook's secret can be left unchanged by not\npassing the secret field in the request.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAWebhookForAWorkspace`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-webhook-for-a-workspace`,
+			Short: `Update a webhook for a workspace`,
+			Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the X-Hub-Signature header at delivery time.\nThis signature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the secret field\n. Passing a null value in the secret field will remove the secret\nfrom the hook. The hook's secret can be left unchanged by not\npassing the secret field in the request.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newWorkspacesDeleteAWebhookForAWorkspaceCmd returns the "workspaces delete-a-webhook-for-a-workspace" cobra command.
-// operationId: deleteAWebhookForAWorkspace
-func newWorkspacesDeleteAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-webhook-for-a-workspace",
-		Short: `Delete a webhook for a workspace`,
-		Long: `Deletes the specified webhook subscription from the given
+		{
+			Def: operation.Def{
+				ID:     `deleteAWebhookForAWorkspace`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `delete-a-webhook-for-a-workspace`,
+			Short: `Delete a webhook for a workspace`,
+			Long: `Deletes the specified webhook subscription from the given
 workspace.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newWorkspacesListUsersInAWorkspaceCmd returns the "workspaces list-users-in-a-workspace" cobra command.
-// operationId: listUsersInAWorkspace
-func newWorkspacesListUsersInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-users-in-a-workspace",
-		Short: `List users in a workspace`,
-		Long:  "Returns all members of the requested workspace.\n\nThis endpoint additionally supports [filtering](/cloud/bitbucket/rest/intro/#filtering) by\nemail address, if called by a workspace administrator, integration or workspace access\ntoken. This is done by adding the following query string parameter:\n\n* `q=user.email IN (\"user1@org.com\",\"user2@org.com\")`\n\nWhen filtering by email, you can query up to 90 addresses at a time.\nNote that the query parameter values need to be URL escaped, so the final query string\nshould be:\n\n* `q=user.email%20IN%20(%22user1@org.com%22,%22user2@org.com%22)`\n\nEmail addresses that you filter by (and only these email addresses) can be included in the\nresponse using the `fields` query parameter:\n\n* `&fields=+values.user.email` - add the `email` field to the default `user` response object\n* `&fields=values.user.email,values.user.account_id` - only return user email addresses and\naccount IDs\n\nOnce again, all query parameter values must be URL escaped.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/members",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listUsersInAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/members`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-users-in-a-workspace`,
+			Short: `List users in a workspace`,
+			Long:  "Returns all members of the requested workspace.\n\nThis endpoint additionally supports [filtering](/cloud/bitbucket/rest/intro/#filtering) by\nemail address, if called by a workspace administrator, integration or workspace access\ntoken. This is done by adding the following query string parameter:\n\n* `q=user.email IN (\"user1@org.com\",\"user2@org.com\")`\n\nWhen filtering by email, you can query up to 90 addresses at a time.\nNote that the query parameter values need to be URL escaped, so the final query string\nshould be:\n\n* `q=user.email%20IN%20(%22user1@org.com%22,%22user2@org.com%22)`\n\nEmail addresses that you filter by (and only these email addresses) can be included in the\nresponse using the `fields` query parameter:\n\n* `&fields=+values.user.email` - add the `email` field to the default `user` response object\n* `&fields=values.user.email,values.user.account_id` - only return user email addresses and\naccount IDs\n\nOnce again, all query parameter values must be URL escaped.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesGetUserMembershipForAWorkspaceCmd returns the "workspaces get-user-membership-for-a-workspace" cobra command.
-// operationId: getUserMembershipForAWorkspace
-func newWorkspacesGetUserMembershipForAWorkspaceCmd() *cobra.Command {
-	var (
-		member    string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-user-membership-for-a-workspace",
-		Short: `Get user membership for a workspace`,
-		Long:  "Returns the workspace membership, which includes\na `User` object for the member and a `Workspace` object\nfor the requested workspace.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"member":    member,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["member"] == "" {
-				return usageErrorf("--member is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/members/{member}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getUserMembershipForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/members/{member}`,
+				Params: []operation.Param{
+					{Name: `member`, In: `path`, Type: `string`, Required: true, Desc: `member (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-user-membership-for-a-workspace`,
+			Short: `Get user membership for a workspace`,
+			Long:  "Returns the workspace membership, which includes\na `User` object for the member and a `Workspace` object\nfor the requested workspace.",
 		},
-	}
-	cmd.Flags().StringVar(&member, "member", "", "member (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesListUserPermissionsInAWorkspaceCmd returns the "workspaces list-user-permissions-in-a-workspace" cobra command.
-// operationId: listUserPermissionsInAWorkspace
-func newWorkspacesListUserPermissionsInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		q         string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-user-permissions-in-a-workspace",
-		Short: `List user permissions in a workspace`,
-		Long:  "Returns the list of members in a workspace\nand their permission levels.\nPermission can be:\n* `owner`\n* `collaborator`\n* `member`\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**\n\n**When you move your administration from Bitbucket Cloud to admin.atlassian.com, the following fields on\n`workspace_membership` will no longer be present: `last_accessed` and `added_on`. See the\n[deprecation announcement](/cloud/bitbucket/announcement-breaking-change-workspace-membership/).**\n\nResults may be further [filtered](/cloud/bitbucket/rest/intro/#filtering) by\npermission by adding the following query string parameters:\n\n* `q=permission=\"owner\"`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/permissions",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listUserPermissionsInAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/permissions`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-user-permissions-in-a-workspace`,
+			Short: `List user permissions in a workspace`,
+			Long:  "Returns the list of members in a workspace\nand their permission levels.\nPermission can be:\n* `owner`\n* `collaborator`\n* `member`\n\n**The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,\nsee the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**\n\n**When you move your administration from Bitbucket Cloud to admin.atlassian.com, the following fields on\n`workspace_membership` will no longer be present: `last_accessed` and `added_on`. See the\n[deprecation announcement](/cloud/bitbucket/announcement-breaking-change-workspace-membership/).**\n\nResults may be further [filtered](/cloud/bitbucket/rest/intro/#filtering) by\npermission by adding the following query string parameters:\n\n* `q=permission=\"owner\"`",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesListAllRepositoryPermissionsForAWorkspaceCmd returns the "workspaces list-all-repository-permissions-for-a-workspace" cobra command.
-// operationId: listAllRepositoryPermissionsForAWorkspace
-func newWorkspacesListAllRepositoryPermissionsForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-all-repository-permissions-for-a-workspace",
-		Short: `List all repository permissions for a workspace`,
-		Long:  "Returns an object for each repository permission for all of a\nworkspace's repositories.\n\nPermissions returned are effective permissions: the highest level of\npermission the user has. This does not distinguish between direct and\nindirect (group) privileges.\n\nOnly users with admin permission for the team may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering)\nby repository, user, or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"geordi\"` or `q=permission>\"read\"`\n* `sort=user.display_name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/permissions/repositories",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listAllRepositoryPermissionsForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/permissions/repositories`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-all-repository-permissions-for-a-workspace`,
+			Short: `List all repository permissions for a workspace`,
+			Long:  "Returns an object for each repository permission for all of a\nworkspace's repositories.\n\nPermissions returned are effective permissions: the highest level of\npermission the user has. This does not distinguish between direct and\nindirect (group) privileges.\n\nOnly users with admin permission for the team may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering)\nby repository, user, or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"geordi\"` or `q=permission>\"read\"`\n* `sort=user.display_name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesListARepositoryPermissionsForAWorkspaceCmd returns the "workspaces list-a-repository-permissions-for-a-workspace" cobra command.
-// operationId: listARepositoryPermissionsForAWorkspace
-func newWorkspacesListARepositoryPermissionsForAWorkspaceCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-a-repository-permissions-for-a-workspace",
-		Short: `List a repository permissions for a workspace`,
-		Long:  "Returns an object for the repository permission of each user in the\nrequested repository.\n\nPermissions returned are effective permissions: the highest level of\npermission the user has. This does not distinguish between direct and\nindirect (group) privileges.\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering)\nby user, or permission by adding the following query string parameters:\n\n* `q=permission>\"read\"`\n* `sort=user.display_name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/permissions/repositories/{repo_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listARepositoryPermissionsForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/permissions/repositories/{repo_slug}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-a-repository-permissions-for-a-workspace`,
+			Short: `List a repository permissions for a workspace`,
+			Long:  "Returns an object for the repository permission of each user in the\nrequested repository.\n\nPermissions returned are effective permissions: the highest level of\npermission the user has. This does not distinguish between direct and\nindirect (group) privileges.\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering)\nby user, or permission by adding the following query string parameters:\n\n* `q=permission>\"read\"`\n* `sort=user.display_name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesListProjectsInAWorkspaceCmd returns the "workspaces list-projects-in-a-workspace" cobra command.
-// operationId: listProjectsInAWorkspace
-func newWorkspacesListProjectsInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-projects-in-a-workspace",
-		Short: `List projects in a workspace`,
-		Long:  `Returns the list of projects in this workspace.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listProjectsInAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-projects-in-a-workspace`,
+			Short: `List projects in a workspace`,
+			Long:  `Returns the list of projects in this workspace.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesCreateAProjectInAWorkspaceCmd returns the "workspaces create-a-project-in-a-workspace" cobra command.
-// operationId: createAProjectInAWorkspace
-func newWorkspacesCreateAProjectInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace                   string
-		bodyDescription             string
-		bodyEnforcedSignedCommits   bool
-		bodyHasPubliclyVisibleRepos bool
-		bodyIsPrivate               bool
-		bodyKey                     string
-		bodyName                    string
-		bodyOwnerDisplayName        string
-		bodyOwnerUuid               string
-		bodyUuid                    string
-		body                        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-project-in-a-workspace",
-		Short: `Create a project in a workspace`,
-		Long:  "Creates a new project.\n\nNote: Setting `enforced_signed_commits` requires the workspace to be on a\nPremium plan. Cannot be disabled while the setting is enforced at the\nworkspace level.\n\nNote that the avatar has to be embedded as either a data-url\nor a URL to an external image as shown in the examples below:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"data:image/gif;base64,R0lGODlhEAAQAMQAAORHHOVSKudfOulrSOp3WOyDZu6QdvCchPGolfO0o/...\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```\n\nor even:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"http://i.imgur.com/72tRx4w.gif\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "has_publicly_visible_repos", bodyHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/projects",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this project:
+		{
+			Def: operation.Def{
+				ID:     `createAProjectInAWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/projects`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyHasPubliclyVisibleRepos, "has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newWorkspacesGetAProjectForAWorkspaceCmd returns the "workspaces get-a-project-for-a-workspace" cobra command.
-// operationId: getAProjectForAWorkspace
-func newWorkspacesGetAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-project-for-a-workspace",
-		Short: `Get a project for a workspace`,
-		Long:  `Returns the requested project.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+Note that private projects cannot contain public repositories.`},
+					{Path: `key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The project's immutable id.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-project-in-a-workspace`,
+			Short: `Create a project in a workspace`,
+			Long:  "Creates a new project.\n\nNote: Setting `enforced_signed_commits` requires the workspace to be on a\nPremium plan. Cannot be disabled while the setting is enforced at the\nworkspace level.\n\nNote that the avatar has to be embedded as either a data-url\nor a URL to an external image as shown in the examples below:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"data:image/gif;base64,R0lGODlhEAAQAMQAAORHHOVSKudfOulrSOp3WOyDZu6QdvCchPGolfO0o/...\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```\n\nor even:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"http://i.imgur.com/72tRx4w.gif\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesUpdateAProjectForAWorkspaceCmd returns the "workspaces update-a-project-for-a-workspace" cobra command.
-// operationId: updateAProjectForAWorkspace
-func newWorkspacesUpdateAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey                  string
-		workspace                   string
-		bodyDescription             string
-		bodyEnforcedSignedCommits   bool
-		bodyHasPubliclyVisibleRepos bool
-		bodyIsPrivate               bool
-		bodyKey                     string
-		bodyName                    string
-		bodyOwnerDisplayName        string
-		bodyOwnerUuid               string
-		bodyUuid                    string
-		body                        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-project-for-a-workspace",
-		Short: `Update a project for a workspace`,
-		Long:  "Since this endpoint can be used to both update and to create a\nproject, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The `key` should not be specified in the body of request\n(since it is already present in the URL). The `name` is required,\neverything else is optional.\n\n#### Update\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The key is not required in the body (since it is already in\nthe URL). The key may be specified in the body, if the intent is\nto change the key itself. In such a scenario, the location of the\nproject is changed and is returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the workspace level.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "has_publicly_visible_repos", bodyHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAProjectForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-project-for-a-workspace`,
+			Short: `Get a project for a workspace`,
+			Long:  `Returns the requested project.`,
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this project:
+		{
+			Def: operation.Def{
+				ID:     `updateAProjectForAWorkspace`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyHasPubliclyVisibleRepos, "has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newWorkspacesDeleteAProjectForAWorkspaceCmd returns the "workspaces delete-a-project-for-a-workspace" cobra command.
-// operationId: deleteAProjectForAWorkspace
-func newWorkspacesDeleteAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-project-for-a-workspace",
-		Short: `Delete a project for a workspace`,
-		Long:  "Deletes this project. This is an irreversible operation.\n\nYou cannot delete a project that still contains repositories.\nTo delete the project, [delete](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-delete)\nor transfer the repositories first.\n\nExample:\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/workspaces/bbworkspace1/projects/PROJ\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+Note that private projects cannot contain public repositories.`},
+					{Path: `key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The project's immutable id.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-project-for-a-workspace`,
+			Short: `Update a project for a workspace`,
+			Long:  "Since this endpoint can be used to both update and to create a\nproject, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The `key` should not be specified in the body of request\n(since it is already present in the URL). The `name` is required,\neverything else is optional.\n\n#### Update\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The key is not required in the body (since it is already in\nthe URL). The key may be specified in the body, if the intent is\nto change the key itself. In such a scenario, the location of the\nproject is changed and is returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the workspace level.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newWorkspacesListWorkspacePullRequestsForAUserCmd returns the "workspaces list-workspace-pull-requests-for-a-user" cobra command.
-// operationId: listWorkspacePullRequestsForAUser
-func newWorkspacesListWorkspacePullRequestsForAUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		workspace    string
-		state        string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-workspace-pull-requests-for-a-user",
-		Short: `List workspace pull requests for a user`,
-		Long:  "Returns all workspace pull requests authored by the specified user.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"workspace":     workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"state":   state,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pullrequests/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteAProjectForAWorkspace`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-project-for-a-workspace`,
+			Short: `Delete a project for a workspace`,
+			Long:  "Deletes this project. This is an irreversible operation.\n\nYou cannot delete a project that still contains repositories.\nTo delete the project, [delete](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-delete)\nor transfer the repositories first.\n\nExample:\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/workspaces/bbworkspace1/projects/PROJ\n```",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&state, "state", "", "state (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newWorkspacesGetTheWorkspaceSystemGpgPublicKeysCmd returns the "workspaces get-the-workspace-system-gpg-public-keys" cobra command.
-// operationId: getTheWorkspaceSystemGpgPublicKeys
-func newWorkspacesGetTheWorkspaceSystemGpgPublicKeysCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-workspace-system-gpg-public-keys",
-		Short: `Get the workspace system GPG public key(s)`,
-		Long: `Returns the system public GPG key(s). In most cases a single key is returned.
+		{
+			Def: operation.Def{
+				ID:     `listWorkspacePullRequestsForAUser`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pullrequests/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `state`, In: `query`, Type: `string`, Desc: `state (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-workspace-pull-requests-for-a-user`,
+			Short: `List workspace pull requests for a user`,
+			Long:  "Returns all workspace pull requests authored by the specified user.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
+		},
+		{
+			Def: operation.Def{
+				ID:     `getTheWorkspaceSystemGpgPublicKeys`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/settings/gpg/public-key`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-workspace-system-gpg-public-keys`,
+			Short: `Get the workspace system GPG public key(s)`,
+			Long: `Returns the system public GPG key(s). In most cases a single key is returned.
 During a key rotation period, two keys may be returned.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/settings/gpg/public-key",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
+	},
 }

@@ -7,2634 +7,771 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewPRCommand returns the "pr" cobra command with all sub-commands registered.
 func NewPRCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "pr",
-		Short: `Manage Bitbucket pull requests`,
-		Long:  `Commands for listing, creating, reading, and merging Bitbucket pull requests.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newPRGetPullrequestsForCommitCmd(),
-		newPRListDefaultReviewersCmd(),
-		newPRGetADefaultReviewerCmd(),
-		newPRAddAUserToTheDefaultReviewersCmd(),
-		newPRRemoveAUserFromTheDefaultReviewersCmd(),
-		newPRListEffectiveDefaultReviewersCmd(),
-		newPRListPullRequestsCmd(),
-		newPRCreateAPullRequestCmd(),
-		newPRListAPullRequestActivityLogCmd(),
-		newPRGetAPullRequestCmd(),
-		newPRUpdateAPullRequestCmd(),
-		newPRGetRepositoriesPullrequestsActivityCmd(),
-		newPRApproveAPullRequestCmd(),
-		newPRUnapproveAPullRequestCmd(),
-		newPRListCommentsOnAPullRequestCmd(),
-		newPRCreateACommentOnAPullRequestCmd(),
-		newPRGetACommentOnAPullRequestCmd(),
-		newPRUpdateACommentOnAPullRequestCmd(),
-		newPRDeleteACommentOnAPullRequestCmd(),
-		newPRResolveACommentThreadCmd(),
-		newPRReopenACommentThreadCmd(),
-		newPRListCommitsOnAPullRequestCmd(),
-		newPRGetFileConflictsForAPullRequestCmd(),
-		newPRDeclineAPullRequestCmd(),
-		newPRListChangesInAPullRequestCmd(),
-		newPRGetTheDiffStatForAPullRequestCmd(),
-		newPRMergeAPullRequestCmd(),
-		newPRGetTheMergeTaskStatusForAPullRequestCmd(),
-		newPRListPullRequestMergeabilityChecksCmd(),
-		newPRGetThePatchForAPullRequestCmd(),
-		newPRRequestChangesForAPullRequestCmd(),
-		newPRRemoveChangeRequestForAPullRequestCmd(),
-		newPRListCommitStatusesForAPullRequestCmd(),
-		newPRListTasksOnAPullRequestCmd(),
-		newPRCreateATaskOnAPullRequestCmd(),
-		newPRGetATaskOnAPullRequestCmd(),
-		newPRUpdateATaskOnAPullRequestCmd(),
-		newPRDeleteATaskOnAPullRequestCmd(),
-		newPRListWorkspacePullRequestsForAUserCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupPR)
 }
 
-// newPRGetPullrequestsForCommitCmd returns the "pr get-pullrequests-for-commit" cobra command.
-// operationId: getPullrequestsForCommit
-func newPRGetPullrequestsForCommitCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		commit    string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pullrequests-for-commit",
-		Short: `List pull requests that contain a commit`,
-		Long:  `Returns a paginated list of all pull requests as part of which this commit was reviewed. Pull Request Commit Links app must be installed first before using this API; installation automatically occurs when 'Go to pull request' is clicked from the web interface for a commit's details.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"commit":    commit,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/pullrequests",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupPR = commandGroup{
+	Use:   `pr`,
+	Short: `Manage Bitbucket pull requests`,
+	Long:  `Commands for listing, creating, reading, and merging Bitbucket pull requests.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getPullrequestsForCommit`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/pullrequests`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `page (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `pagelen (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pullrequests-for-commit`,
+			Short: `List pull requests that contain a commit`,
+			Long:  `Returns a paginated list of all pull requests as part of which this commit was reviewed. Pull Request Commit Links app must be installed first before using this API; installation automatically occurs when 'Go to pull request' is clicked from the web interface for a commit's details.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "page (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "pagelen (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRListDefaultReviewersCmd returns the "pr list-default-reviewers" cobra command.
-// operationId: listDefaultReviewers
-func newPRListDefaultReviewersCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-default-reviewers",
-		Short: `List default reviewers`,
-		Long: `Returns the repository's default reviewers.
+		{
+			Def: operation.Def{
+				ID:     `listDefaultReviewers`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/default-reviewers`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-default-reviewers`,
+			Short: `List default reviewers`,
+			Long: `Returns the repository's default reviewers.
 
 These are the users that are automatically added as reviewers on every
 new pull request that is created. To obtain the repository's default reviewers
 as well as the default reviewers inherited from the project, use the
 [effective-default-reveiwers](#api-repositories-workspace-repo-slug-effective-default-reviewers-get) endpoint.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/default-reviewers",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRGetADefaultReviewerCmd returns the "pr get-a-default-reviewer" cobra command.
-// operationId: getADefaultReviewer
-func newPRGetADefaultReviewerCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		targetUsername string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-default-reviewer",
-		Short: `Get a default reviewer`,
-		Long: `Returns the specified reviewer.
+		{
+			Def: operation.Def{
+				ID:     `getADefaultReviewer`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `target_username`, In: `path`, Type: `string`, Required: true, Desc: `target_username (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-default-reviewer`,
+			Short: `Get a default reviewer`,
+			Long: `Returns the specified reviewer.
 
 This can be used to test whether a user is among the repository's
 default reviewers list. A 404 indicates that that specified user is not
 a default reviewer.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":       repoSlug,
-				"target_username": targetUsername,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["target_username"] == "" {
-				return usageErrorf("--target-username is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&targetUsername, "target-username", "", "target_username (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRAddAUserToTheDefaultReviewersCmd returns the "pr add-a-user-to-the-default-reviewers" cobra command.
-// operationId: addAUserToTheDefaultReviewers
-func newPRAddAUserToTheDefaultReviewersCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		targetUsername string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "add-a-user-to-the-default-reviewers",
-		Short: `Add a user to the default reviewers`,
-		Long: `Adds the specified user to the repository's list of default
+		{
+			Def: operation.Def{
+				ID:     `addAUserToTheDefaultReviewers`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `target_username`, In: `path`, Type: `string`, Required: true, Desc: `target_username (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `add-a-user-to-the-default-reviewers`,
+			Short: `Add a user to the default reviewers`,
+			Long: `Adds the specified user to the repository's list of default
 reviewers.
 
 This method is idempotent. Adding a user a second time has no effect.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":       repoSlug,
-				"target_username": targetUsername,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["target_username"] == "" {
-				return usageErrorf("--target-username is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&targetUsername, "target-username", "", "target_username (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRRemoveAUserFromTheDefaultReviewersCmd returns the "pr remove-a-user-from-the-default-reviewers" cobra command.
-// operationId: removeAUserFromTheDefaultReviewers
-func newPRRemoveAUserFromTheDefaultReviewersCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		targetUsername string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "remove-a-user-from-the-default-reviewers",
-		Short: `Remove a user from the default reviewers`,
-		Long:  `Removes a default reviewer from the repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":       repoSlug,
-				"target_username": targetUsername,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["target_username"] == "" {
-				return usageErrorf("--target-username is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `removeAUserFromTheDefaultReviewers`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `target_username`, In: `path`, Type: `string`, Required: true, Desc: `target_username (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `remove-a-user-from-the-default-reviewers`,
+			Short: `Remove a user from the default reviewers`,
+			Long:  `Removes a default reviewer from the repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&targetUsername, "target-username", "", "target_username (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListEffectiveDefaultReviewersCmd returns the "pr list-effective-default-reviewers" cobra command.
-// operationId: listEffectiveDefaultReviewers
-func newPRListEffectiveDefaultReviewersCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-effective-default-reviewers",
-		Short: `List effective default reviewers`,
-		Long: `Returns the repository's effective default reviewers. This includes both default
+		{
+			Def: operation.Def{
+				ID:     `listEffectiveDefaultReviewers`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/effective-default-reviewers`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-effective-default-reviewers`,
+			Short: `List effective default reviewers`,
+			Long: `Returns the repository's effective default reviewers. This includes both default
 reviewers defined at the repository level as well as those inherited from its project.
 
 These are the users that are automatically added as reviewers on every
 new pull request that is created.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/effective-default-reviewers",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRListPullRequestsCmd returns the "pr list-pull-requests" cobra command.
-// operationId: listPullRequests
-func newPRListPullRequestsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		state     string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-pull-requests",
-		Short: `List pull requests`,
-		Long:  "Returns all pull requests on the specified repository.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"state":   state,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listPullRequests`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `state`, In: `query`, Type: `string`, Desc: `state (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-pull-requests`,
+			Short: `List pull requests`,
+			Long:  "Returns all pull requests on the specified repository.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&state, "state", "", "state (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRCreateAPullRequestCmd returns the "pr create-a-pull-request" cobra command.
-// operationId: createAPullRequest
-func newPRCreateAPullRequestCmd() *cobra.Command {
-	var (
-		repoSlug                  string
-		workspace                 string
-		bodyCloseSourceBranch     bool
-		bodyDescription           string
-		bodyDestinationCommitHash string
-		bodyDraft                 bool
-		bodyReason                string
-		bodyReviewers             string
-		bodySourceCommitHash      string
-		bodyState                 string
-		bodyTitle                 string
-		body                      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-pull-request",
-		Short: `Create a pull request`,
-		Long:  "Creates a new pull request where the destination repository is\nthis repository and the author is the authenticated user.\n\nThe minimum required fields to create a pull request are `title` and\n`source`, specified by a branch name.\n\n```\ncurl https://api.bitbucket.org/2.0/repositories/my-workspace/my-repository/pullrequests \\\n    -u my-username:my-password \\\n    --request POST \\\n    --header 'Content-Type: application/json' \\\n    --data '{\n        \"title\": \"My Title\",\n        \"source\": {\n            \"branch\": {\n                \"name\": \"staging\"\n            }\n        }\n    }'\n```\n\nIf the pull request's `destination` is not specified, it will default\nto the `repository.mainbranch`. To open a pull request to a\ndifferent branch, say from a feature branch to a staging branch,\nspecify a `destination` (same format as the `source`):\n\n```\n{\n    \"title\": \"My Title\",\n    \"source\": {\n        \"branch\": {\n            \"name\": \"my-feature-branch\"\n        }\n    },\n    \"destination\": {\n        \"branch\": {\n            \"name\": \"staging\"\n        }\n    }\n}\n```\n\nReviewers can be specified by adding an array of user objects as the\n`reviewers` property.\n\n```\n{\n    \"title\": \"My Title\",\n    \"source\": {\n        \"branch\": {\n            \"name\": \"my-feature-branch\"\n        }\n    },\n    \"reviewers\": [\n        {\n            \"uuid\": \"{504c3b62-8120-4f0c-a7bc-87800b9d6f70}\"\n        }\n    ]\n}\n```\n\nOther fields:\n\n* `description` - a string\n* `close_source_branch` - boolean that specifies if the source branch should be closed upon merging\n* `draft` - boolean that specifies whether the pull request is a draft",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("close-source-branch") {
-					handlers.SetNested(bodyObj, "close_source_branch", bodyCloseSourceBranch)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyDestinationCommitHash != "" {
-					handlers.SetNested(bodyObj, "destination.commit.hash", bodyDestinationCommitHash)
-				}
-				if cmd.Flags().Changed("draft") {
-					handlers.SetNested(bodyObj, "draft", bodyDraft)
-				}
-				if bodyReason != "" {
-					handlers.SetNested(bodyObj, "reason", bodyReason)
-				}
-				if bodyReviewers != "" {
-					handlers.SetNested(bodyObj, "reviewers", bodyReviewers)
-				}
-				if bodySourceCommitHash != "" {
-					handlers.SetNested(bodyObj, "source.commit.hash", bodySourceCommitHash)
-				}
-				if bodyState != "" {
-					handlers.SetNested(bodyObj, "state", bodyState)
-				}
-				if bodyTitle != "" {
-					handlers.SetNested(bodyObj, "title", bodyTitle)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `close_source_branch`, Type: `boolean`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
+					{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
+					{Path: `destination.commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `draft`, Type: `boolean`, Desc: `A boolean flag indicating whether the pull request is a draft.`},
+					{Path: `reason`, Type: `string`, Desc: `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`},
+					{Path: `reviewers`, Type: `string`, Desc: "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."},
+					{Path: `source.commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `state`, Type: `string`, Desc: `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`},
+					{Path: `title`, Type: `string`, Desc: `Title of the pull request.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-pull-request`,
+			Short: `Create a pull request`,
+			Long:  "Creates a new pull request where the destination repository is\nthis repository and the author is the authenticated user.\n\nThe minimum required fields to create a pull request are `title` and\n`source`, specified by a branch name.\n\n```\ncurl https://api.bitbucket.org/2.0/repositories/my-workspace/my-repository/pullrequests \\\n    -u my-username:my-password \\\n    --request POST \\\n    --header 'Content-Type: application/json' \\\n    --data '{\n        \"title\": \"My Title\",\n        \"source\": {\n            \"branch\": {\n                \"name\": \"staging\"\n            }\n        }\n    }'\n```\n\nIf the pull request's `destination` is not specified, it will default\nto the `repository.mainbranch`. To open a pull request to a\ndifferent branch, say from a feature branch to a staging branch,\nspecify a `destination` (same format as the `source`):\n\n```\n{\n    \"title\": \"My Title\",\n    \"source\": {\n        \"branch\": {\n            \"name\": \"my-feature-branch\"\n        }\n    },\n    \"destination\": {\n        \"branch\": {\n            \"name\": \"staging\"\n        }\n    }\n}\n```\n\nReviewers can be specified by adding an array of user objects as the\n`reviewers` property.\n\n```\n{\n    \"title\": \"My Title\",\n    \"source\": {\n        \"branch\": {\n            \"name\": \"my-feature-branch\"\n        }\n    },\n    \"reviewers\": [\n        {\n            \"uuid\": \"{504c3b62-8120-4f0c-a7bc-87800b9d6f70}\"\n        }\n    ]\n}\n```\n\nOther fields:\n\n* `description` - a string\n* `close_source_branch` - boolean that specifies if the source branch should be closed upon merging\n* `draft` - boolean that specifies whether the pull request is a draft",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodyCloseSourceBranch, "close-source-branch", false, `A boolean flag indicating if merging the pull request closes the source branch.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `Explains what the pull request does.`)
-	cmd.Flags().StringVar(&bodyDestinationCommitHash, "destination-commit-hash", "", `hash`)
-	cmd.Flags().BoolVar(&bodyDraft, "draft", false, `A boolean flag indicating whether the pull request is a draft.`)
-	cmd.Flags().StringVar(&bodyReason, "reason", "", `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`)
-	cmd.Flags().StringVar(&bodyReviewers, "reviewers", "", "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL.")
-	cmd.Flags().StringVar(&bodySourceCommitHash, "source-commit-hash", "", `hash`)
-	cmd.Flags().StringVar(&bodyState, "state", "", `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`)
-	cmd.Flags().StringVar(&bodyTitle, "title", "", `Title of the pull request.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRListAPullRequestActivityLogCmd returns the "pr list-a-pull-request-activity-log" cobra command.
-// operationId: listAPullRequestActivityLog
-func newPRListAPullRequestActivityLogCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-a-pull-request-activity-log",
-		Short: `List a pull request activity log`,
-		Long:  "Returns a paginated list of the pull request's activity log.\n\nThis handler serves both a v20 and internal endpoint. The v20 endpoint\nreturns reviewer comments, updates, approvals and request changes. The internal\nendpoint includes those plus tasks and attachments.\n\nComments created on a file or a line of code have an inline property.\n\nComment example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"comment\": {\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695/comments/118571088\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695/_/diff#comment-118571088\"\n                    }\n                },\n                \"deleted\": false,\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"content\": {\n                    \"raw\": \"inline with to a dn from lines\",\n                    \"markup\": \"markdown\",\n                    \"html\": \"<p>inline with to a dn from lines</p>\",\n                    \"type\": \"rendered\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"updated_on\": \"2019-09-27T00:33:46.055384+00:00\",\n                \"inline\": {\n                    \"context_lines\": \"\",\n                    \"to\": null,\n                    \"path\": \"\",\n                    \"outdated\": false,\n                    \"from\": 211\n                },\n                \"type\": \"pullrequest_comment\",\n                \"id\": 118571088\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nUpdates include a state property of OPEN, MERGED, or DECLINED.\n\nUpdate example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"update\": {\n                \"description\": \"\",\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\",\n                \"destination\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"6a2c16e4a152\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/6a2c16e4a152\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/6a2c16e4a152\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"master\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"reason\": \"\",\n                \"source\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"728c8bad1813\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/728c8bad1813\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/728c8bad1813\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"username/NONE-add-onClick-prop-for-accessibility\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"state\": \"OPEN\",\n                \"author\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"date\": \"2019-05-10T06:48:25.305565+00:00\"\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nApproval example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"approval\": {\n                \"date\": \"2019-09-27T00:37:19.849534+00:00\",\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                }\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/activity",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listAPullRequestActivityLog`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/activity`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `list-a-pull-request-activity-log`,
+			Short: `List a pull request activity log`,
+			Long:  "Returns a paginated list of the pull request's activity log.\n\nThis handler serves both a v20 and internal endpoint. The v20 endpoint\nreturns reviewer comments, updates, approvals and request changes. The internal\nendpoint includes those plus tasks and attachments.\n\nComments created on a file or a line of code have an inline property.\n\nComment example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"comment\": {\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695/comments/118571088\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695/_/diff#comment-118571088\"\n                    }\n                },\n                \"deleted\": false,\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"content\": {\n                    \"raw\": \"inline with to a dn from lines\",\n                    \"markup\": \"markdown\",\n                    \"html\": \"<p>inline with to a dn from lines</p>\",\n                    \"type\": \"rendered\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"updated_on\": \"2019-09-27T00:33:46.055384+00:00\",\n                \"inline\": {\n                    \"context_lines\": \"\",\n                    \"to\": null,\n                    \"path\": \"\",\n                    \"outdated\": false,\n                    \"from\": 211\n                },\n                \"type\": \"pullrequest_comment\",\n                \"id\": 118571088\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nUpdates include a state property of OPEN, MERGED, or DECLINED.\n\nUpdate example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"update\": {\n                \"description\": \"\",\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\",\n                \"destination\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"6a2c16e4a152\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/6a2c16e4a152\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/6a2c16e4a152\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"master\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"reason\": \"\",\n                \"source\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"728c8bad1813\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/728c8bad1813\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/728c8bad1813\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"username/NONE-add-onClick-prop-for-accessibility\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"state\": \"OPEN\",\n                \"author\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"date\": \"2019-05-10T06:48:25.305565+00:00\"\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nApproval example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"approval\": {\n                \"date\": \"2019-09-27T00:37:19.849534+00:00\",\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                }\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRGetAPullRequestCmd returns the "pr get-a-pull-request" cobra command.
-// operationId: getAPullRequest
-func newPRGetAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-pull-request",
-		Short: `Get a pull request`,
-		Long:  `Returns the specified pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-pull-request`,
+			Short: `Get a pull request`,
+			Long:  `Returns the specified pull request.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRUpdateAPullRequestCmd returns the "pr update-a-pull-request" cobra command.
-// operationId: updateAPullRequest
-func newPRUpdateAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId             int
-		repoSlug                  string
-		workspace                 string
-		bodyCloseSourceBranch     bool
-		bodyDescription           string
-		bodyDestinationCommitHash string
-		bodyDraft                 bool
-		bodyReason                string
-		bodyReviewers             string
-		bodySourceCommitHash      string
-		bodyState                 string
-		bodyTitle                 string
-		body                      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-pull-request",
-		Short: `Update a pull request`,
-		Long: `Mutates the specified pull request.
+		{
+			Def: operation.Def{
+				ID:     `updateAPullRequest`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `close_source_branch`, Type: `boolean`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
+					{Path: `description`, Type: `string`, Desc: `Explains what the pull request does.`},
+					{Path: `destination.commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `draft`, Type: `boolean`, Desc: `A boolean flag indicating whether the pull request is a draft.`},
+					{Path: `reason`, Type: `string`, Desc: `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`},
+					{Path: `reviewers`, Type: `string`, Desc: "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."},
+					{Path: `source.commit.hash`, Type: `string`, Desc: `hash`},
+					{Path: `state`, Type: `string`, Desc: `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`},
+					{Path: `title`, Type: `string`, Desc: `Title of the pull request.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-pull-request`,
+			Short: `Update a pull request`,
+			Long: `Mutates the specified pull request.
 
 This can be used to change the pull request's branches or description.
 
 Only open pull requests can be mutated.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("close-source-branch") {
-					handlers.SetNested(bodyObj, "close_source_branch", bodyCloseSourceBranch)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyDestinationCommitHash != "" {
-					handlers.SetNested(bodyObj, "destination.commit.hash", bodyDestinationCommitHash)
-				}
-				if cmd.Flags().Changed("draft") {
-					handlers.SetNested(bodyObj, "draft", bodyDraft)
-				}
-				if bodyReason != "" {
-					handlers.SetNested(bodyObj, "reason", bodyReason)
-				}
-				if bodyReviewers != "" {
-					handlers.SetNested(bodyObj, "reviewers", bodyReviewers)
-				}
-				if bodySourceCommitHash != "" {
-					handlers.SetNested(bodyObj, "source.commit.hash", bodySourceCommitHash)
-				}
-				if bodyState != "" {
-					handlers.SetNested(bodyObj, "state", bodyState)
-				}
-				if bodyTitle != "" {
-					handlers.SetNested(bodyObj, "title", bodyTitle)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodyCloseSourceBranch, "close-source-branch", false, `A boolean flag indicating if merging the pull request closes the source branch.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `Explains what the pull request does.`)
-	cmd.Flags().StringVar(&bodyDestinationCommitHash, "destination-commit-hash", "", `hash`)
-	cmd.Flags().BoolVar(&bodyDraft, "draft", false, `A boolean flag indicating whether the pull request is a draft.`)
-	cmd.Flags().StringVar(&bodyReason, "reason", "", `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`)
-	cmd.Flags().StringVar(&bodyReviewers, "reviewers", "", "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL.")
-	cmd.Flags().StringVar(&bodySourceCommitHash, "source-commit-hash", "", `hash`)
-	cmd.Flags().StringVar(&bodyState, "state", "", `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`)
-	cmd.Flags().StringVar(&bodyTitle, "title", "", `Title of the pull request.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRGetRepositoriesPullrequestsActivityCmd returns the "pr get-repositories-pullrequests-activity" cobra command.
-// operationId: getRepositoriesPullrequestsActivity
-func newPRGetRepositoriesPullrequestsActivityCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repositories-pullrequests-activity",
-		Short: `List a pull request activity log`,
-		Long:  "Returns a paginated list of the pull request's activity log.\n\nThis handler serves both a v20 and internal endpoint. The v20 endpoint\nreturns reviewer comments, updates, approvals and request changes. The internal\nendpoint includes those plus tasks and attachments.\n\nComments created on a file or a line of code have an inline property.\n\nComment example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"comment\": {\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695/comments/118571088\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695/_/diff#comment-118571088\"\n                    }\n                },\n                \"deleted\": false,\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"content\": {\n                    \"raw\": \"inline with to a dn from lines\",\n                    \"markup\": \"markdown\",\n                    \"html\": \"<p>inline with to a dn from lines</p>\",\n                    \"type\": \"rendered\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"updated_on\": \"2019-09-27T00:33:46.055384+00:00\",\n                \"inline\": {\n                    \"context_lines\": \"\",\n                    \"to\": null,\n                    \"path\": \"\",\n                    \"outdated\": false,\n                    \"from\": 211\n                },\n                \"type\": \"pullrequest_comment\",\n                \"id\": 118571088\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nUpdates include a state property of OPEN, MERGED, or DECLINED.\n\nUpdate example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"update\": {\n                \"description\": \"\",\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\",\n                \"destination\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"6a2c16e4a152\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/6a2c16e4a152\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/6a2c16e4a152\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"master\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"reason\": \"\",\n                \"source\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"728c8bad1813\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/728c8bad1813\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/728c8bad1813\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"username/NONE-add-onClick-prop-for-accessibility\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"state\": \"OPEN\",\n                \"author\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"date\": \"2019-05-10T06:48:25.305565+00:00\"\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nApproval example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"approval\": {\n                \"date\": \"2019-09-27T00:37:19.849534+00:00\",\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                }\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/activity",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoriesPullrequestsActivity`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/activity`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-repositories-pullrequests-activity`,
+			Short: `List a pull request activity log`,
+			Long:  "Returns a paginated list of the pull request's activity log.\n\nThis handler serves both a v20 and internal endpoint. The v20 endpoint\nreturns reviewer comments, updates, approvals and request changes. The internal\nendpoint includes those plus tasks and attachments.\n\nComments created on a file or a line of code have an inline property.\n\nComment example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"comment\": {\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695/comments/118571088\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695/_/diff#comment-118571088\"\n                    }\n                },\n                \"deleted\": false,\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"content\": {\n                    \"raw\": \"inline with to a dn from lines\",\n                    \"markup\": \"markdown\",\n                    \"html\": \"<p>inline with to a dn from lines</p>\",\n                    \"type\": \"rendered\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"created_on\": \"2019-09-27T00:33:46.039178+00:00\",\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"updated_on\": \"2019-09-27T00:33:46.055384+00:00\",\n                \"inline\": {\n                    \"context_lines\": \"\",\n                    \"to\": null,\n                    \"path\": \"\",\n                    \"outdated\": false,\n                    \"from\": 211\n                },\n                \"type\": \"pullrequest_comment\",\n                \"id\": 118571088\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nUpdates include a state property of OPEN, MERGED, or DECLINED.\n\nUpdate example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"update\": {\n                \"description\": \"\",\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\",\n                \"destination\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"6a2c16e4a152\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/6a2c16e4a152\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/6a2c16e4a152\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"master\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"reason\": \"\",\n                \"source\": {\n                    \"commit\": {\n                        \"type\": \"commit\",\n                        \"hash\": \"728c8bad1813\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/commit/728c8bad1813\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/commits/728c8bad1813\"\n                            }\n                        }\n                    },\n                    \"branch\": {\n                        \"name\": \"username/NONE-add-onClick-prop-for-accessibility\"\n                    },\n                    \"repository\": {\n                        \"name\": \"Atlaskit-MK-2\",\n                        \"type\": \"repository\",\n                        \"full_name\": \"atlassian/atlaskit-mk-2\",\n                        \"links\": {\n                            \"self\": {\n                                \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2\"\n                            },\n                            \"html\": {\n                                \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2\"\n                            },\n                            \"avatar\": {\n                                \"href\": \"https://bytebucket.org/ravatar/%7B%7D?ts=js\"\n                            }\n                        },\n                        \"uuid\": \"{}\"\n                    }\n                },\n                \"state\": \"OPEN\",\n                \"author\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                },\n                \"date\": \"2019-05-10T06:48:25.305565+00:00\"\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```\n\nApproval example:\n```\n{\n    \"pagelen\": 20,\n    \"values\": [\n        {\n            \"approval\": {\n                \"date\": \"2019-09-27T00:37:19.849534+00:00\",\n                \"pullrequest\": {\n                    \"type\": \"pullrequest\",\n                    \"id\": 5695,\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                        }\n                    },\n                    \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n                },\n                \"user\": {\n                    \"display_name\": \"Name Lastname\",\n                    \"uuid\": \"{}\",\n                    \"links\": {\n                        \"self\": {\n                            \"href\": \"https://api.bitbucket.org/2.0/users/%7B%7D\"\n                        },\n                        \"html\": {\n                            \"href\": \"https://bitbucket.org/%7B%7D/\"\n                        },\n                        \"avatar\": {\n                            \"href\": \"https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/:/128\"\n                        }\n                    },\n                    \"type\": \"user\",\n                    \"nickname\": \"Name\",\n                    \"account_id\": \"\"\n                }\n            },\n            \"pull_request\": {\n                \"type\": \"pullrequest\",\n                \"id\": 5695,\n                \"links\": {\n                    \"self\": {\n                        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/atlaskit-mk-2/pullrequests/5695\"\n                    },\n                    \"html\": {\n                        \"href\": \"https://bitbucket.org/atlassian/atlaskit-mk-2/pull-requests/5695\"\n                    }\n                },\n                \"title\": \"username/NONE: small change from onFocus to onClick to handle tabbing through the page and not expand the editor unless a click event triggers it\"\n            }\n        }\n    ]\n}\n```",
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRApproveAPullRequestCmd returns the "pr approve-a-pull-request" cobra command.
-// operationId: approveAPullRequest
-func newPRApproveAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "approve-a-pull-request",
-		Short: `Approve a pull request`,
-		Long:  `Approve the specified pull request as the authenticated user.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `approveAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `approve-a-pull-request`,
+			Short: `Approve a pull request`,
+			Long:  `Approve the specified pull request as the authenticated user.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRUnapproveAPullRequestCmd returns the "pr unapprove-a-pull-request" cobra command.
-// operationId: unapproveAPullRequest
-func newPRUnapproveAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "unapprove-a-pull-request",
-		Short: `Unapprove a pull request`,
-		Long: `Redact the authenticated user's approval of the specified pull
+		{
+			Def: operation.Def{
+				ID:     `unapproveAPullRequest`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `unapprove-a-pull-request`,
+			Short: `Unapprove a pull request`,
+			Long: `Redact the authenticated user's approval of the specified pull
 request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListCommentsOnAPullRequestCmd returns the "pr list-comments-on-a-pull-request" cobra command.
-// operationId: listCommentsOnAPullRequest
-func newPRListCommentsOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-		page          int
-		pagelen       int
-		all           bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-comments-on-a-pull-request",
-		Short: `List comments on a pull request`,
-		Long:  "Returns a paginated list of the pull request's comments.\n\nThis includes both global, inline comments and replies.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more\ndetails.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommentsOnAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-comments-on-a-pull-request`,
+			Short: `List comments on a pull request`,
+			Long:  "Returns a paginated list of the pull request's comments.\n\nThis includes both global, inline comments and replies.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more\ndetails.",
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRCreateACommentOnAPullRequestCmd returns the "pr create-a-comment-on-a-pull-request" cobra command.
-// operationId: createACommentOnAPullRequest
-func newPRCreateACommentOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId                    int
-		repoSlug                         string
-		workspace                        string
-		bodyContentMarkup                string
-		bodyContentRaw                   string
-		bodyInlineFrom                   int
-		bodyInlinePath                   string
-		bodyInlineStartFrom              int
-		bodyInlineStartTo                int
-		bodyInlineTo                     int
-		bodyParentId                     int
-		bodyPending                      bool
-		bodyPullrequestCloseSourceBranch bool
-		bodyPullrequestDescription       string
-		bodyPullrequestDraft             bool
-		bodyPullrequestReason            string
-		bodyPullrequestReviewers         string
-		bodyPullrequestState             string
-		bodyPullrequestTitle             string
-		bodyPullrequestId                int
-		bodyResolutionType               string
-		body                             string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-comment-on-a-pull-request",
-		Short: `Create a comment on a pull request`,
-		Long: `Creates a new pull request comment.
+		{
+			Def: operation.Def{
+				ID:     `createACommentOnAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `content.markup`, Type: `string`, Desc: `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`},
+					{Path: `content.raw`, Type: `string`, Desc: `The text as it was typed by a user.`},
+					{Path: `inline.from`, Type: `integer`, Desc: `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`},
+					{Path: `inline.path`, Type: `string`, Desc: `The path of the file this comment is anchored to.`},
+					{Path: `inline.start_from`, Type: `integer`, Desc: `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.start_to`, Type: `integer`, Desc: `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.to`, Type: `integer`, Desc: `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`},
+					{Path: `parent.id`, Type: `integer`, Desc: `id`},
+					{Path: `pending`, Type: `boolean`, Desc: `pending`},
+					{Path: `pullrequest.close_source_branch`, Type: `boolean`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
+					{Path: `pullrequest.description`, Type: `string`, Desc: `Explains what the pull request does.`},
+					{Path: `pullrequest.draft`, Type: `boolean`, Desc: `A boolean flag indicating whether the pull request is a draft.`},
+					{Path: `pullrequest.reason`, Type: `string`, Desc: `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`},
+					{Path: `pullrequest.reviewers`, Type: `string`, Desc: "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."},
+					{Path: `pullrequest.state`, Type: `string`, Desc: `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`},
+					{Path: `pullrequest.title`, Type: `string`, Desc: `Title of the pull request.`},
+					{Path: `pullrequest.id`, Type: `integer`, Desc: `The pull request's unique ID. Note that pull request IDs are only unique within their associated repository.`},
+					{Path: `resolution.type`, Type: `string`, Desc: `type`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-comment-on-a-pull-request`,
+			Short: `Create a comment on a pull request`,
+			Long: `Creates a new pull request comment.
 
 Returns the newly created pull request comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyContentMarkup != "" {
-					handlers.SetNested(bodyObj, "content.markup", bodyContentMarkup)
-				}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if bodyInlineFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.from", bodyInlineFrom)
-				}
-				if bodyInlinePath != "" {
-					handlers.SetNested(bodyObj, "inline.path", bodyInlinePath)
-				}
-				if bodyInlineStartFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.start_from", bodyInlineStartFrom)
-				}
-				if bodyInlineStartTo != 0 {
-					handlers.SetNested(bodyObj, "inline.start_to", bodyInlineStartTo)
-				}
-				if bodyInlineTo != 0 {
-					handlers.SetNested(bodyObj, "inline.to", bodyInlineTo)
-				}
-				if bodyParentId != 0 {
-					handlers.SetNested(bodyObj, "parent.id", bodyParentId)
-				}
-				if cmd.Flags().Changed("pending") {
-					handlers.SetNested(bodyObj, "pending", bodyPending)
-				}
-				if cmd.Flags().Changed("pullrequest-close-source-branch") {
-					handlers.SetNested(bodyObj, "pullrequest.close_source_branch", bodyPullrequestCloseSourceBranch)
-				}
-				if bodyPullrequestDescription != "" {
-					handlers.SetNested(bodyObj, "pullrequest.description", bodyPullrequestDescription)
-				}
-				if cmd.Flags().Changed("pullrequest-draft") {
-					handlers.SetNested(bodyObj, "pullrequest.draft", bodyPullrequestDraft)
-				}
-				if bodyPullrequestReason != "" {
-					handlers.SetNested(bodyObj, "pullrequest.reason", bodyPullrequestReason)
-				}
-				if bodyPullrequestReviewers != "" {
-					handlers.SetNested(bodyObj, "pullrequest.reviewers", bodyPullrequestReviewers)
-				}
-				if bodyPullrequestState != "" {
-					handlers.SetNested(bodyObj, "pullrequest.state", bodyPullrequestState)
-				}
-				if bodyPullrequestTitle != "" {
-					handlers.SetNested(bodyObj, "pullrequest.title", bodyPullrequestTitle)
-				}
-				if bodyPullrequestId != 0 {
-					handlers.SetNested(bodyObj, "pullrequest.id", bodyPullrequestId)
-				}
-				if bodyResolutionType != "" {
-					handlers.SetNested(bodyObj, "resolution.type", bodyResolutionType)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyContentMarkup, "content-markup", "", `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`)
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The text as it was typed by a user.`)
-	cmd.Flags().IntVar(&bodyInlineFrom, "inline-from", 0, `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`)
-	cmd.Flags().StringVar(&bodyInlinePath, "inline-path", "", `The path of the file this comment is anchored to.`)
-	cmd.Flags().IntVar(&bodyInlineStartFrom, "inline-start-from", 0, `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineStartTo, "inline-start-to", 0, `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineTo, "inline-to", 0, `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`)
-	cmd.Flags().IntVar(&bodyParentId, "parent-id", 0, `id`)
-	cmd.Flags().BoolVar(&bodyPending, "pending", false, `pending`)
-	cmd.Flags().BoolVar(&bodyPullrequestCloseSourceBranch, "pullrequest-close-source-branch", false, `A boolean flag indicating if merging the pull request closes the source branch.`)
-	cmd.Flags().StringVar(&bodyPullrequestDescription, "pullrequest-description", "", `Explains what the pull request does.`)
-	cmd.Flags().BoolVar(&bodyPullrequestDraft, "pullrequest-draft", false, `A boolean flag indicating whether the pull request is a draft.`)
-	cmd.Flags().StringVar(&bodyPullrequestReason, "pullrequest-reason", "", `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`)
-	cmd.Flags().StringVar(&bodyPullrequestReviewers, "pullrequest-reviewers", "", "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL.")
-	cmd.Flags().StringVar(&bodyPullrequestState, "pullrequest-state", "", `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`)
-	cmd.Flags().StringVar(&bodyPullrequestTitle, "pullrequest-title", "", `Title of the pull request.`)
-	cmd.Flags().IntVar(&bodyPullrequestId, "pullrequest-id", 0, `The pull request's unique ID. Note that pull request IDs are only unique within their associated repository.`)
-	cmd.Flags().StringVar(&bodyResolutionType, "resolution-type", "", `type`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRGetACommentOnAPullRequestCmd returns the "pr get-a-comment-on-a-pull-request" cobra command.
-// operationId: getACommentOnAPullRequest
-func newPRGetACommentOnAPullRequestCmd() *cobra.Command {
-	var (
-		commentId     int
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-comment-on-a-pull-request",
-		Short: `Get a comment on a pull request`,
-		Long:  `Returns a specific pull request comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id":      strconv.Itoa(commentId),
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getACommentOnAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-comment-on-a-pull-request`,
+			Short: `Get a comment on a pull request`,
+			Long:  `Returns a specific pull request comment.`,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRUpdateACommentOnAPullRequestCmd returns the "pr update-a-comment-on-a-pull-request" cobra command.
-// operationId: updateACommentOnAPullRequest
-func newPRUpdateACommentOnAPullRequestCmd() *cobra.Command {
-	var (
-		commentId                        int
-		pullRequestId                    int
-		repoSlug                         string
-		workspace                        string
-		bodyContentMarkup                string
-		bodyContentRaw                   string
-		bodyInlineFrom                   int
-		bodyInlinePath                   string
-		bodyInlineStartFrom              int
-		bodyInlineStartTo                int
-		bodyInlineTo                     int
-		bodyParentId                     int
-		bodyPending                      bool
-		bodyPullrequestCloseSourceBranch bool
-		bodyPullrequestDescription       string
-		bodyPullrequestDraft             bool
-		bodyPullrequestReason            string
-		bodyPullrequestReviewers         string
-		bodyPullrequestState             string
-		bodyPullrequestTitle             string
-		bodyPullrequestId                int
-		bodyResolutionType               string
-		body                             string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-comment-on-a-pull-request",
-		Short: `Update a comment on a pull request`,
-		Long:  `Updates a specific pull request comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id":      strconv.Itoa(commentId),
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyContentMarkup != "" {
-					handlers.SetNested(bodyObj, "content.markup", bodyContentMarkup)
-				}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if bodyInlineFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.from", bodyInlineFrom)
-				}
-				if bodyInlinePath != "" {
-					handlers.SetNested(bodyObj, "inline.path", bodyInlinePath)
-				}
-				if bodyInlineStartFrom != 0 {
-					handlers.SetNested(bodyObj, "inline.start_from", bodyInlineStartFrom)
-				}
-				if bodyInlineStartTo != 0 {
-					handlers.SetNested(bodyObj, "inline.start_to", bodyInlineStartTo)
-				}
-				if bodyInlineTo != 0 {
-					handlers.SetNested(bodyObj, "inline.to", bodyInlineTo)
-				}
-				if bodyParentId != 0 {
-					handlers.SetNested(bodyObj, "parent.id", bodyParentId)
-				}
-				if cmd.Flags().Changed("pending") {
-					handlers.SetNested(bodyObj, "pending", bodyPending)
-				}
-				if cmd.Flags().Changed("pullrequest-close-source-branch") {
-					handlers.SetNested(bodyObj, "pullrequest.close_source_branch", bodyPullrequestCloseSourceBranch)
-				}
-				if bodyPullrequestDescription != "" {
-					handlers.SetNested(bodyObj, "pullrequest.description", bodyPullrequestDescription)
-				}
-				if cmd.Flags().Changed("pullrequest-draft") {
-					handlers.SetNested(bodyObj, "pullrequest.draft", bodyPullrequestDraft)
-				}
-				if bodyPullrequestReason != "" {
-					handlers.SetNested(bodyObj, "pullrequest.reason", bodyPullrequestReason)
-				}
-				if bodyPullrequestReviewers != "" {
-					handlers.SetNested(bodyObj, "pullrequest.reviewers", bodyPullrequestReviewers)
-				}
-				if bodyPullrequestState != "" {
-					handlers.SetNested(bodyObj, "pullrequest.state", bodyPullrequestState)
-				}
-				if bodyPullrequestTitle != "" {
-					handlers.SetNested(bodyObj, "pullrequest.title", bodyPullrequestTitle)
-				}
-				if bodyPullrequestId != 0 {
-					handlers.SetNested(bodyObj, "pullrequest.id", bodyPullrequestId)
-				}
-				if bodyResolutionType != "" {
-					handlers.SetNested(bodyObj, "resolution.type", bodyResolutionType)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateACommentOnAPullRequest`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `content.markup`, Type: `string`, Desc: `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`},
+					{Path: `content.raw`, Type: `string`, Desc: `The text as it was typed by a user.`},
+					{Path: `inline.from`, Type: `integer`, Desc: `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`},
+					{Path: `inline.path`, Type: `string`, Desc: `The path of the file this comment is anchored to.`},
+					{Path: `inline.start_from`, Type: `integer`, Desc: `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.start_to`, Type: `integer`, Desc: `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `inline.to`, Type: `integer`, Desc: `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`},
+					{Path: `parent.id`, Type: `integer`, Desc: `id`},
+					{Path: `pending`, Type: `boolean`, Desc: `pending`},
+					{Path: `pullrequest.close_source_branch`, Type: `boolean`, Desc: `A boolean flag indicating if merging the pull request closes the source branch.`},
+					{Path: `pullrequest.description`, Type: `string`, Desc: `Explains what the pull request does.`},
+					{Path: `pullrequest.draft`, Type: `boolean`, Desc: `A boolean flag indicating whether the pull request is a draft.`},
+					{Path: `pullrequest.reason`, Type: `string`, Desc: `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`},
+					{Path: `pullrequest.reviewers`, Type: `string`, Desc: "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL."},
+					{Path: `pullrequest.state`, Type: `string`, Desc: `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`},
+					{Path: `pullrequest.title`, Type: `string`, Desc: `Title of the pull request.`},
+					{Path: `pullrequest.id`, Type: `integer`, Desc: `The pull request's unique ID. Note that pull request IDs are only unique within their associated repository.`},
+					{Path: `resolution.type`, Type: `string`, Desc: `type`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-comment-on-a-pull-request`,
+			Short: `Update a comment on a pull request`,
+			Long:  `Updates a specific pull request comment.`,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyContentMarkup, "content-markup", "", `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`)
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The text as it was typed by a user.`)
-	cmd.Flags().IntVar(&bodyInlineFrom, "inline-from", 0, `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`)
-	cmd.Flags().StringVar(&bodyInlinePath, "inline-path", "", `The path of the file this comment is anchored to.`)
-	cmd.Flags().IntVar(&bodyInlineStartFrom, "inline-start-from", 0, `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineStartTo, "inline-start-to", 0, `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyInlineTo, "inline-to", 0, `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`)
-	cmd.Flags().IntVar(&bodyParentId, "parent-id", 0, `id`)
-	cmd.Flags().BoolVar(&bodyPending, "pending", false, `pending`)
-	cmd.Flags().BoolVar(&bodyPullrequestCloseSourceBranch, "pullrequest-close-source-branch", false, `A boolean flag indicating if merging the pull request closes the source branch.`)
-	cmd.Flags().StringVar(&bodyPullrequestDescription, "pullrequest-description", "", `Explains what the pull request does.`)
-	cmd.Flags().BoolVar(&bodyPullrequestDraft, "pullrequest-draft", false, `A boolean flag indicating whether the pull request is a draft.`)
-	cmd.Flags().StringVar(&bodyPullrequestReason, "pullrequest-reason", "", `Explains why a pull request was declined. This field is only applicable to pull requests in rejected state.`)
-	cmd.Flags().StringVar(&bodyPullrequestReviewers, "pullrequest-reviewers", "", "The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL.")
-	cmd.Flags().StringVar(&bodyPullrequestState, "pullrequest-state", "", `The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]`)
-	cmd.Flags().StringVar(&bodyPullrequestTitle, "pullrequest-title", "", `Title of the pull request.`)
-	cmd.Flags().IntVar(&bodyPullrequestId, "pullrequest-id", 0, `The pull request's unique ID. Note that pull request IDs are only unique within their associated repository.`)
-	cmd.Flags().StringVar(&bodyResolutionType, "resolution-type", "", `type`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRDeleteACommentOnAPullRequestCmd returns the "pr delete-a-comment-on-a-pull-request" cobra command.
-// operationId: deleteACommentOnAPullRequest
-func newPRDeleteACommentOnAPullRequestCmd() *cobra.Command {
-	var (
-		commentId     int
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-comment-on-a-pull-request",
-		Short: `Delete a comment on a pull request`,
-		Long:  `Deletes a specific pull request comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id":      strconv.Itoa(commentId),
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteACommentOnAPullRequest`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-comment-on-a-pull-request`,
+			Short: `Delete a comment on a pull request`,
+			Long:  `Deletes a specific pull request comment.`,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRResolveACommentThreadCmd returns the "pr resolve-a-comment-thread" cobra command.
-// operationId: resolveACommentThread
-func newPRResolveACommentThreadCmd() *cobra.Command {
-	var (
-		commentId     int
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "resolve-a-comment-thread",
-		Short: `Resolve a comment thread`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id":      strconv.Itoa(commentId),
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `resolveACommentThread`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `resolve-a-comment-thread`,
+			Short: `Resolve a comment thread`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRReopenACommentThreadCmd returns the "pr reopen-a-comment-thread" cobra command.
-// operationId: reopenACommentThread
-func newPRReopenACommentThreadCmd() *cobra.Command {
-	var (
-		commentId     int
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "reopen-a-comment-thread",
-		Short: `Reopen a comment thread`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id":      strconv.Itoa(commentId),
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `reopenACommentThread`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `reopen-a-comment-thread`,
+			Short: `Reopen a comment thread`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListCommitsOnAPullRequestCmd returns the "pr list-commits-on-a-pull-request" cobra command.
-// operationId: listCommitsOnAPullRequest
-func newPRListCommitsOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits-on-a-pull-request",
-		Short: `List commits on a pull request`,
-		Long: `Returns a paginated list of the pull request's commits.
+		{
+			Def: operation.Def{
+				ID:     `listCommitsOnAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `list-commits-on-a-pull-request`,
+			Short: `List commits on a pull request`,
+			Long: `Returns a paginated list of the pull request's commits.
 
 These are the commits that are being merged into the destination
 branch when the pull requests gets accepted.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRGetFileConflictsForAPullRequestCmd returns the "pr get-file-conflicts-for-a-pull-request" cobra command.
-// operationId: getFileConflictsForAPullRequest
-func newPRGetFileConflictsForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-file-conflicts-for-a-pull-request",
-		Short: `Get file conflicts for a pull request`,
-		Long: `Redirects to the [repository file conflicts](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-file-conflicts-spec-get)
+		{
+			Def: operation.Def{
+				ID:     `getFileConflictsForAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/conflicts`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-file-conflicts-for-a-pull-request`,
+			Short: `Get file conflicts for a pull request`,
+			Long: `Redirects to the [repository file conflicts](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-file-conflicts-spec-get)
 with the revspec that corresponds to the pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/conflicts",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRDeclineAPullRequestCmd returns the "pr decline-a-pull-request" cobra command.
-// operationId: declineAPullRequest
-func newPRDeclineAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "decline-a-pull-request",
-		Short: `Decline a pull request`,
-		Long:  `Declines the pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `declineAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `decline-a-pull-request`,
+			Short: `Decline a pull request`,
+			Long:  `Declines the pull request.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListChangesInAPullRequestCmd returns the "pr list-changes-in-a-pull-request" cobra command.
-// operationId: listChangesInAPullRequest
-func newPRListChangesInAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-changes-in-a-pull-request",
-		Short: `List changes in a pull request`,
-		Long: `Redirects to the [repository diff](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diff-spec-get)
+		{
+			Def: operation.Def{
+				ID:     `listChangesInAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diff`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `list-changes-in-a-pull-request`,
+			Short: `List changes in a pull request`,
+			Long: `Redirects to the [repository diff](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diff-spec-get)
 with the revspec that corresponds to the pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diff",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRGetTheDiffStatForAPullRequestCmd returns the "pr get-the-diff-stat-for-a-pull-request" cobra command.
-// operationId: getTheDiffStatForAPullRequest
-func newPRGetTheDiffStatForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-diff-stat-for-a-pull-request",
-		Short: `Get the diff stat for a pull request`,
-		Long: `Redirects to the [repository diffstat](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diffstat-spec-get)
+		{
+			Def: operation.Def{
+				ID:     `getTheDiffStatForAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-diff-stat-for-a-pull-request`,
+			Short: `Get the diff stat for a pull request`,
+			Long: `Redirects to the [repository diffstat](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diffstat-spec-get)
 with the revspec that corresponds to the pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRMergeAPullRequestCmd returns the "pr merge-a-pull-request" cobra command.
-// operationId: mergeAPullRequest
-func newPRMergeAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId         int
-		repoSlug              string
-		workspace             string
-		async                 bool
-		bodyCloseSourceBranch bool
-		bodyMergeStrategy     string
-		bodyMessage           string
-		bodyType              string
-		body                  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "merge-a-pull-request",
-		Short: `Merge a pull request`,
-		Long:  "Merges the pull request.\n\nIf the destination branch has an active merge queue, the pull request\nis added to the queue instead. The API returns a 202 with a polling\nlink to the task-status API in the Location header, even when `async`\nis false. Calling it again on a queued pull request returns the same\nlink.\n\nMerge queues support the `merge_commit`, `squash` and `rebase_merge`\nstrategies. If no strategy is given, the queue's default is used.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"async": strconv.FormatBool(async),
-			}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("close-source-branch") {
-					handlers.SetNested(bodyObj, "close_source_branch", bodyCloseSourceBranch)
-				}
-				if bodyMergeStrategy != "" {
-					handlers.SetNested(bodyObj, "merge_strategy", bodyMergeStrategy)
-				}
-				if bodyMessage != "" {
-					handlers.SetNested(bodyObj, "message", bodyMessage)
-				}
-				if bodyType != "" {
-					handlers.SetNested(bodyObj, "type", bodyType)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `mergeAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `async`, In: `query`, Type: `boolean`, Desc: `async (query parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `close_source_branch`, Type: `boolean`, Desc: `Whether the source branch should be deleted. If this is not provided, we fallback to the value used when the pull request was created, which defaults to False`},
+					{Path: `merge_strategy`, Type: `string`, Desc: `The merge strategy that will be used to merge the pull request. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`},
+					{Path: `message`, Type: `string`, Desc: `The commit message that will be used on the resulting commit. Note that the size of the message is limited to 128 KiB.`},
+					{Path: `type`, Type: `string`, Desc: `type`},
+				},
+				HasBody: true,
+			},
+			Use:   `merge-a-pull-request`,
+			Short: `Merge a pull request`,
+			Long:  "Merges the pull request.\n\nIf the destination branch has an active merge queue, the pull request\nis added to the queue instead. The API returns a 202 with a polling\nlink to the task-status API in the Location header, even when `async`\nis false. Calling it again on a queued pull request returns the same\nlink.\n\nMerge queues support the `merge_commit`, `squash` and `rebase_merge`\nstrategies. If no strategy is given, the queue's default is used.",
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&async, "async", false, "async (query parameter)")
-	cmd.Flags().BoolVar(&bodyCloseSourceBranch, "close-source-branch", false, `Whether the source branch should be deleted. If this is not provided, we fallback to the value used when the pull request was created, which defaults to False`)
-	cmd.Flags().StringVar(&bodyMergeStrategy, "merge-strategy", "", `The merge strategy that will be used to merge the pull request. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`)
-	cmd.Flags().StringVar(&bodyMessage, "message", "", `The commit message that will be used on the resulting commit. Note that the size of the message is limited to 128 KiB.`)
-	cmd.Flags().StringVar(&bodyType, "type", "", `type`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRGetTheMergeTaskStatusForAPullRequestCmd returns the "pr get-the-merge-task-status-for-a-pull-request" cobra command.
-// operationId: getTheMergeTaskStatusForAPullRequest
-func newPRGetTheMergeTaskStatusForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		taskId        string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-merge-task-status-for-a-pull-request",
-		Short: `Get the merge task status for a pull request`,
-		Long:  "When merging a pull request takes too long, the client receives a\ntask ID along with a 202 status code. The task ID can be used in a call\nto this endpoint to check the status of a merge task.\n\n```\ncurl -X GET https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\n```\n\nIf the merge task is not yet finished, a PENDING status will be returned.\n\n```\nHTTP/2 200\n{\n    \"task_status\": \"PENDING\",\n    \"links\": {\n        \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\"\n        }\n    }\n}\n```\n\nIf the merge was successful, a SUCCESS status will be returned.\n\n```\nHTTP/2 200\n{\n    \"task_status\": \"SUCCESS\",\n    \"links\": {\n        \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\"\n        }\n    },\n    \"merge_result\": <the merged pull request object>\n}\n```\n\nIf the merge task failed, an error will be returned.\n\n```\n{\n    \"type\": \"error\",\n    \"error\": {\n        \"message\": \"<error message>\"\n    }\n}\n```\n\nIf the pull request was added to a merge queue, the task reports its\nlanding through the queue. A PENDING status is returned while it is in\nthe queue, with a `queued_pullrequest` object once the queue has it. A\nSUCCESS status is returned once it merges, and an error if it leaves\nthe queue without merging. The error message can contain Markdown.\n\nUnknown or expired task IDs return a PENDING status.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"task_id":         taskId,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["task_id"] == "" {
-				return usageErrorf("--task-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge/task-status/{task_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheMergeTaskStatusForAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge/task-status/{task_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `task_id`, In: `path`, Type: `string`, Required: true, Desc: `task_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-merge-task-status-for-a-pull-request`,
+			Short: `Get the merge task status for a pull request`,
+			Long:  "When merging a pull request takes too long, the client receives a\ntask ID along with a 202 status code. The task ID can be used in a call\nto this endpoint to check the status of a merge task.\n\n```\ncurl -X GET https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\n```\n\nIf the merge task is not yet finished, a PENDING status will be returned.\n\n```\nHTTP/2 200\n{\n    \"task_status\": \"PENDING\",\n    \"links\": {\n        \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\"\n        }\n    }\n}\n```\n\nIf the merge was successful, a SUCCESS status will be returned.\n\n```\nHTTP/2 200\n{\n    \"task_status\": \"SUCCESS\",\n    \"links\": {\n        \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bitbucket/pullrequests/2286/merge/task-status/<task_id>\"\n        }\n    },\n    \"merge_result\": <the merged pull request object>\n}\n```\n\nIf the merge task failed, an error will be returned.\n\n```\n{\n    \"type\": \"error\",\n    \"error\": {\n        \"message\": \"<error message>\"\n    }\n}\n```\n\nIf the pull request was added to a merge queue, the task reports its\nlanding through the queue. A PENDING status is returned while it is in\nthe queue, with a `queued_pullrequest` object once the queue has it. A\nSUCCESS status is returned once it merges, and an error if it leaves\nthe queue without merging. The error message can contain Markdown.\n\nUnknown or expired task IDs return a PENDING status.",
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&taskId, "task-id", "", "task_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListPullRequestMergeabilityChecksCmd returns the "pr list-pull-request-mergeability-checks" cobra command.
-// operationId: listPullRequestMergeabilityChecks
-func newPRListPullRequestMergeabilityChecksCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-		q             string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-pull-request-mergeability-checks",
-		Short: `List pull request mergeability checks`,
-		Long:  "Returns the mergeability checks Bitbucket performs for this pull request, and whether each one\ncurrently allows the pull request to be merged - simulating what the merge endpoint checks before\nactually merging.\n\nChecks cover pull request state, the current user's merge permissions, Git conflicts, configured\nstandard and custom merge checks, and merge queue status when available. Each check's `blocking`\nattribute indicates whether it currently prevents merging. A failed check does not necessarily block a merge.\n\n`pullrequest_state_check`, `current_user_permission_check`, and `git_mergeability_check` cover state,\npermission, and Git eligibility. One `standard_merge_check` is included per configured branch/merge\nrestriction, and one `custom_pre_merge_check`/`custom_on_merge_check` per activated custom check - both\nomitted entirely, not reported as passing, when not configured. Not exhaustive: conditions Bitbucket can't\nevaluate without attempting the merge (e.g. dependency-merge requirements) aren't included. See\n`PullRequestMergeabilityCheckSchema` for per-check fields, and `q` below to exclude the checks that\nare expensive to evaluate.\n\nFor repositories with merge queues enabled, a `merge_queue_check` reports queue availability and\nwhether the pull request is already queued. It is included for open, non-draft pull requests when the\ndestination branch requires queueing, and for already-queued pull requests with a configured queue.\nThe check is omitted when no merge queue is configured for the destination branch. When the check is\npresent, `merge_queue` contains that configured queue's UUID, name and state. Already-queued pull requests\nreturn their blocking state check and any applicable queue check, without evaluating Git or other merge checks.\nA failed queue configuration read fails the whole request with `500`, as for custom merge check results.\n\nReturns `500` if custom merge checks are configured but their results aren't currently retrievable,\nsince the real merge action requires them too and would fail the same way.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q": q,
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listPullRequestMergeabilityChecks`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+				},
+			},
+			Use:   `list-pull-request-mergeability-checks`,
+			Short: `List pull request mergeability checks`,
+			Long:  "Returns the mergeability checks Bitbucket performs for this pull request, and whether each one\ncurrently allows the pull request to be merged - simulating what the merge endpoint checks before\nactually merging.\n\nChecks cover pull request state, the current user's merge permissions, Git conflicts, configured\nstandard and custom merge checks, and merge queue status when available. Each check's `blocking`\nattribute indicates whether it currently prevents merging. A failed check does not necessarily block a merge.\n\n`pullrequest_state_check`, `current_user_permission_check`, and `git_mergeability_check` cover state,\npermission, and Git eligibility. One `standard_merge_check` is included per configured branch/merge\nrestriction, and one `custom_pre_merge_check`/`custom_on_merge_check` per activated custom check - both\nomitted entirely, not reported as passing, when not configured. Not exhaustive: conditions Bitbucket can't\nevaluate without attempting the merge (e.g. dependency-merge requirements) aren't included. See\n`PullRequestMergeabilityCheckSchema` for per-check fields, and `q` below to exclude the checks that\nare expensive to evaluate.\n\nFor repositories with merge queues enabled, a `merge_queue_check` reports queue availability and\nwhether the pull request is already queued. It is included for open, non-draft pull requests when the\ndestination branch requires queueing, and for already-queued pull requests with a configured queue.\nThe check is omitted when no merge queue is configured for the destination branch. When the check is\npresent, `merge_queue` contains that configured queue's UUID, name and state. Already-queued pull requests\nreturn their blocking state check and any applicable queue check, without evaluating Git or other merge checks.\nA failed queue configuration read fails the whole request with `500`, as for custom merge check results.\n\nReturns `500` if custom merge checks are configured but their results aren't currently retrievable,\nsince the real merge action requires them too and would fail the same way.",
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	return cmd
-}
-
-// newPRGetThePatchForAPullRequestCmd returns the "pr get-the-patch-for-a-pull-request" cobra command.
-// operationId: getThePatchForAPullRequest
-func newPRGetThePatchForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-patch-for-a-pull-request",
-		Short: `Get the patch for a pull request`,
-		Long: `Redirects to the [repository patch](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-patch-spec-get)
+		{
+			Def: operation.Def{
+				ID:     `getThePatchForAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/patch`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-patch-for-a-pull-request`,
+			Short: `Get the patch for a pull request`,
+			Long: `Redirects to the [repository patch](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-patch-spec-get)
 with the revspec that corresponds to pull request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/patch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRRequestChangesForAPullRequestCmd returns the "pr request-changes-for-a-pull-request" cobra command.
-// operationId: requestChangesForAPullRequest
-func newPRRequestChangesForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "request-changes-for-a-pull-request",
-		Short: `Request changes for a pull request`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `requestChangesForAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `request-changes-for-a-pull-request`,
+			Short: `Request changes for a pull request`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRRemoveChangeRequestForAPullRequestCmd returns the "pr remove-change-request-for-a-pull-request" cobra command.
-// operationId: removeChangeRequestForAPullRequest
-func newPRRemoveChangeRequestForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "remove-change-request-for-a-pull-request",
-		Short: `Remove change request for a pull request`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `removeChangeRequestForAPullRequest`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `remove-change-request-for-a-pull-request`,
+			Short: `Remove change request for a pull request`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListCommitStatusesForAPullRequestCmd returns the "pr list-commit-statuses-for-a-pull-request" cobra command.
-// operationId: listCommitStatusesForAPullRequest
-func newPRListCommitStatusesForAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-		q             string
-		sort          string
-		page          int
-		pagelen       int
-		all           bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commit-statuses-for-a-pull-request",
-		Short: `List commit statuses for a pull request`,
-		Long: `Returns all statuses (e.g. build results) for the given pull
+		{
+			Def: operation.Def{
+				ID:     `listCommitStatusesForAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commit-statuses-for-a-pull-request`,
+			Short: `List commit statuses for a pull request`,
+			Long: `Returns all statuses (e.g. build results) for the given pull
 request.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRListTasksOnAPullRequestCmd returns the "pr list-tasks-on-a-pull-request" cobra command.
-// operationId: listTasksOnAPullRequest
-func newPRListTasksOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		workspace     string
-		q             string
-		sort          string
-		pagelen       int
-		page          int
-		all           bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-tasks-on-a-pull-request",
-		Short: `List tasks on a pull request`,
-		Long: `Returns a paginated list of the pull request's tasks.
+		{
+			Def: operation.Def{
+				ID:     `listTasksOnAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `pagelen (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-tasks-on-a-pull-request`,
+			Short: `List tasks on a pull request`,
+			Long: `Returns a paginated list of the pull request's tasks.
 
 This endpoint supports filtering and sorting of the results by the 'task' field.
 See [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"pagelen": strconv.Itoa(pagelen),
-				"page":    strconv.Itoa(page),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "pagelen (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPRCreateATaskOnAPullRequestCmd returns the "pr create-a-task-on-a-pull-request" cobra command.
-// operationId: createATaskOnAPullRequest
-func newPRCreateATaskOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId              int
-		repoSlug                   string
-		workspace                  string
-		bodyCommentContentMarkup   string
-		bodyCommentContentRaw      string
-		bodyCommentInlineFrom      int
-		bodyCommentInlinePath      string
-		bodyCommentInlineStartFrom int
-		bodyCommentInlineStartTo   int
-		bodyCommentInlineTo        int
-		bodyCommentParentId        int
-		bodyCommentId              int
-		bodyContentRaw             string
-		bodyPending                bool
-		body                       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-task-on-a-pull-request",
-		Short: `Create a task on a pull request`,
-		Long: `Creates a new pull request task.
+		{
+			Def: operation.Def{
+				ID:     `createATaskOnAPullRequest`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `comment.content.markup`, Type: `string`, Desc: `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`},
+					{Path: `comment.content.raw`, Type: `string`, Desc: `The text as it was typed by a user.`},
+					{Path: `comment.inline.from`, Type: `integer`, Desc: `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`},
+					{Path: `comment.inline.path`, Type: `string`, Desc: `The path of the file this comment is anchored to.`},
+					{Path: `comment.inline.start_from`, Type: `integer`, Desc: `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `comment.inline.start_to`, Type: `integer`, Desc: `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`},
+					{Path: `comment.inline.to`, Type: `integer`, Desc: `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`},
+					{Path: `comment.parent.id`, Type: `integer`, Desc: `id`},
+					{Path: `comment.id`, Type: `integer`, Desc: `id`},
+					{Path: `content.raw`, Type: `string`, Desc: `The task contents`},
+					{Path: `pending`, Type: `boolean`, Desc: `pending`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-task-on-a-pull-request`,
+			Short: `Create a task on a pull request`,
+			Long: `Creates a new pull request task.
 
 Returns the newly created pull request task.
 
 Tasks can optionally be created in relation to a comment specified by the comment's ID which
 will cause the task to appear below the comment on a pull request when viewed in Bitbucket.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCommentContentMarkup != "" {
-					handlers.SetNested(bodyObj, "comment.content.markup", bodyCommentContentMarkup)
-				}
-				if bodyCommentContentRaw != "" {
-					handlers.SetNested(bodyObj, "comment.content.raw", bodyCommentContentRaw)
-				}
-				if bodyCommentInlineFrom != 0 {
-					handlers.SetNested(bodyObj, "comment.inline.from", bodyCommentInlineFrom)
-				}
-				if bodyCommentInlinePath != "" {
-					handlers.SetNested(bodyObj, "comment.inline.path", bodyCommentInlinePath)
-				}
-				if bodyCommentInlineStartFrom != 0 {
-					handlers.SetNested(bodyObj, "comment.inline.start_from", bodyCommentInlineStartFrom)
-				}
-				if bodyCommentInlineStartTo != 0 {
-					handlers.SetNested(bodyObj, "comment.inline.start_to", bodyCommentInlineStartTo)
-				}
-				if bodyCommentInlineTo != 0 {
-					handlers.SetNested(bodyObj, "comment.inline.to", bodyCommentInlineTo)
-				}
-				if bodyCommentParentId != 0 {
-					handlers.SetNested(bodyObj, "comment.parent.id", bodyCommentParentId)
-				}
-				if bodyCommentId != 0 {
-					handlers.SetNested(bodyObj, "comment.id", bodyCommentId)
-				}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if cmd.Flags().Changed("pending") {
-					handlers.SetNested(bodyObj, "pending", bodyPending)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyCommentContentMarkup, "comment-content-markup", "", `The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]`)
-	cmd.Flags().StringVar(&bodyCommentContentRaw, "comment-content-raw", "", `The text as it was typed by a user.`)
-	cmd.Flags().IntVar(&bodyCommentInlineFrom, "comment-inline-from", 0, `The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file.`)
-	cmd.Flags().StringVar(&bodyCommentInlinePath, "comment-inline-path", "", `The path of the file this comment is anchored to.`)
-	cmd.Flags().IntVar(&bodyCommentInlineStartFrom, "comment-inline-start-from", 0, `The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyCommentInlineStartTo, "comment-inline-start-to", 0, `The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise.`)
-	cmd.Flags().IntVar(&bodyCommentInlineTo, "comment-inline-to", 0, `The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file.`)
-	cmd.Flags().IntVar(&bodyCommentParentId, "comment-parent-id", 0, `id`)
-	cmd.Flags().IntVar(&bodyCommentId, "comment-id", 0, `id`)
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The task contents`)
-	cmd.Flags().BoolVar(&bodyPending, "pending", false, `pending`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRGetATaskOnAPullRequestCmd returns the "pr get-a-task-on-a-pull-request" cobra command.
-// operationId: getATaskOnAPullRequest
-func newPRGetATaskOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		taskId        int
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-task-on-a-pull-request",
-		Short: `Get a task on a pull request`,
-		Long:  `Returns a specific pull request task.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"task_id":         strconv.Itoa(taskId),
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if taskId == 0 {
-				return usageErrorf("--task-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getATaskOnAPullRequest`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `task_id`, In: `path`, Type: `integer`, Required: true, Desc: `task_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-task-on-a-pull-request`,
+			Short: `Get a task on a pull request`,
+			Long:  `Returns a specific pull request task.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&taskId, "task-id", 0, "task_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRUpdateATaskOnAPullRequestCmd returns the "pr update-a-task-on-a-pull-request" cobra command.
-// operationId: updateATaskOnAPullRequest
-func newPRUpdateATaskOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId  int
-		repoSlug       string
-		taskId         int
-		workspace      string
-		bodyContentRaw string
-		bodyState      string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-task-on-a-pull-request",
-		Short: `Update a task on a pull request`,
-		Long:  `Updates a specific pull request task.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"task_id":         strconv.Itoa(taskId),
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if taskId == 0 {
-				return usageErrorf("--task-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyContentRaw != "" {
-					handlers.SetNested(bodyObj, "content.raw", bodyContentRaw)
-				}
-				if bodyState != "" {
-					handlers.SetNested(bodyObj, "state", bodyState)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateATaskOnAPullRequest`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `task_id`, In: `path`, Type: `integer`, Required: true, Desc: `task_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `content.raw`, Type: `string`, Desc: `The task contents`},
+					{Path: `state`, Type: `string`, Desc: `[RESOLVED, UNRESOLVED]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-task-on-a-pull-request`,
+			Short: `Update a task on a pull request`,
+			Long:  `Updates a specific pull request task.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&taskId, "task-id", 0, "task_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyContentRaw, "content-raw", "", `The task contents`)
-	cmd.Flags().StringVar(&bodyState, "state", "", `[RESOLVED, UNRESOLVED]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPRDeleteATaskOnAPullRequestCmd returns the "pr delete-a-task-on-a-pull-request" cobra command.
-// operationId: deleteATaskOnAPullRequest
-func newPRDeleteATaskOnAPullRequestCmd() *cobra.Command {
-	var (
-		pullRequestId int
-		repoSlug      string
-		taskId        int
-		workspace     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-task-on-a-pull-request",
-		Short: `Delete a task on a pull request`,
-		Long:  `Deletes a specific pull request task.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"pull_request_id": strconv.Itoa(pullRequestId),
-				"repo_slug":       repoSlug,
-				"task_id":         strconv.Itoa(taskId),
-				"workspace":       workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pullRequestId == 0 {
-				return usageErrorf("--pull-request-id is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if taskId == 0 {
-				return usageErrorf("--task-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteATaskOnAPullRequest`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}`,
+				Params: []operation.Param{
+					{Name: `pull_request_id`, In: `path`, Type: `integer`, Required: true, Desc: `pull_request_id (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `task_id`, In: `path`, Type: `integer`, Required: true, Desc: `task_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-task-on-a-pull-request`,
+			Short: `Delete a task on a pull request`,
+			Long:  `Deletes a specific pull request task.`,
 		},
-	}
-	cmd.Flags().IntVar(&pullRequestId, "pull-request-id", 0, "pull_request_id (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&taskId, "task-id", 0, "task_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPRListWorkspacePullRequestsForAUserCmd returns the "pr list-workspace-pull-requests-for-a-user" cobra command.
-// operationId: listWorkspacePullRequestsForAUser
-func newPRListWorkspacePullRequestsForAUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		workspace    string
-		state        string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-workspace-pull-requests-for-a-user",
-		Short: `List workspace pull requests for a user`,
-		Long:  "Returns all workspace pull requests authored by the specified user.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"workspace":     workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"state":   state,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pullrequests/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listWorkspacePullRequestsForAUser`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pullrequests/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `state`, In: `query`, Type: `string`, Desc: `state (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-workspace-pull-requests-for-a-user`,
+			Short: `List workspace pull requests for a user`,
+			Long:  "Returns all workspace pull requests authored by the specified user.\n\nBy default only open pull requests are returned. This can be controlled\nusing the `state` query parameter. To retrieve pull requests that are\nin one of multiple states, repeat the `state` parameter for each\nindividual state.\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&state, "state", "", "state (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
+	},
 }

@@ -7,1924 +7,635 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewReposCommand returns the "repos" cobra command with all sub-commands registered.
 func NewReposCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "repos",
-		Short: `Manage Bitbucket repositories`,
-		Long:  `Commands for listing, creating, updating, and managing Bitbucket repositories, including forks, permissions, and source files.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newReposListPublicRepositoriesCmd(),
-		newReposListRepositoriesInAWorkspaceCmd(),
-		newReposGetARepositoryCmd(),
-		newReposCreateARepositoryCmd(),
-		newReposUpdateARepositoryCmd(),
-		newReposDeleteARepositoryCmd(),
-		newReposListCommitsThatModifiedAFileCmd(),
-		newReposListRepositoryForksCmd(),
-		newReposForkARepositoryCmd(),
-		newReposListWebhooksForARepositoryCmd(),
-		newReposCreateAWebhookForARepositoryCmd(),
-		newReposGetAWebhookForARepositoryCmd(),
-		newReposUpdateAWebhookForARepositoryCmd(),
-		newReposDeleteAWebhookForARepositoryCmd(),
-		newReposRetrieveTheInheritanceStateForRepositorySettingsCmd(),
-		newReposSetTheInheritanceStateForRepositorySettingsCmd(),
-		newReposListExplicitGroupPermissionsForARepositoryCmd(),
-		newReposGetAnExplicitGroupPermissionForARepositoryCmd(),
-		newReposUpdateAnExplicitGroupPermissionForARepositoryCmd(),
-		newReposDeleteAnExplicitGroupPermissionForARepositoryCmd(),
-		newReposListExplicitUserPermissionsForARepositoryCmd(),
-		newReposGetAnExplicitUserPermissionForARepositoryCmd(),
-		newReposUpdateAnExplicitUserPermissionForARepositoryCmd(),
-		newReposDeleteAnExplicitUserPermissionForARepositoryCmd(),
-		newReposGetTheRootDirectoryOfTheMainBranchCmd(),
-		newReposCreateACommitByUploadingAFileCmd(),
-		newReposGetFileOrDirectoryContentsCmd(),
-		newReposListRepositoriesWatchersCmd(),
-		newReposListRepositoryPermissionsForAUserCmd(),
-		newReposListRepositoryPermissionsInAWorkspaceForAUserCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupRepos)
 }
 
-// newReposListPublicRepositoriesCmd returns the "repos list-public-repositories" cobra command.
-// operationId: listPublicRepositories
-func newReposListPublicRepositoriesCmd() *cobra.Command {
-	var (
-		after   string
-		role    string
-		q       string
-		sort    string
-		page    int
-		pagelen int
-		all     bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-public-repositories",
-		Short: `List public repositories`,
-		Long: `**This endpoint is deprecated. Please use the
+var groupRepos = commandGroup{
+	Use:   `repos`,
+	Short: `Manage Bitbucket repositories`,
+	Long:  `Commands for listing, creating, updating, and managing Bitbucket repositories, including forks, permissions, and source files.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `listPublicRepositories`,
+				Method: `GET`,
+				Path:   `/repositories`,
+				Params: []operation.Param{
+					{Name: `after`, In: `query`, Type: `string`, Desc: `after (query parameter)`},
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-public-repositories`,
+			Short: `List public repositories`,
+			Long: `**This endpoint is deprecated. Please use the
 [workspace scoped alternative](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-get).**
 
 Returns a paginated list of all public repositories.
 
 This endpoint also supports filtering and sorting of the results. See
 [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"after":   after,
-				"role":    role,
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&after, "after", "", "after (query parameter)")
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposListRepositoriesInAWorkspaceCmd returns the "repos list-repositories-in-a-workspace" cobra command.
-// operationId: listRepositoriesInAWorkspace
-func newReposListRepositoriesInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		role      string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-repositories-in-a-workspace",
-		Short: `List repositories in a workspace`,
-		Long:  "Returns a paginated list of all repositories owned by the specified\nworkspace.\n\nThe result can be narrowed down based on the authenticated user's role.\n\nE.g. with `?role=contributor`, only those repositories that the\nauthenticated user has write access to are returned (this includes any\nrepo the user is an admin on, as that implies write access).\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"role":    role,
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listRepositoriesInAWorkspace`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-repositories-in-a-workspace`,
+			Short: `List repositories in a workspace`,
+			Long:  "Returns a paginated list of all repositories owned by the specified\nworkspace.\n\nThe result can be narrowed down based on the authenticated user's role.\n\nE.g. with `?role=contributor`, only those repositories that the\nauthenticated user has write access to are returned (this includes any\nrepo the user is an admin on, as that implies write access).\n\nThis endpoint also supports filtering and sorting of the results. See\n[filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposGetARepositoryCmd returns the "repos get-a-repository" cobra command.
-// operationId: getARepository
-func newReposGetARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-repository",
-		Short: `Get a repository`,
-		Long:  `Returns the object describing this repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-repository`,
+			Short: `Get a repository`,
+			Long:  `Returns the object describing this repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposCreateARepositoryCmd returns the "repos create-a-repository" cobra command.
-// operationId: createARepository
-func newReposCreateARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug                           string
-		workspace                          string
-		bodyDescription                    string
-		bodyEnforcedSignedCommits          bool
-		bodyForkPolicy                     string
-		bodyFullName                       string
-		bodyHasIssues                      bool
-		bodyHasWiki                        bool
-		bodyIsPrivate                      bool
-		bodyLanguage                       string
-		bodyMainbranchName                 string
-		bodyMainbranchType                 string
-		bodyMainbranchDefaultMergeStrategy string
-		bodyMainbranchMergeStrategies      string
-		bodyName                           string
-		bodyOwnerDisplayName               string
-		bodyOwnerUuid                      string
-		bodyProjectDescription             string
-		bodyProjectEnforcedSignedCommits   bool
-		bodyProjectHasPubliclyVisibleRepos bool
-		bodyProjectIsPrivate               bool
-		bodyProjectKey                     string
-		bodyProjectName                    string
-		bodyProjectUuid                    string
-		bodyScm                            string
-		bodySize                           int
-		bodyUuid                           string
-		body                               string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-repository",
-		Short: `Create a repository`,
-		Long:  "Creates a new repository.\n\nNote: In order to set the project for the newly created repository,\npass in either the project key or the project UUID as part of the\nrequest body as shown in the examples below:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"scm\": \"git\",\n    \"project\": {\n        \"key\": \"MARS\"\n    }\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nor\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"scm\": \"git\",\n    \"project\": {\n        \"key\": \"{ba516952-992a-4c2d-acbd-17d502922f96}\"\n    }\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nThe project must be assigned for all repositories. If the project is not provided,\nthe repository is automatically assigned to the oldest project in the workspace.\n\nNote: In order to require signed commits for the newly created repository,\npass in `enforced_signed_commits` as part of the request body as shown in\nthe example below. This requires the workspace to be on a Premium plan.\nCannot be disabled while the setting is enforced at the project or\nworkspace level.\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"enforced_signed_commits\": true\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nNote: In the examples above, the workspace ID `teamsinspace`,\nand/or the repository name `hablanding` can be replaced by UUIDs.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if bodyForkPolicy != "" {
-					handlers.SetNested(bodyObj, "fork_policy", bodyForkPolicy)
-				}
-				if bodyFullName != "" {
-					handlers.SetNested(bodyObj, "full_name", bodyFullName)
-				}
-				if cmd.Flags().Changed("has-issues") {
-					handlers.SetNested(bodyObj, "has_issues", bodyHasIssues)
-				}
-				if cmd.Flags().Changed("has-wiki") {
-					handlers.SetNested(bodyObj, "has_wiki", bodyHasWiki)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyLanguage != "" {
-					handlers.SetNested(bodyObj, "language", bodyLanguage)
-				}
-				if bodyMainbranchName != "" {
-					handlers.SetNested(bodyObj, "mainbranch.name", bodyMainbranchName)
-				}
-				if bodyMainbranchType != "" {
-					handlers.SetNested(bodyObj, "mainbranch.type", bodyMainbranchType)
-				}
-				if bodyMainbranchDefaultMergeStrategy != "" {
-					handlers.SetNested(bodyObj, "mainbranch.default_merge_strategy", bodyMainbranchDefaultMergeStrategy)
-				}
-				if bodyMainbranchMergeStrategies != "" {
-					handlers.SetNested(bodyObj, "mainbranch.merge_strategies", bodyMainbranchMergeStrategies)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyProjectDescription != "" {
-					handlers.SetNested(bodyObj, "project.description", bodyProjectDescription)
-				}
-				if cmd.Flags().Changed("project-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "project.enforced_signed_commits", bodyProjectEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("project-has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "project.has_publicly_visible_repos", bodyProjectHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("project-is-private") {
-					handlers.SetNested(bodyObj, "project.is_private", bodyProjectIsPrivate)
-				}
-				if bodyProjectKey != "" {
-					handlers.SetNested(bodyObj, "project.key", bodyProjectKey)
-				}
-				if bodyProjectName != "" {
-					handlers.SetNested(bodyObj, "project.name", bodyProjectName)
-				}
-				if bodyProjectUuid != "" {
-					handlers.SetNested(bodyObj, "project.uuid", bodyProjectUuid)
-				}
-				if bodyScm != "" {
-					handlers.SetNested(bodyObj, "scm", bodyScm)
-				}
-				if bodySize != 0 {
-					handlers.SetNested(bodyObj, "size", bodySize)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `createARepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyForkPolicy, "fork-policy", "", `
+- otherwise false.`},
+					{Path: `fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyFullName, "full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyHasIssues, "has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyHasWiki, "has-wiki", false, `
+`},
+					{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyLanguage, "language", "", `language`)
-	cmd.Flags().StringVar(&bodyMainbranchName, "mainbranch-name", "", `The name of the ref.`)
-	cmd.Flags().StringVar(&bodyMainbranchType, "mainbranch-type", "", `type`)
-	cmd.Flags().StringVar(&bodyMainbranchDefaultMergeStrategy, "mainbranch-default-merge-strategy", "", `The default merge strategy for pull requests targeting this branch.`)
-	cmd.Flags().StringVar(&bodyMainbranchMergeStrategies, "mainbranch-merge-strategies", "", `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `name`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyProjectDescription, "project-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyProjectEnforcedSignedCommits, "project-enforced-signed-commits", false, `Whether signed commits are required for this project:
+`},
+					{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `language`, Type: `string`, Desc: `language`},
+					{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
+					{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
+					{Path: `mainbranch.default_merge_strategy`, Type: `string`, Desc: `The default merge strategy for pull requests targeting this branch.`},
+					{Path: `mainbranch.merge_strategies`, Type: `string`, Desc: `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`},
+					{Path: `name`, Type: `string`, Desc: `name`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `project.description`, Type: `string`, Desc: `description`},
+					{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyProjectHasPubliclyVisibleRepos, "project-has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyProjectIsPrivate, "project-is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyProjectKey, "project-key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyProjectName, "project-name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyProjectUuid, "project-uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&bodyScm, "scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodySize, "size", 0, `size`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposUpdateARepositoryCmd returns the "repos update-a-repository" cobra command.
-// operationId: updateARepository
-func newReposUpdateARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug                           string
-		workspace                          string
-		bodyDescription                    string
-		bodyEnforcedSignedCommits          bool
-		bodyForkPolicy                     string
-		bodyFullName                       string
-		bodyHasIssues                      bool
-		bodyHasWiki                        bool
-		bodyIsPrivate                      bool
-		bodyLanguage                       string
-		bodyMainbranchName                 string
-		bodyMainbranchType                 string
-		bodyMainbranchDefaultMergeStrategy string
-		bodyMainbranchMergeStrategies      string
-		bodyName                           string
-		bodyOwnerDisplayName               string
-		bodyOwnerUuid                      string
-		bodyProjectDescription             string
-		bodyProjectEnforcedSignedCommits   bool
-		bodyProjectHasPubliclyVisibleRepos bool
-		bodyProjectIsPrivate               bool
-		bodyProjectKey                     string
-		bodyProjectName                    string
-		bodyProjectUuid                    string
-		bodyScm                            string
-		bodySize                           int
-		bodyUuid                           string
-		body                               string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-repository",
-		Short: `Update a repository`,
-		Long:  "Since this endpoint can be used to both update and to create a\nrepository, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the repository endpoint for an example\nof the request body.\n\n#### Update\n\nNote: Changing the `name` of the repository will cause the location to\nbe changed. This is because the URL of the repo is derived from the\nname (a process called slugification). In such a scenario, it is\npossible for the request to fail if the newly created slug conflicts\nwith an existing repository's slug. But if there is no conflict,\nthe new location will be returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the project or workspace level.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if bodyForkPolicy != "" {
-					handlers.SetNested(bodyObj, "fork_policy", bodyForkPolicy)
-				}
-				if bodyFullName != "" {
-					handlers.SetNested(bodyObj, "full_name", bodyFullName)
-				}
-				if cmd.Flags().Changed("has-issues") {
-					handlers.SetNested(bodyObj, "has_issues", bodyHasIssues)
-				}
-				if cmd.Flags().Changed("has-wiki") {
-					handlers.SetNested(bodyObj, "has_wiki", bodyHasWiki)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyLanguage != "" {
-					handlers.SetNested(bodyObj, "language", bodyLanguage)
-				}
-				if bodyMainbranchName != "" {
-					handlers.SetNested(bodyObj, "mainbranch.name", bodyMainbranchName)
-				}
-				if bodyMainbranchType != "" {
-					handlers.SetNested(bodyObj, "mainbranch.type", bodyMainbranchType)
-				}
-				if bodyMainbranchDefaultMergeStrategy != "" {
-					handlers.SetNested(bodyObj, "mainbranch.default_merge_strategy", bodyMainbranchDefaultMergeStrategy)
-				}
-				if bodyMainbranchMergeStrategies != "" {
-					handlers.SetNested(bodyObj, "mainbranch.merge_strategies", bodyMainbranchMergeStrategies)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyProjectDescription != "" {
-					handlers.SetNested(bodyObj, "project.description", bodyProjectDescription)
-				}
-				if cmd.Flags().Changed("project-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "project.enforced_signed_commits", bodyProjectEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("project-has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "project.has_publicly_visible_repos", bodyProjectHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("project-is-private") {
-					handlers.SetNested(bodyObj, "project.is_private", bodyProjectIsPrivate)
-				}
-				if bodyProjectKey != "" {
-					handlers.SetNested(bodyObj, "project.key", bodyProjectKey)
-				}
-				if bodyProjectName != "" {
-					handlers.SetNested(bodyObj, "project.name", bodyProjectName)
-				}
-				if bodyProjectUuid != "" {
-					handlers.SetNested(bodyObj, "project.uuid", bodyProjectUuid)
-				}
-				if bodyScm != "" {
-					handlers.SetNested(bodyObj, "scm", bodyScm)
-				}
-				if bodySize != 0 {
-					handlers.SetNested(bodyObj, "size", bodySize)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
+					{Path: `scm`, Type: `string`, Desc: `[git]`},
+					{Path: `size`, Type: `integer`, Desc: `size`},
+					{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-repository`,
+			Short: `Create a repository`,
+			Long:  "Creates a new repository.\n\nNote: In order to set the project for the newly created repository,\npass in either the project key or the project UUID as part of the\nrequest body as shown in the examples below:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"scm\": \"git\",\n    \"project\": {\n        \"key\": \"MARS\"\n    }\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nor\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"scm\": \"git\",\n    \"project\": {\n        \"key\": \"{ba516952-992a-4c2d-acbd-17d502922f96}\"\n    }\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nThe project must be assigned for all repositories. If the project is not provided,\nthe repository is automatically assigned to the oldest project in the workspace.\n\nNote: In order to require signed commits for the newly created repository,\npass in `enforced_signed_commits` as part of the request body as shown in\nthe example below. This requires the workspace to be on a Premium plan.\nCannot be disabled while the setting is enforced at the project or\nworkspace level.\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\n    \"enforced_signed_commits\": true\n}' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding\n```\n\nNote: In the examples above, the workspace ID `teamsinspace`,\nand/or the repository name `hablanding` can be replaced by UUIDs.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `updateARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyForkPolicy, "fork-policy", "", `
+- otherwise false.`},
+					{Path: `fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyFullName, "full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyHasIssues, "has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyHasWiki, "has-wiki", false, `
+`},
+					{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyLanguage, "language", "", `language`)
-	cmd.Flags().StringVar(&bodyMainbranchName, "mainbranch-name", "", `The name of the ref.`)
-	cmd.Flags().StringVar(&bodyMainbranchType, "mainbranch-type", "", `type`)
-	cmd.Flags().StringVar(&bodyMainbranchDefaultMergeStrategy, "mainbranch-default-merge-strategy", "", `The default merge strategy for pull requests targeting this branch.`)
-	cmd.Flags().StringVar(&bodyMainbranchMergeStrategies, "mainbranch-merge-strategies", "", `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `name`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyProjectDescription, "project-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyProjectEnforcedSignedCommits, "project-enforced-signed-commits", false, `Whether signed commits are required for this project:
+`},
+					{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `language`, Type: `string`, Desc: `language`},
+					{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
+					{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
+					{Path: `mainbranch.default_merge_strategy`, Type: `string`, Desc: `The default merge strategy for pull requests targeting this branch.`},
+					{Path: `mainbranch.merge_strategies`, Type: `string`, Desc: `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`},
+					{Path: `name`, Type: `string`, Desc: `name`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `project.description`, Type: `string`, Desc: `description`},
+					{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyProjectHasPubliclyVisibleRepos, "project-has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyProjectIsPrivate, "project-is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyProjectKey, "project-key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyProjectName, "project-name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyProjectUuid, "project-uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&bodyScm, "scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodySize, "size", 0, `size`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposDeleteARepositoryCmd returns the "repos delete-a-repository" cobra command.
-// operationId: deleteARepository
-func newReposDeleteARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug   string
-		workspace  string
-		redirectTo string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-repository",
-		Short: `Delete a repository`,
-		Long: `Deletes the repository. This is an irreversible operation.
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
+					{Path: `scm`, Type: `string`, Desc: `[git]`},
+					{Path: `size`, Type: `integer`, Desc: `size`},
+					{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-repository`,
+			Short: `Update a repository`,
+			Long:  "Since this endpoint can be used to both update and to create a\nrepository, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the repository endpoint for an example\nof the request body.\n\n#### Update\n\nNote: Changing the `name` of the repository will cause the location to\nbe changed. This is because the URL of the repo is derived from the\nname (a process called slugification). In such a scenario, it is\npossible for the request to fail if the newly created slug conflicts\nwith an existing repository's slug. But if there is no conflict,\nthe new location will be returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the project or workspace level.",
+		},
+		{
+			Def: operation.Def{
+				ID:     `deleteARepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `redirect_to`, In: `query`, Type: `string`, Desc: `redirect_to (query parameter)`},
+				},
+			},
+			Use:   `delete-a-repository`,
+			Short: `Delete a repository`,
+			Long: `Deletes the repository. This is an irreversible operation.
 
 This does not affect its forks.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"redirect_to": redirectTo,
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&redirectTo, "redirect-to", "", "redirect_to (query parameter)")
-	return cmd
-}
-
-// newReposListCommitsThatModifiedAFileCmd returns the "repos list-commits-that-modified-a-file" cobra command.
-// operationId: listCommitsThatModifiedAFile
-func newReposListCommitsThatModifiedAFileCmd() *cobra.Command {
-	var (
-		commit    string
-		path      string
-		repoSlug  string
-		workspace string
-		renames   string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-commits-that-modified-a-file",
-		Short: `List commits that modified a file`,
-		Long:  "Returns a paginated list of commits that modified the specified file.\n\nCommits are returned in reverse chronological order. This is roughly\nequivalent to the following commands:\n\n    $ git log --follow --date-order <sha> <path>\n\nBy default, Bitbucket will follow renames and the path name in the\nreturned entries reflects that. This can be turned off using the\n`?renames=false` query parameter.\n\nResults are returned in descending chronological order by default, and\nlike most endpoints you can\n[filter and sort](/cloud/bitbucket/rest/intro/#filtering) the response to\nonly provide exactly the data you want.\n\nThe example response returns commits made before 2011-05-18 against a file\nnamed `README.rst`. The results are filtered to only return the path and\ndate. This request can be made using:\n\n```\n$ curl 'https://api.bitbucket.org/2.0/repositories/evzijst/dogslow/filehistory/master/README.rst'\\\n  '?fields=values.next,values.path,values.commit.date&q=commit.date<=2011-05-18'\n```\n\nIn the response you can see that the file was renamed to `README.rst`\nby the commit made on 2011-05-16, and was previously named `README.txt`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"path":      path,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["path"] == "" {
-				return usageErrorf("--path is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"renames": renames,
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/filehistory/{commit}/{path}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommitsThatModifiedAFile`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/filehistory/{commit}/{path}`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `path`, In: `path`, Type: `string`, Required: true, Desc: `path (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `renames`, In: `query`, Type: `string`, Desc: `renames (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-commits-that-modified-a-file`,
+			Short: `List commits that modified a file`,
+			Long:  "Returns a paginated list of commits that modified the specified file.\n\nCommits are returned in reverse chronological order. This is roughly\nequivalent to the following commands:\n\n    $ git log --follow --date-order <sha> <path>\n\nBy default, Bitbucket will follow renames and the path name in the\nreturned entries reflects that. This can be turned off using the\n`?renames=false` query parameter.\n\nResults are returned in descending chronological order by default, and\nlike most endpoints you can\n[filter and sort](/cloud/bitbucket/rest/intro/#filtering) the response to\nonly provide exactly the data you want.\n\nThe example response returns commits made before 2011-05-18 against a file\nnamed `README.rst`. The results are filtered to only return the path and\ndate. This request can be made using:\n\n```\n$ curl 'https://api.bitbucket.org/2.0/repositories/evzijst/dogslow/filehistory/master/README.rst'\\\n  '?fields=values.next,values.path,values.commit.date&q=commit.date<=2011-05-18'\n```\n\nIn the response you can see that the file was renamed to `README.rst`\nby the commit made on 2011-05-16, and was previously named `README.txt`.",
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&renames, "renames", "", "renames (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposListRepositoryForksCmd returns the "repos list-repository-forks" cobra command.
-// operationId: listRepositoryForks
-func newReposListRepositoryForksCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		role      string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-repository-forks",
-		Short: `List repository forks`,
-		Long: `Returns a paginated list of all the forks of the specified
+		{
+			Def: operation.Def{
+				ID:     `listRepositoryForks`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/forks`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-repository-forks`,
+			Short: `List repository forks`,
+			Long: `Returns a paginated list of all the forks of the specified
 repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"role":    role,
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/forks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposForkARepositoryCmd returns the "repos fork-a-repository" cobra command.
-// operationId: forkARepository
-func newReposForkARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug                           string
-		workspace                          string
-		bodyDescription                    string
-		bodyEnforcedSignedCommits          bool
-		bodyForkPolicy                     string
-		bodyFullName                       string
-		bodyHasIssues                      bool
-		bodyHasWiki                        bool
-		bodyIsPrivate                      bool
-		bodyLanguage                       string
-		bodyMainbranchName                 string
-		bodyMainbranchType                 string
-		bodyMainbranchDefaultMergeStrategy string
-		bodyMainbranchMergeStrategies      string
-		bodyName                           string
-		bodyOwnerDisplayName               string
-		bodyOwnerUuid                      string
-		bodyProjectDescription             string
-		bodyProjectEnforcedSignedCommits   bool
-		bodyProjectHasPubliclyVisibleRepos bool
-		bodyProjectIsPrivate               bool
-		bodyProjectKey                     string
-		bodyProjectName                    string
-		bodyProjectUuid                    string
-		bodyScm                            string
-		bodySize                           int
-		bodyUuid                           string
-		body                               string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "fork-a-repository",
-		Short: `Fork a repository`,
-		Long:  "Creates a new fork of the specified repository.\n\n#### Forking a repository\n\nTo create a fork, specify the workspace explicitly as part of the\nrequest body:\n\n```\n$ curl -X POST -u jdoe https://api.bitbucket.org/2.0/repositories/atlassian/bbql/forks \\\n  -H 'Content-Type: application/json' -d '{\n    \"name\": \"bbql_fork\",\n    \"workspace\": {\n      \"slug\": \"atlassian\"\n    }\n}'\n```\n\nTo fork a repository into the same workspace, also specify a new `name`.\n\nWhen you specify a value for `name`, it will also affect the `slug`.\nThe `slug` is reflected in the repository URL of the new fork. It is\nderived from `name` by substituting non-ASCII characters, removes\nwhitespace, and changes characters to lower case. For example,\n`My repo` would turn into `my_repo`.\n\nYou need contributor access to create new forks within a workspace.\n\n\n#### Change the properties of a new fork\n\nBy default the fork inherits most of its properties from the parent.\nHowever, since the optional POST body document follows the normal\n`repository` JSON schema and you can override the new fork's\nproperties.\n\nProperties that can be overridden include:\n\n* description\n* fork_policy\n* language\n* mainbranch\n* is_private (note that a private repo's fork_policy might prohibit\n  the creation of public forks, in which `is_private=False` would fail)\n* has_issues (to initialize or disable the new repo's issue tracker --\n  note that the actual contents of the parent repository's issue\n  tracker are not copied during forking)\n* has_wiki (to initialize or disable the new repo's wiki --\n  note that the actual contents of the parent repository's wiki are not\n  copied during forking)\n* project (when forking into a private project, the fork's `is_private`\n  must be `true`)\n\nProperties that cannot be modified include:\n\n* scm\n* parent\n* full_name",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if bodyForkPolicy != "" {
-					handlers.SetNested(bodyObj, "fork_policy", bodyForkPolicy)
-				}
-				if bodyFullName != "" {
-					handlers.SetNested(bodyObj, "full_name", bodyFullName)
-				}
-				if cmd.Flags().Changed("has-issues") {
-					handlers.SetNested(bodyObj, "has_issues", bodyHasIssues)
-				}
-				if cmd.Flags().Changed("has-wiki") {
-					handlers.SetNested(bodyObj, "has_wiki", bodyHasWiki)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyLanguage != "" {
-					handlers.SetNested(bodyObj, "language", bodyLanguage)
-				}
-				if bodyMainbranchName != "" {
-					handlers.SetNested(bodyObj, "mainbranch.name", bodyMainbranchName)
-				}
-				if bodyMainbranchType != "" {
-					handlers.SetNested(bodyObj, "mainbranch.type", bodyMainbranchType)
-				}
-				if bodyMainbranchDefaultMergeStrategy != "" {
-					handlers.SetNested(bodyObj, "mainbranch.default_merge_strategy", bodyMainbranchDefaultMergeStrategy)
-				}
-				if bodyMainbranchMergeStrategies != "" {
-					handlers.SetNested(bodyObj, "mainbranch.merge_strategies", bodyMainbranchMergeStrategies)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyProjectDescription != "" {
-					handlers.SetNested(bodyObj, "project.description", bodyProjectDescription)
-				}
-				if cmd.Flags().Changed("project-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "project.enforced_signed_commits", bodyProjectEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("project-has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "project.has_publicly_visible_repos", bodyProjectHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("project-is-private") {
-					handlers.SetNested(bodyObj, "project.is_private", bodyProjectIsPrivate)
-				}
-				if bodyProjectKey != "" {
-					handlers.SetNested(bodyObj, "project.key", bodyProjectKey)
-				}
-				if bodyProjectName != "" {
-					handlers.SetNested(bodyObj, "project.name", bodyProjectName)
-				}
-				if bodyProjectUuid != "" {
-					handlers.SetNested(bodyObj, "project.uuid", bodyProjectUuid)
-				}
-				if bodyScm != "" {
-					handlers.SetNested(bodyObj, "scm", bodyScm)
-				}
-				if bodySize != 0 {
-					handlers.SetNested(bodyObj, "size", bodySize)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/forks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `forkARepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/forks`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyForkPolicy, "fork-policy", "", `
+- otherwise false.`},
+					{Path: `fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyFullName, "full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyHasIssues, "has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyHasWiki, "has-wiki", false, `
+`},
+					{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyLanguage, "language", "", `language`)
-	cmd.Flags().StringVar(&bodyMainbranchName, "mainbranch-name", "", `The name of the ref.`)
-	cmd.Flags().StringVar(&bodyMainbranchType, "mainbranch-type", "", `type`)
-	cmd.Flags().StringVar(&bodyMainbranchDefaultMergeStrategy, "mainbranch-default-merge-strategy", "", `The default merge strategy for pull requests targeting this branch.`)
-	cmd.Flags().StringVar(&bodyMainbranchMergeStrategies, "mainbranch-merge-strategies", "", `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `name`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyProjectDescription, "project-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyProjectEnforcedSignedCommits, "project-enforced-signed-commits", false, `Whether signed commits are required for this project:
+`},
+					{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `language`, Type: `string`, Desc: `language`},
+					{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
+					{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
+					{Path: `mainbranch.default_merge_strategy`, Type: `string`, Desc: `The default merge strategy for pull requests targeting this branch.`},
+					{Path: `mainbranch.merge_strategies`, Type: `string`, Desc: `Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]`},
+					{Path: `name`, Type: `string`, Desc: `name`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `project.description`, Type: `string`, Desc: `description`},
+					{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyProjectHasPubliclyVisibleRepos, "project-has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyProjectIsPrivate, "project-is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyProjectKey, "project-key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyProjectName, "project-name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyProjectUuid, "project-uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&bodyScm, "scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodySize, "size", 0, `size`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposListWebhooksForARepositoryCmd returns the "repos list-webhooks-for-a-repository" cobra command.
-// operationId: listWebhooksForARepository
-func newReposListWebhooksForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-webhooks-for-a-repository",
-		Short: `List webhooks for a repository`,
-		Long: `Returns a paginated list of webhooks installed on this repository.
+Note that private projects cannot contain public repositories.`},
+					{Path: `project.key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
+					{Path: `scm`, Type: `string`, Desc: `[git]`},
+					{Path: `size`, Type: `integer`, Desc: `size`},
+					{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+				},
+				HasBody: true,
+			},
+			Use:   `fork-a-repository`,
+			Short: `Fork a repository`,
+			Long:  "Creates a new fork of the specified repository.\n\n#### Forking a repository\n\nTo create a fork, specify the workspace explicitly as part of the\nrequest body:\n\n```\n$ curl -X POST -u jdoe https://api.bitbucket.org/2.0/repositories/atlassian/bbql/forks \\\n  -H 'Content-Type: application/json' -d '{\n    \"name\": \"bbql_fork\",\n    \"workspace\": {\n      \"slug\": \"atlassian\"\n    }\n}'\n```\n\nTo fork a repository into the same workspace, also specify a new `name`.\n\nWhen you specify a value for `name`, it will also affect the `slug`.\nThe `slug` is reflected in the repository URL of the new fork. It is\nderived from `name` by substituting non-ASCII characters, removes\nwhitespace, and changes characters to lower case. For example,\n`My repo` would turn into `my_repo`.\n\nYou need contributor access to create new forks within a workspace.\n\n\n#### Change the properties of a new fork\n\nBy default the fork inherits most of its properties from the parent.\nHowever, since the optional POST body document follows the normal\n`repository` JSON schema and you can override the new fork's\nproperties.\n\nProperties that can be overridden include:\n\n* description\n* fork_policy\n* language\n* mainbranch\n* is_private (note that a private repo's fork_policy might prohibit\n  the creation of public forks, in which `is_private=False` would fail)\n* has_issues (to initialize or disable the new repo's issue tracker --\n  note that the actual contents of the parent repository's issue\n  tracker are not copied during forking)\n* has_wiki (to initialize or disable the new repo's wiki --\n  note that the actual contents of the parent repository's wiki are not\n  copied during forking)\n* project (when forking into a private project, the fork's `is_private`\n  must be `true`)\n\nProperties that cannot be modified include:\n\n* scm\n* parent\n* full_name",
+		},
+		{
+			Def: operation.Def{
+				ID:     `listWebhooksForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-webhooks-for-a-repository`,
+			Short: `List webhooks for a repository`,
+			Long: `Returns a paginated list of webhooks installed on this repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposCreateAWebhookForARepositoryCmd returns the "repos create-a-webhook-for-a-repository" cobra command.
-// operationId: createAWebhookForARepository
-func newReposCreateAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-webhook-for-a-repository",
-		Short: `Create a webhook for a repository`,
-		Long:  "Creates a new webhook on the specified repository.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAWebhookForARepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-webhook-for-a-repository`,
+			Short: `Create a webhook for a repository`,
+			Long:  "Creates a new webhook on the specified repository.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposGetAWebhookForARepositoryCmd returns the "repos get-a-webhook-for-a-repository" cobra command.
-// operationId: getAWebhookForARepository
-func newReposGetAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-webhook-for-a-repository",
-		Short: `Get a webhook for a repository`,
-		Long: `Returns the webhook with the specified id installed on the
+		{
+			Def: operation.Def{
+				ID:     `getAWebhookForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `get-a-webhook-for-a-repository`,
+			Short: `Get a webhook for a repository`,
+			Long: `Returns the webhook with the specified id installed on the
 specified repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newReposUpdateAWebhookForARepositoryCmd returns the "repos update-a-webhook-for-a-repository" cobra command.
-// operationId: updateAWebhookForARepository
-func newReposUpdateAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		uid             string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-webhook-for-a-repository",
-		Short: `Update a webhook for a repository`,
-		Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the `X-Hub-Signature` header at delivery time. This\nsignature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the `secret`\nfield. Passing a `null` value in the `secret` field will remove\nthe secret from the hook. The hook's secret can be left unchanged\nby not passing the `secret` field in the request.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAWebhookForARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-webhook-for-a-repository`,
+			Short: `Update a webhook for a repository`,
+			Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the `X-Hub-Signature` header at delivery time. This\nsignature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the `secret`\nfield. Passing a `null` value in the `secret` field will remove\nthe secret from the hook. The hook's secret can be left unchanged\nby not passing the `secret` field in the request.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposDeleteAWebhookForARepositoryCmd returns the "repos delete-a-webhook-for-a-repository" cobra command.
-// operationId: deleteAWebhookForARepository
-func newReposDeleteAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-webhook-for-a-repository",
-		Short: `Delete a webhook for a repository`,
-		Long: `Deletes the specified webhook subscription from the given
+		{
+			Def: operation.Def{
+				ID:     `deleteAWebhookForARepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `delete-a-webhook-for-a-repository`,
+			Short: `Delete a webhook for a repository`,
+			Long: `Deletes the specified webhook subscription from the given
 repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newReposRetrieveTheInheritanceStateForRepositorySettingsCmd returns the "repos retrieve-the-inheritance-state-for-repository-settings" cobra command.
-// operationId: retrieveTheInheritanceStateForRepositorySettings
-func newReposRetrieveTheInheritanceStateForRepositorySettingsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "retrieve-the-inheritance-state-for-repository-settings",
-		Short: `Retrieve the inheritance state for repository settings`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/override-settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `retrieveTheInheritanceStateForRepositorySettings`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/override-settings`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `retrieve-the-inheritance-state-for-repository-settings`,
+			Short: `Retrieve the inheritance state for repository settings`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposSetTheInheritanceStateForRepositorySettingsCmd returns the "repos set-the-inheritance-state-for-repository-settings" cobra command.
-// operationId: setTheInheritanceStateForRepositorySettings
-func newReposSetTheInheritanceStateForRepositorySettingsCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use: "set-the-inheritance-state-for-repository-settings",
-		Short: `Set the inheritance state for repository settings
+		{
+			Def: operation.Def{
+				ID:     `setTheInheritanceStateForRepositorySettings`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/override-settings`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use: `set-the-inheritance-state-for-repository-settings`,
+			Short: `Set the inheritance state for repository settings
                 `,
-		Long: ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/override-settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Long: ``,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposListExplicitGroupPermissionsForARepositoryCmd returns the "repos list-explicit-group-permissions-for-a-repository" cobra command.
-// operationId: listExplicitGroupPermissionsForARepository
-func newReposListExplicitGroupPermissionsForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-explicit-group-permissions-for-a-repository",
-		Short: `List explicit group permissions for a repository`,
-		Long: `Returns a paginated list of explicit group permissions for the given repository.
+		{
+			Def: operation.Def{
+				ID:     `listExplicitGroupPermissionsForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/groups`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-explicit-group-permissions-for-a-repository`,
+			Short: `List explicit group permissions for a repository`,
+			Long: `Returns a paginated list of explicit group permissions for the given repository.
 This endpoint does not support BBQL features.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/groups",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposGetAnExplicitGroupPermissionForARepositoryCmd returns the "repos get-an-explicit-group-permission-for-a-repository" cobra command.
-// operationId: getAnExplicitGroupPermissionForARepository
-func newReposGetAnExplicitGroupPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		groupSlug string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-an-explicit-group-permission-for-a-repository",
-		Short: `Get an explicit group permission for a repository`,
-		Long:  "Returns the group permission for a given group slug and repository\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n* `none`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug": groupSlug,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAnExplicitGroupPermissionForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-an-explicit-group-permission-for-a-repository`,
+			Short: `Get an explicit group permission for a repository`,
+			Long:  "Returns the group permission for a given group slug and repository\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n* `none`",
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposUpdateAnExplicitGroupPermissionForARepositoryCmd returns the "repos update-an-explicit-group-permission-for-a-repository" cobra command.
-// operationId: updateAnExplicitGroupPermissionForARepository
-func newReposUpdateAnExplicitGroupPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		groupSlug      string
-		repoSlug       string
-		workspace      string
-		bodyPermission string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-an-explicit-group-permission-for-a-repository",
-		Short: `Update an explicit group permission for a repository`,
-		Long:  "Updates the group permission, or grants a new permission if one does not already exist.\n\nOnly users with admin permission for the repository may access this resource.\n\nThe only authentication method supported for this endpoint is via app passwords.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug": groupSlug,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyPermission != "" {
-					handlers.SetNested(bodyObj, "permission", bodyPermission)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAnExplicitGroupPermissionForARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `permission`, Type: `string`, Desc: `[read, write, admin]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-an-explicit-group-permission-for-a-repository`,
+			Short: `Update an explicit group permission for a repository`,
+			Long:  "Updates the group permission, or grants a new permission if one does not already exist.\n\nOnly users with admin permission for the repository may access this resource.\n\nThe only authentication method supported for this endpoint is via app passwords.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`",
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyPermission, "permission", "", `[read, write, admin]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposDeleteAnExplicitGroupPermissionForARepositoryCmd returns the "repos delete-an-explicit-group-permission-for-a-repository" cobra command.
-// operationId: deleteAnExplicitGroupPermissionForARepository
-func newReposDeleteAnExplicitGroupPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		groupSlug string
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-an-explicit-group-permission-for-a-repository",
-		Short: `Delete an explicit group permission for a repository`,
-		Long: `Deletes the repository group permission between the requested repository and group, if one exists.
+		{
+			Def: operation.Def{
+				ID:     `deleteAnExplicitGroupPermissionForARepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-an-explicit-group-permission-for-a-repository`,
+			Short: `Delete an explicit group permission for a repository`,
+			Long: `Deletes the repository group permission between the requested repository and group, if one exists.
 
 Only users with admin permission for the repository may access this resource.
 
 The only authentication method supported for this endpoint is via app passwords.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug": groupSlug,
-				"repo_slug":  repoSlug,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposListExplicitUserPermissionsForARepositoryCmd returns the "repos list-explicit-user-permissions-for-a-repository" cobra command.
-// operationId: listExplicitUserPermissionsForARepository
-func newReposListExplicitUserPermissionsForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-explicit-user-permissions-for-a-repository",
-		Short: `List explicit user permissions for a repository`,
-		Long: `Returns a paginated list of explicit user permissions for the given repository.
+		{
+			Def: operation.Def{
+				ID:     `listExplicitUserPermissionsForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/users`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-explicit-user-permissions-for-a-repository`,
+			Short: `List explicit user permissions for a repository`,
+			Long: `Returns a paginated list of explicit user permissions for the given repository.
 This endpoint does not support BBQL features.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/users",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposGetAnExplicitUserPermissionForARepositoryCmd returns the "repos get-an-explicit-user-permission-for-a-repository" cobra command.
-// operationId: getAnExplicitUserPermissionForARepository
-func newReposGetAnExplicitUserPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		selectedUserId string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-an-explicit-user-permission-for-a-repository",
-		Short: `Get an explicit user permission for a repository`,
-		Long:  "Returns the explicit user permission for a given user and repository.\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n* `none`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":        repoSlug,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAnExplicitUserPermissionForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-an-explicit-user-permission-for-a-repository`,
+			Short: `Get an explicit user permission for a repository`,
+			Long:  "Returns the explicit user permission for a given user and repository.\n\nOnly users with admin permission for the repository may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n* `none`",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposUpdateAnExplicitUserPermissionForARepositoryCmd returns the "repos update-an-explicit-user-permission-for-a-repository" cobra command.
-// operationId: updateAnExplicitUserPermissionForARepository
-func newReposUpdateAnExplicitUserPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		selectedUserId string
-		workspace      string
-		bodyPermission string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-an-explicit-user-permission-for-a-repository",
-		Short: `Update an explicit user permission for a repository`,
-		Long:  "Updates the explicit user permission for a given user and repository. The selected user must be a member of\nthe workspace, and cannot be the workspace owner.\nOnly users with admin permission for the repository may access this resource.\n\nThe only authentication method for this endpoint is via app passwords.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":        repoSlug,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyPermission != "" {
-					handlers.SetNested(bodyObj, "permission", bodyPermission)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAnExplicitUserPermissionForARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `permission`, Type: `string`, Desc: `[read, write, admin]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-an-explicit-user-permission-for-a-repository`,
+			Short: `Update an explicit user permission for a repository`,
+			Long:  "Updates the explicit user permission for a given user and repository. The selected user must be a member of\nthe workspace, and cannot be the workspace owner.\nOnly users with admin permission for the repository may access this resource.\n\nThe only authentication method for this endpoint is via app passwords.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyPermission, "permission", "", `[read, write, admin]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newReposDeleteAnExplicitUserPermissionForARepositoryCmd returns the "repos delete-an-explicit-user-permission-for-a-repository" cobra command.
-// operationId: deleteAnExplicitUserPermissionForARepository
-func newReposDeleteAnExplicitUserPermissionForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug       string
-		selectedUserId string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-an-explicit-user-permission-for-a-repository",
-		Short: `Delete an explicit user permission for a repository`,
-		Long: `Deletes the repository user permission between the requested repository and user, if one exists.
+		{
+			Def: operation.Def{
+				ID:     `deleteAnExplicitUserPermissionForARepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-an-explicit-user-permission-for-a-repository`,
+			Short: `Delete an explicit user permission for a repository`,
+			Long: `Deletes the repository user permission between the requested repository and user, if one exists.
 
 Only users with admin permission for the repository may access this resource.
 
 The only authentication method for this endpoint is via app passwords.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug":        repoSlug,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newReposGetTheRootDirectoryOfTheMainBranchCmd returns the "repos get-the-root-directory-of-the-main-branch" cobra command.
-// operationId: getTheRootDirectoryOfTheMainBranch
-func newReposGetTheRootDirectoryOfTheMainBranchCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		format    string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-root-directory-of-the-main-branch",
-		Short: `Get the root directory of the main branch`,
-		Long: `This endpoint redirects the client to the directory listing of the
+		{
+			Def: operation.Def{
+				ID:     `getTheRootDirectoryOfTheMainBranch`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/src`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `format`, In: `query`, Type: `string`, Desc: `format (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-the-root-directory-of-the-main-branch`,
+			Short: `Get the root directory of the main branch`,
+			Long: `This endpoint redirects the client to the directory listing of the
 root directory on the main branch.
 
 This is equivalent to directly hitting
@@ -1932,347 +643,103 @@ This is equivalent to directly hitting
 without having to know the name or SHA1 of the repo's main branch.
 
 To create new commits, [POST to this endpoint](#post)`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"format":  format,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/src",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&format, "format", "", "format (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposCreateACommitByUploadingAFileCmd returns the "repos create-a-commit-by-uploading-a-file" cobra command.
-// operationId: createACommitByUploadingAFile
-func newReposCreateACommitByUploadingAFileCmd() *cobra.Command {
-	var (
-		repoSlug    string
-		workspace   string
-		message     string
-		author      string
-		parents     string
-		files       string
-		branch      string
-		uploadFiles []string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-commit-by-uploading-a-file",
-		Short: `Create a commit by uploading a file`,
-		Long:  "This endpoint is used to create new commits in the repository by\nuploading files.\n\nTo add a new file to a repository:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/username/slug/src \\\n  -F /repo/path/to/image.png=@image.png\n```\n\nThis will create a new commit on top of the main branch, inheriting the\ncontents of the main branch, but adding (or overwriting) the\n`image.png` file to the repository in the `/repo/path/to` directory.\n\nTo create a commit that deletes files, use the `files` parameter:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/username/slug/src \\\n  -F files=/file/to/delete/1.txt \\\n  -F files=/file/to/delete/2.txt\n```\n\nYou can add/modify/delete multiple files in a request. Rename/move a\nfile by deleting the old path and adding the content at the new path.\n\nThis endpoint accepts `multipart/form-data` (as in the examples above),\nas well as `application/x-www-form-urlencoded`.\n\nNote: `multipart/form-data` is currently not supported by Forge apps\nfor this API.\n\n#### multipart/form-data\n\nA `multipart/form-data` post contains a series of \"form fields\" that\nidentify both the individual files that are being uploaded, as well as\nadditional, optional meta data.\n\nFiles are uploaded in file form fields (those that have a\n`Content-Disposition` parameter) whose field names point to the remote\npath in the repository where the file should be stored. Path field\nnames are always interpreted to be absolute from the root of the\nrepository, regardless whether the client uses a leading slash (as the\nabove `curl` example did).\n\nFile contents are treated as bytes and are not decoded as text.\n\nThe commit message, as well as other non-file meta data for the\nrequest, is sent along as normal form field elements. Meta data fields\nshare the same namespace as the file objects. For `multipart/form-data`\nbodies that should not lead to any ambiguity, as the\n`Content-Disposition` header will contain the `filename` parameter to\ndistinguish between a file named \"message\" and the commit message field.\n\n#### application/x-www-form-urlencoded\n\nIt is also possible to upload new files using a simple\n`application/x-www-form-urlencoded` POST. This can be convenient when\nuploading pure text files:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src \\\n  --data-urlencode \"/path/to/me.txt=Lorem ipsum.\" \\\n  --data-urlencode \"message=Initial commit\" \\\n  --data-urlencode \"author=Erik van Zijst <erik.van.zijst@gmail.com>\"\n```\n\nThere could be a field name clash if a client were to upload a file\nnamed \"message\", as this filename clashes with the meta data property\nfor the commit message. To avoid this and to upload files whose names\nclash with the meta data properties, use a leading slash for the files,\ne.g. `curl --data-urlencode \"/message=file contents\"`.\n\nWhen an explicit slash is omitted for a file whose path matches that of\na meta data parameter, then it is interpreted as meta data, not as a\nfile.\n\n#### Executables and links\n\nWhile this API aims to facilitate the most common use cases, it is\npossible to perform some more advanced operations like creating a new\nsymlink in the repository, or creating an executable file.\n\nFiles can be supplied with a `x-attributes` value in the\n`Content-Disposition` header. For example, to upload an executable\nfile, as well as create a symlink from `README.txt` to `README`:\n\n```\n--===============1438169132528273974==\nContent-Type: text/plain; charset=\"us-ascii\"\nMIME-Version: 1.0\nContent-Transfer-Encoding: 7bit\nContent-ID: \"bin/shutdown.sh\"\nContent-Disposition: attachment; filename=\"shutdown.sh\"; x-attributes:\"executable\"\n\n#!/bin/sh\nhalt\n\n--===============1438169132528273974==\nContent-Type: text/plain; charset=\"us-ascii\"\nMIME-Version: 1.0\nContent-Transfer-Encoding: 7bit\nContent-ID: \"/README.txt\"\nContent-Disposition: attachment; filename=\"README.txt\"; x-attributes:\"link\"\n\nREADME\n--===============1438169132528273974==--\n```\n\nLinks are files that contain the target path and have\n`x-attributes:\"link\"` set.\n\nWhen overwriting links with files, or vice versa, the newly uploaded\nfile determines both the new contents, as well as the attributes. That\nmeans uploading a file without specifying `x-attributes=\"link\"` will\ncreate a regular file, even if the parent commit hosted a symlink at\nthe same path.\n\nThe same applies to executables. When modifying an existing executable\nfile, the form-data file element must include\n`x-attributes=\"executable\"` in order to preserve the executable status\nof the file.\n\nNote that this API does not support the creation or manipulation of\nsubrepos / submodules.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"message": message,
-				"author":  author,
-				"parents": parents,
-				"files":   files,
-				"branch":  branch,
-			}
-			body := ""
-			uploads, err := handlers.ParseUploadFiles(uploadFiles)
-			if err != nil {
-				return &UsageError{Err: err}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/src",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				Multipart:   true,
-				Files:       uploads,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createACommitByUploadingAFile`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/src`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `message`, In: `query`, Type: `string`, Desc: `message (query parameter)`},
+					{Name: `author`, In: `query`, Type: `string`, Desc: `author (query parameter)`},
+					{Name: `parents`, In: `query`, Type: `string`, Desc: `parents (query parameter)`},
+					{Name: `files`, In: `query`, Type: `string`, Desc: `files (query parameter)`},
+					{Name: `branch`, In: `query`, Type: `string`, Desc: `branch (query parameter)`},
+				},
+				Multipart: true,
+			},
+			Use:   `create-a-commit-by-uploading-a-file`,
+			Short: `Create a commit by uploading a file`,
+			Long:  "This endpoint is used to create new commits in the repository by\nuploading files.\n\nTo add a new file to a repository:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/username/slug/src \\\n  -F /repo/path/to/image.png=@image.png\n```\n\nThis will create a new commit on top of the main branch, inheriting the\ncontents of the main branch, but adding (or overwriting) the\n`image.png` file to the repository in the `/repo/path/to` directory.\n\nTo create a commit that deletes files, use the `files` parameter:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/username/slug/src \\\n  -F files=/file/to/delete/1.txt \\\n  -F files=/file/to/delete/2.txt\n```\n\nYou can add/modify/delete multiple files in a request. Rename/move a\nfile by deleting the old path and adding the content at the new path.\n\nThis endpoint accepts `multipart/form-data` (as in the examples above),\nas well as `application/x-www-form-urlencoded`.\n\nNote: `multipart/form-data` is currently not supported by Forge apps\nfor this API.\n\n#### multipart/form-data\n\nA `multipart/form-data` post contains a series of \"form fields\" that\nidentify both the individual files that are being uploaded, as well as\nadditional, optional meta data.\n\nFiles are uploaded in file form fields (those that have a\n`Content-Disposition` parameter) whose field names point to the remote\npath in the repository where the file should be stored. Path field\nnames are always interpreted to be absolute from the root of the\nrepository, regardless whether the client uses a leading slash (as the\nabove `curl` example did).\n\nFile contents are treated as bytes and are not decoded as text.\n\nThe commit message, as well as other non-file meta data for the\nrequest, is sent along as normal form field elements. Meta data fields\nshare the same namespace as the file objects. For `multipart/form-data`\nbodies that should not lead to any ambiguity, as the\n`Content-Disposition` header will contain the `filename` parameter to\ndistinguish between a file named \"message\" and the commit message field.\n\n#### application/x-www-form-urlencoded\n\nIt is also possible to upload new files using a simple\n`application/x-www-form-urlencoded` POST. This can be convenient when\nuploading pure text files:\n\n```\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src \\\n  --data-urlencode \"/path/to/me.txt=Lorem ipsum.\" \\\n  --data-urlencode \"message=Initial commit\" \\\n  --data-urlencode \"author=Erik van Zijst <erik.van.zijst@gmail.com>\"\n```\n\nThere could be a field name clash if a client were to upload a file\nnamed \"message\", as this filename clashes with the meta data property\nfor the commit message. To avoid this and to upload files whose names\nclash with the meta data properties, use a leading slash for the files,\ne.g. `curl --data-urlencode \"/message=file contents\"`.\n\nWhen an explicit slash is omitted for a file whose path matches that of\na meta data parameter, then it is interpreted as meta data, not as a\nfile.\n\n#### Executables and links\n\nWhile this API aims to facilitate the most common use cases, it is\npossible to perform some more advanced operations like creating a new\nsymlink in the repository, or creating an executable file.\n\nFiles can be supplied with a `x-attributes` value in the\n`Content-Disposition` header. For example, to upload an executable\nfile, as well as create a symlink from `README.txt` to `README`:\n\n```\n--===============1438169132528273974==\nContent-Type: text/plain; charset=\"us-ascii\"\nMIME-Version: 1.0\nContent-Transfer-Encoding: 7bit\nContent-ID: \"bin/shutdown.sh\"\nContent-Disposition: attachment; filename=\"shutdown.sh\"; x-attributes:\"executable\"\n\n#!/bin/sh\nhalt\n\n--===============1438169132528273974==\nContent-Type: text/plain; charset=\"us-ascii\"\nMIME-Version: 1.0\nContent-Transfer-Encoding: 7bit\nContent-ID: \"/README.txt\"\nContent-Disposition: attachment; filename=\"README.txt\"; x-attributes:\"link\"\n\nREADME\n--===============1438169132528273974==--\n```\n\nLinks are files that contain the target path and have\n`x-attributes:\"link\"` set.\n\nWhen overwriting links with files, or vice versa, the newly uploaded\nfile determines both the new contents, as well as the attributes. That\nmeans uploading a file without specifying `x-attributes=\"link\"` will\ncreate a regular file, even if the parent commit hosted a symlink at\nthe same path.\n\nThe same applies to executables. When modifying an existing executable\nfile, the form-data file element must include\n`x-attributes=\"executable\"` in order to preserve the executable status\nof the file.\n\nNote that this API does not support the creation or manipulation of\nsubrepos / submodules.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&message, "message", "", "message (query parameter)")
-	cmd.Flags().StringVar(&author, "author", "", "author (query parameter)")
-	cmd.Flags().StringVar(&parents, "parents", "", "parents (query parameter)")
-	cmd.Flags().StringVar(&files, "files", "", "files (query parameter)")
-	cmd.Flags().StringVar(&branch, "branch", "", "branch (query parameter)")
-	cmd.Flags().StringArrayVar(&uploadFiles, "file", nil, "File to upload, as <repository path>=<local file>; repeat for more files")
-	return cmd
-}
-
-// newReposGetFileOrDirectoryContentsCmd returns the "repos get-file-or-directory-contents" cobra command.
-// operationId: getFileOrDirectoryContents
-func newReposGetFileOrDirectoryContentsCmd() *cobra.Command {
-	var (
-		commit    string
-		path      string
-		repoSlug  string
-		workspace string
-		format    string
-		q         string
-		sort      string
-		maxDepth  int
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-file-or-directory-contents",
-		Short: `Get file or directory contents`,
-		Long:  "This endpoints is used to retrieve the contents of a single file,\nor the contents of a directory at a specified revision.\n\n#### Raw file contents\n\nWhen `path` points to a file, this endpoint returns the raw contents.\nThe response's Content-Type is derived from the filename\nextension (not from the contents). The file contents are not processed\nand no character encoding/recoding is performed and as a result no\ncharacter encoding is included as part of the Content-Type.\n\nThe `Content-Disposition` header will be \"attachment\" to prevent\nbrowsers from running executable files.\n\nIf the file is managed by LFS, then a 301 redirect pointing to\nAtlassian's media services platform is returned.\n\nThe response includes an ETag that is based on the contents of the file\nand its attributes. This means that an empty `__init__.py` always\nreturns the same ETag, regardless on the directory it lives in, or the\ncommit it is on.\n\n#### File meta data\n\nWhen the request for a file path includes the query parameter\n`?format=meta`, instead of returning the file's raw contents, Bitbucket\ninstead returns the JSON object describing the file's properties:\n\n```javascript\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef/tests/__init__.py?format=meta\n{\n  \"links\": {\n    \"self\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py\"\n    },\n    \"meta\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py?format=meta\"\n    }\n  },\n  \"path\": \"tests/__init__.py\",\n  \"commit\": {\n    \"type\": \"commit\",\n    \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n    \"links\": {\n      \"self\": {\n        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n      },\n      \"html\": {\n        \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n      }\n    }\n  },\n  \"attributes\": [],\n  \"type\": \"commit_file\",\n  \"size\": 0\n}\n```\n\nFile objects contain an `attributes` element that contains a list of\npossible modifiers. Currently defined values are:\n\n* `link` -- indicates that the entry is a symbolic link. The contents\n    of the file represent the path the link points to.\n* `executable` -- indicates that the file has the executable bit set.\n* `subrepository` -- indicates that the entry points to a submodule or\n    subrepo. The contents of the file is the SHA1 of the repository\n    pointed to.\n* `binary` -- indicates whether Bitbucket thinks the file is binary.\n\nThis endpoint can provide an alternative to how a HEAD request can be\nused to check for the existence of a file, or a file's size without\nincurring the overhead of receiving its full contents.\n\n\n#### Directory listings\n\nWhen `path` points to a directory instead of a file, the response is a\npaginated list of directory and file objects in the same order as the\nunderlying SCM system would return them.\n\nFor example:\n\n```javascript\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef/tests\n{\n  \"pagelen\": 10,\n  \"values\": [\n    {\n      \"path\": \"tests/test_project\",\n      \"type\": \"commit_directory\",\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/\"\n        },\n        \"meta\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/?format=meta\"\n        }\n      },\n      \"commit\": {\n        \"type\": \"commit\",\n        \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          }\n        }\n      }\n    },\n    {\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py\"\n        },\n        \"meta\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py?format=meta\"\n        }\n      },\n      \"path\": \"tests/__init__.py\",\n      \"commit\": {\n        \"type\": \"commit\",\n        \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          }\n        }\n      },\n      \"attributes\": [],\n      \"type\": \"commit_file\",\n      \"size\": 0\n    }\n  ],\n  \"page\": 1,\n  \"size\": 2\n}\n```\n\nWhen listing the contents of the repo's root directory, the use of a\ntrailing slash at the end of the URL is required.\n\nThe response by default is not recursive, meaning that only the direct contents of\na path are returned. The response does not recurse down into\nsubdirectories. In order to \"walk\" the entire directory tree, the\nclient can either parse each response and follow the `self` links of each\n`commit_directory` object, or can specify a `max_depth` to recurse to.\n\nThe max_depth parameter will do a breadth-first search to return the contents of the subdirectories\nup to the depth specified. Breadth-first search was chosen as it leads to the least amount of\nfile system operations for git. If the `max_depth` parameter is specified to be too\nlarge, the call will time out and return a 555.\n\nEach returned object is either a `commit_file`, or a `commit_directory`,\nboth of which contain a `path` element. This path is the absolute path\nfrom the root of the repository. Each object also contains a `commit`\nobject which embeds the commit the file is on. Note that this is merely\nthe commit that was used in the URL. It is *not* the commit that last\nmodified the file.\n\nDirectory objects have 2 representations. Their `self` link returns the\npaginated contents of the directory. The `meta` link on the other hand\nreturns the actual `directory` object itself, e.g.:\n\n```javascript\n{\n  \"path\": \"tests/test_project\",\n  \"type\": \"commit_directory\",\n  \"links\": {\n    \"self\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/\"\n    },\n    \"meta\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/?format=meta\"\n    }\n  },\n  \"commit\": { ... }\n}\n```\n\n#### Querying, filtering and sorting\n\nLike most API endpoints, this API supports the Bitbucket\nquerying/filtering syntax and so you could filter a directory listing\nto only include entries that match certain criteria. For instance, to\nlist all binary files over 1kb use the expression:\n\n`size > 1024 and attributes = \"binary\"`\n\nwhich after urlencoding yields the query string:\n\n`?q=size%3E1024+and+attributes%3D%22binary%22`\n\nTo change the ordering of the response, use the `?sort` parameter:\n\n`.../src/eefd5ef/?sort=-size`\n\nSee [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more\ndetails.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"commit":    commit,
-				"path":      path,
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["path"] == "" {
-				return usageErrorf("--path is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"format":    format,
-				"q":         q,
-				"sort":      sort,
-				"max_depth": strconv.Itoa(maxDepth),
-				"page":      strconv.Itoa(page),
-				"pagelen":   strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/src/{commit}/{path}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getFileOrDirectoryContents`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/src/{commit}/{path}`,
+				Params: []operation.Param{
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `path`, In: `path`, Type: `string`, Required: true, Desc: `path (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `format`, In: `query`, Type: `string`, Desc: `format (query parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `max_depth`, In: `query`, Type: `integer`, Desc: `max_depth (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-file-or-directory-contents`,
+			Short: `Get file or directory contents`,
+			Long:  "This endpoints is used to retrieve the contents of a single file,\nor the contents of a directory at a specified revision.\n\n#### Raw file contents\n\nWhen `path` points to a file, this endpoint returns the raw contents.\nThe response's Content-Type is derived from the filename\nextension (not from the contents). The file contents are not processed\nand no character encoding/recoding is performed and as a result no\ncharacter encoding is included as part of the Content-Type.\n\nThe `Content-Disposition` header will be \"attachment\" to prevent\nbrowsers from running executable files.\n\nIf the file is managed by LFS, then a 301 redirect pointing to\nAtlassian's media services platform is returned.\n\nThe response includes an ETag that is based on the contents of the file\nand its attributes. This means that an empty `__init__.py` always\nreturns the same ETag, regardless on the directory it lives in, or the\ncommit it is on.\n\n#### File meta data\n\nWhen the request for a file path includes the query parameter\n`?format=meta`, instead of returning the file's raw contents, Bitbucket\ninstead returns the JSON object describing the file's properties:\n\n```javascript\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef/tests/__init__.py?format=meta\n{\n  \"links\": {\n    \"self\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py\"\n    },\n    \"meta\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py?format=meta\"\n    }\n  },\n  \"path\": \"tests/__init__.py\",\n  \"commit\": {\n    \"type\": \"commit\",\n    \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n    \"links\": {\n      \"self\": {\n        \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n      },\n      \"html\": {\n        \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n      }\n    }\n  },\n  \"attributes\": [],\n  \"type\": \"commit_file\",\n  \"size\": 0\n}\n```\n\nFile objects contain an `attributes` element that contains a list of\npossible modifiers. Currently defined values are:\n\n* `link` -- indicates that the entry is a symbolic link. The contents\n    of the file represent the path the link points to.\n* `executable` -- indicates that the file has the executable bit set.\n* `subrepository` -- indicates that the entry points to a submodule or\n    subrepo. The contents of the file is the SHA1 of the repository\n    pointed to.\n* `binary` -- indicates whether Bitbucket thinks the file is binary.\n\nThis endpoint can provide an alternative to how a HEAD request can be\nused to check for the existence of a file, or a file's size without\nincurring the overhead of receiving its full contents.\n\n\n#### Directory listings\n\nWhen `path` points to a directory instead of a file, the response is a\npaginated list of directory and file objects in the same order as the\nunderlying SCM system would return them.\n\nFor example:\n\n```javascript\n$ curl https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef/tests\n{\n  \"pagelen\": 10,\n  \"values\": [\n    {\n      \"path\": \"tests/test_project\",\n      \"type\": \"commit_directory\",\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/\"\n        },\n        \"meta\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/?format=meta\"\n        }\n      },\n      \"commit\": {\n        \"type\": \"commit\",\n        \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          }\n        }\n      }\n    },\n    {\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py\"\n        },\n        \"meta\": {\n          \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/__init__.py?format=meta\"\n        }\n      },\n      \"path\": \"tests/__init__.py\",\n      \"commit\": {\n        \"type\": \"commit\",\n        \"hash\": \"eefd5ef5d3df01aed629f650959d6706d54cd335\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/commit/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/atlassian/bbql/commits/eefd5ef5d3df01aed629f650959d6706d54cd335\"\n          }\n        }\n      },\n      \"attributes\": [],\n      \"type\": \"commit_file\",\n      \"size\": 0\n    }\n  ],\n  \"page\": 1,\n  \"size\": 2\n}\n```\n\nWhen listing the contents of the repo's root directory, the use of a\ntrailing slash at the end of the URL is required.\n\nThe response by default is not recursive, meaning that only the direct contents of\na path are returned. The response does not recurse down into\nsubdirectories. In order to \"walk\" the entire directory tree, the\nclient can either parse each response and follow the `self` links of each\n`commit_directory` object, or can specify a `max_depth` to recurse to.\n\nThe max_depth parameter will do a breadth-first search to return the contents of the subdirectories\nup to the depth specified. Breadth-first search was chosen as it leads to the least amount of\nfile system operations for git. If the `max_depth` parameter is specified to be too\nlarge, the call will time out and return a 555.\n\nEach returned object is either a `commit_file`, or a `commit_directory`,\nboth of which contain a `path` element. This path is the absolute path\nfrom the root of the repository. Each object also contains a `commit`\nobject which embeds the commit the file is on. Note that this is merely\nthe commit that was used in the URL. It is *not* the commit that last\nmodified the file.\n\nDirectory objects have 2 representations. Their `self` link returns the\npaginated contents of the directory. The `meta` link on the other hand\nreturns the actual `directory` object itself, e.g.:\n\n```javascript\n{\n  \"path\": \"tests/test_project\",\n  \"type\": \"commit_directory\",\n  \"links\": {\n    \"self\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/\"\n    },\n    \"meta\": {\n      \"href\": \"https://api.bitbucket.org/2.0/repositories/atlassian/bbql/src/eefd5ef5d3df01aed629f650959d6706d54cd335/tests/test_project/?format=meta\"\n    }\n  },\n  \"commit\": { ... }\n}\n```\n\n#### Querying, filtering and sorting\n\nLike most API endpoints, this API supports the Bitbucket\nquerying/filtering syntax and so you could filter a directory listing\nto only include entries that match certain criteria. For instance, to\nlist all binary files over 1kb use the expression:\n\n`size > 1024 and attributes = \"binary\"`\n\nwhich after urlencoding yields the query string:\n\n`?q=size%3E1024+and+attributes%3D%22binary%22`\n\nTo change the ordering of the response, use the `?sort` parameter:\n\n`.../src/eefd5ef/?sort=-size`\n\nSee [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more\ndetails.",
 		},
-	}
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&format, "format", "", "format (query parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&maxDepth, "max-depth", 0, "max_depth (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposListRepositoriesWatchersCmd returns the "repos list-repositories-watchers" cobra command.
-// operationId: listRepositoriesWatchers
-func newReposListRepositoriesWatchersCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-repositories-watchers",
-		Short: `List repositories watchers`,
-		Long: `Returns a paginated list of all the watchers on the specified
+		{
+			Def: operation.Def{
+				ID:     `listRepositoriesWatchers`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/watchers`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-repositories-watchers`,
+			Short: `List repositories watchers`,
+			Long: `Returns a paginated list of all the watchers on the specified
 repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/watchers",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposListRepositoryPermissionsForAUserCmd returns the "repos list-repository-permissions-for-a-user" cobra command.
-// operationId: listRepositoryPermissionsForAUser
-func newReposListRepositoryPermissionsForAUserCmd() *cobra.Command {
-	var (
-		q       string
-		sort    string
-		page    int
-		pagelen int
-		all     bool
-	)
-
-	cmd := &cobra.Command{
-		Use:        "list-repository-permissions-for-a-user",
-		Short:      `List repository permissions for a user`,
-		Long:       "**This endpoint is deprecated. Please use the\n[workspace scoped alternative](/cloud/bitbucket/rest/api-group-repositories/#api-user-workspaces-workspace-permissions-repositories-get).**\n\nReturns an object for each repository the caller has explicit access\nto and their effective permission — the highest level of permission the\ncaller has. This does not return public repositories that the user was\nnot granted any specific permission in, and does not distinguish between\nexplicit and implicit privileges.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nrepository or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"geordi\"` or `q=permission>\"read\"`\n* `sort=repository.name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/permissions/repositories",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listRepositoryPermissionsForAUser`,
+				Method: `GET`,
+				Path:   `/user/permissions/repositories`,
+				Params: []operation.Param{
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:        `list-repository-permissions-for-a-user`,
+			Short:      `List repository permissions for a user`,
+			Long:       "**This endpoint is deprecated. Please use the\n[workspace scoped alternative](/cloud/bitbucket/rest/api-group-repositories/#api-user-workspaces-workspace-permissions-repositories-get).**\n\nReturns an object for each repository the caller has explicit access\nto and their effective permission — the highest level of permission the\ncaller has. This does not return public repositories that the user was\nnot granted any specific permission in, and does not distinguish between\nexplicit and implicit privileges.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nrepository or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"geordi\"` or `q=permission>\"read\"`\n* `sort=repository.name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newReposListRepositoryPermissionsInAWorkspaceForAUserCmd returns the "repos list-repository-permissions-in-a-workspace-for-a-user" cobra command.
-// operationId: listRepositoryPermissionsInAWorkspaceForAUser
-func newReposListRepositoryPermissionsInAWorkspaceForAUserCmd() *cobra.Command {
-	var (
-		workspace string
-		q         string
-		sort      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-repository-permissions-in-a-workspace-for-a-user",
-		Short: `List repository permissions in a workspace for a user`,
-		Long:  "Returns an object for each repository the caller has explicit access to in the\nspecified workspace and their effective permission — the highest level of\npermission the caller has. This does not return public repositories that the\nuser was not granted any specific permission in, and does not distinguish between\nexplicit and implicit privileges.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nrepository or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"bits\"` or `q=permission>\"read\"`\n* `sort=repository.name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"q":       q,
-				"sort":    sort,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/workspaces/{workspace}/permissions/repositories",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listRepositoryPermissionsInAWorkspaceForAUser`,
+				Method: `GET`,
+				Path:   `/user/workspaces/{workspace}/permissions/repositories`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `q`, In: `query`, Type: `string`, Desc: `q (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-repository-permissions-in-a-workspace-for-a-user`,
+			Short: `List repository permissions in a workspace for a user`,
+			Long:  "Returns an object for each repository the caller has explicit access to in the\nspecified workspace and their effective permission — the highest level of\npermission the caller has. This does not return public repositories that the\nuser was not granted any specific permission in, and does not distinguish between\nexplicit and implicit privileges.\n\nPermissions can be:\n\n* `admin`\n* `write`\n* `read`\n\nResults may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by\nrepository or permission by adding the following query string\nparameters:\n\n* `q=repository.name=\"bits\"` or `q=permission>\"read\"`\n* `sort=repository.name`\n\nNote that the query parameter values need to be URL escaped so that `=`\nwould become `%3D`.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&q, "q", "", "q (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
+	},
 }

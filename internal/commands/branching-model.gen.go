@@ -7,458 +7,140 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewBranchingModelCommand returns the "branching-model" cobra command with all sub-commands registered.
 func NewBranchingModelCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "branching-model",
-		Short: `Manage Bitbucket branching models`,
-		Long:  `Commands for viewing and updating branching model settings for repositories and projects.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newBranchingModelGetTheBranchingModelForARepositoryCmd(),
-		newBranchingModelGetTheBranchingModelConfigForARepositoryCmd(),
-		newBranchingModelUpdateTheBranchingModelConfigForARepositoryCmd(),
-		newBranchingModelGetTheEffectiveOrCurrentlyAppliedBranchingModelForARepositoryCmd(),
-		newBranchingModelGetTheBranchingModelForAProjectCmd(),
-		newBranchingModelGetTheBranchingModelConfigForAProjectCmd(),
-		newBranchingModelUpdateTheBranchingModelConfigForAProjectCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupBranchingModel)
 }
 
-// newBranchingModelGetTheBranchingModelForARepositoryCmd returns the "branching-model get-the-branching-model-for-a-repository" cobra command.
-// operationId: getTheBranchingModelForARepository
-func newBranchingModelGetTheBranchingModelForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-branching-model-for-a-repository",
-		Short: `Get the branching model for a repository`,
-		Long:  "Return the branching model as applied to the repository. This view is\nread-only. The branching model settings can be changed using the\n[settings](#api-repositories-workspace-repo-slug-branching-model-settings-get) API.\n\nThe returned object:\n\n1. Always has a `development` property. `development.branch` contains\n   the actual repository branch object that is considered to be the\n   `development` branch. `development.branch` will not be present\n   if it does not exist.\n2. Might have a `production` property. `production` will not\n   be present when `production` is disabled.\n   `production.branch` contains the actual branch object that is\n   considered to be the `production` branch. `production.branch` will\n   not be present if it does not exist.\n3. Always has a `branch_types` array which contains all enabled branch\n   types.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/branching-model",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+var groupBranchingModel = commandGroup{
+	Use:   `branching-model`,
+	Short: `Manage Bitbucket branching models`,
+	Long:  `Commands for viewing and updating branching model settings for repositories and projects.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getTheBranchingModelForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/branching-model`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-branching-model-for-a-repository`,
+			Short: `Get the branching model for a repository`,
+			Long:  "Return the branching model as applied to the repository. This view is\nread-only. The branching model settings can be changed using the\n[settings](#api-repositories-workspace-repo-slug-branching-model-settings-get) API.\n\nThe returned object:\n\n1. Always has a `development` property. `development.branch` contains\n   the actual repository branch object that is considered to be the\n   `development` branch. `development.branch` will not be present\n   if it does not exist.\n2. Might have a `production` property. `production` will not\n   be present when `production` is disabled.\n   `production.branch` contains the actual branch object that is\n   considered to be the `production` branch. `production.branch` will\n   not be present if it does not exist.\n3. Always has a `branch_types` array which contains all enabled branch\n   types.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newBranchingModelGetTheBranchingModelConfigForARepositoryCmd returns the "branching-model get-the-branching-model-config-for-a-repository" cobra command.
-// operationId: getTheBranchingModelConfigForARepository
-func newBranchingModelGetTheBranchingModelConfigForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-branching-model-config-for-a-repository",
-		Short: `Get the branching model config for a repository`,
-		Long:  "Return the branching model configuration for a repository. The returned\nobject:\n\n1. Always has a `development` property for the development branch.\n2. Always a `production` property for the production branch. The\n   production branch can be disabled.\n3. The `branch_types` contains all the branch types.\n4. `default_branch_deletion` indicates whether branches will be\n    deleted by default on merge.\n\nThis is the raw configuration for the branching model. A client\nwishing to see the branching model with its actual current branches may\nfind the [active model API](/cloud/bitbucket/rest/api-group-branching-model/#api-repositories-workspace-repo-slug-branching-model-get) more useful.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/branching-model/settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheBranchingModelConfigForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/branching-model/settings`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-branching-model-config-for-a-repository`,
+			Short: `Get the branching model config for a repository`,
+			Long:  "Return the branching model configuration for a repository. The returned\nobject:\n\n1. Always has a `development` property for the development branch.\n2. Always a `production` property for the production branch. The\n   production branch can be disabled.\n3. The `branch_types` contains all the branch types.\n4. `default_branch_deletion` indicates whether branches will be\n    deleted by default on merge.\n\nThis is the raw configuration for the branching model. A client\nwishing to see the branching model with its actual current branches may\nfind the [active model API](/cloud/bitbucket/rest/api-group-branching-model/#api-repositories-workspace-repo-slug-branching-model-get) more useful.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newBranchingModelUpdateTheBranchingModelConfigForARepositoryCmd returns the "branching-model update-the-branching-model-config-for-a-repository" cobra command.
-// operationId: updateTheBranchingModelConfigForARepository
-func newBranchingModelUpdateTheBranchingModelConfigForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug                     string
-		workspace                    string
-		bodyBranchTypes              string
-		bodyDevelopmentIsValid       bool
-		bodyDevelopmentName          string
-		bodyDevelopmentUseMainbranch bool
-		bodyProductionEnabled        bool
-		bodyProductionIsValid        bool
-		bodyProductionName           string
-		bodyProductionUseMainbranch  bool
-		body                         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-the-branching-model-config-for-a-repository",
-		Short: `Update the branching model config for a repository`,
-		Long:  "Update the branching model configuration for a repository.\n\nThe `development` branch can be configured to a specific branch or to\ntrack the main branch. When set to a specific branch it must\ncurrently exist. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`development` property will leave the development branch unchanged.\n\nIt is possible for the `development` branch to be invalid. This\nhappens when it points at a specific branch that has been\ndeleted. This is indicated in the `is_valid` field for the branch. It is\nnot possible to update the settings for `development` if that\nwould leave the branch in an invalid state. Such a request will be\nrejected.\n\nThe `production` branch can be a specific branch, the main\nbranch or disabled. When set to a specific branch it must currently\nexist. The `enabled` property can be used to enable (`true`) or\ndisable (`false`) it. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`production` property will leave the production branch unchanged.\n\nIt is possible for the `production` branch to be invalid. This\nhappens when it points at a specific branch that has been\ndeleted. This is indicated in the `is_valid` field for the branch. A\nrequest that would leave `production` enabled and invalid will be\nrejected. It is possible to update `production` and make it invalid if\nit would also be left disabled.\n\nThe `branch_types` property contains the branch types to be updated.\nOnly the branch types passed will be updated. All updates will be\nrejected if it would leave the branching model in an invalid state.\nFor branch types this means that:\n\n1. The prefixes for all enabled branch types are valid. For example,\n   it is not possible to use '*' inside a Git prefix.\n2. A prefix of an enabled branch type must not be a prefix of another\n   enabled branch type. This is to ensure that a branch can be easily\n   classified by its prefix unambiguously.\n\nIt is possible to store an invalid prefix if that branch type would be\nleft disabled. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. Each branch type must\nhave a `kind` property to identify it.\n\nThe `default_branch_deletion` property is a string. The value of `true`\nindicates to delete branches by default. The value of `false` indicates\nthat branches will not be deleted by default. A request without a\n`default_branch_deletion` property will leave it unchanged. Other values\nwould be ignored.\n\nThere is currently a side effect when using this API endpoint. If the\nrepository is inheriting branching model settings from its project,\nupdating the branching model for this repository will disable the\nproject setting inheritance.\n\n\nWe have deprecated this side effect and will remove it on 1 August 2022.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyBranchTypes != "" {
-					handlers.SetNested(bodyObj, "branch_types", bodyBranchTypes)
-				}
-				if cmd.Flags().Changed("development-is-valid") {
-					handlers.SetNested(bodyObj, "development.is_valid", bodyDevelopmentIsValid)
-				}
-				if bodyDevelopmentName != "" {
-					handlers.SetNested(bodyObj, "development.name", bodyDevelopmentName)
-				}
-				if cmd.Flags().Changed("development-use-mainbranch") {
-					handlers.SetNested(bodyObj, "development.use_mainbranch", bodyDevelopmentUseMainbranch)
-				}
-				if cmd.Flags().Changed("production-enabled") {
-					handlers.SetNested(bodyObj, "production.enabled", bodyProductionEnabled)
-				}
-				if cmd.Flags().Changed("production-is-valid") {
-					handlers.SetNested(bodyObj, "production.is_valid", bodyProductionIsValid)
-				}
-				if bodyProductionName != "" {
-					handlers.SetNested(bodyObj, "production.name", bodyProductionName)
-				}
-				if cmd.Flags().Changed("production-use-mainbranch") {
-					handlers.SetNested(bodyObj, "production.use_mainbranch", bodyProductionUseMainbranch)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/branching-model/settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateTheBranchingModelConfigForARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/branching-model/settings`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `branch_types`, Type: `string`, Desc: `branch_types`},
+					{Path: `development.is_valid`, Type: `boolean`, Desc: "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings."},
+					{Path: `development.name`, Type: `string`, Desc: "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur."},
+					{Path: `development.use_mainbranch`, Type: `boolean`, Desc: "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name."},
+					{Path: `production.enabled`, Type: `boolean`, Desc: `Indicates if branch is enabled or not.`},
+					{Path: `production.is_valid`, Type: `boolean`, Desc: "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings."},
+					{Path: `production.name`, Type: `string`, Desc: "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur."},
+					{Path: `production.use_mainbranch`, Type: `boolean`, Desc: "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name."},
+				},
+				HasBody: true,
+			},
+			Use:   `update-the-branching-model-config-for-a-repository`,
+			Short: `Update the branching model config for a repository`,
+			Long:  "Update the branching model configuration for a repository.\n\nThe `development` branch can be configured to a specific branch or to\ntrack the main branch. When set to a specific branch it must\ncurrently exist. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`development` property will leave the development branch unchanged.\n\nIt is possible for the `development` branch to be invalid. This\nhappens when it points at a specific branch that has been\ndeleted. This is indicated in the `is_valid` field for the branch. It is\nnot possible to update the settings for `development` if that\nwould leave the branch in an invalid state. Such a request will be\nrejected.\n\nThe `production` branch can be a specific branch, the main\nbranch or disabled. When set to a specific branch it must currently\nexist. The `enabled` property can be used to enable (`true`) or\ndisable (`false`) it. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`production` property will leave the production branch unchanged.\n\nIt is possible for the `production` branch to be invalid. This\nhappens when it points at a specific branch that has been\ndeleted. This is indicated in the `is_valid` field for the branch. A\nrequest that would leave `production` enabled and invalid will be\nrejected. It is possible to update `production` and make it invalid if\nit would also be left disabled.\n\nThe `branch_types` property contains the branch types to be updated.\nOnly the branch types passed will be updated. All updates will be\nrejected if it would leave the branching model in an invalid state.\nFor branch types this means that:\n\n1. The prefixes for all enabled branch types are valid. For example,\n   it is not possible to use '*' inside a Git prefix.\n2. A prefix of an enabled branch type must not be a prefix of another\n   enabled branch type. This is to ensure that a branch can be easily\n   classified by its prefix unambiguously.\n\nIt is possible to store an invalid prefix if that branch type would be\nleft disabled. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. Each branch type must\nhave a `kind` property to identify it.\n\nThe `default_branch_deletion` property is a string. The value of `true`\nindicates to delete branches by default. The value of `false` indicates\nthat branches will not be deleted by default. A request without a\n`default_branch_deletion` property will leave it unchanged. Other values\nwould be ignored.\n\nThere is currently a side effect when using this API endpoint. If the\nrepository is inheriting branching model settings from its project,\nupdating the branching model for this repository will disable the\nproject setting inheritance.\n\n\nWe have deprecated this side effect and will remove it on 1 August 2022.",
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyBranchTypes, "branch-types", "", `branch_types`)
-	cmd.Flags().BoolVar(&bodyDevelopmentIsValid, "development-is-valid", false, "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings.")
-	cmd.Flags().StringVar(&bodyDevelopmentName, "development-name", "", "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur.")
-	cmd.Flags().BoolVar(&bodyDevelopmentUseMainbranch, "development-use-mainbranch", false, "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name.")
-	cmd.Flags().BoolVar(&bodyProductionEnabled, "production-enabled", false, `Indicates if branch is enabled or not.`)
-	cmd.Flags().BoolVar(&bodyProductionIsValid, "production-is-valid", false, "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings.")
-	cmd.Flags().StringVar(&bodyProductionName, "production-name", "", "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur.")
-	cmd.Flags().BoolVar(&bodyProductionUseMainbranch, "production-use-mainbranch", false, "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name.")
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newBranchingModelGetTheEffectiveOrCurrentlyAppliedBranchingModelForARepositoryCmd returns the "branching-model get-the-effective-or-currently-applied-branching-model-for-a-repository" cobra command.
-// operationId: getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository
-func newBranchingModelGetTheEffectiveOrCurrentlyAppliedBranchingModelForARepositoryCmd() *cobra.Command {
-	var (
-		repoSlug  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-effective-or-currently-applied-branching-model-for-a-repository",
-		Short: `Get the effective, or currently applied, branching model for a repository`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"repo_slug": repoSlug,
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/effective-branching-model",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/effective-branching-model`,
+				Params: []operation.Param{
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-effective-or-currently-applied-branching-model-for-a-repository`,
+			Short: `Get the effective, or currently applied, branching model for a repository`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newBranchingModelGetTheBranchingModelForAProjectCmd returns the "branching-model get-the-branching-model-for-a-project" cobra command.
-// operationId: getTheBranchingModelForAProject
-func newBranchingModelGetTheBranchingModelForAProjectCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-branching-model-for-a-project",
-		Short: `Get the branching model for a project`,
-		Long:  "Return the branching model set at the project level. This view is\nread-only. The branching model settings can be changed using the\n[settings](#api-workspaces-workspace-projects-project-key-branching-model-settings-get)\nAPI.\n\nThe returned object:\n\n1. Always has a `development` property. `development.name` is\n   the user-specified branch that can be inherited by an individual repository's\n   branching model.\n2. Might have a `production` property. `production` will not\n   be present when `production` is disabled.\n   `production.name` is the user-specified branch that can be\n   inherited by an individual repository's branching model.\n3. Always has a `branch_types` array which contains all enabled branch\n   types.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/branching-model",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheBranchingModelForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/branching-model`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-branching-model-for-a-project`,
+			Short: `Get the branching model for a project`,
+			Long:  "Return the branching model set at the project level. This view is\nread-only. The branching model settings can be changed using the\n[settings](#api-workspaces-workspace-projects-project-key-branching-model-settings-get)\nAPI.\n\nThe returned object:\n\n1. Always has a `development` property. `development.name` is\n   the user-specified branch that can be inherited by an individual repository's\n   branching model.\n2. Might have a `production` property. `production` will not\n   be present when `production` is disabled.\n   `production.name` is the user-specified branch that can be\n   inherited by an individual repository's branching model.\n3. Always has a `branch_types` array which contains all enabled branch\n   types.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newBranchingModelGetTheBranchingModelConfigForAProjectCmd returns the "branching-model get-the-branching-model-config-for-a-project" cobra command.
-// operationId: getTheBranchingModelConfigForAProject
-func newBranchingModelGetTheBranchingModelConfigForAProjectCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-branching-model-config-for-a-project",
-		Short: `Get the branching model config for a project`,
-		Long:  "Return the branching model configuration for a project. The returned\nobject:\n\n1. Always has a `development` property for the development branch.\n2. Always a `production` property for the production branch. The\n   production branch can be disabled.\n3. The `branch_types` contains all the branch types.\n4. `default_branch_deletion` indicates whether branches will be\n    deleted by default on merge.\n\n\nThis is the raw configuration for the branching model. A client\nwishing to see the branching model with its actual current branches may find the\n[active model API](#api-workspaces-workspace-projects-project-key-branching-model-get)\nmore useful.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/branching-model/settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheBranchingModelConfigForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/branching-model/settings`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-the-branching-model-config-for-a-project`,
+			Short: `Get the branching model config for a project`,
+			Long:  "Return the branching model configuration for a project. The returned\nobject:\n\n1. Always has a `development` property for the development branch.\n2. Always a `production` property for the production branch. The\n   production branch can be disabled.\n3. The `branch_types` contains all the branch types.\n4. `default_branch_deletion` indicates whether branches will be\n    deleted by default on merge.\n\n\nThis is the raw configuration for the branching model. A client\nwishing to see the branching model with its actual current branches may find the\n[active model API](#api-workspaces-workspace-projects-project-key-branching-model-get)\nmore useful.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newBranchingModelUpdateTheBranchingModelConfigForAProjectCmd returns the "branching-model update-the-branching-model-config-for-a-project" cobra command.
-// operationId: updateTheBranchingModelConfigForAProject
-func newBranchingModelUpdateTheBranchingModelConfigForAProjectCmd() *cobra.Command {
-	var (
-		projectKey                   string
-		workspace                    string
-		bodyBranchTypes              string
-		bodyDevelopmentIsValid       bool
-		bodyDevelopmentName          string
-		bodyDevelopmentUseMainbranch bool
-		bodyProductionEnabled        bool
-		bodyProductionIsValid        bool
-		bodyProductionName           string
-		bodyProductionUseMainbranch  bool
-		body                         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-the-branching-model-config-for-a-project",
-		Short: `Update the branching model config for a project`,
-		Long:  "Update the branching model configuration for a project.\n\nThe `development` branch can be configured to a specific branch or to\ntrack the main branch. Any branch name can be supplied, but will only\nsuccessfully be applied to a repository via inheritance if that branch\nexists for that repository. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`development` property will leave the development branch unchanged.\n\nThe `production` branch can be a specific branch, the main\nbranch or disabled. Any branch name can be supplied, but will only\nsuccessfully be applied to a repository via inheritance if that branch\nexists for that repository. The `enabled` property can be used to enable (`true`)\nor disable (`false`) it. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`production` property will leave the production branch unchanged.\n\nThe `branch_types` property contains the branch types to be updated.\nOnly the branch types passed will be updated. All updates will be\nrejected if it would leave the branching model in an invalid state.\nFor branch types this means that:\n\n1. The prefixes for all enabled branch types are valid. For example,\n   it is not possible to use '*' inside a Git prefix.\n2. A prefix of an enabled branch type must not be a prefix of another\n   enabled branch type. This is to ensure that a branch can be easily\n   classified by its prefix unambiguously.\n\nIt is possible to store an invalid prefix if that branch type would be\nleft disabled. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. Each branch type must\nhave a `kind` property to identify it.\n\nThe `default_branch_deletion` property is a string. The value of `true`\nindicates to delete branches by default. The value of `false` indicates\nthat branches will not be deleted by default. A request without a\n`default_branch_deletion` property will leave it unchanged. Other values\nwould be ignored.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyBranchTypes != "" {
-					handlers.SetNested(bodyObj, "branch_types", bodyBranchTypes)
-				}
-				if cmd.Flags().Changed("development-is-valid") {
-					handlers.SetNested(bodyObj, "development.is_valid", bodyDevelopmentIsValid)
-				}
-				if bodyDevelopmentName != "" {
-					handlers.SetNested(bodyObj, "development.name", bodyDevelopmentName)
-				}
-				if cmd.Flags().Changed("development-use-mainbranch") {
-					handlers.SetNested(bodyObj, "development.use_mainbranch", bodyDevelopmentUseMainbranch)
-				}
-				if cmd.Flags().Changed("production-enabled") {
-					handlers.SetNested(bodyObj, "production.enabled", bodyProductionEnabled)
-				}
-				if cmd.Flags().Changed("production-is-valid") {
-					handlers.SetNested(bodyObj, "production.is_valid", bodyProductionIsValid)
-				}
-				if bodyProductionName != "" {
-					handlers.SetNested(bodyObj, "production.name", bodyProductionName)
-				}
-				if cmd.Flags().Changed("production-use-mainbranch") {
-					handlers.SetNested(bodyObj, "production.use_mainbranch", bodyProductionUseMainbranch)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/branching-model/settings",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateTheBranchingModelConfigForAProject`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/branching-model/settings`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `branch_types`, Type: `string`, Desc: `branch_types`},
+					{Path: `development.is_valid`, Type: `boolean`, Desc: "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings."},
+					{Path: `development.name`, Type: `string`, Desc: "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur."},
+					{Path: `development.use_mainbranch`, Type: `boolean`, Desc: "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name."},
+					{Path: `production.enabled`, Type: `boolean`, Desc: `Indicates if branch is enabled or not.`},
+					{Path: `production.is_valid`, Type: `boolean`, Desc: "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings."},
+					{Path: `production.name`, Type: `string`, Desc: "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur."},
+					{Path: `production.use_mainbranch`, Type: `boolean`, Desc: "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name."},
+				},
+				HasBody: true,
+			},
+			Use:   `update-the-branching-model-config-for-a-project`,
+			Short: `Update the branching model config for a project`,
+			Long:  "Update the branching model configuration for a project.\n\nThe `development` branch can be configured to a specific branch or to\ntrack the main branch. Any branch name can be supplied, but will only\nsuccessfully be applied to a repository via inheritance if that branch\nexists for that repository. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`development` property will leave the development branch unchanged.\n\nThe `production` branch can be a specific branch, the main\nbranch or disabled. Any branch name can be supplied, but will only\nsuccessfully be applied to a repository via inheritance if that branch\nexists for that repository. The `enabled` property can be used to enable (`true`)\nor disable (`false`) it. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. A request without a\n`production` property will leave the production branch unchanged.\n\nThe `branch_types` property contains the branch types to be updated.\nOnly the branch types passed will be updated. All updates will be\nrejected if it would leave the branching model in an invalid state.\nFor branch types this means that:\n\n1. The prefixes for all enabled branch types are valid. For example,\n   it is not possible to use '*' inside a Git prefix.\n2. A prefix of an enabled branch type must not be a prefix of another\n   enabled branch type. This is to ensure that a branch can be easily\n   classified by its prefix unambiguously.\n\nIt is possible to store an invalid prefix if that branch type would be\nleft disabled. Only the passed properties will be updated. The\nproperties not passed will be left unchanged. Each branch type must\nhave a `kind` property to identify it.\n\nThe `default_branch_deletion` property is a string. The value of `true`\nindicates to delete branches by default. The value of `false` indicates\nthat branches will not be deleted by default. A request without a\n`default_branch_deletion` property will leave it unchanged. Other values\nwould be ignored.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyBranchTypes, "branch-types", "", `branch_types`)
-	cmd.Flags().BoolVar(&bodyDevelopmentIsValid, "development-is-valid", false, "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings.")
-	cmd.Flags().StringVar(&bodyDevelopmentName, "development-name", "", "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur.")
-	cmd.Flags().BoolVar(&bodyDevelopmentUseMainbranch, "development-use-mainbranch", false, "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name.")
-	cmd.Flags().BoolVar(&bodyProductionEnabled, "production-enabled", false, `Indicates if branch is enabled or not.`)
-	cmd.Flags().BoolVar(&bodyProductionIsValid, "production-is-valid", false, "Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings.")
-	cmd.Flags().StringVar(&bodyProductionName, "production-name", "", "The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur.")
-	cmd.Flags().BoolVar(&bodyProductionUseMainbranch, "production-use-mainbranch", false, "Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name.")
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
+	},
 }

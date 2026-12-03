@@ -7,745 +7,234 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewHooksCommand returns the "hooks" cobra command with all sub-commands registered.
 func NewHooksCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "hooks",
-		Short: `Manage Bitbucket webhooks`,
-		Long:  `Commands for listing, creating, updating, and deleting Bitbucket webhooks.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newHooksGetAWebhookResourceCmd(),
-		newHooksListSubscribableWebhookTypesCmd(),
-		newHooksListWebhooksForARepositoryCmd(),
-		newHooksCreateAWebhookForARepositoryCmd(),
-		newHooksGetAWebhookForARepositoryCmd(),
-		newHooksUpdateAWebhookForARepositoryCmd(),
-		newHooksDeleteAWebhookForARepositoryCmd(),
-		newHooksListWebhooksForAWorkspaceCmd(),
-		newHooksCreateAWebhookForAWorkspaceCmd(),
-		newHooksGetAWebhookForAWorkspaceCmd(),
-		newHooksUpdateAWebhookForAWorkspaceCmd(),
-		newHooksDeleteAWebhookForAWorkspaceCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupHooks)
 }
 
-// newHooksGetAWebhookResourceCmd returns the "hooks get-a-webhook-resource" cobra command.
-// operationId: getAWebhookResource
-func newHooksGetAWebhookResourceCmd() *cobra.Command {
-
-	cmd := &cobra.Command{
-		Use:   "get-a-webhook-resource",
-		Short: `Get a webhook resource`,
-		Long:  "Returns the webhook resource or subject types on which webhooks can be registered.\nEach resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.\nThis endpoint is publicly accessible and does not require authentication or scopes.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/hook_events",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+var groupHooks = commandGroup{
+	Use:   `hooks`,
+	Short: `Manage Bitbucket webhooks`,
+	Long:  `Commands for listing, creating, updating, and deleting Bitbucket webhooks.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getAWebhookResource`,
+				Method: `GET`,
+				Path:   `/hook_events`,
+			},
+			Use:   `get-a-webhook-resource`,
+			Short: `Get a webhook resource`,
+			Long:  "Returns the webhook resource or subject types on which webhooks can be registered.\nEach resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.\nThis endpoint is publicly accessible and does not require authentication or scopes.",
 		},
-	}
-	return cmd
-}
-
-// newHooksListSubscribableWebhookTypesCmd returns the "hooks list-subscribable-webhook-types" cobra command.
-// operationId: listSubscribableWebhookTypes
-func newHooksListSubscribableWebhookTypesCmd() *cobra.Command {
-	var (
-		subjectType string
-		page        int
-		pagelen     int
-		all         bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-subscribable-webhook-types",
-		Short: `List subscribable webhook types`,
-		Long:  "Returns a paginated list of all valid webhook events for the specified entity.\n**The team and user webhooks are deprecated, and you should use workspace instead. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).**\nThis is public data that does not require any scopes or authentication.\nNOTE: The example response is a truncated response object for the `workspace` `subject_type`. We return the same structure for the other `subject_type` objects.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"subject_type": subjectType,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["subject_type"] == "" {
-				return usageErrorf("--subject-type is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/hook_events/{subject_type}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listSubscribableWebhookTypes`,
+				Method: `GET`,
+				Path:   `/hook_events/{subject_type}`,
+				Params: []operation.Param{
+					{Name: `subject_type`, In: `path`, Type: `string`, Required: true, Desc: `subject_type (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-subscribable-webhook-types`,
+			Short: `List subscribable webhook types`,
+			Long:  "Returns a paginated list of all valid webhook events for the specified entity.\n**The team and user webhooks are deprecated, and you should use workspace instead. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).**\nThis is public data that does not require any scopes or authentication.\nNOTE: The example response is a truncated response object for the `workspace` `subject_type`. We return the same structure for the other `subject_type` objects.",
 		},
-	}
-	cmd.Flags().StringVar(&subjectType, "subject-type", "", "subject_type (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newHooksListWebhooksForARepositoryCmd returns the "hooks list-webhooks-for-a-repository" cobra command.
-// operationId: listWebhooksForARepository
-func newHooksListWebhooksForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-webhooks-for-a-repository",
-		Short: `List webhooks for a repository`,
-		Long: `Returns a paginated list of webhooks installed on this repository.
+		{
+			Def: operation.Def{
+				ID:     `listWebhooksForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-webhooks-for-a-repository`,
+			Short: `List webhooks for a repository`,
+			Long: `Returns a paginated list of webhooks installed on this repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newHooksCreateAWebhookForARepositoryCmd returns the "hooks create-a-webhook-for-a-repository" cobra command.
-// operationId: createAWebhookForARepository
-func newHooksCreateAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-webhook-for-a-repository",
-		Short: `Create a webhook for a repository`,
-		Long:  "Creates a new webhook on the specified repository.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAWebhookForARepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-webhook-for-a-repository`,
+			Short: `Create a webhook for a repository`,
+			Long:  "Creates a new webhook on the specified repository.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newHooksGetAWebhookForARepositoryCmd returns the "hooks get-a-webhook-for-a-repository" cobra command.
-// operationId: getAWebhookForARepository
-func newHooksGetAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-webhook-for-a-repository",
-		Short: `Get a webhook for a repository`,
-		Long: `Returns the webhook with the specified id installed on the
+		{
+			Def: operation.Def{
+				ID:     `getAWebhookForARepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `get-a-webhook-for-a-repository`,
+			Short: `Get a webhook for a repository`,
+			Long: `Returns the webhook with the specified id installed on the
 specified repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newHooksUpdateAWebhookForARepositoryCmd returns the "hooks update-a-webhook-for-a-repository" cobra command.
-// operationId: updateAWebhookForARepository
-func newHooksUpdateAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		uid             string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-webhook-for-a-repository",
-		Short: `Update a webhook for a repository`,
-		Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the `X-Hub-Signature` header at delivery time. This\nsignature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the `secret`\nfield. Passing a `null` value in the `secret` field will remove\nthe secret from the hook. The hook's secret can be left unchanged\nby not passing the `secret` field in the request.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAWebhookForARepository`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-webhook-for-a-repository`,
+			Short: `Update a webhook for a repository`,
+			Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the `X-Hub-Signature` header at delivery time. This\nsignature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the `secret`\nfield. Passing a `null` value in the `secret` field will remove\nthe secret from the hook. The hook's secret can be left unchanged\nby not passing the `secret` field in the request.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newHooksDeleteAWebhookForARepositoryCmd returns the "hooks delete-a-webhook-for-a-repository" cobra command.
-// operationId: deleteAWebhookForARepository
-func newHooksDeleteAWebhookForARepositoryCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-webhook-for-a-repository",
-		Short: `Delete a webhook for a repository`,
-		Long: `Deletes the specified webhook subscription from the given
+		{
+			Def: operation.Def{
+				ID:     `deleteAWebhookForARepository`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `delete-a-webhook-for-a-repository`,
+			Short: `Delete a webhook for a repository`,
+			Long: `Deletes the specified webhook subscription from the given
 repository.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newHooksListWebhooksForAWorkspaceCmd returns the "hooks list-webhooks-for-a-workspace" cobra command.
-// operationId: listWebhooksForAWorkspace
-func newHooksListWebhooksForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-webhooks-for-a-workspace",
-		Short: `List webhooks for a workspace`,
-		Long:  `Returns a paginated list of webhooks installed on this workspace.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listWebhooksForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-webhooks-for-a-workspace`,
+			Short: `List webhooks for a workspace`,
+			Long:  `Returns a paginated list of webhooks installed on this workspace.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newHooksCreateAWebhookForAWorkspaceCmd returns the "hooks create-a-webhook-for-a-workspace" cobra command.
-// operationId: createAWebhookForAWorkspace
-func newHooksCreateAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace       string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-webhook-for-a-workspace",
-		Short: `Create a webhook for a workspace`,
-		Long:  "Creates a new webhook on the specified workspace.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n\nOnly workspace owners can install webhooks on workspaces.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/hooks",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createAWebhookForAWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/hooks`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-webhook-for-a-workspace`,
+			Short: `Create a webhook for a workspace`,
+			Long:  "Creates a new webhook on the specified workspace.\n\nWorkspace webhooks are fired for events from all repositories\ncontained by that workspace.\n\nExample:\n```\n$ curl -X POST -u credentials -H 'Content-Type: application/json'\n  https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks\n  -d '\n    {\n      \"description\": \"Webhook Description\",\n      \"url\": \"https://example.com/\",\n      \"active\": true,\n      \"secret\": \"this is a really bad secret\",\n      \"events\": [\n        \"repo:push\",\n        \"issue:created\",\n        \"issue:updated\"\n      ]\n    }'\n```\n\nWhen the `secret` is provided it will be used as the key to\ngenerate a HMAC digest value sent in the `X-Hub-Signature` header\nat delivery time. Passing a `null` or empty `secret` or not\npassing a `secret` will leave the webhook's secret unset.\nBitbucket only generates the `X-Hub-Signature` when the webhook's\nsecret is set.\n\nThis call requires the webhook scope, as well as any scope\nthat applies to the events that the webhook subscribes to. In the\nexample above that means: `webhook`, `repository` and `issue`.\n\nThe `url` must properly resolve and cannot be an internal,\nnon-routed address.\n\nOnly workspace owners can install webhooks on workspaces.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newHooksGetAWebhookForAWorkspaceCmd returns the "hooks get-a-webhook-for-a-workspace" cobra command.
-// operationId: getAWebhookForAWorkspace
-func newHooksGetAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-webhook-for-a-workspace",
-		Short: `Get a webhook for a workspace`,
-		Long: `Returns the webhook with the specified id installed on the
+		{
+			Def: operation.Def{
+				ID:     `getAWebhookForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `get-a-webhook-for-a-workspace`,
+			Short: `Get a webhook for a workspace`,
+			Long: `Returns the webhook with the specified id installed on the
 specified workspace.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
-}
-
-// newHooksUpdateAWebhookForAWorkspaceCmd returns the "hooks update-a-webhook-for-a-workspace" cobra command.
-// operationId: updateAWebhookForAWorkspace
-func newHooksUpdateAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace       string
-		uid             string
-		bodyActive      bool
-		bodyDescription string
-		bodyEvents      string
-		bodySecret      string
-		bodyUrl         string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-webhook-for-a-workspace",
-		Short: `Update a webhook for a workspace`,
-		Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the X-Hub-Signature header at delivery time.\nThis signature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the secret field\n. Passing a null value in the secret field will remove the secret\nfrom the hook. The hook's secret can be left unchanged by not\npassing the secret field in the request.\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("active") {
-					handlers.SetNested(bodyObj, "active", bodyActive)
-				}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if bodyEvents != "" {
-					handlers.SetNested(bodyObj, "events", bodyEvents)
-				}
-				if bodySecret != "" {
-					handlers.SetNested(bodyObj, "secret", bodySecret)
-				}
-				if bodyUrl != "" {
-					handlers.SetNested(bodyObj, "url", bodyUrl)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAWebhookForAWorkspace`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
+					{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
+					{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
+					{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
+					{Path: `url`, Type: `string`, Desc: `The URL events get delivered to.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-webhook-for-a-workspace`,
+			Short: `Update a webhook for a workspace`,
+			Long:  "Updates the specified webhook subscription.\n\nThe following properties can be mutated:\n\n* `description`\n* `url`\n* `secret`\n* `active`\n* `events`\n\nThe hook's secret is used as a key to generate the HMAC hex digest\nsent in the X-Hub-Signature header at delivery time.\nThis signature is only generated when the hook has a secret.\n\nSet the hook's secret by passing the new value in the secret field\n. Passing a null value in the secret field will remove the secret\nfrom the hook. The hook's secret can be left unchanged by not\npassing the secret field in the request.\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	cmd.Flags().BoolVar(&bodyActive, "active", false, `Whether or not the webhook subscription is enabled.`)
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `A user-defined description of the webhook.`)
-	cmd.Flags().StringVar(&bodyEvents, "events", "", `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`)
-	cmd.Flags().StringVar(&bodySecret, "secret", "", "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret.")
-	cmd.Flags().StringVar(&bodyUrl, "url", "", `The URL events get delivered to.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newHooksDeleteAWebhookForAWorkspaceCmd returns the "hooks delete-a-webhook-for-a-workspace" cobra command.
-// operationId: deleteAWebhookForAWorkspace
-func newHooksDeleteAWebhookForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		uid       string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-webhook-for-a-workspace",
-		Short: `Delete a webhook for a workspace`,
-		Long: `Deletes the specified webhook subscription from the given
+		{
+			Def: operation.Def{
+				ID:     `deleteAWebhookForAWorkspace`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/hooks/{uid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `uid`, In: `path`, Type: `string`, Required: true, Desc: `uid (path parameter)`},
+				},
+			},
+			Use:   `delete-a-webhook-for-a-workspace`,
+			Short: `Delete a webhook for a workspace`,
+			Long: `Deletes the specified webhook subscription from the given
 workspace.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"uid":       uid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["uid"] == "" {
-				return usageErrorf("--uid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/hooks/{uid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&uid, "uid", "", "uid (path parameter)")
-	return cmd
+	},
 }

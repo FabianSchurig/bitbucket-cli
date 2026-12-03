@@ -7,1060 +7,337 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewProjectsCommand returns the "projects" cobra command with all sub-commands registered.
 func NewProjectsCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "projects",
-		Short: `Manage Bitbucket projects`,
-		Long:  `Commands for listing, creating, updating, and deleting projects and managing project default reviewers and permissions.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newProjectsListProjectsInAWorkspaceCmd(),
-		newProjectsCreateAProjectInAWorkspaceCmd(),
-		newProjectsGetAProjectForAWorkspaceCmd(),
-		newProjectsUpdateAProjectForAWorkspaceCmd(),
-		newProjectsDeleteAProjectForAWorkspaceCmd(),
-		newProjectsListTheDefaultReviewersInAProjectCmd(),
-		newProjectsGetWorkspacesProjectsDefaultReviewersCmd(),
-		newProjectsAddTheSpecificUserAsADefaultReviewerForTheProjectCmd(),
-		newProjectsRemoveTheSpecificUserFromTheProjectsDefaultReviewersCmd(),
-		newProjectsListExplicitGroupPermissionsForAProjectCmd(),
-		newProjectsGetAnExplicitGroupPermissionForAProjectCmd(),
-		newProjectsUpdateAnExplicitGroupPermissionForAProjectCmd(),
-		newProjectsDeleteAnExplicitGroupPermissionForAProjectCmd(),
-		newProjectsListExplicitUserPermissionsForAProjectCmd(),
-		newProjectsGetAnExplicitUserPermissionForAProjectCmd(),
-		newProjectsUpdateAnExplicitUserPermissionForAProjectCmd(),
-		newProjectsDeleteAnExplicitUserPermissionForAProjectCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupProjects)
 }
 
-// newProjectsListProjectsInAWorkspaceCmd returns the "projects list-projects-in-a-workspace" cobra command.
-// operationId: listProjectsInAWorkspace
-func newProjectsListProjectsInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-projects-in-a-workspace",
-		Short: `List projects in a workspace`,
-		Long:  `Returns the list of projects in this workspace.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupProjects = commandGroup{
+	Use:   `projects`,
+	Short: `Manage Bitbucket projects`,
+	Long:  `Commands for listing, creating, updating, and deleting projects and managing project default reviewers and permissions.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `listProjectsInAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-projects-in-a-workspace`,
+			Short: `List projects in a workspace`,
+			Long:  `Returns the list of projects in this workspace.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newProjectsCreateAProjectInAWorkspaceCmd returns the "projects create-a-project-in-a-workspace" cobra command.
-// operationId: createAProjectInAWorkspace
-func newProjectsCreateAProjectInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace                   string
-		bodyDescription             string
-		bodyEnforcedSignedCommits   bool
-		bodyHasPubliclyVisibleRepos bool
-		bodyIsPrivate               bool
-		bodyKey                     string
-		bodyName                    string
-		bodyOwnerDisplayName        string
-		bodyOwnerUuid               string
-		bodyUuid                    string
-		body                        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-project-in-a-workspace",
-		Short: `Create a project in a workspace`,
-		Long:  "Creates a new project.\n\nNote: Setting `enforced_signed_commits` requires the workspace to be on a\nPremium plan. Cannot be disabled while the setting is enforced at the\nworkspace level.\n\nNote that the avatar has to be embedded as either a data-url\nor a URL to an external image as shown in the examples below:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"data:image/gif;base64,R0lGODlhEAAQAMQAAORHHOVSKudfOulrSOp3WOyDZu6QdvCchPGolfO0o/...\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```\n\nor even:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"http://i.imgur.com/72tRx4w.gif\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "has_publicly_visible_repos", bodyHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/projects",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this project:
+		{
+			Def: operation.Def{
+				ID:     `createAProjectInAWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/projects`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyHasPubliclyVisibleRepos, "has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newProjectsGetAProjectForAWorkspaceCmd returns the "projects get-a-project-for-a-workspace" cobra command.
-// operationId: getAProjectForAWorkspace
-func newProjectsGetAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-project-for-a-workspace",
-		Short: `Get a project for a workspace`,
-		Long:  `Returns the requested project.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+Note that private projects cannot contain public repositories.`},
+					{Path: `key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The project's immutable id.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-project-in-a-workspace`,
+			Short: `Create a project in a workspace`,
+			Long:  "Creates a new project.\n\nNote: Setting `enforced_signed_commits` requires the workspace to be on a\nPremium plan. Cannot be disabled while the setting is enforced at the\nworkspace level.\n\nNote that the avatar has to be embedded as either a data-url\nor a URL to an external image as shown in the examples below:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"data:image/gif;base64,R0lGODlhEAAQAMQAAORHHOVSKudfOulrSOp3WOyDZu6QdvCchPGolfO0o/...\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```\n\nor even:\n\n```\n$ body=$(cat << EOF\n{\n    \"name\": \"Mars Project\",\n    \"key\": \"MARS\",\n    \"description\": \"Software for colonizing mars.\",\n    \"links\": {\n        \"avatar\": {\n            \"href\": \"http://i.imgur.com/72tRx4w.gif\"\n        }\n    },\n    \"is_private\": false\n}\nEOF\n)\n$ curl -H \"Content-Type: application/json\" \\\n       -X POST \\\n       -d \"$body\" \\\n       https://api.bitbucket.org/2.0/workspaces/teams-in-space/projects/ | jq .\n{\n  // Serialized project document\n}\n```",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsUpdateAProjectForAWorkspaceCmd returns the "projects update-a-project-for-a-workspace" cobra command.
-// operationId: updateAProjectForAWorkspace
-func newProjectsUpdateAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey                  string
-		workspace                   string
-		bodyDescription             string
-		bodyEnforcedSignedCommits   bool
-		bodyHasPubliclyVisibleRepos bool
-		bodyIsPrivate               bool
-		bodyKey                     string
-		bodyName                    string
-		bodyOwnerDisplayName        string
-		bodyOwnerUuid               string
-		bodyUuid                    string
-		body                        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-project-for-a-workspace",
-		Short: `Update a project for a workspace`,
-		Long:  "Since this endpoint can be used to both update and to create a\nproject, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The `key` should not be specified in the body of request\n(since it is already present in the URL). The `name` is required,\neverything else is optional.\n\n#### Update\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The key is not required in the body (since it is already in\nthe URL). The key may be specified in the body, if the intent is\nto change the key itself. In such a scenario, the location of the\nproject is changed and is returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the workspace level.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyDescription != "" {
-					handlers.SetNested(bodyObj, "description", bodyDescription)
-				}
-				if cmd.Flags().Changed("enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "enforced_signed_commits", bodyEnforcedSignedCommits)
-				}
-				if cmd.Flags().Changed("has-publicly-visible-repos") {
-					handlers.SetNested(bodyObj, "has_publicly_visible_repos", bodyHasPubliclyVisibleRepos)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAProjectForAWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-project-for-a-workspace`,
+			Short: `Get a project for a workspace`,
+			Long:  `Returns the requested project.`,
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyDescription, "description", "", `description`)
-	cmd.Flags().BoolVar(&bodyEnforcedSignedCommits, "enforced-signed-commits", false, `Whether signed commits are required for this project:
+		{
+			Def: operation.Def{
+				ID:     `updateAProjectForAWorkspace`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `description`, Type: `string`, Desc: `description`},
+					{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
-- otherwise false.`)
-	cmd.Flags().BoolVar(&bodyHasPubliclyVisibleRepos, "has-publicly-visible-repos", false, `
+- otherwise false.`},
+					{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `
+Note that private projects cannot contain public repositories.`},
+					{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
-Note that private projects cannot contain public repositories.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The project's key.`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The name of the project.`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The project's immutable id.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newProjectsDeleteAProjectForAWorkspaceCmd returns the "projects delete-a-project-for-a-workspace" cobra command.
-// operationId: deleteAProjectForAWorkspace
-func newProjectsDeleteAProjectForAWorkspaceCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-project-for-a-workspace",
-		Short: `Delete a project for a workspace`,
-		Long:  "Deletes this project. This is an irreversible operation.\n\nYou cannot delete a project that still contains repositories.\nTo delete the project, [delete](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-delete)\nor transfer the repositories first.\n\nExample:\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/workspaces/bbworkspace1/projects/PROJ\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+Note that private projects cannot contain public repositories.`},
+					{Path: `key`, Type: `string`, Desc: `The project's key.`},
+					{Path: `name`, Type: `string`, Desc: `The name of the project.`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The project's immutable id.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-project-for-a-workspace`,
+			Short: `Update a project for a workspace`,
+			Long:  "Since this endpoint can be used to both update and to create a\nproject, the request body depends on the intent.\n\n#### Creation\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The `key` should not be specified in the body of request\n(since it is already present in the URL). The `name` is required,\neverything else is optional.\n\n#### Update\n\nSee the POST documentation for the project collection for an\nexample of the request body.\n\nNote: The key is not required in the body (since it is already in\nthe URL). The key may be specified in the body, if the intent is\nto change the key itself. In such a scenario, the location of the\nproject is changed and is returned in the `Location` header of the\nresponse.\n\nNote: Changing the `enforced_signed_commits` setting requires the workspace\nto be on a Premium plan. Cannot be disabled while the setting is enforced\nat the workspace level.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsListTheDefaultReviewersInAProjectCmd returns the "projects list-the-default-reviewers-in-a-project" cobra command.
-// operationId: listTheDefaultReviewersInAProject
-func newProjectsListTheDefaultReviewersInAProjectCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-		page       int
-		pagelen    int
-		all        bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-the-default-reviewers-in-a-project",
-		Short: `List the default reviewers in a project`,
-		Long: `Return a list of all default reviewers for a project. This is a list of users that will be added as default
+		{
+			Def: operation.Def{
+				ID:     `deleteAProjectForAWorkspace`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-project-for-a-workspace`,
+			Short: `Delete a project for a workspace`,
+			Long:  "Deletes this project. This is an irreversible operation.\n\nYou cannot delete a project that still contains repositories.\nTo delete the project, [delete](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-delete)\nor transfer the repositories first.\n\nExample:\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/workspaces/bbworkspace1/projects/PROJ\n```",
+		},
+		{
+			Def: operation.Def{
+				ID:     `listTheDefaultReviewersInAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/default-reviewers`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-the-default-reviewers-in-a-project`,
+			Short: `List the default reviewers in a project`,
+			Long: `Return a list of all default reviewers for a project. This is a list of users that will be added as default
 reviewers to pull requests for any repository within the project.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/default-reviewers",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newProjectsGetWorkspacesProjectsDefaultReviewersCmd returns the "projects get-workspaces-projects-default-reviewers" cobra command.
-// operationId: getWorkspacesProjectsDefault-Reviewers
-func newProjectsGetWorkspacesProjectsDefaultReviewersCmd() *cobra.Command {
-	var (
-		projectKey   string
-		selectedUser string
-		workspace    string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-workspaces-projects-default-reviewers",
-		Short: `Get a default reviewer`,
-		Long:  `Returns the specified default reviewer.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":   projectKey,
-				"selected_user": selectedUser,
-				"workspace":     workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getWorkspacesProjectsDefault-Reviewers`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-workspaces-projects-default-reviewers`,
+			Short: `Get a default reviewer`,
+			Long:  `Returns the specified default reviewer.`,
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsAddTheSpecificUserAsADefaultReviewerForTheProjectCmd returns the "projects add-the-specific-user-as-a-default-reviewer-for-the-project" cobra command.
-// operationId: addTheSpecificUserAsADefaultReviewerForTheProject
-func newProjectsAddTheSpecificUserAsADefaultReviewerForTheProjectCmd() *cobra.Command {
-	var (
-		projectKey   string
-		selectedUser string
-		workspace    string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "add-the-specific-user-as-a-default-reviewer-for-the-project",
-		Short: `Add the specific user as a default reviewer for the project`,
-		Long:  "Adds the specified user to the project's list of default reviewers. The method is\nidempotent. Accepts an optional body containing the `uuid` of the user to be added.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":   projectKey,
-				"selected_user": selectedUser,
-				"workspace":     workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `addTheSpecificUserAsADefaultReviewerForTheProject`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `add-the-specific-user-as-a-default-reviewer-for-the-project`,
+			Short: `Add the specific user as a default reviewer for the project`,
+			Long:  "Adds the specified user to the project's list of default reviewers. The method is\nidempotent. Accepts an optional body containing the `uuid` of the user to be added.",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsRemoveTheSpecificUserFromTheProjectsDefaultReviewersCmd returns the "projects remove-the-specific-user-from-the-projects-default-reviewers" cobra command.
-// operationId: removeTheSpecificUserFromTheProjectsDefaultReviewers
-func newProjectsRemoveTheSpecificUserFromTheProjectsDefaultReviewersCmd() *cobra.Command {
-	var (
-		projectKey   string
-		selectedUser string
-		workspace    string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "remove-the-specific-user-from-the-projects-default-reviewers",
-		Short: `Remove the specific user from the project's default reviewers`,
-		Long:  "Removes a default reviewer from the project.\n\nExample:\n```\n$ curl https://api.bitbucket.org/2.0/.../default-reviewers/%7Bf0e0e8e9-66c1-4b85-a784-44a9eb9ef1a6%7D\n\nHTTP/1.1 204\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":   projectKey,
-				"selected_user": selectedUser,
-				"workspace":     workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `removeTheSpecificUserFromTheProjectsDefaultReviewers`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `remove-the-specific-user-from-the-projects-default-reviewers`,
+			Short: `Remove the specific user from the project's default reviewers`,
+			Long:  "Removes a default reviewer from the project.\n\nExample:\n```\n$ curl https://api.bitbucket.org/2.0/.../default-reviewers/%7Bf0e0e8e9-66c1-4b85-a784-44a9eb9ef1a6%7D\n\nHTTP/1.1 204\n```",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsListExplicitGroupPermissionsForAProjectCmd returns the "projects list-explicit-group-permissions-for-a-project" cobra command.
-// operationId: listExplicitGroupPermissionsForAProject
-func newProjectsListExplicitGroupPermissionsForAProjectCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-		page       int
-		pagelen    int
-		all        bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-explicit-group-permissions-for-a-project",
-		Short: `List explicit group permissions for a project`,
-		Long: `Returns a paginated list of explicit group permissions for the given project.
+		{
+			Def: operation.Def{
+				ID:     `listExplicitGroupPermissionsForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/groups`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-explicit-group-permissions-for-a-project`,
+			Short: `List explicit group permissions for a project`,
+			Long: `Returns a paginated list of explicit group permissions for the given project.
 This endpoint does not support BBQL features.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/groups",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newProjectsGetAnExplicitGroupPermissionForAProjectCmd returns the "projects get-an-explicit-group-permission-for-a-project" cobra command.
-// operationId: getAnExplicitGroupPermissionForAProject
-func newProjectsGetAnExplicitGroupPermissionForAProjectCmd() *cobra.Command {
-	var (
-		groupSlug  string
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-an-explicit-group-permission-for-a-project",
-		Short: `Get an explicit group permission for a project`,
-		Long:  "Returns the group permission for a given group and project.\n\nOnly users with admin permission for the project may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`\n* `none`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug":  groupSlug,
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAnExplicitGroupPermissionForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-an-explicit-group-permission-for-a-project`,
+			Short: `Get an explicit group permission for a project`,
+			Long:  "Returns the group permission for a given group and project.\n\nOnly users with admin permission for the project may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`\n* `none`",
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsUpdateAnExplicitGroupPermissionForAProjectCmd returns the "projects update-an-explicit-group-permission-for-a-project" cobra command.
-// operationId: updateAnExplicitGroupPermissionForAProject
-func newProjectsUpdateAnExplicitGroupPermissionForAProjectCmd() *cobra.Command {
-	var (
-		groupSlug      string
-		projectKey     string
-		workspace      string
-		bodyPermission string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-an-explicit-group-permission-for-a-project",
-		Short: `Update an explicit group permission for a project`,
-		Long:  "Updates the group permission, or grants a new permission if one does not already exist.\n\nOnly users with admin permission for the project may access this resource.\n\nDue to security concerns, the JWT and OAuth authentication methods are unsupported.\nThis is to ensure integrations and add-ons are not allowed to change permissions.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug":  groupSlug,
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyPermission != "" {
-					handlers.SetNested(bodyObj, "permission", bodyPermission)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAnExplicitGroupPermissionForAProject`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `permission`, Type: `string`, Desc: `[read, write, create-repo, admin]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-an-explicit-group-permission-for-a-project`,
+			Short: `Update an explicit group permission for a project`,
+			Long:  "Updates the group permission, or grants a new permission if one does not already exist.\n\nOnly users with admin permission for the project may access this resource.\n\nDue to security concerns, the JWT and OAuth authentication methods are unsupported.\nThis is to ensure integrations and add-ons are not allowed to change permissions.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`",
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyPermission, "permission", "", `[read, write, create-repo, admin]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newProjectsDeleteAnExplicitGroupPermissionForAProjectCmd returns the "projects delete-an-explicit-group-permission-for-a-project" cobra command.
-// operationId: deleteAnExplicitGroupPermissionForAProject
-func newProjectsDeleteAnExplicitGroupPermissionForAProjectCmd() *cobra.Command {
-	var (
-		groupSlug  string
-		projectKey string
-		workspace  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-an-explicit-group-permission-for-a-project",
-		Short: `Delete an explicit group permission for a project`,
-		Long: `Deletes the project group permission between the requested project and group, if one exists.
+		{
+			Def: operation.Def{
+				ID:     `deleteAnExplicitGroupPermissionForAProject`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}`,
+				Params: []operation.Param{
+					{Name: `group_slug`, In: `path`, Type: `string`, Required: true, Desc: `group_slug (path parameter)`},
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-an-explicit-group-permission-for-a-project`,
+			Short: `Delete an explicit group permission for a project`,
+			Long: `Deletes the project group permission between the requested project and group, if one exists.
 
 Only users with admin permission for the project may access this resource.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"group_slug":  groupSlug,
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["group_slug"] == "" {
-				return usageErrorf("--group-slug is required")
-			}
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&groupSlug, "group-slug", "", "group_slug (path parameter)")
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsListExplicitUserPermissionsForAProjectCmd returns the "projects list-explicit-user-permissions-for-a-project" cobra command.
-// operationId: listExplicitUserPermissionsForAProject
-func newProjectsListExplicitUserPermissionsForAProjectCmd() *cobra.Command {
-	var (
-		projectKey string
-		workspace  string
-		page       int
-		pagelen    int
-		all        bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-explicit-user-permissions-for-a-project",
-		Short: `List explicit user permissions for a project`,
-		Long: `Returns a paginated list of explicit user permissions for the given project.
+		{
+			Def: operation.Def{
+				ID:     `listExplicitUserPermissionsForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/users`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-explicit-user-permissions-for-a-project`,
+			Short: `List explicit user permissions for a project`,
+			Long: `Returns a paginated list of explicit user permissions for the given project.
 This endpoint does not support BBQL features.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key": projectKey,
-				"workspace":   workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/users",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newProjectsGetAnExplicitUserPermissionForAProjectCmd returns the "projects get-an-explicit-user-permission-for-a-project" cobra command.
-// operationId: getAnExplicitUserPermissionForAProject
-func newProjectsGetAnExplicitUserPermissionForAProjectCmd() *cobra.Command {
-	var (
-		projectKey     string
-		selectedUserId string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-an-explicit-user-permission-for-a-project",
-		Short: `Get an explicit user permission for a project`,
-		Long:  "Returns the explicit user permission for a given user and project.\n\nOnly users with admin permission for the project may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`\n* `none`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":      projectKey,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAnExplicitUserPermissionForAProject`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-an-explicit-user-permission-for-a-project`,
+			Short: `Get an explicit user permission for a project`,
+			Long:  "Returns the explicit user permission for a given user and project.\n\nOnly users with admin permission for the project may access this resource.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`\n* `none`",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newProjectsUpdateAnExplicitUserPermissionForAProjectCmd returns the "projects update-an-explicit-user-permission-for-a-project" cobra command.
-// operationId: updateAnExplicitUserPermissionForAProject
-func newProjectsUpdateAnExplicitUserPermissionForAProjectCmd() *cobra.Command {
-	var (
-		projectKey     string
-		selectedUserId string
-		workspace      string
-		bodyPermission string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-an-explicit-user-permission-for-a-project",
-		Short: `Update an explicit user permission for a project`,
-		Long:  "Updates the explicit user permission for a given user and project. The selected\nuser must be a member of the workspace, and cannot be the workspace owner.\n\nOnly users with admin permission for the project may access this resource.\n\nDue to security concerns, the JWT and OAuth authentication methods are unsupported.\nThis is to ensure integrations and add-ons are not allowed to change permissions.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":      projectKey,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyPermission != "" {
-					handlers.SetNested(bodyObj, "permission", bodyPermission)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAnExplicitUserPermissionForAProject`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `permission`, Type: `string`, Desc: `[read, write, create-repo, admin]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-an-explicit-user-permission-for-a-project`,
+			Short: `Update an explicit user permission for a project`,
+			Long:  "Updates the explicit user permission for a given user and project. The selected\nuser must be a member of the workspace, and cannot be the workspace owner.\n\nOnly users with admin permission for the project may access this resource.\n\nDue to security concerns, the JWT and OAuth authentication methods are unsupported.\nThis is to ensure integrations and add-ons are not allowed to change permissions.\n\nPermissions can be:\n\n* `admin`\n* `create-repo`\n* `write`\n* `read`",
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyPermission, "permission", "", `[read, write, create-repo, admin]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newProjectsDeleteAnExplicitUserPermissionForAProjectCmd returns the "projects delete-an-explicit-user-permission-for-a-project" cobra command.
-// operationId: deleteAnExplicitUserPermissionForAProject
-func newProjectsDeleteAnExplicitUserPermissionForAProjectCmd() *cobra.Command {
-	var (
-		projectKey     string
-		selectedUserId string
-		workspace      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-an-explicit-user-permission-for-a-project",
-		Short: `Delete an explicit user permission for a project`,
-		Long: `Deletes the project user permission between the requested project and user, if one exists.
+		{
+			Def: operation.Def{
+				ID:     `deleteAnExplicitUserPermissionForAProject`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}`,
+				Params: []operation.Param{
+					{Name: `project_key`, In: `path`, Type: `string`, Required: true, Desc: `project_key (path parameter)`},
+					{Name: `selected_user_id`, In: `path`, Type: `string`, Required: true, Desc: `selected_user_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-an-explicit-user-permission-for-a-project`,
+			Short: `Delete an explicit user permission for a project`,
+			Long: `Deletes the project user permission between the requested project and user, if one exists.
 
 Only users with admin permission for the project may access this resource.
 
 Due to security concerns, the JWT and OAuth authentication methods are unsupported.
 This is to ensure integrations and add-ons are not allowed to change permissions.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"project_key":      projectKey,
-				"selected_user_id": selectedUserId,
-				"workspace":        workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["project_key"] == "" {
-				return usageErrorf("--project-key is required")
-			}
-			if pathParams["selected_user_id"] == "" {
-				return usageErrorf("--selected-user-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&projectKey, "project-key", "", "project_key (path parameter)")
-	cmd.Flags().StringVar(&selectedUserId, "selected-user-id", "", "selected_user_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
+	},
 }
