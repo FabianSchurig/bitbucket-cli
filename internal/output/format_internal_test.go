@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"os"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -141,38 +140,53 @@ func TestRenderMarkdownAnySliceFallback(t *testing.T) {
 	}
 }
 
-func TestRenderIDsMapSliceFallback(t *testing.T) {
-	Format = "id"
+func TestRenderIDsMapSlice(t *testing.T) {
 	var buf bytes.Buffer
-	items := []any{map[string]any{"id": float64(11)}, "skip", map[string]any{"id": float64(12)}}
-	if err := RenderTo(&buf, items); err != nil {
+	items := []any{map[string]any{"id": float64(11), "name": "a"}, map[string]any{"id": float64(12)}}
+	if err := RenderToFormat(&buf, items, "id"); err != nil {
 		t.Fatalf(renderToErrFmt, err)
 	}
-	got := buf.String()
-	if !strings.Contains(got, "11") || !strings.Contains(got, "12") {
+	if got := buf.String(); got != "11\n12\n" {
 		t.Fatalf("expected map IDs, got %q", got)
 	}
 }
 
-func TestRenderIDsSingleMapWithoutID(t *testing.T) {
-	Format = "id"
+func TestRenderIDsStructIdentifierPriority(t *testing.T) {
+	hash := "abc"
 	var buf bytes.Buffer
-	if err := RenderTo(&buf, map[string]any{"title": "missing"}); err != nil {
+	commits := []*struct {
+		Hash *string
+		Name string
+	}{{Hash: &hash, Name: "ignored"}, {Name: "fallback"}}
+	if err := RenderToFormat(&buf, commits, "id"); err != nil {
 		t.Fatalf(renderToErrFmt, err)
 	}
-	if buf.Len() != 0 {
-		t.Fatalf("expected empty output for map without id, got %q", buf.String())
+	if got := buf.String(); got != "abc\nfallback\n" {
+		t.Fatalf("expected hash then name, got %q", got)
 	}
 }
 
-func TestRenderIDsSingleStructWithoutID(t *testing.T) {
-	Format = "id"
-	var buf bytes.Buffer
-	if err := RenderTo(&buf, struct{ Title string }{Title: "x"}); err != nil {
-		t.Fatalf(renderToErrFmt, err)
+func TestRenderIDsErrorsWithoutPartialOutput(t *testing.T) {
+	tests := map[string]struct {
+		v    any
+		want error
+	}{
+		"text":               {"diff --git a/x b/x", ErrTextResponse},
+		"map without id":     {map[string]any{"title": "missing"}, ErrNoIdentifier},
+		"struct without id":  {struct{ Title string }{Title: "x"}, ErrNoIdentifier},
+		"list with non-map":  {[]any{map[string]any{"id": float64(1)}, "skip"}, ErrNoIdentifier},
+		"typed list without": {[]struct{ Title string }{{Title: "x"}}, ErrNoIdentifier},
 	}
-	if buf.Len() != 0 {
-		t.Fatalf("expected empty output for struct without Id, got %q", buf.String())
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			if err := RenderToFormat(&buf, tc.v, "id"); !errors.Is(err, tc.want) {
+				t.Fatalf("expected %v, got %v", tc.want, err)
+			}
+			if buf.Len() != 0 {
+				t.Fatalf("expected no output, got %q", buf.String())
+			}
+		})
 	}
 }
 
@@ -247,12 +261,8 @@ func TestWritePlainItemsAndPrintIDHelpers(t *testing.T) {
 		t.Fatalf("expected plain item write error, got %v", err)
 	}
 
-	if err := printMapID(ioDiscardWithError{}, map[string]any{"id": 1}); !errors.Is(err, errWriteFailed) {
-		t.Fatalf("expected printMapID write error, got %v", err)
-	}
-
-	if err := printFieldID(ioDiscardWithError{}, reflect.ValueOf(struct{ Id int }{Id: 1})); !errors.Is(err, errWriteFailed) {
-		t.Fatalf("expected printFieldID write error, got %v", err)
+	if err := renderIDs(ioDiscardWithError{}, map[string]any{"id": 1}); !errors.Is(err, errWriteFailed) {
+		t.Fatalf("expected id write error, got %v", err)
 	}
 }
 

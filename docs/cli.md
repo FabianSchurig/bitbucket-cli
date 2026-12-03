@@ -103,7 +103,7 @@ export BITBUCKET_TOKEN="your-access-token"
 
 - Commands are grouped by Bitbucket API area such as `pr`, `repos`, or `pipelines`.
 - Generated command names stay close to the Bitbucket API operation names.
-- `--output table|json|id` controls rendering.
+- `--output table|json|id` controls rendering. `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds (commits print their hash). It fails with an error, and prints nothing, for text responses such as patches and for objects without any of those fields.
 - Pagination follows Bitbucket `next` links automatically unless you pass `--all=false`.
 - Nested request body fields become flattened flags such as `source.branch.name` → `--source-branch-name`.
 

@@ -10,6 +10,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
+	"runtime/debug"
 	"strconv"
 	"strings"
 
@@ -87,7 +89,35 @@ func RegisterToolGroup(server *mcp.Server, group ToolGroup) {
 		opMap[op.OperationID] = op
 	}
 
-	server.AddTool(&tool, newToolHandler(opMap))
+	server.AddTool(&tool, recoverToolPanics(newToolHandler(opMap)))
+}
+
+// recoverToolPanics turns a panic in h into an error result. The SDK does not
+// recover handler panics, so without this one bad call terminates the server.
+func recoverToolPanics(h mcp.ToolHandler) mcp.ToolHandler {
+	return func(ctx context.Context, req *mcp.CallToolRequest) (res *mcp.CallToolResult, err error) {
+		defer func() {
+			if r := recover(); r != nil {
+				opID := requestedOperation(req)
+				log.Printf("panic in operation %s: %v\n%s", opID, r, debug.Stack())
+				res, err = errResult(fmt.Sprintf("internal error in operation %s: %v", opID, r)), nil
+			}
+		}()
+		return h(ctx, req)
+	}
+}
+
+func requestedOperation(req *mcp.CallToolRequest) string {
+	var args struct {
+		Operation string `json:"operation"`
+	}
+	if req != nil && req.Params != nil {
+		_ = json.Unmarshal(req.Params.Arguments, &args)
+	}
+	if args.Operation == "" {
+		return "(unknown)"
+	}
+	return args.Operation
 }
 
 func buildToolProperties(group ToolGroup) map[string]any {
