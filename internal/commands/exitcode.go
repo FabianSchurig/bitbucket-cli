@@ -82,6 +82,10 @@ func ExitCode(err error) int {
 	if errors.Is(err, client.ErrAuthRequired) {
 		return ExitAuth
 	}
+	var rateLimited *client.RateLimitError
+	if errors.As(err, &rateLimited) {
+		return ExitRateLimited
+	}
 	var apiErr *client.APIError
 	if errors.As(err, &apiErr) {
 		switch apiErr.StatusCode {
@@ -89,9 +93,6 @@ func ExitCode(err error) int {
 			return ExitAuth
 		case http.StatusNotFound:
 			return ExitNotFound
-		case http.StatusTooManyRequests:
-			// TODO(#165): classify via the typed rate-limit error from internal/client.
-			return ExitRateLimited
 		}
 	}
 	return ExitError

@@ -181,7 +181,7 @@ bb-cli repos create-a-commit-by-uploading-a-file --workspace myteam --repo-slug 
 | 2 | usage error: unknown command or flag, invalid flag value (including `--output` and `--file`), missing required flag |
 | 3 | authentication or authorisation failure: no credentials, missing cookies for an internal-API command, 401 or 403 |
 | 4 | not found: 404 |
-| 5 | rate limited: 429 after the automatic retries |
+| 5 | rate limited: 429 after the automatic retries, or a `Retry-After` longer than 30 s |
 | 8 | `--exit-status`: the queried pipeline, pipeline step or commit status is not `SUCCESSFUL` |
 
 `--exit-status` is available on the commands that get a single pipeline, pipeline step or commit status, for example `pipelines get-pipeline-for-repository`, `pipelines get-pipeline-step-for-repository` and `commit-statuses get-a-build-status-for-a-commit`. The result is printed as usual. The command then exits with 8 when the result is `FAILED`, `ERROR`, `STOPPED` or still running:
