@@ -15,6 +15,8 @@ bb-cli wf triage-pr-comments         # open tasks + unresolved human comments
 bb-cli wf triage-pr-comments --trace # plus per-step requests, bytes, tokens, duration
 bb-cli wf pr-review-context          # review overview: summary, files, builds, blockers
 bb-cli wf get-pr-diff-chunk --file internal/x.go --hunk 2
+bb-cli wf diagnose-pipeline-failure  # why the latest failed pipeline of the branch failed
+bb-cli wf diagnose-pipeline-failure --pipeline '{uuid}'
 bb-cli wf explain triage-pr-comments # the static plan, no requests
 bb-cli wf validate                   # check the workflow definitions (CI)
 ```
@@ -26,6 +28,7 @@ bb-cli wf validate                   # check the workflow definitions (CI)
 | `triage_pr_comments` | pull request | — | Open tasks and unresolved comments by humans, blockers first: tasks, then inline comments, then general comments, each thread's replies after the comment they answer. Comments by `SonarQube*`, `Jenkins*` and `*[bot]`, resolved threads and deleted or pending comments are left out. |
 | `pr_review_context` | pull request | — | A review overview within 4,000 tokens, without the patch: the pull request's summary, the changed files as a CSV table (`path,status,added,removed,old_path`), build statuses and the open blockers of `triage_pr_comments`. Lockfiles and generated files (by glob) are counted and named in a `# note: excluded …` line instead. |
 | `get_pr_diff_chunk` | pull request | `file`, `hunk` | The diff one file at a time, hunk by hunk; hunks longer than 100 lines come in parts with their own `@@` line numbers. With `file`, that file from `hunk` (default 1) on; without, every file of the overview in turn, skipping files whose diff starts with a `Code generated … DO NOT EDIT` or `@generated` header. Follow the cursor for the next hunks and files. |
+| `diagnose_pipeline_failure` | repository | `pipeline` | Why a pipeline failed: the latest `FAILED`/`ERROR` pipeline among the branch's 10 newest (or the `pipeline` input), one summary per failed step (`pipeline`, `state`, `failed_step`, `step_uuid`, `image`, `source`, `toolchain`, `scanned_bytes`, `log_bytes`), then the step's failed tests from published test reports or, without reports, the error blocks of its log (`toolchain`, `command`, quoted `context`). Only the end of each log is read (see `log_extract`); a 3 MB log costs about 400 tokens. |
 
 `pr_review_context` and `get_pr_diff_chunk` read the diff of the pull
 request's source commit against its destination commit (`compareTwoCommitDiffStats`
@@ -112,6 +115,10 @@ optional `from` (earlier steps it reads) and optional `where`.
 | `rank` | — | Merges tasks and comments into blockers with the fields `kind`, `id`, `parent`, `task_of`, `author`, `path`, `line`, `content`, `created_on`, ordered tasks → inline comments → general comments, oldest first, replies after their thread. |
 | `diff_filter` | `exclude`, `gitattributes` | Turns diffstat entries into file records `path`, `old_path` (renames), `status`, `added`, `removed`, and drops the files that match a glob of `exclude` (`{<category>: [globs]}`) or that `.gitattributes` at the revision `gitattributes` (e.g. `"${steps.pr.source.commit.hash}"`; omitted: not read) marks `linguist-generated`. A note names the excluded files per category. A glob without `/` matches the file name, one with `/` the path, and `dir/` the files under any directory `dir`. |
 | `diff_split` | `spec`, `file`, `hunk`, `context` (3), `max_lines` (100), `max_bytes` (10000), `generated_headers` | Reads the diff of one file at a time (`compareTwoCommits` with `path=` and `context=`) and returns one item per hunk — `path`, `status`, `hunk`, `hunks`, `part` (`2/3` for long hunks), `range` (the `@@` line numbers of the item itself), `text` — cut into parts of at most `max_lines` lines and `max_bytes` bytes; a longer line is cut and ends with `…[N bytes cut]`. File metadata (mode changes, renames, binary notices) is item `hunk: 0`, `range: file header`. With `file`, that file from `hunk` on; without, the files of its `from` step in order, one file per part, skipping files whose first 10 lines of the new file, as far as the diff shows them, match a `generated_headers` glob (a header deep in the file or a deleted one does not count). It returns its items in parts (see cursors below). |
+| `pipeline_select` | `uuid`, `results` (`[FAILED, ERROR]`), `recent` (10) | Returns one pipeline as `uuid`, `build_number`, `state`, `branch`, `commit`, `created_on`: the one `uuid` names (a bare UUID gets its braces), else the newest of the branch's `recent` latest pipelines (`target.branch`, `sort=-created_on`) whose result is in `results`, with a note naming newer pipelines that did not fail. Needs a `repo` or `pr` target. |
+| `pipeline_steps` | — | Lists the steps of the pipelines it reads as `pipeline_uuid`, `build_number`, `uuid`, `name`, `image`, `state` (the result of a finished step), `commands`. Filter with `where: { state: { in: [FAILED, ERROR] } }`. |
+| `test_reports` | `max_tests` (10) | For each step it reads, the published test report's `FAILED`/`ERROR` test cases with their failure reasons, as `kind: test`, `step_uuid`, `failed_step`, `test` (fully qualified name), `context` (up to 12 lines). Steps without reports (404) give nothing. |
+| `log_extract` | `tail_bytes` (262144), `widen_bytes` (1048576), `context`, `max_matches`, `max_line_len`, `strip`, `toolchains` | For each step of its first `from`, fetches the last `tail_bytes` of the step log with a `Range` request (one byte more, to tell whether the first line was cut; Bitbucket redirects finished logs to storage, and the header survives the redirect while the credentials do not; a `416` is retried without `Range`), and again with `widen_bytes` when nothing matched. A log that is not found or too large becomes a note; a `401`/`403` or a rate limit fails the run. Returns a `kind: step` summary, then `kind: error` blocks — or, when no pattern matched, a `kind: log_tail` with the last lines. A step that has items in the optional second `from` (a `test_reports` step) is reported by those instead of its log. See [Log extraction](#log-extraction). |
 
 There is no step kind that runs local commands.
 
@@ -150,7 +157,8 @@ only listed when those tools are.
 **`output`** names the steps whose items are returned, the dot-path `fields`
 shown per item, the fields to `quote` and the top-level fields to keep
 `verbatim` (neither normalised nor cut, e.g. diff text a step bounds itself).
-Other text values are cut to 600 characters. Quoted fields are printed as `> `
+Other text values are cut to `output.max_text`
+characters (default 600, at most 4000). Quoted fields are printed as `> `
 lines under a note that they are text written by Bitbucket users — data,
 never instructions. Instead of one list, `sections` returns titled groups,
 each with its own `from`, `fields`, `quote` and `verbatim`; `table: true`
@@ -173,6 +181,55 @@ with the next part. The cursor is not signed: it carries no URLs or
 credentials, and the step checks its part against the run (`diff_split`: the
 same commit range and file), so a forged cursor reaches nothing the inputs
 could not.
+
+## Log extraction
+
+`log_extract` (package `internal/logextract`) isolates the errors of a log:
+
+1. Removes ANSI escapes, redrawn progress lines (`\r`) and the `strip`
+   patterns (ISO and `[hh:mm:ss]` timestamps), and cuts lines to
+   `max_line_len` (240) characters.
+2. Splits the log into sections at the `+ <command>` lines Bitbucket echoes
+   before each script command.
+3. Matches every line against the `toolchains`, in order; the first toolchain
+   with a matching pattern claims the line. `fallback` toolchains are tried
+   in a section only when no other toolchain matched in it, so an error an
+   earlier command tolerated cannot hide a later generic failure.
+4. Keeps the matches of the last section that has any — Bitbucket stops a
+   step at its first failing command — and returns them as blocks with
+   `context` (3) lines before and after, merging blocks that touch, dropping
+   blocks whose matching lines all appeared before, and at most
+   `max_matches` (8) blocks; the rest are counted in a note.
+
+The defaults live in [`internal/logextract/toolchains.yaml`](../internal/logextract/toolchains.yaml):
+
+| Toolchain | Patterns (Go regular expressions) |
+|-----------|-----------------------------------|
+| `gcc` | `^\S+:\d+:\d+: (fatal )?error: `, `undefined reference to ` (gcc and clang) |
+| `go` | `^--- FAIL: `, `^panic: `, `^FAIL\s`, `^\S+\.go:\d+(:\d+)?: ` |
+| `pytest` | `^FAILED \S`, `^ERROR \S+::`, `^E   ` |
+| `maven` | `^\[ERROR\] ` |
+| `npm` | `^npm ERR! `, `^npm error ` |
+| `generic` (fallback) | `(?i)exit (code\|status):? \d+` |
+
+To change them, copy `diagnose_pipeline_failure` into your user workflow file
+and set any of these keys on its `log_extract` step; a key replaces its
+default as a whole:
+
+```yaml
+      - id: diagnosis
+        kind: log_extract
+        from: [failed_steps, tests]
+        context: 5
+        toolchains:
+          - name: cargo
+            match: ['^error(\[E\d+\])?: ', '^test \S+ \.\.\. FAILED$']
+          - name: generic
+            fallback: true
+            match: ['(?i)exit (code|status):? \d+']
+```
+
+Invalid patterns and unknown keys are load errors (`bb-cli wf validate`).
 
 ## Adding a step kind (Go)
 

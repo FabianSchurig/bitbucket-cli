@@ -54,12 +54,16 @@ A composite agent tool declared as data (`internal/workflow`, `New(defs, deps)` 
 * Exposure: one MCP tool per workflow (listed only when the configuration exposes every operation it calls; annotated with their highest tier), an MCP prompt, and `bb-cli wf <name>` (`wf explain` shows the plan, `--trace` the per-step cost).
 * `triage_pr_comments` (open tasks and unresolved human comments, blockers first) is the first.
 * `pr_review_context` (summary, **File Index**, build statuses, open blockers; no patch) and `get_pr_diff_chunk` (the diff one file and hunk at a time) let a review agent read a large pull request in bounded pieces. Steps refer to earlier steps' fields (`${steps.pr.source.commit.hash}`) and to workflow **inputs** (`${input.file}`); a step that returns its items in parts (`diff_split`) puts its part into the Cursor.
+* `diagnose_pipeline_failure` finds the failed steps of the branch's latest failed pipeline, or of the `pipeline` input (`pipeline_select`, `pipeline_steps`), prefers published test reports (`test_reports`) and otherwise reads only the end of each step log (`log_extract`).
 
 ### File Index
 The changed files of a pull request as `diff_filter` returns them: `path`, `old_path`, `status`, `added`, `removed`, from the diffstat of the source commit against the destination commit. Files matching the exclusion globs (lockfiles, generated code) or marked `linguist-generated` are left out and named in a note, so an agent sees what it does not need to review without paying for it.
 
 ### Diff Chunk
 One hunk of one file's diff, or a part of a long hunk, as `diff_split` returns it: `path`, `hunk` of `hunks`, `part`, `range` (the `@@ -a,b +c,d @@` line numbers of the chunk itself) and the diff `text`. Its Cursor holds the commit range and the next file, so it is stateless and fails once the pull request gets new commits.
+
+### Log Extraction
+Isolating the errors of a build log (`internal/logextract`, the `log_extract` step kind): ANSI escapes and timestamps removed, sections split at the `+ <command>` lines Bitbucket echoes, lines matched against **toolchain** pattern sets declared in YAML (`toolchains.yaml`; gcc/clang, Go, pytest, Maven, npm, generic `exit code N` as fallback), and only the matches of the last section that has any returned as deduplicated blocks with context. The log itself is fetched as its tail (`handlers.Tail`, a `Range` request for the last N bytes, widened once when nothing matched), never whole.
 
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.

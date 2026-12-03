@@ -1,0 +1,23 @@
++ pip install -r requirements.txt
+Collecting pytest==8.3.3
+  Downloading pytest-8.3.3-py3-none-any.whl (342 kB)
+Successfully installed iniconfig-2.0.0 pluggy-1.5.0 pytest-8.3.3
++ pytest -q
+============================= test session starts ==============================
+collected 12 items
+
+tests/test_cart.py ..F.........                                          [100%]
+
+=================================== FAILURES ===================================
+_____________________________ test_total_with_tax ______________________________
+
+    def test_total_with_tax():
+        cart = Cart(items=[Item(price=10)])
+>       assert cart.total(tax=0.2) == 12.5
+E       assert 12.0 == 12.5
+E        +  where 12.0 = <bound method Cart.total of Cart(items=1)>(tax=0.2)
+
+tests/test_cart.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cart.py::test_total_with_tax - assert 12.0 == 12.5
+========================= 1 failed, 11 passed in 0.31s =========================

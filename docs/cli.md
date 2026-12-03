@@ -177,11 +177,13 @@ A workflow runs several Bitbucket calls for you and prints a compact answer. Ins
 ```bash
 bb-cli wf triage-pr-comments          # open tasks + unresolved human review comments, blockers first
 bb-cli wf triage-pr-comments --trace  # per-step operation, requests, bytes, tokens and duration on stderr
+bb-cli wf diagnose-pipeline-failure   # failed steps, failed tests and log errors of the branch's latest failed pipeline
+bb-cli wf diagnose-pipeline-failure --pipeline '{uuid}'
 bb-cli wf explain triage-pr-comments  # the static plan
 bb-cli wf validate [file]             # check the workflow definitions, e.g. in CI
 ```
 
-`--workspace`, `--repo-slug`, `--pull-request-id` and `--branch` override what is inferred. Several open pull requests for the branch, a target that cannot be inferred and an invalid `--cursor` exit with 2. See [Workflows](./workflows.md) for writing your own.
+`--workspace`, `--repo-slug`, `--pull-request-id` and `--branch` override what is inferred; inputs a workflow declares are flags too (`--file`, `--hunk`, `--pipeline`). Several open pull requests for the branch, a target that cannot be inferred and an invalid `--cursor` exit with 2. See [Workflows](./workflows.md) for writing your own.
 
 ## Exit codes
 

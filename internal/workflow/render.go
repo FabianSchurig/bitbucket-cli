@@ -17,8 +17,12 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
-// maxText caps each text value of an output item, in characters.
-const maxText = 600
+// DefaultMaxText caps each text value of an output item, in characters,
+// unless output.max_text says otherwise.
+const DefaultMaxText = 600
+
+// maxMaxText bounds output.max_text.
+const maxMaxText = 4000
 
 // page is the part of the output a run renders.
 type page struct {
@@ -42,6 +46,7 @@ type entry struct {
 // p.offset on, as many as fit the token budget (at least one).
 func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, res *Result) error {
 	sections := w.output.AllSections()
+	maxText := w.output.maxText()
 	var entries []entry
 	counts := make([]int, len(sections))
 	var elided []string
@@ -55,7 +60,7 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 				}
 			}
 		}
-		records, cut, err := shapeSection(items, sec)
+		records, cut, err := shapeSection(items, sec, maxText)
 		if err != nil {
 			return err
 		}
@@ -127,7 +132,7 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 			block.WriteString(emptyUpTo(en.section))
 			block.WriteString(sectionHead(sections[en.section], counts[en.section]))
 		}
-		block.WriteString(renderEntry(en, sections[en.section]))
+		block.WriteString(renderEntry(en, sections[en.section], maxText))
 		size := head.Len() + body.Len() + block.Len() + len(footer(end+1))
 		if end > p.offset && tokenbudget.TokensForBytes(size) > w.spec.Tokens {
 			break
@@ -152,7 +157,7 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 
 // shapeSection projects items to the section's fields and returns them
 // with the fields whose text was cut.
-func shapeSection(items []any, sec SectionDef) ([]any, []string, error) {
+func shapeSection(items []any, sec SectionDef, maxText int) ([]any, []string, error) {
 	shaped, err := view.Shape(items, view.Spec{Concise: sec.Fields},
 		view.Options{Preset: view.Concise, Budget: view.Budget{Text: maxText, ListText: maxText}})
 	if err != nil {
@@ -176,7 +181,7 @@ func shapeSection(items []any, sec SectionDef) ([]any, []string, error) {
 			elided = append(elided, f)
 		}
 	}
-	return records, cutFields(elided, records, sec), nil
+	return records, cutFields(elided, records, sec, maxText), nil
 }
 
 func sectionHead(sec SectionDef, count int) string {
@@ -192,14 +197,14 @@ func sectionHead(sec SectionDef, count int) string {
 
 // renderEntry writes en as a table row or as an item numbered within its
 // section.
-func renderEntry(en entry, sec SectionDef) string {
+func renderEntry(en entry, sec SectionDef, maxText int) string {
 	if !sec.Table {
-		return renderItem(en.n, en.record, sec)
+		return renderItem(en.n, en.record, sec, maxText)
 	}
 	cells := make([]string, len(sec.Fields))
 	for i, f := range sec.Fields {
 		if v, ok := lookup(en.record, f); ok && v != nil {
-			cells[i] = capText(scalarText(v))
+			cells[i] = capText(scalarText(v), maxText)
 		}
 	}
 	return csvRow(cells)
@@ -215,14 +220,14 @@ func csvRow(cells []string) string {
 
 // renderItem writes one item as "n. field: value · …" followed by its
 // quoted fields, every line prefixed with "> ".
-func renderItem(n int, record any, sec SectionDef) string {
+func renderItem(n int, record any, sec SectionDef, maxText int) string {
 	var line []string
 	for _, f := range sec.Fields {
 		if slices.Contains(sec.Quote, f) {
 			continue
 		}
 		if v, ok := lookup(record, f); ok && v != nil {
-			line = append(line, f+": "+capField(sec, f, scalarText(v)))
+			line = append(line, f+": "+capField(sec, f, scalarText(v), maxText))
 		}
 	}
 	var b strings.Builder
@@ -236,7 +241,7 @@ func renderItem(n int, record any, sec SectionDef) string {
 			fmt.Fprintf(&b, "   %s:\n", f)
 		}
 		verbatim := slices.Contains(sec.Verbatim, f)
-		for _, l := range strings.Split(strings.TrimSuffix(capField(sec, f, scalarText(v)), "\n"), "\n") {
+		for _, l := range strings.Split(strings.TrimSuffix(capField(sec, f, scalarText(v), maxText), "\n"), "\n") {
 			switch {
 			case l == "":
 				b.WriteString("   >\n")
@@ -250,15 +255,15 @@ func renderItem(n int, record any, sec SectionDef) string {
 	return b.String()
 }
 
-func capField(sec SectionDef, field, s string) string {
+func capField(sec SectionDef, field, s string, maxText int) string {
 	if slices.Contains(sec.Verbatim, field) {
 		return s
 	}
-	return capText(s)
+	return capText(s, maxText)
 }
 
 // cutFields adds the fields capText cuts to the paths the view elided.
-func cutFields(elided []string, records []any, sec SectionDef) []string {
+func cutFields(elided []string, records []any, sec SectionDef, maxText int) []string {
 	for _, f := range sec.Fields {
 		if slices.Contains(elided, f) || slices.Contains(sec.Verbatim, f) {
 			continue
@@ -285,7 +290,7 @@ func uniq(s []string) []string {
 
 // capText cuts s to maxText characters. The view already cuts text, but
 // keeps values that look like URLs whole.
-func capText(s string) string {
+func capText(s string, maxText int) string {
 	if utf8.RuneCountInString(s) <= maxText {
 		return s
 	}

@@ -1,0 +1,11 @@
+{
+  "page": 1,
+  "pagelen": 1,
+  "size": 1,
+  "values": [
+    {
+      "message": "AssertionError: assert 12.0 == 12.5",
+      "stack_trace": "tests/test_cart.py:14: in test_total_with_tax\n    assert cart.total(tax=0.2) == 12.5"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Default log extraction: what a failing build log is searched for. The
+# log_extract step of a workflow may replace any key (see docs/workflows.md).
+# Patterns are Go regular expressions (RE2) matched against each line after
+# ANSI escapes and the strip patterns are removed.
+context: 3        # lines kept before and after each match
+max_matches: 8    # error blocks returned; the rest are counted
+max_line_len: 240 # longer lines are cut
+strip:
+  - '^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?\s*'
+  - '^\[\d{2}:\d{2}:\d{2}(\.\d+)?\]\s*'
+# Tried in order; the first toolchain whose pattern matches a line claims it.
+# Fallback toolchains are used in a command section only when no other
+# toolchain matched in it.
+toolchains:
+  - name: gcc
+    match:
+      - '^\S+:\d+:\d+: (fatal )?error: '
+      - 'undefined reference to '
+  - name: go
+    match:
+      - '^--- FAIL: '
+      - '^panic: '
+      - '^FAIL\s'
+      - '^\S+\.go:\d+(:\d+)?: '
+  - name: pytest
+    match:
+      - '^FAILED \S'
+      - '^ERROR \S+::'
+      - '^E   '
+  - name: maven
+    match:
+      - '^\[ERROR\] '
+  - name: npm
+    match:
+      - '^npm ERR! '
+      - '^npm error '
+  - name: generic
+    fallback: true
+    match:
+      - '(?i)exit (code|status):? \d+'

@@ -1,0 +1,9 @@
+2026-11-30T10:43:01.120Z + go vet ./...
+2026-11-30T10:43:09.004Z + go test ./...
+2026-11-30T10:43:15.311Z ok  	example.com/shop/cart	0.012s
+2026-11-30T10:43:15.402Z [31m--- FAIL: TestCheckout (0.00s)[0m
+2026-11-30T10:43:15.402Z     checkout_test.go:27: total = 11, want 12
+2026-11-30T10:43:15.403Z FAIL
+2026-11-30T10:43:15.403Z FAIL	example.com/shop/checkout	0.009s
+2026-11-30T10:43:15.517Z ok  	example.com/shop/catalog	0.020s
+2026-11-30T10:43:15.518Z FAIL

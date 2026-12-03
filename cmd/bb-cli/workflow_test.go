@@ -8,7 +8,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/commands"
@@ -185,9 +187,75 @@ func TestWorkflow_Explain(t *testing.T) {
 	}
 }
 
+func TestWorkflow_DiagnosePipelineFailureWithPipelineFlag(t *testing.T) {
+	fixtures, _ := filepath.Abs("../../internal/workflow/testdata/diagnose-pipeline-failure")
+	const pipeline = "{00000000-0000-4000-8000-000000000043}"
+	var mu sync.Mutex
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		paths = append(paths, r.URL.Path)
+		mu.Unlock()
+		base := "/repositories/acme/sample-repo/pipelines/" + pipeline
+		file := map[string]string{base: "pipeline-43.json", base + "/steps": "steps.json"}[r.URL.Path]
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/log"):
+			file = "npm.log"
+		case file == "":
+			http.NotFound(w, r)
+			return
+		}
+		data, err := os.ReadFile(filepath.Join(fixtures, file))
+		if err != nil {
+			t.Error(err)
+		}
+		if strings.HasSuffix(file, ".json") {
+			w.Header().Set("Content-Type", "application/json")
+		}
+		_, _ = w.Write(data)
+	}))
+	defer srv.Close()
+	t.Setenv("BITBUCKET_TOKEN", "test-token")
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL)
+	t.Setenv(workflow.UserFileEnv, "")
+	t.Chdir(t.TempDir())
+
+	root := newRootCmd()
+	var out, errOut bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	root.SetArgs([]string{"wf", "diagnose-pipeline-failure", "--workspace", "acme", "--repo-slug", "sample-repo", "--pipeline", pipeline})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("%v\n%s", err, errOut.String())
+	}
+	for _, want := range []string{"pipeline: #43 " + pipeline, "failed_step: Build and test", "   > npm ERR! command failed"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("stdout lacks %q:\n%s", want, out.String())
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if slices.Contains(paths, "/repositories/acme/sample-repo/pipelines") {
+		t.Errorf("listed pipelines although --pipeline was given: %v", paths)
+	}
+
+	code, stdout, stderr := runWorkflowCLI(t, "wf", "explain", "diagnose-pipeline-failure")
+	if code != 0 {
+		t.Fatalf("explain: exit %d: %s", code, stderr)
+	}
+	for _, line := range []string{
+		"inputs:  pipeline (string): Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)",
+		"  4. diagnosis (log_extract getPipelineStepLogForRepository: GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log, from failed_steps, tests)",
+	} {
+		if !strings.Contains(stdout, line+"\n") {
+			t.Errorf("explain lacks %q:\n%s", line, stdout)
+		}
+	}
+}
+
 func TestWorkflow_Validate(t *testing.T) {
 	code, stdout, stderr := runWorkflowCLI(t, "wf", "validate")
-	if code != 0 || stdout != "ok: 3 workflows: get_pr_diff_chunk, pr_review_context, triage_pr_comments\n" {
+	if code != 0 || stdout != "ok: 4 workflows: diagnose_pipeline_failure, get_pr_diff_chunk, pr_review_context, triage_pr_comments\n" {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 

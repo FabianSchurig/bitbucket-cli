@@ -12729,16 +12729,43 @@ Usage:
   bb-cli wf [command]
 
 Available Commands:
-  explain            Show the static plan of a workflow
-  get-pr-diff-chunk  The diff of the pull request of the current branch, one file and hunk at a time
-  pr-review-context  Review overview of the pull request of the current branch, without the patch
-  triage-pr-comments Open tasks and unresolved human review comments on the pull request of the current branch, blockers first
-  validate           Check the workflow definitions
+  diagnose-pipeline-failure Why a pipeline failed
+  explain                   Show the static plan of a workflow
+  get-pr-diff-chunk         The diff of the pull request of the current branch, one file and hunk at a time
+  pr-review-context         Review overview of the pull request of the current branch, without the patch
+  triage-pr-comments        Open tasks and unresolved human review comments on the pull request of the current branch, blockers first
+  validate                  Check the workflow definitions
 
 Flags:
   -h, --help   help for wf
 
 Use "bb-cli wf [command] --help" for more information about a command.
+
+=== bb-cli wf diagnose-pipeline-failure
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for diagnose-pipeline-failure"
+local --pipeline shorthand="" type=string default="" hidden=false deprecated="" usage="Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+Why a pipeline failed. Takes the latest FAILED or ERROR pipeline of the current branch (or the pipeline given) and returns its failed steps, their failed tests from published test reports, else the error lines of each step log with context. Reads only the end of each log (256 KB, widened to 1 MB when nothing matched).
+
+Target: a repository. --workspace and --repo-slug default to the git remote, --branch to the checked-out branch.
+
+Usage:
+  bb-cli wf diagnose-pipeline-failure [flags]
+
+Flags:
+      --branch string      Branch (default: the checked-out branch)
+      --cursor string      Continue a result from the cursor of its last line
+  -h, --help               help for diagnose-pipeline-failure
+      --pipeline string    Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)
+      --repo-slug string   Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace              Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string   Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
 
 === bb-cli wf explain
 aliases: [] deprecated: "" hidden: false runnable: true

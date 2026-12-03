@@ -3,6 +3,49 @@
 # by name; .bb-cli/workflows.yaml in a repository may only disable or narrow
 # them. See docs/workflows.md.
 workflows:
+  diagnose_pipeline_failure:
+    description: >
+      Why a pipeline failed. Takes the latest FAILED or ERROR pipeline of the
+      current branch (or the pipeline given) and returns its failed steps,
+      their failed tests from published test reports, else the error lines of
+      each step log with context. Reads only the end of each log (256 KB,
+      widened to 1 MB when nothing matched).
+    target: repo
+    expose: [tool, cli]
+    budget: { tokens: 3000 }
+    inputs:
+      pipeline:
+        type: string
+        description: "Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)"
+    steps:
+      - id: pipeline
+        kind: pipeline_select
+        uuid: "${input.pipeline}"
+        results: [FAILED, ERROR]
+        recent: 10
+      - id: failed_steps
+        kind: pipeline_steps
+        from: pipeline
+        where:
+          state: { in: [FAILED, ERROR] }
+      - id: tests
+        kind: test_reports
+        from: failed_steps
+        max_tests: 10
+      # Toolchain patterns, context and limits default to
+      # internal/logextract/toolchains.yaml; set toolchains, strip, context,
+      # max_matches or max_line_len here to change them.
+      - id: diagnosis
+        kind: log_extract
+        from: [failed_steps, tests]
+        tail_bytes: 262144
+        widen_bytes: 1048576
+    output:
+      from: [diagnosis]
+      fields: [kind, pipeline, state, failed_step, step_uuid, image, source, toolchain, scanned_bytes, log_bytes, test, command, context]
+      quote: [context]
+      max_text: 2000
+
   pr_review_context:
     description: >
       Review overview of the pull request of the current branch, without the

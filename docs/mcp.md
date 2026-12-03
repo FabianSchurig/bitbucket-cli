@@ -382,17 +382,20 @@ Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workfl
 
 | Tool | Purpose |
 |---|---|
+| `diagnose_pipeline_failure` | Why a pipeline failed: the latest `FAILED` or `ERROR` pipeline of the checked-out branch (or `pipeline`, a pipeline UUID), its failed steps, their failed tests from published test reports, else the error lines of each step log with context. Reads only the end of each log with a `Range` request (256 KB, widened to 1 MB when nothing matched); a 3 MB log costs about 400 tokens. Needs the `pipelines` read operations. |
 | `pr_review_context` | Review overview of a pull request (summary, changed files excluding lockfiles and generated files, build statuses and open blockers) within about 4,000 tokens, without the patch. Its prompt replaces the former `bitbucket_pr_reviewer` Playbook. |
 | `get_pr_diff_chunk` | Diff of a pull request one file and hunk at a time (`file`, `hunk`, `cursor`), splitting long hunks into parts and skipping generated-file headers when walking all files. |
 | `triage_pr_comments` | Open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens. Its prompt replaces the former `bitbucket_comments_griller` Playbook. |
 
 ```json
+{"name": "diagnose_pipeline_failure", "arguments": {}}
+{"name": "diagnose_pipeline_failure", "arguments": {"pipeline": "{uuid}"}}
 {"name": "pr_review_context", "arguments": {}}
 {"name": "get_pr_diff_chunk", "arguments": {"file": "internal/x.go", "hunk": 2}}
 {"name": "triage_pr_comments", "arguments": {}}
 ```
 
-With no target arguments, each workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch. The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, any declared workflow inputs (such as `file` and `hunk` on `get_pr_diff_chunk`), and `cursor` to continue a long result. Text written by users is returned quoted, as data.
+With no target arguments, each workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch (`diagnose_pipeline_failure` needs only the repository and branch). The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, any declared workflow inputs (such as `file` and `hunk` on `get_pr_diff_chunk`, `pipeline` on `diagnose_pipeline_failure`), and `cursor` to continue a long result. Text written by users is returned quoted, as data.
 
 A workflow tool is listed only when the configuration exposes every operation it calls, so `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` apply to it too. Its annotations follow the highest tier of those operations. Hide it by name with `ignored_tools` or `exclude_tools`.
 

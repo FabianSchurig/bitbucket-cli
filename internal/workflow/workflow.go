@@ -477,6 +477,9 @@ func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, i
 }
 
 func checkOutput(o OutputDef, index map[string]int) error {
+	if o.MaxText < 0 || o.MaxText > maxMaxText {
+		return fmt.Errorf("output.max_text must be from 1 to %d, got %d", maxMaxText, o.MaxText)
+	}
 	if len(o.Sections) == 0 {
 		return checkSection("output", o.AllSections()[0], index)
 	}
