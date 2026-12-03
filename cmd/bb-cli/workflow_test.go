@@ -255,7 +255,7 @@ func TestWorkflow_DiagnosePipelineFailureWithPipelineFlag(t *testing.T) {
 
 func TestWorkflow_Validate(t *testing.T) {
 	code, stdout, stderr := runWorkflowCLI(t, "wf", "validate")
-	if code != 0 || stdout != "ok: 6 workflows: diagnose_pipeline_failure, get_pr_diff_chunk, open_pr, pr_review_context, prepare_pr_context, triage_pr_comments\n" {
+	if code != 0 || stdout != "ok: 7 workflows: apply_pr_feedback, diagnose_pipeline_failure, get_pr_diff_chunk, open_pr, pr_review_context, prepare_pr_context, triage_pr_comments\n" {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 
@@ -449,6 +449,37 @@ func TestWorkflow_PreparePRContext_CLI(t *testing.T) {
 	for _, want := range []string{"jira_key: PROJ-1234", "target_branch: main", "Dana"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("prepare-pr-context output lacks %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestWorkflow_ApplyPRFeedbackCLI(t *testing.T) {
+	code, stdout, stderr := runWorkflowCLIOn(t, reviewFixtures, "", "wf", "explain", "apply-pr-feedback")
+	if code != 0 {
+		t.Fatalf("explain exit %d: %s", code, stderr)
+	}
+	for _, want := range []string{
+		"target:  pr",
+		"tier:    read",
+		"4. anchored (map_anchors, from human)",
+		"; grouped by path; quoted content",
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("explain missing %q:\n%s", want, stdout)
+		}
+	}
+
+	code, stdout, stderr = runWorkflowCLIOn(t, reviewFixtures, "", "wf", "apply-pr-feedback", "--pull-request-id", "2")
+	if code != 0 {
+		t.Fatalf("apply-pr-feedback exit %d: %s", code, stderr)
+	}
+	for _, want := range []string{
+		"# apply_pr_feedback: acme/sample-repo pull request #2",
+		"## docs/occaecat_sint.md\n",
+		"# note: handle: acme/sample-repo#2@3ff1574135c6",
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("apply-pr-feedback output missing %q:\n%s", want, stdout)
 		}
 	}
 }

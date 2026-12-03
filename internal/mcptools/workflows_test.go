@@ -209,6 +209,37 @@ func TestWorkflowTool_PRReviewContextAndDiffChunk(t *testing.T) {
 	}
 }
 
+func TestWorkflowTool_ApplyPRFeedback(t *testing.T) {
+	session, names := workflowServerWith(t, workflow.Embedded(), reviewFixtures, config.DefaultConfig(), mcptools.ModeGrouped)
+	if !slices.Contains(names, "apply_pr_feedback") {
+		t.Fatalf("registered %v, want apply_pr_feedback", names)
+	}
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{
+		Name:      "apply_pr_feedback",
+		Arguments: map[string]any{"workspace": "acme", "repo_slug": "sample-repo", "pull_request_id": 2},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := res.Content[0].(*mcp.TextContent).Text
+	if res.IsError {
+		t.Fatalf("apply_pr_feedback error: %s", text)
+	}
+	for _, want := range []string{
+		"# apply_pr_feedback: acme/sample-repo pull request #2",
+		"## docs/occaecat_sint.md\n",
+		"## (general)\n",
+		"# note: handle: acme/sample-repo#2@3ff1574135c6",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("apply_pr_feedback output missing %q:\n%s", want, text)
+		}
+	}
+	if tokens := tokenbudget.EstimateTokens([]byte(text)); tokens > 3000 {
+		t.Errorf("apply_pr_feedback costs %d tokens, budget 3000", tokens)
+	}
+}
+
 func TestWorkflowTool_Definition(t *testing.T) {
 	session, _ := workflowServer(t, config.DefaultConfig(), mcptools.ModeGrouped)
 	res, err := session.ListTools(t.Context(), nil)
@@ -218,6 +249,7 @@ func TestWorkflowTool_Definition(t *testing.T) {
 	listed := toolsByName(res)
 
 	wantProps := map[string]string{
+		"apply_pr_feedback":  "branch,cursor,pull_request_id,repo_slug,workspace",
 		"triage_pr_comments": "branch,cursor,pull_request_id,repo_slug,workspace",
 		"pr_review_context":  "branch,cursor,pull_request_id,repo_slug,workspace",
 		"get_pr_diff_chunk":  "branch,cursor,file,hunk,pull_request_id,repo_slug,workspace",
@@ -264,7 +296,7 @@ func TestWorkflowTool_Definition(t *testing.T) {
 }
 
 func TestWorkflowTool_Policy(t *testing.T) {
-	all := []string{"get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"}
+	all := []string{"apply_pr_feedback", "get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"}
 	tests := []struct {
 		name string
 		yaml string
@@ -275,11 +307,12 @@ func TestWorkflowTool_Policy(t *testing.T) {
 		{"tiered, read-only", "server: {mode: tiered, read_only: true}", mcptools.ModeTiered, all},
 		{"catalog", "server: {mode: catalog}", mcptools.ModeCatalog, all},
 		{"catalog, reads excluded", "server: {mode: catalog, exclude_tools: [bitbucket_execute_read]}", mcptools.ModeCatalog, nil},
-		{"triage excluded by name", "server: {exclude_tools: [triage_pr_comments]}", mcptools.ModeGrouped, []string{"get_pr_diff_chunk", "pr_review_context"}},
-		{"diff chunk excluded by name", "server: {exclude_tools: [get_pr_diff_chunk]}", mcptools.ModeGrouped, []string{"pr_review_context", "triage_pr_comments"}},
-		{"ignored by name", "server: {ignored_tools: [triage_pr_comments]}", mcptools.ModeGrouped, []string{"get_pr_diff_chunk", "pr_review_context"}},
-		{"commits excluded", "server: {exclude_tools: [bitbucket_commits]}", mcptools.ModeGrouped, []string{"triage_pr_comments"}},
-		{"pr toolset only", "server: {toolsets: [pr]}", mcptools.ModeGrouped, []string{"triage_pr_comments"}},
+		{"triage excluded by name", "server: {exclude_tools: [triage_pr_comments]}", mcptools.ModeGrouped, []string{"apply_pr_feedback", "get_pr_diff_chunk", "pr_review_context"}},
+		{"apply feedback excluded by name", "server: {exclude_tools: [apply_pr_feedback]}", mcptools.ModeGrouped, []string{"get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"}},
+		{"diff chunk excluded by name", "server: {exclude_tools: [get_pr_diff_chunk]}", mcptools.ModeGrouped, []string{"apply_pr_feedback", "pr_review_context", "triage_pr_comments"}},
+		{"ignored by name", "server: {ignored_tools: [triage_pr_comments]}", mcptools.ModeGrouped, []string{"apply_pr_feedback", "get_pr_diff_chunk", "pr_review_context"}},
+		{"commits excluded", "server: {exclude_tools: [bitbucket_commits]}", mcptools.ModeGrouped, []string{"apply_pr_feedback", "triage_pr_comments"}},
+		{"pr toolset only", "server: {toolsets: [pr]}", mcptools.ModeGrouped, []string{"apply_pr_feedback", "triage_pr_comments"}},
 		{"pr and commits toolsets", "server: {toolsets: [pr, commits]}", mcptools.ModeGrouped, all},
 		{"pr group excluded", "server: {exclude_tools: [bitbucket_pr]}", mcptools.ModeGrouped, nil},
 		{"pr read tier excluded", "server: {mode: tiered, exclude_tools: [bitbucket_pr_read]}", mcptools.ModeTiered, nil},

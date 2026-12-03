@@ -333,6 +333,9 @@ func explain(s workflow.Spec) string {
 			if sec.Table {
 				b.WriteString(" (table)")
 			}
+			if sec.GroupBy != "" {
+				fmt.Fprintf(&b, "; grouped by %s", sec.GroupBy)
+			}
 			if len(sec.Quote) > 0 {
 				fmt.Fprintf(&b, "; quoted %s", strings.Join(sec.Quote, ", "))
 			}
@@ -343,6 +346,9 @@ func explain(s workflow.Spec) string {
 		}
 	} else {
 		fmt.Fprintf(&b, "\noutput:  %s — fields %s", strings.Join(s.Output.From, ", "), strings.Join(s.Output.Fields, ", "))
+		if s.Output.GroupBy != "" {
+			fmt.Fprintf(&b, "; grouped by %s", s.Output.GroupBy)
+		}
 		if len(s.Output.Quote) > 0 {
 			fmt.Fprintf(&b, "; quoted %s", strings.Join(s.Output.Quote, ", "))
 		}

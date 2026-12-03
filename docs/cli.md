@@ -176,12 +176,13 @@ A workflow runs several Bitbucket calls for you and prints a compact answer. Ins
 
 ```bash
 bb-cli wf triage-pr-comments          # open tasks + unresolved human review comments, blockers first
+bb-cli wf apply-pr-feedback           # unresolved comments mapped onto current local files & lines
 bb-cli wf prepare-pr-context          # branch, Jira key, diff stats, target branch, default reviewers
 bb-cli wf open-pr --title "Fix bug"   # prints plan and prompts y/N (--yes skips the prompt)
 bb-cli wf triage-pr-comments --trace  # per-step operation, requests, bytes, tokens and duration on stderr
 bb-cli wf diagnose-pipeline-failure   # failed steps, failed tests and log errors of the branch's latest failed pipeline
 bb-cli wf diagnose-pipeline-failure --pipeline '{uuid}'
-bb-cli wf explain open-pr             # the static plan
+bb-cli wf explain apply-pr-feedback   # the static plan
 bb-cli wf validate [file]             # check the workflow definitions, e.g. in CI
 ```
 

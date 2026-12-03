@@ -623,3 +623,13 @@ Workflows now support write and destructive steps with stateless confirmation, p
 - `createAPullRequest` and `updateAPullRequest` now expose `source.branch.name` and `destination.branch.name` in the catalog, CLI flags (`--source-branch-name`, `--destination-branch-name`) and Terraform provider.
 
 See [Write workflows and stateless confirmation](./docs/workflows.md#write-workflows-and-stateless-confirmation).
+
+## `bb-mcp` and workflows: `apply_pr_feedback` maps review comments onto local lines
+
+A new workflow, `apply_pr_feedback` (exposed as an MCP tool, an MCP prompt extending the Comments Griller flow, and `bb-cli wf apply-pr-feedback`), maps unresolved human review comments from the commit they were written on onto the current local git working tree:
+
+- Uses the new `map_anchors` step kind (`git diff -M -U0 <commit> HEAD` composed with uncommitted working-tree edits) to walk hunks, follow renames, and classify each inline comment as `exact`, `shifted` (with `shift` delta), `fuzzy` (with `original_line` and `reason`), or `lost` (deleted line/file, binary change, or missing commit).
+- Groups output by local file (`output.group_by: path`, general comments under `(general)`) with replies kept immediately after their thread root, comment bodies framed as quoted data (`>`), thread links, and a stateless `# note: handle: <workspace>/<repo>#<id>@<commit>` for follow-up thread resolution.
+- Infers workspace, repository and pull request from the current git checkout with zero arguments, and stays within 3,000 tokens per page (about 854 tokens on the benchmark pull request fixture). Hide the tool and prompt with `exclude_tools: [apply_pr_feedback]`.
+
+See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).

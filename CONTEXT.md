@@ -13,8 +13,8 @@ An MCP prompt registered by `bb-mcp` from a Workflow's `prompt` template that ca
 The MCP prompt of the `pr_review_context` Workflow (formerly the `bitbucket_pr_reviewer` Playbook): it calls `pr_review_context` (summary, File Index, build statuses, open blockers), then helps the LLM reconcile, draft and post review findings on Bitbucket.
 * If no local review findings (e.g. from Matt Pocock's `/review` skill) are present in the chat context, it runs a fallback code review along two axes — **Standards** and **Spec** — reading the diff file by file and hunk by hunk with `get_pr_diff_chunk` instead of fetching the whole patch.
 
-### PR Comments Griller prompt (`triage_pr_comments`)
-The MCP prompt of the `triage_pr_comments` Workflow (formerly the `bitbucket_comments_griller` Playbook): it calls the workflow tool, which returns the open blockers of the pull request, then guides the user through an interactive, step-by-step grilling session to address and resolve each one.
+### PR Comments Griller prompt (`triage_pr_comments`) & Feedback Mapper (`apply_pr_feedback`)
+The MCP prompt of the `triage_pr_comments` Workflow (formerly the `bitbucket_comments_griller` Playbook): it calls the workflow tool, which returns the open blockers of the pull request, then guides the user through an interactive, step-by-step grilling session to address and resolve each one. `apply_pr_feedback` extends this flow for local checkouts by mapping unresolved human review comments from their PR commit onto current local file paths and line numbers (`exact`, `shifted`, `fuzzy`, `lost`), grouped by local file with a stateless PR/commit handle.
 
 ### Operation Catalog
 The generated, data-only list of every Bitbucket API operation `bb-mcp` can expose (`internal/catalog/catalog.gen.json`): id, group, method, path, tier, summary, description, parameters, nested body schema (with enum values), envelope, pagination, multipart and scopes. It contains no tool names or tool descriptions.
@@ -56,6 +56,7 @@ A composite agent tool declared as data (`internal/workflow`, `New(defs, deps)` 
 * Built-in workflows: `diagnose_pipeline_failure` (read), `triage_pr_comments` (read), `pr_review_context` (read), `get_pr_diff_chunk` (read), `prepare_pr_context` (read) and `open_pr` (write).
 * `pr_review_context` (summary, **File Index**, build statuses, open blockers; no patch) and `get_pr_diff_chunk` (the diff one file and hunk at a time) let a review agent read a large pull request in bounded pieces. Steps refer to earlier read steps' fields (`${steps.pr.source.commit.hash}`) and to workflow **inputs** (`${input.file}`); a step that returns its items in parts (`diff_split`) puts its part into the Cursor.
 * `diagnose_pipeline_failure` finds the failed steps of the branch's latest failed pipeline, or of the `pipeline` input (`pipeline_select`, `pipeline_steps`), prefers published test reports (`test_reports`) and otherwise reads only the end of each step log (`log_extract`).
+* `apply_pr_feedback` maps unresolved human review comments from their commit onto the developer's current local checkout via `map_anchors` (hunk walking, rename following, working-tree edits; `exact | shifted | fuzzy | lost`), grouped by local file (`output.group_by`) with a stateless PR/commit handle (`FeedbackHandle`) for follow-up thread resolution.
 
 ### File Index
 The changed files of a pull request as `diff_filter` returns them: `path`, `old_path`, `status`, `added`, `removed`, from the diffstat of the source commit against the destination commit. Files matching the exclusion globs (lockfiles, generated code) or marked `linguist-generated` are left out and named in a note, so an agent sees what it does not need to review without paying for it.

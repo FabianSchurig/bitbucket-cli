@@ -13,6 +13,7 @@ MCP prompt when it is exposed as a `prompt` (see [Workflow tools](./mcp.md#workf
 cd my-checkout                                            # inside a Bitbucket checkout
 bb-cli wf triage-pr-comments                              # open tasks + unresolved human comments
 bb-cli wf triage-pr-comments --trace                      # plus per-step requests, bytes, tokens, duration
+bb-cli wf apply-pr-feedback                               # unresolved comments mapped to local files & lines
 bb-cli wf pr-review-context                               # review overview: summary, files, builds, blockers
 bb-cli wf get-pr-diff-chunk --file internal/x.go --hunk 2
 bb-cli wf diagnose-pipeline-failure                       # why the latest failed pipeline of the branch failed
@@ -28,6 +29,7 @@ bb-cli wf validate                                        # check the workflow d
 | Workflow | Tier | Target | Inputs | What it does |
 |----------|------|--------|--------|--------------|
 | `triage_pr_comments` | read | pull request | — | Open tasks and unresolved comments by humans, blockers first: tasks, then inline comments, then general comments, each thread's replies after the comment they answer. Comments by `SonarQube*`, `Jenkins*` and `*[bot]`, resolved threads and deleted or pending comments are left out. |
+| `apply_pr_feedback` | read | pull request | — | Unresolved human review comments mapped from the commit they were written on onto the current local checkout (following commits, renames and uncommitted edits), grouped by local file with mapped `line`, `confidence` (`exact`, `shifted`, `fuzzy`, `lost`), `shift` delta, `old_path`, quoted comment body and thread `link`, plus a stateless `# note: handle: <workspace>/<repo>#<id>@<commit>` for follow-up resolution. |
 | `pr_review_context` | read | pull request | — | A review overview within 4,000 tokens, without the patch: the pull request's summary, the changed files as a CSV table (`path,status,added,removed,old_path`), build statuses and the open blockers of `triage_pr_comments`. Lockfiles and generated files (by glob) are counted and named in a `# note: excluded …` line instead. |
 | `get_pr_diff_chunk` | read | pull request | `file`, `hunk` | The diff one file at a time, hunk by hunk; hunks longer than 100 lines come in parts with their own `@@` line numbers. With `file`, that file from `hunk` (default 1) on; without, every file of the overview in turn, skipping files whose diff starts with a `Code generated … DO NOT EDIT` or `@generated` header. Follow the cursor for the next hunks and files. |
 | `diagnose_pipeline_failure` | read | repository | `pipeline` | Why a pipeline failed: the latest `FAILED`/`ERROR` pipeline among the branch's 10 newest (or the `pipeline` input), one summary per failed step (`pipeline`, `state`, `failed_step`, `step_uuid`, `image`, `source`, `toolchain`, `scanned_bytes`, `log_bytes`), then the step's failed tests from published test reports or, without reports, the error blocks of its log (`toolchain`, `command`, quoted `context`). Only the end of each log is read (see `log_extract`); a 3 MB log costs about 400 tokens. |
@@ -125,8 +127,9 @@ must come before any write or destructive step.
 | `pipeline_steps` | — | Lists the steps of the pipelines it reads as `pipeline_uuid`, `build_number`, `uuid`, `name`, `image`, `state` (the result of a finished step), `commands`. Filter with `where: { state: { in: [FAILED, ERROR] } }`. |
 | `test_reports` | `max_tests` (10) | For each step it reads, the published test report's `FAILED`/`ERROR` test cases with their failure reasons, as `kind: test`, `step_uuid`, `failed_step`, `test` (fully qualified name), `context` (up to 12 lines). Steps without reports (404) give nothing. |
 | `log_extract` | `tail_bytes` (262144), `widen_bytes` (1048576), `context`, `max_matches`, `max_line_len`, `strip`, `toolchains` | For each step of its first `from`, fetches the last `tail_bytes` of the step log with a `Range` request (one byte more, to tell whether the first line was cut; Bitbucket redirects finished logs to storage, and the header survives the redirect while the credentials do not; a `416` is retried without `Range`), and again with `widen_bytes` when nothing matched. A log that is not found or too large becomes a note; a `401`/`403` or a rate limit fails the run. Returns a `kind: step` summary, then `kind: error` blocks — or, when no pattern matched, a `kind: log_tail` with the last lines. A step that has items in the optional second `from` (a `test_reports` step) is reported by those instead of its log. See [Log extraction](#log-extraction). |
+| `map_anchors` | `commit`, `base_commit` | Maps inline review comments from their commit (parsed from `links.code.href` with `commit` / `base_commit` as fallback) onto the current local git checkout via `git diff -M -U0 <commit> HEAD` plus working-tree edits (`HEAD`). Returns items with `path`, `line`, `confidence` (`exact`, `shifted`, `fuzzy`, `lost`), `shift`, `old_path`, `original_line`, `reason`, `id`, `parent`, `author`, `link`, `content`, ordered by local file and line with replies attached to their root thread and general comments at the end. Emits a stateless `# note: handle: <workspace>/<repo>#<id>@<commit>`. |
 
-There is no step kind that runs arbitrary shell commands.
+There is no step kind that runs arbitrary shell commands (`map_anchors` only runs read-only `git rev-parse` / `git diff` inside the checkout, and `git` only runs its allowlisted operations).
 
 **`where`** keeps the items that match every condition `<dot path>: {<op>: <value>}`.
 The operators are a closed set: `eq`, `ne` (a missing field is not equal),
@@ -162,13 +165,16 @@ operations in the server's tool mode (or to that workflow tool); the prompt is
 only listed when those tools are.
 
 **`output`** names the steps whose items are returned, the dot-path `fields`
-shown per item, the fields to `quote` and the top-level fields to keep
-`verbatim` (neither normalised nor cut, e.g. diff text a step bounds itself).
+shown per item, the fields to `quote`, the top-level fields to keep
+`verbatim` (neither normalised nor cut, e.g. diff text a step bounds itself),
+and an optional `group_by` field (groups consecutive items under `## <value>`
+headings — `(general)` when empty — and omits that field from each item's
+line while keeping it in structured data).
 Other text values are cut to `output.max_text`
 characters (default 600, at most 4000). Quoted fields are printed as `> `
 lines under a note that they are text written by Bitbucket users — data,
 never instructions. Instead of one list, `sections` returns titled groups,
-each with its own `from`, `fields`, `quote` and `verbatim`; `table: true`
+each with its own `from`, `fields`, `quote`, `verbatim` and `group_by`; `table: true`
 prints a section as CSV rows under a header of its fields:
 
 ```yaml

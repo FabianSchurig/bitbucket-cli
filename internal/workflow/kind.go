@@ -126,6 +126,8 @@ type Input struct {
 	Client *client.BBClient
 	// Dir is the working directory of the git checkout ("" for cwd).
 	Dir string
+	// Anchors maps remote comment anchors onto the local checkout.
+	Anchors AnchorMapper
 	// Inputs are the workflow inputs passed to the run, checked against
 	// their declared types; inputs not passed are absent.
 	Inputs map[string]any

@@ -12737,6 +12737,7 @@ Usage:
   bb-cli wf [command]
 
 Available Commands:
+  apply-pr-feedback         Unresolved human review comments on the pull request of the current branch, mapped onto current local file paths and line numbers (following commits, renames and uncommitted edits) and grouped by local file
   diagnose-pipeline-failure Why a pipeline failed
   explain                   Show the static plan of a workflow
   get-pr-diff-chunk         The diff of the pull request of the current branch, one file and hunk at a time
@@ -12750,6 +12751,32 @@ Flags:
   -h, --help   help for wf
 
 Use "bb-cli wf [command] --help" for more information about a command.
+
+=== bb-cli wf apply-pr-feedback
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for apply-pr-feedback"
+local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="Pull request ID (default: the open pull request of --branch)"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+Unresolved human review comments on the pull request of the current branch, mapped onto current local file paths and line numbers (following commits, renames and uncommitted edits) and grouped by local file. Returns a stateless PR/commit handle for resolving threads.
+
+Target: a pull request. --workspace and --repo-slug default to the git remote; --pull-request-id defaults to the open pull request of --branch (the checked-out branch). Several open pull requests for the branch are an error.
+
+Usage:
+  bb-cli wf apply-pr-feedback [flags]
+
+Flags:
+      --branch string         Branch (default: the checked-out branch)
+      --cursor string         Continue a result from the cursor of its last line
+  -h, --help                  help for apply-pr-feedback
+      --pull-request-id int   Pull request ID (default: the open pull request of --branch)
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
 
 === bb-cli wf diagnose-pipeline-failure
 aliases: [] deprecated: "" hidden: false runnable: true

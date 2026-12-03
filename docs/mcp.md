@@ -382,6 +382,7 @@ Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workfl
 
 | Tool | Tier | Purpose |
 |---|---|---|
+| `apply_pr_feedback` | `read` | Unresolved human review comments mapped onto current local file paths and line numbers (commits, renames, uncommitted edits), grouped by local file with confidence (`exact`, `shifted`, `fuzzy`, `lost`), thread link and a stateless PR/commit handle, within about 3,000 tokens. Its prompt extends the Comments Griller flow with local anchor mapping. |
 | `diagnose_pipeline_failure` | `read` | Why a pipeline failed: the latest `FAILED` or `ERROR` pipeline of the checked-out branch (or `pipeline`, a pipeline UUID), its failed steps, their failed tests from published test reports, else the error lines of each step log with context. Reads only the end of each log with a `Range` request (256 KB, widened to 1 MB when nothing matched); a 3 MB log costs about 400 tokens. Needs the `pipelines` read operations. |
 | `pr_review_context` | `read` | Review overview of a pull request (summary, changed files excluding lockfiles and generated files, build statuses and open blockers) within about 4,000 tokens, without the patch. Its prompt replaces the former `bitbucket_pr_reviewer` Playbook. |
 | `get_pr_diff_chunk` | `read` | Diff of a pull request one file and hunk at a time (`file`, `hunk`, `cursor`), splitting long hunks into parts and skipping generated-file headers when walking all files. |
@@ -390,6 +391,7 @@ Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workfl
 | `open_pr` | `write` | Pushes the current branch (`git push`) and opens a pull request (`createAPullRequest`) with the caller's `title` and `description`. Requires confirmation before pushing or calling the API. |
 
 ```json
+{"name": "apply_pr_feedback", "arguments": {}}
 {"name": "diagnose_pipeline_failure", "arguments": {}}
 {"name": "diagnose_pipeline_failure", "arguments": {"pipeline": "{uuid}"}}
 {"name": "pr_review_context", "arguments": {}}
@@ -498,7 +500,7 @@ The server validates the merged configuration at startup and exits with an error
 
 Command-line flags (`--mode`, `--read-only`, `--toolsets`, `--exclude-tools`) are merged over the result with the same rule: a flag you give replaces the value, a flag you omit keeps it.
 
-The `pr_review_context` prompt needs the `pr_review_context` and `get_pr_diff_chunk` workflow tools (which require pull request and commit read operations) and the pull request write operations (through `bitbucket_pr`, `bitbucket_pr_write` or `bitbucket_execute_write`) to post review comments. The `triage_pr_comments` prompt needs its workflow tool and the pull request write operations to resolve threads and tasks. If your configuration hides any of them (for example `--read-only` or excluding `bitbucket_commits`), the server does not list the affected prompts.
+The `pr_review_context` prompt needs the `pr_review_context` and `get_pr_diff_chunk` workflow tools (which require pull request and commit read operations) and the pull request write operations (through `bitbucket_pr`, `bitbucket_pr_write` or `bitbucket_execute_write`) to post review comments. The `triage_pr_comments` and `apply_pr_feedback` prompts each need their workflow tool and the pull request write operations to resolve threads and tasks. If your configuration hides any of them (for example `--read-only` or excluding `bitbucket_commits`), the server does not list the affected prompts.
 
 ## Example VS Code configuration (direct `bb-mcp`)
 
