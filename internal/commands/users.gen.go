@@ -7,768 +7,238 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewUsersCommand returns the "users" cobra command with all sub-commands registered.
 func NewUsersCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "users",
-		Short: `Manage Bitbucket users`,
-		Long:  `Commands for viewing user profiles, managing email addresses, SSH keys, and GPG keys.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newUsersGetCurrentUserCmd(),
-		newUsersListEmailAddressesForCurrentUserCmd(),
-		newUsersGetAnEmailAddressForCurrentUserCmd(),
-		newUsersGetAUserCmd(),
-		newUsersListGpgKeysCmd(),
-		newUsersAddANewGpgKeyCmd(),
-		newUsersGetAGpgKeyCmd(),
-		newUsersDeleteAGpgKeyCmd(),
-		newUsersListSshKeysCmd(),
-		newUsersAddANewSshKeyCmd(),
-		newUsersGetASshKeyCmd(),
-		newUsersUpdateASshKeyCmd(),
-		newUsersDeleteASshKeyCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupUsers)
 }
 
-// newUsersGetCurrentUserCmd returns the "users get-current-user" cobra command.
-// operationId: getCurrentUser
-func newUsersGetCurrentUserCmd() *cobra.Command {
-
-	cmd := &cobra.Command{
-		Use:   "get-current-user",
-		Short: `Get current user`,
-		Long:  `Returns the currently logged in user.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+var groupUsers = commandGroup{
+	Use:   `users`,
+	Short: `Manage Bitbucket users`,
+	Long:  `Commands for viewing user profiles, managing email addresses, SSH keys, and GPG keys.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getCurrentUser`,
+				Method: `GET`,
+				Path:   `/user`,
+			},
+			Use:   `get-current-user`,
+			Short: `Get current user`,
+			Long:  `Returns the currently logged in user.`,
 		},
-	}
-	return cmd
-}
-
-// newUsersListEmailAddressesForCurrentUserCmd returns the "users list-email-addresses-for-current-user" cobra command.
-// operationId: listEmailAddressesForCurrentUser
-func newUsersListEmailAddressesForCurrentUserCmd() *cobra.Command {
-
-	cmd := &cobra.Command{
-		Use:   "list-email-addresses-for-current-user",
-		Short: `List email addresses for current user`,
-		Long: `Returns all the authenticated user's email addresses. Both
+		{
+			Def: operation.Def{
+				ID:     `listEmailAddressesForCurrentUser`,
+				Method: `GET`,
+				Path:   `/user/emails`,
+			},
+			Use:   `list-email-addresses-for-current-user`,
+			Short: `List email addresses for current user`,
+			Long: `Returns all the authenticated user's email addresses. Both
 confirmed and unconfirmed.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/emails",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	return cmd
-}
-
-// newUsersGetAnEmailAddressForCurrentUserCmd returns the "users get-an-email-address-for-current-user" cobra command.
-// operationId: getAnEmailAddressForCurrentUser
-func newUsersGetAnEmailAddressForCurrentUserCmd() *cobra.Command {
-	var (
-		email string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-an-email-address-for-current-user",
-		Short: `Get an email address for current user`,
-		Long: `Returns details about a specific one of the authenticated user's
+		{
+			Def: operation.Def{
+				ID:     `getAnEmailAddressForCurrentUser`,
+				Method: `GET`,
+				Path:   `/user/emails/{email}`,
+				Params: []operation.Param{
+					{Name: `email`, In: `path`, Type: `string`, Required: true, Desc: `email (path parameter)`},
+				},
+			},
+			Use:   `get-an-email-address-for-current-user`,
+			Short: `Get an email address for current user`,
+			Long: `Returns details about a specific one of the authenticated user's
 email addresses.
 
 Details describe whether the address has been confirmed by the user and
 whether it is the user's primary address or not.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"email": email,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["email"] == "" {
-				return usageErrorf("--email is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/user/emails/{email}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&email, "email", "", "email (path parameter)")
-	return cmd
-}
-
-// newUsersGetAUserCmd returns the "users get-a-user" cobra command.
-// operationId: getAUser
-func newUsersGetAUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-user",
-		Short: `Get a user`,
-		Long:  "Gets the public information associated with a user account.\n\nIf the user's profile is private, `location`, `website` and\n`created_on` elements are omitted.\n\nNote that the user object returned by this operation is changing significantly, due to privacy changes.\nSee the [announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-changes-gdpr/#changes-to-bitbucket-user-objects) for details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAUser`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+			},
+			Use:   `get-a-user`,
+			Short: `Get a user`,
+			Long:  "Gets the public information associated with a user account.\n\nIf the user's profile is private, `location`, `website` and\n`created_on` elements are omitted.\n\nNote that the user object returned by this operation is changing significantly, due to privacy changes.\nSee the [announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-changes-gdpr/#changes-to-bitbucket-user-objects) for details.",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	return cmd
-}
-
-// newUsersListGpgKeysCmd returns the "users list-gpg-keys" cobra command.
-// operationId: listGpgKeys
-func newUsersListGpgKeysCmd() *cobra.Command {
-	var (
-		selectedUser string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-gpg-keys",
-		Short: `List GPG keys`,
-		Long:  "Returns a paginated list of the user's GPG public keys.\nThe `key` and `subkeys` fields can also be requested from the endpoint.\nSee [Partial Responses](/cloud/bitbucket/rest/intro/#partial-response) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/gpg-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listGpgKeys`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/gpg-keys`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-gpg-keys`,
+			Short: `List GPG keys`,
+			Long:  "Returns a paginated list of the user's GPG public keys.\nThe `key` and `subkeys` fields can also be requested from the endpoint.\nSee [Partial Responses](/cloud/bitbucket/rest/intro/#partial-response) for more details.",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newUsersAddANewGpgKeyCmd returns the "users add-a-new-gpg-key" cobra command.
-// operationId: addANewGpgKey
-func newUsersAddANewGpgKeyCmd() *cobra.Command {
-	var (
-		selectedUser          string
-		bodyAddedOn           string
-		bodyExpiresOn         string
-		bodyFingerprint       string
-		bodyKey               string
-		bodyKeyId             string
-		bodyLastUsed          string
-		bodyName              string
-		bodyOwnerDisplayName  string
-		bodyOwnerUuid         string
-		bodyParentFingerprint string
-		bodySubkeys           string
-		body                  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "add-a-new-gpg-key",
-		Short: `Add a new GPG key`,
-		Long:  "Adds a new GPG public key to the specified user account and returns the resulting key.\n\nExample:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d\n'{\"key\": \"<insert GPG Key>\"}'\nhttps://api.bitbucket.org/2.0/users/{d7dd0e2d-3994-4a50-a9ee-d260b6cefdab}/gpg-keys\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAddedOn != "" {
-					handlers.SetNested(bodyObj, "added_on", bodyAddedOn)
-				}
-				if bodyExpiresOn != "" {
-					handlers.SetNested(bodyObj, "expires_on", bodyExpiresOn)
-				}
-				if bodyFingerprint != "" {
-					handlers.SetNested(bodyObj, "fingerprint", bodyFingerprint)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyKeyId != "" {
-					handlers.SetNested(bodyObj, "key_id", bodyKeyId)
-				}
-				if bodyLastUsed != "" {
-					handlers.SetNested(bodyObj, "last_used", bodyLastUsed)
-				}
-				if bodyName != "" {
-					handlers.SetNested(bodyObj, "name", bodyName)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyParentFingerprint != "" {
-					handlers.SetNested(bodyObj, "parent_fingerprint", bodyParentFingerprint)
-				}
-				if bodySubkeys != "" {
-					handlers.SetNested(bodyObj, "subkeys", bodySubkeys)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/users/{selected_user}/gpg-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `addANewGpgKey`,
+				Method: `POST`,
+				Path:   `/users/{selected_user}/gpg-keys`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `added_on`, Type: `string`, Desc: `added_on`},
+					{Path: `expires_on`, Type: `string`, Desc: `expires_on`},
+					{Path: `fingerprint`, Type: `string`, Desc: `The GPG key fingerprint.`},
+					{Path: `key`, Type: `string`, Desc: `The GPG key value in X format.`},
+					{Path: `key_id`, Type: `string`, Desc: `The unique identifier for the GPG key`},
+					{Path: `last_used`, Type: `string`, Desc: `last_used`},
+					{Path: `name`, Type: `string`, Desc: `The user-defined label for the GPG key`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `parent_fingerprint`, Type: `string`, Desc: `The fingerprint of the parent key. This value is null unless the current key is a subkey.`},
+					{Path: `subkeys`, Type: `string`, Desc: `subkeys (JSON array)`},
+				},
+				HasBody: true,
+			},
+			Use:   `add-a-new-gpg-key`,
+			Short: `Add a new GPG key`,
+			Long:  "Adds a new GPG public key to the specified user account and returns the resulting key.\n\nExample:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d\n'{\"key\": \"<insert GPG Key>\"}'\nhttps://api.bitbucket.org/2.0/users/{d7dd0e2d-3994-4a50-a9ee-d260b6cefdab}/gpg-keys\n```",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&bodyAddedOn, "added-on", "", `added_on`)
-	cmd.Flags().StringVar(&bodyExpiresOn, "expires-on", "", `expires_on`)
-	cmd.Flags().StringVar(&bodyFingerprint, "fingerprint", "", `The GPG key fingerprint.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The GPG key value in X format.`)
-	cmd.Flags().StringVar(&bodyKeyId, "key-id", "", `The unique identifier for the GPG key`)
-	cmd.Flags().StringVar(&bodyLastUsed, "last-used", "", `last_used`)
-	cmd.Flags().StringVar(&bodyName, "name", "", `The user-defined label for the GPG key`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyParentFingerprint, "parent-fingerprint", "", `The fingerprint of the parent key. This value is null unless the current key is a subkey.`)
-	cmd.Flags().StringVar(&bodySubkeys, "subkeys", "", `subkeys (JSON array)`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newUsersGetAGpgKeyCmd returns the "users get-a-gpg-key" cobra command.
-// operationId: getAGpgKey
-func newUsersGetAGpgKeyCmd() *cobra.Command {
-	var (
-		fingerprint  string
-		selectedUser string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-gpg-key",
-		Short: `Get a GPG key`,
-		Long:  "Returns a specific GPG public key belonging to a user.\nThe `key` and `subkeys` fields can also be requested from the endpoint.\nSee [Partial Responses](/cloud/bitbucket/rest/intro/#partial-response) for more details.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"fingerprint":   fingerprint,
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["fingerprint"] == "" {
-				return usageErrorf("--fingerprint is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/gpg-keys/{fingerprint}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAGpgKey`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/gpg-keys/{fingerprint}`,
+				Params: []operation.Param{
+					{Name: `fingerprint`, In: `path`, Type: `string`, Required: true, Desc: `fingerprint (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+			},
+			Use:   `get-a-gpg-key`,
+			Short: `Get a GPG key`,
+			Long:  "Returns a specific GPG public key belonging to a user.\nThe `key` and `subkeys` fields can also be requested from the endpoint.\nSee [Partial Responses](/cloud/bitbucket/rest/intro/#partial-response) for more details.",
 		},
-	}
-	cmd.Flags().StringVar(&fingerprint, "fingerprint", "", "fingerprint (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	return cmd
-}
-
-// newUsersDeleteAGpgKeyCmd returns the "users delete-a-gpg-key" cobra command.
-// operationId: deleteAGpgKey
-func newUsersDeleteAGpgKeyCmd() *cobra.Command {
-	var (
-		fingerprint  string
-		selectedUser string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-gpg-key",
-		Short: `Delete a GPG key`,
-		Long:  `Deletes a specific GPG public key from a user's account.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"fingerprint":   fingerprint,
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["fingerprint"] == "" {
-				return usageErrorf("--fingerprint is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/users/{selected_user}/gpg-keys/{fingerprint}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteAGpgKey`,
+				Method: `DELETE`,
+				Path:   `/users/{selected_user}/gpg-keys/{fingerprint}`,
+				Params: []operation.Param{
+					{Name: `fingerprint`, In: `path`, Type: `string`, Required: true, Desc: `fingerprint (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+			},
+			Use:   `delete-a-gpg-key`,
+			Short: `Delete a GPG key`,
+			Long:  `Deletes a specific GPG public key from a user's account.`,
 		},
-	}
-	cmd.Flags().StringVar(&fingerprint, "fingerprint", "", "fingerprint (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	return cmd
-}
-
-// newUsersListSshKeysCmd returns the "users list-ssh-keys" cobra command.
-// operationId: listSshKeys
-func newUsersListSshKeysCmd() *cobra.Command {
-	var (
-		selectedUser string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-ssh-keys",
-		Short: `List SSH keys`,
-		Long:  `Returns a paginated list of the user's SSH public keys.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/ssh-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listSshKeys`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/ssh-keys`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-ssh-keys`,
+			Short: `List SSH keys`,
+			Long:  `Returns a paginated list of the user's SSH public keys.`,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newUsersAddANewSshKeyCmd returns the "users add-a-new-ssh-key" cobra command.
-// operationId: addANewSshKey
-func newUsersAddANewSshKeyCmd() *cobra.Command {
-	var (
-		selectedUser         string
-		expiresOn            string
-		bodyComment          string
-		bodyExpiresOn        string
-		bodyFingerprint      string
-		bodyKey              string
-		bodyLabel            string
-		bodyLastUsed         string
-		bodyOwnerDisplayName string
-		bodyOwnerUuid        string
-		bodyUuid             string
-		body                 string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "add-a-new-ssh-key",
-		Short: `Add a new SSH key`,
-		Long:  "Adds a new SSH public key to the specified user account and returns the resulting key.\n\nExample:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\"key\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKqP3Cr632C2dNhhgKVcon4ldUSAeKiku2yP9O9/bDtY user@myhost\"}' https://api.bitbucket.org/2.0/users/{ed08f5e1-605b-4f4a-aee4-6c97628a673e}/ssh-keys\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"expires_on": expiresOn,
-			}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyComment != "" {
-					handlers.SetNested(bodyObj, "comment", bodyComment)
-				}
-				if bodyExpiresOn != "" {
-					handlers.SetNested(bodyObj, "expires_on", bodyExpiresOn)
-				}
-				if bodyFingerprint != "" {
-					handlers.SetNested(bodyObj, "fingerprint", bodyFingerprint)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyLabel != "" {
-					handlers.SetNested(bodyObj, "label", bodyLabel)
-				}
-				if bodyLastUsed != "" {
-					handlers.SetNested(bodyObj, "last_used", bodyLastUsed)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/users/{selected_user}/ssh-keys",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `addANewSshKey`,
+				Method: `POST`,
+				Path:   `/users/{selected_user}/ssh-keys`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `expires_on`, In: `query`, Type: `string`, Desc: `expires_on (query parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `comment`, Type: `string`, Desc: `The comment parsed from the SSH key (if present)`},
+					{Path: `expires_on`, Type: `string`, Desc: `expires_on`},
+					{Path: `fingerprint`, Type: `string`, Desc: `The SSH key fingerprint in SHA-256 format.`},
+					{Path: `key`, Type: `string`, Desc: `The SSH public key value in OpenSSH format.`},
+					{Path: `label`, Type: `string`, Desc: `The user-defined label for the SSH key`},
+					{Path: `last_used`, Type: `string`, Desc: `last_used`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The SSH key's immutable ID.`},
+				},
+				HasBody: true,
+			},
+			Use:   `add-a-new-ssh-key`,
+			Short: `Add a new SSH key`,
+			Long:  "Adds a new SSH public key to the specified user account and returns the resulting key.\n\nExample:\n\n```\n$ curl -X POST -H \"Content-Type: application/json\" -d '{\"key\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKqP3Cr632C2dNhhgKVcon4ldUSAeKiku2yP9O9/bDtY user@myhost\"}' https://api.bitbucket.org/2.0/users/{ed08f5e1-605b-4f4a-aee4-6c97628a673e}/ssh-keys\n```",
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&expiresOn, "expires-on", "", "expires_on (query parameter)")
-	cmd.Flags().StringVar(&bodyComment, "comment", "", `The comment parsed from the SSH key (if present)`)
-	cmd.Flags().StringVar(&bodyExpiresOn, "body-expires-on", "", `expires_on`)
-	cmd.Flags().StringVar(&bodyFingerprint, "fingerprint", "", `The SSH key fingerprint in SHA-256 format.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The SSH public key value in OpenSSH format.`)
-	cmd.Flags().StringVar(&bodyLabel, "label", "", `The user-defined label for the SSH key`)
-	cmd.Flags().StringVar(&bodyLastUsed, "last-used", "", `last_used`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The SSH key's immutable ID.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newUsersGetASshKeyCmd returns the "users get-a-ssh-key" cobra command.
-// operationId: getASshKey
-func newUsersGetASshKeyCmd() *cobra.Command {
-	var (
-		keyId        string
-		selectedUser string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-ssh-key",
-		Short: `Get a SSH key`,
-		Long:  `Returns a specific SSH public key belonging to a user.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":        keyId,
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/ssh-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getASshKey`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/ssh-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+			},
+			Use:   `get-a-ssh-key`,
+			Short: `Get a SSH key`,
+			Long:  `Returns a specific SSH public key belonging to a user.`,
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	return cmd
-}
-
-// newUsersUpdateASshKeyCmd returns the "users update-a-ssh-key" cobra command.
-// operationId: updateASshKey
-func newUsersUpdateASshKeyCmd() *cobra.Command {
-	var (
-		keyId                string
-		selectedUser         string
-		bodyComment          string
-		bodyExpiresOn        string
-		bodyFingerprint      string
-		bodyKey              string
-		bodyLabel            string
-		bodyLastUsed         string
-		bodyOwnerDisplayName string
-		bodyOwnerUuid        string
-		bodyUuid             string
-		body                 string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-ssh-key",
-		Short: `Update a SSH key`,
-		Long:  "Updates a specific SSH public key on a user's account\n\nNote: Only the 'comment' field can be updated using this API. To modify the key or comment values, you must delete and add the key again.\n\nExample:\n\n```\n$ curl -X PUT -H \"Content-Type: application/json\" -d '{\"label\": \"Work key\"}' https://api.bitbucket.org/2.0/users/{ed08f5e1-605b-4f4a-aee4-6c97628a673e}/ssh-keys/{b15b6026-9c02-4626-b4ad-b905f99f763a}\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":        keyId,
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyComment != "" {
-					handlers.SetNested(bodyObj, "comment", bodyComment)
-				}
-				if bodyExpiresOn != "" {
-					handlers.SetNested(bodyObj, "expires_on", bodyExpiresOn)
-				}
-				if bodyFingerprint != "" {
-					handlers.SetNested(bodyObj, "fingerprint", bodyFingerprint)
-				}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if bodyLabel != "" {
-					handlers.SetNested(bodyObj, "label", bodyLabel)
-				}
-				if bodyLastUsed != "" {
-					handlers.SetNested(bodyObj, "last_used", bodyLastUsed)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/users/{selected_user}/ssh-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateASshKey`,
+				Method: `PUT`,
+				Path:   `/users/{selected_user}/ssh-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `comment`, Type: `string`, Desc: `The comment parsed from the SSH key (if present)`},
+					{Path: `expires_on`, Type: `string`, Desc: `expires_on`},
+					{Path: `fingerprint`, Type: `string`, Desc: `The SSH key fingerprint in SHA-256 format.`},
+					{Path: `key`, Type: `string`, Desc: `The SSH public key value in OpenSSH format.`},
+					{Path: `label`, Type: `string`, Desc: `The user-defined label for the SSH key`},
+					{Path: `last_used`, Type: `string`, Desc: `last_used`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `uuid`, Type: `string`, Desc: `The SSH key's immutable ID.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-ssh-key`,
+			Short: `Update a SSH key`,
+			Long:  "Updates a specific SSH public key on a user's account\n\nNote: Only the 'comment' field can be updated using this API. To modify the key or comment values, you must delete and add the key again.\n\nExample:\n\n```\n$ curl -X PUT -H \"Content-Type: application/json\" -d '{\"label\": \"Work key\"}' https://api.bitbucket.org/2.0/users/{ed08f5e1-605b-4f4a-aee4-6c97628a673e}/ssh-keys/{b15b6026-9c02-4626-b4ad-b905f99f763a}\n```",
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&bodyComment, "comment", "", `The comment parsed from the SSH key (if present)`)
-	cmd.Flags().StringVar(&bodyExpiresOn, "expires-on", "", `expires_on`)
-	cmd.Flags().StringVar(&bodyFingerprint, "fingerprint", "", `The SSH key fingerprint in SHA-256 format.`)
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The SSH public key value in OpenSSH format.`)
-	cmd.Flags().StringVar(&bodyLabel, "label", "", `The user-defined label for the SSH key`)
-	cmd.Flags().StringVar(&bodyLastUsed, "last-used", "", `last_used`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The SSH key's immutable ID.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newUsersDeleteASshKeyCmd returns the "users delete-a-ssh-key" cobra command.
-// operationId: deleteASshKey
-func newUsersDeleteASshKeyCmd() *cobra.Command {
-	var (
-		keyId        string
-		selectedUser string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-ssh-key",
-		Short: `Delete a SSH key`,
-		Long:  `Deletes a specific SSH public key from a user's account.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"key_id":        keyId,
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["key_id"] == "" {
-				return usageErrorf("--key-id is required")
-			}
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/users/{selected_user}/ssh-keys/{key_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteASshKey`,
+				Method: `DELETE`,
+				Path:   `/users/{selected_user}/ssh-keys/{key_id}`,
+				Params: []operation.Param{
+					{Name: `key_id`, In: `path`, Type: `string`, Required: true, Desc: `key_id (path parameter)`},
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+			},
+			Use:   `delete-a-ssh-key`,
+			Short: `Delete a SSH key`,
+			Long:  `Deletes a specific SSH public key from a user's account.`,
 		},
-	}
-	cmd.Flags().StringVar(&keyId, "key-id", "", "key_id (path parameter)")
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	return cmd
+	},
 }

@@ -7,857 +7,282 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewPropertiesCommand returns the "properties" cobra command with all sub-commands registered.
 func NewPropertiesCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "properties",
-		Short: `Manage Bitbucket application properties`,
-		Long:  `Commands for getting, updating, and deleting application properties on repositories, commits, pull requests, and users.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newPropertiesGetCommitHostedPropertyValueCmd(),
-		newPropertiesUpdateCommitHostedPropertyValueCmd(),
-		newPropertiesDeleteCommitHostedPropertyValueCmd(),
-		newPropertiesGetRepositoryHostedPropertyValueCmd(),
-		newPropertiesUpdateRepositoryHostedPropertyValueCmd(),
-		newPropertiesDeleteRepositoryHostedPropertyValueCmd(),
-		newPropertiesGetPullRequestHostedPropertyValueCmd(),
-		newPropertiesUpdatePullRequestHostedPropertyValueCmd(),
-		newPropertiesDeletePullRequestHostedPropertyValueCmd(),
-		newPropertiesRetrieveUserHostedPropertyValueCmd(),
-		newPropertiesUpdateUserHostedPropertyValueCmd(),
-		newPropertiesDeleteUserHostedPropertyValueCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupProperties)
 }
 
-// newPropertiesGetCommitHostedPropertyValueCmd returns the "properties get-commit-hosted-property-value" cobra command.
-// operationId: getCommitHostedPropertyValue
-func newPropertiesGetCommitHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		commit       string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-commit-hosted-property-value",
-		Short: `Get a commit application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+var groupProperties = commandGroup{
+	Use:   `properties`,
+	Short: `Manage Bitbucket application properties`,
+	Long:  `Commands for getting, updating, and deleting application properties on repositories, commits, pull requests, and users.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getCommitHostedPropertyValue`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `get-commit-hosted-property-value`,
+			Short: `Get a commit application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"commit":        commit,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesUpdateCommitHostedPropertyValueCmd returns the "properties update-commit-hosted-property-value" cobra command.
-// operationId: updateCommitHostedPropertyValue
-func newPropertiesUpdateCommitHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace      string
-		repoSlug       string
-		commit         string
-		appKey         string
-		propertyName   string
-		bodyAttributes string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-commit-hosted-property-value",
-		Short: `Update a commit application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `updateCommitHostedPropertyValue`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `_attributes`, Type: `string`, Desc: `_attributes [public, read_only]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-commit-hosted-property-value`,
+			Short: `Update a commit application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Update an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"commit":        commit,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAttributes != "" {
-					handlers.SetNested(bodyObj, "_attributes", bodyAttributes)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	cmd.Flags().StringVar(&bodyAttributes, "-attributes", "", `_attributes [public, read_only]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPropertiesDeleteCommitHostedPropertyValueCmd returns the "properties delete-commit-hosted-property-value" cobra command.
-// operationId: deleteCommitHostedPropertyValue
-func newPropertiesDeleteCommitHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		commit       string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-commit-hosted-property-value",
-		Short: `Delete a commit application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `deleteCommitHostedPropertyValue`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `commit`, In: `path`, Type: `string`, Required: true, Desc: `commit (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `delete-commit-hosted-property-value`,
+			Short: `Delete a commit application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"commit":        commit,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["commit"] == "" {
-				return usageErrorf("--commit is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesGetRepositoryHostedPropertyValueCmd returns the "properties get-repository-hosted-property-value" cobra command.
-// operationId: getRepositoryHostedPropertyValue
-func newPropertiesGetRepositoryHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-hosted-property-value",
-		Short: `Get a repository application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryHostedPropertyValue`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `get-repository-hosted-property-value`,
+			Short: `Get a repository application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesUpdateRepositoryHostedPropertyValueCmd returns the "properties update-repository-hosted-property-value" cobra command.
-// operationId: updateRepositoryHostedPropertyValue
-func newPropertiesUpdateRepositoryHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace      string
-		repoSlug       string
-		appKey         string
-		propertyName   string
-		bodyAttributes string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-hosted-property-value",
-		Short: `Update a repository application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryHostedPropertyValue`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `_attributes`, Type: `string`, Desc: `_attributes [public, read_only]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-hosted-property-value`,
+			Short: `Update a repository application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Update an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAttributes != "" {
-					handlers.SetNested(bodyObj, "_attributes", bodyAttributes)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	cmd.Flags().StringVar(&bodyAttributes, "-attributes", "", `_attributes [public, read_only]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPropertiesDeleteRepositoryHostedPropertyValueCmd returns the "properties delete-repository-hosted-property-value" cobra command.
-// operationId: deleteRepositoryHostedPropertyValue
-func newPropertiesDeleteRepositoryHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-hosted-property-value",
-		Short: `Delete a repository application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryHostedPropertyValue`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-hosted-property-value`,
+			Short: `Delete a repository application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesGetPullRequestHostedPropertyValueCmd returns the "properties get-pull-request-hosted-property-value" cobra command.
-// operationId: getPullRequestHostedPropertyValue
-func newPropertiesGetPullRequestHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace     string
-		repoSlug      string
-		pullrequestId string
-		appKey        string
-		propertyName  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pull-request-hosted-property-value",
-		Short: `Get a pull request application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `getPullRequestHostedPropertyValue`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pullrequest_id`, In: `path`, Type: `string`, Required: true, Desc: `pullrequest_id (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `get-pull-request-hosted-property-value`,
+			Short: `Get a pull request application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
 request.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":      workspace,
-				"repo_slug":      repoSlug,
-				"pullrequest_id": pullrequestId,
-				"app_key":        appKey,
-				"property_name":  propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pullrequest_id"] == "" {
-				return usageErrorf("--pullrequest-id is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pullrequestId, "pullrequest-id", "", "pullrequest_id (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesUpdatePullRequestHostedPropertyValueCmd returns the "properties update-pull-request-hosted-property-value" cobra command.
-// operationId: updatePullRequestHostedPropertyValue
-func newPropertiesUpdatePullRequestHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace      string
-		repoSlug       string
-		pullrequestId  string
-		appKey         string
-		propertyName   string
-		bodyAttributes string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-pull-request-hosted-property-value",
-		Short: `Update a pull request application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `updatePullRequestHostedPropertyValue`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pullrequest_id`, In: `path`, Type: `string`, Required: true, Desc: `pullrequest_id (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `_attributes`, Type: `string`, Desc: `_attributes [public, read_only]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-pull-request-hosted-property-value`,
+			Short: `Update a pull request application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Update an [application property](/cloud/bitbucket/application-properties/) value stored against a pull 
 request.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":      workspace,
-				"repo_slug":      repoSlug,
-				"pullrequest_id": pullrequestId,
-				"app_key":        appKey,
-				"property_name":  propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pullrequest_id"] == "" {
-				return usageErrorf("--pullrequest-id is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAttributes != "" {
-					handlers.SetNested(bodyObj, "_attributes", bodyAttributes)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pullrequestId, "pullrequest-id", "", "pullrequest_id (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	cmd.Flags().StringVar(&bodyAttributes, "-attributes", "", `_attributes [public, read_only]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPropertiesDeletePullRequestHostedPropertyValueCmd returns the "properties delete-pull-request-hosted-property-value" cobra command.
-// operationId: deletePullRequestHostedPropertyValue
-func newPropertiesDeletePullRequestHostedPropertyValueCmd() *cobra.Command {
-	var (
-		workspace     string
-		repoSlug      string
-		pullrequestId string
-		appKey        string
-		propertyName  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-pull-request-hosted-property-value",
-		Short: `Delete a pull request application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `deletePullRequestHostedPropertyValue`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pullrequest_id`, In: `path`, Type: `string`, Required: true, Desc: `pullrequest_id (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `delete-pull-request-hosted-property-value`,
+			Short: `Delete a pull request application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
 request.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":      workspace,
-				"repo_slug":      repoSlug,
-				"pullrequest_id": pullrequestId,
-				"app_key":        appKey,
-				"property_name":  propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pullrequest_id"] == "" {
-				return usageErrorf("--pullrequest-id is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pullrequests/{pullrequest_id}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pullrequestId, "pullrequest-id", "", "pullrequest_id (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesRetrieveUserHostedPropertyValueCmd returns the "properties retrieve-user-hosted-property-value" cobra command.
-// operationId: retrieveUserHostedPropertyValue
-func newPropertiesRetrieveUserHostedPropertyValueCmd() *cobra.Command {
-	var (
-		selectedUser string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "retrieve-user-hosted-property-value",
-		Short: `Get a user application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `retrieveUserHostedPropertyValue`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `retrieve-user-hosted-property-value`,
+			Short: `Get a user application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
-}
-
-// newPropertiesUpdateUserHostedPropertyValueCmd returns the "properties update-user-hosted-property-value" cobra command.
-// operationId: updateUserHostedPropertyValue
-func newPropertiesUpdateUserHostedPropertyValueCmd() *cobra.Command {
-	var (
-		selectedUser   string
-		appKey         string
-		propertyName   string
-		bodyAttributes string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-user-hosted-property-value",
-		Short: `Update a user application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `updateUserHostedPropertyValue`,
+				Method: `PUT`,
+				Path:   `/users/{selected_user}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `_attributes`, Type: `string`, Desc: `_attributes [public, read_only]`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-user-hosted-property-value`,
+			Short: `Update a user application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Update an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyAttributes != "" {
-					handlers.SetNested(bodyObj, "_attributes", bodyAttributes)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/users/{selected_user}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	cmd.Flags().StringVar(&bodyAttributes, "-attributes", "", `_attributes [public, read_only]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPropertiesDeleteUserHostedPropertyValueCmd returns the "properties delete-user-hosted-property-value" cobra command.
-// operationId: deleteUserHostedPropertyValue
-func newPropertiesDeleteUserHostedPropertyValueCmd() *cobra.Command {
-	var (
-		selectedUser string
-		appKey       string
-		propertyName string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-user-hosted-property-value",
-		Short: `Delete a user application property`,
-		Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		{
+			Def: operation.Def{
+				ID:     `deleteUserHostedPropertyValue`,
+				Method: `DELETE`,
+				Path:   `/users/{selected_user}/properties/{app_key}/{property_name}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `app_key`, In: `path`, Type: `string`, Required: true, Desc: `app_key (path parameter)`},
+					{Name: `property_name`, In: `path`, Type: `string`, Required: true, Desc: `property_name (path parameter)`},
+				},
+			},
+			Use:   `delete-user-hosted-property-value`,
+			Short: `Delete a user application property`,
+			Long: `This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
 
 Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 `,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"app_key":       appKey,
-				"property_name": propertyName,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["app_key"] == "" {
-				return usageErrorf("--app-key is required")
-			}
-			if pathParams["property_name"] == "" {
-				return usageErrorf("--property-name is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/users/{selected_user}/properties/{app_key}/{property_name}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&appKey, "app-key", "", "app_key (path parameter)")
-	cmd.Flags().StringVar(&propertyName, "property-name", "", "property_name (path parameter)")
-	return cmd
+	},
 }

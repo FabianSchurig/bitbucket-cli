@@ -7,4187 +7,1271 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewPipelinesCommand returns the "pipelines" cobra command with all sub-commands registered.
 func NewPipelinesCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "pipelines",
-		Short: `Manage Bitbucket Pipelines`,
-		Long:  `Commands for listing, triggering, and managing Bitbucket Pipelines, including steps, logs, variables, runners, caches, and schedules.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newPipelinesGetDeploymentVariablesCmd(),
-		newPipelinesCreateDeploymentVariableCmd(),
-		newPipelinesUpdateDeploymentVariableCmd(),
-		newPipelinesDeleteDeploymentVariableCmd(),
-		newPipelinesGetPipelinesForRepositoryCmd(),
-		newPipelinesCreatePipelineForRepositoryCmd(),
-		newPipelinesGetRepositoryPipelineCachesCmd(),
-		newPipelinesDeleteRepositoryPipelineCachesCmd(),
-		newPipelinesDeleteRepositoryPipelineCacheCmd(),
-		newPipelinesGetRepositoryPipelineCacheContentURICmd(),
-		newPipelinesGetRepositoryRunnersCmd(),
-		newPipelinesCreateRepositoryRunnerCmd(),
-		newPipelinesGetRepositoryRunnerCmd(),
-		newPipelinesUpdateRepositoryRunnerCmd(),
-		newPipelinesDeleteRepositoryRunnerCmd(),
-		newPipelinesGetPipelineForRepositoryCmd(),
-		newPipelinesGetPipelineStepsForRepositoryCmd(),
-		newPipelinesGetPipelineStepForRepositoryCmd(),
-		newPipelinesGetPipelineStepLogForRepositoryCmd(),
-		newPipelinesGetPipelineContainerLogCmd(),
-		newPipelinesGetPipelineTestReportsCmd(),
-		newPipelinesGetPipelineTestReportTestCasesCmd(),
-		newPipelinesGetPipelineTestReportTestCaseReasonsCmd(),
-		newPipelinesStopPipelineCmd(),
-		newPipelinesGetRepositoryPipelineConfigCmd(),
-		newPipelinesUpdateRepositoryPipelineConfigCmd(),
-		newPipelinesUpdateRepositoryBuildNumberCmd(),
-		newPipelinesGetRepositoryPipelineSchedulesCmd(),
-		newPipelinesCreateRepositoryPipelineScheduleCmd(),
-		newPipelinesGetRepositoryPipelineScheduleCmd(),
-		newPipelinesUpdateRepositoryPipelineScheduleCmd(),
-		newPipelinesDeleteRepositoryPipelineScheduleCmd(),
-		newPipelinesGetRepositoryPipelineScheduleExecutionsCmd(),
-		newPipelinesGetRepositoryPipelineSshKeyPairCmd(),
-		newPipelinesUpdateRepositoryPipelineKeyPairCmd(),
-		newPipelinesDeleteRepositoryPipelineKeyPairCmd(),
-		newPipelinesGetRepositoryPipelineKnownHostsCmd(),
-		newPipelinesCreateRepositoryPipelineKnownHostCmd(),
-		newPipelinesGetRepositoryPipelineKnownHostCmd(),
-		newPipelinesUpdateRepositoryPipelineKnownHostCmd(),
-		newPipelinesDeleteRepositoryPipelineKnownHostCmd(),
-		newPipelinesGetRepositoryPipelineVariablesCmd(),
-		newPipelinesCreateRepositoryPipelineVariableCmd(),
-		newPipelinesGetRepositoryPipelineVariableCmd(),
-		newPipelinesUpdateRepositoryPipelineVariableCmd(),
-		newPipelinesDeleteRepositoryPipelineVariableCmd(),
-		newPipelinesGetPipelineVariablesForTeamCmd(),
-		newPipelinesCreatePipelineVariableForTeamCmd(),
-		newPipelinesGetPipelineVariableForTeamCmd(),
-		newPipelinesUpdatePipelineVariableForTeamCmd(),
-		newPipelinesDeletePipelineVariableForTeamCmd(),
-		newPipelinesGetPipelineVariablesForUserCmd(),
-		newPipelinesCreatePipelineVariableForUserCmd(),
-		newPipelinesGetPipelineVariableForUserCmd(),
-		newPipelinesUpdatePipelineVariableForUserCmd(),
-		newPipelinesDeletePipelineVariableForUserCmd(),
-		newPipelinesGetOIDCConfigurationCmd(),
-		newPipelinesGetOIDCKeysCmd(),
-		newPipelinesGetWorkspaceRunnersCmd(),
-		newPipelinesCreateWorkspaceRunnerCmd(),
-		newPipelinesGetWorkspaceRunnerCmd(),
-		newPipelinesUpdateWorkspaceRunnerCmd(),
-		newPipelinesDeleteWorkspaceRunnerCmd(),
-		newPipelinesGetPipelineVariablesForWorkspaceCmd(),
-		newPipelinesCreatePipelineVariableForWorkspaceCmd(),
-		newPipelinesGetPipelineVariableForWorkspaceCmd(),
-		newPipelinesUpdatePipelineVariableForWorkspaceCmd(),
-		newPipelinesDeletePipelineVariableForWorkspaceCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupPipelines)
 }
 
-// newPipelinesGetDeploymentVariablesCmd returns the "pipelines get-deployment-variables" cobra command.
-// operationId: getDeploymentVariables
-func newPipelinesGetDeploymentVariablesCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-		page            int
-		pagelen         int
-		all             bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-deployment-variables",
-		Short: `List variables for an environment`,
-		Long:  `Find deployment environment level variables.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupPipelines = commandGroup{
+	Use:   `pipelines`,
+	Short: `Manage Bitbucket Pipelines`,
+	Long:  `Commands for listing, triggering, and managing Bitbucket Pipelines, including steps, logs, variables, runners, caches, and schedules.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `getDeploymentVariables`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-deployment-variables`,
+			Short: `List variables for an environment`,
+			Long:  `Find deployment environment level variables.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateDeploymentVariableCmd returns the "pipelines create-deployment-variable" cobra command.
-// operationId: createDeploymentVariable
-func newPipelinesCreateDeploymentVariableCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-		bodyKey         string
-		bodySecured     bool
-		bodyUuid        string
-		bodyValue       string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-deployment-variable",
-		Short: `Create a variable for an environment`,
-		Long:  `Create a deployment environment level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createDeploymentVariable`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-deployment-variable`,
+			Short: `Create a variable for an environment`,
+			Long:  `Create a deployment environment level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesUpdateDeploymentVariableCmd returns the "pipelines update-deployment-variable" cobra command.
-// operationId: updateDeploymentVariable
-func newPipelinesUpdateDeploymentVariableCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-		variableUuid    string
-		bodyKey         string
-		bodySecured     bool
-		bodyUuid        string
-		bodyValue       string
-		body            string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-deployment-variable",
-		Short: `Update a variable for an environment`,
-		Long:  `Update a deployment environment level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-				"variable_uuid":    variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateDeploymentVariable`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-deployment-variable`,
+			Short: `Update a variable for an environment`,
+			Long:  `Update a deployment environment level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeleteDeploymentVariableCmd returns the "pipelines delete-deployment-variable" cobra command.
-// operationId: deleteDeploymentVariable
-func newPipelinesDeleteDeploymentVariableCmd() *cobra.Command {
-	var (
-		workspace       string
-		repoSlug        string
-		environmentUuid string
-		variableUuid    string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-deployment-variable",
-		Short: `Delete a variable for an environment`,
-		Long:  `Delete a deployment environment level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":        workspace,
-				"repo_slug":        repoSlug,
-				"environment_uuid": environmentUuid,
-				"variable_uuid":    variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["environment_uuid"] == "" {
-				return usageErrorf("--environment-uuid is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteDeploymentVariable`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `environment_uuid`, In: `path`, Type: `string`, Required: true, Desc: `environment_uuid (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-deployment-variable`,
+			Short: `Delete a variable for an environment`,
+			Long:  `Delete a deployment environment level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&environmentUuid, "environment-uuid", "", "environment_uuid (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelinesForRepositoryCmd returns the "pipelines get-pipelines-for-repository" cobra command.
-// operationId: getPipelinesForRepository
-func newPipelinesGetPipelinesForRepositoryCmd() *cobra.Command {
-	var (
-		workspace             string
-		repoSlug              string
-		creatorUuid           string
-		targetRefType         string
-		targetRefName         string
-		targetBranch          string
-		targetCommitHash      string
-		targetSelectorPattern string
-		targetSelectorType    string
-		createdOn             string
-		triggerType           string
-		status                string
-		sort                  string
-		page                  int
-		pagelen               int
-		all                   bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipelines-for-repository",
-		Short: `List pipelines`,
-		Long: `Find pipelines in a repository.
+		{
+			Def: operation.Def{
+				ID:     `getPipelinesForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `creator.uuid`, In: `query`, Type: `string`, Desc: `creator.uuid (query parameter)`},
+					{Name: `target.ref_type`, In: `query`, Type: `string`, Desc: `target.ref_type (query parameter)`},
+					{Name: `target.ref_name`, In: `query`, Type: `string`, Desc: `target.ref_name (query parameter)`},
+					{Name: `target.branch`, In: `query`, Type: `string`, Desc: `target.branch (query parameter)`},
+					{Name: `target.commit.hash`, In: `query`, Type: `string`, Desc: `target.commit.hash (query parameter)`},
+					{Name: `target.selector.pattern`, In: `query`, Type: `string`, Desc: `target.selector.pattern (query parameter)`},
+					{Name: `target.selector.type`, In: `query`, Type: `string`, Desc: `target.selector.type (query parameter)`},
+					{Name: `created_on`, In: `query`, Type: `string`, Desc: `created_on (query parameter)`},
+					{Name: `trigger_type`, In: `query`, Type: `string`, Desc: `trigger_type (query parameter)`},
+					{Name: `status`, In: `query`, Type: `string`, Desc: `status (query parameter)`},
+					{Name: `sort`, In: `query`, Type: `string`, Desc: `sort (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `page (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `pagelen (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pipelines-for-repository`,
+			Short: `List pipelines`,
+			Long: `Find pipelines in a repository.
 
 Note that unlike other endpoints in the Bitbucket API, this endpoint utilizes query parameters to allow filtering
 and sorting of returned results. See [query parameters](#api-repositories-workspace-repo-slug-pipelines-get-request-Query%20parameters)
 for specific details.
 `,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"creator.uuid":            creatorUuid,
-				"target.ref_type":         targetRefType,
-				"target.ref_name":         targetRefName,
-				"target.branch":           targetBranch,
-				"target.commit.hash":      targetCommitHash,
-				"target.selector.pattern": targetSelectorPattern,
-				"target.selector.type":    targetSelectorType,
-				"created_on":              createdOn,
-				"trigger_type":            triggerType,
-				"status":                  status,
-				"sort":                    sort,
-				"page":                    strconv.Itoa(page),
-				"pagelen":                 strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&creatorUuid, "creator.uuid", "", "creator.uuid (query parameter)")
-	cmd.Flags().StringVar(&targetRefType, "target.ref-type", "", "target.ref_type (query parameter)")
-	cmd.Flags().StringVar(&targetRefName, "target.ref-name", "", "target.ref_name (query parameter)")
-	cmd.Flags().StringVar(&targetBranch, "target.branch", "", "target.branch (query parameter)")
-	cmd.Flags().StringVar(&targetCommitHash, "target.commit.hash", "", "target.commit.hash (query parameter)")
-	cmd.Flags().StringVar(&targetSelectorPattern, "target.selector.pattern", "", "target.selector.pattern (query parameter)")
-	cmd.Flags().StringVar(&targetSelectorType, "target.selector.type", "", "target.selector.type (query parameter)")
-	cmd.Flags().StringVar(&createdOn, "created-on", "", "created_on (query parameter)")
-	cmd.Flags().StringVar(&triggerType, "trigger-type", "", "trigger_type (query parameter)")
-	cmd.Flags().StringVar(&status, "status", "", "status (query parameter)")
-	cmd.Flags().StringVar(&sort, "sort", "", "sort (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "page (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "pagelen (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreatePipelineForRepositoryCmd returns the "pipelines create-pipeline-for-repository" cobra command.
-// operationId: createPipelineForRepository
-func newPipelinesCreatePipelineForRepositoryCmd() *cobra.Command {
-	var (
-		workspace                           string
-		repoSlug                            string
-		mergeDefaults                       bool
-		targetBranchToCreate                string
-		bodyBuildNumber                     int
-		bodyBuildSecondsUsed                int
-		bodyCompletedOn                     string
-		bodyConfigurationSources            string
-		bodyCreatorDisplayName              string
-		bodyCreatorUuid                     string
-		bodyRepositoryDescription           string
-		bodyRepositoryEnforcedSignedCommits bool
-		bodyRepositoryForkPolicy            string
-		bodyRepositoryFullName              string
-		bodyRepositoryHasIssues             bool
-		bodyRepositoryHasWiki               bool
-		bodyRepositoryIsPrivate             bool
-		bodyRepositoryLanguage              string
-		bodyRepositoryName                  string
-		bodyRepositoryScm                   string
-		bodyRepositorySize                  int
-		bodyRepositoryUuid                  string
-		bodyUuid                            string
-		bodyVariables                       string
-		body                                string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-pipeline-for-repository",
-		Short: `Run a pipeline`,
-		Long:  "Endpoint to create and initiate a pipeline.\nThere are a number of different options to initiate a pipeline, where the payload of the request will determine which type of pipeline will be instantiated.\n\n## Trigger a pipeline for a branch\n\nOne way to trigger pipelines is by specifying the branch for which you want to trigger a pipeline.\nThe specified branch will be used to determine which pipeline definition from the `bitbucket-pipelines.yml` file will be applied to initiate the pipeline. The pipeline will then do a clone of the repository and checkout the latest revision of the specified branch.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"ref_type\": \"branch\",\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\"\n        }\n      }'\n```\n\n## Trigger a pipeline for a commit on a branch or tag\n\nYou can initiate a pipeline for a specific commit and in the context of a specified reference (e.g. a branch, tag or bookmark).\nThe specified reference will be used to determine which pipeline definition from the bitbucket-pipelines.yml file will be applied to initiate the pipeline. The pipeline will clone the repository and then do a checkout the specified reference.\n\nThe following reference types are supported:\n\n* `branch`\n* `named_branch`\n* `bookmark`\n * `tag`\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"type\": \"commit\",\n            \"hash\": \"ce5b7431602f7cbba007062eeb55225c6e18e956\"\n          },\n          \"ref_type\": \"branch\",\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\"\n        }\n      }'\n```\n\n## Trigger a specific pipeline definition for a commit\n\nYou can trigger a specific pipeline that is defined in your `bitbucket-pipelines.yml` file for a specific commit.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies the pipeline definition. The resulting pipeline will then clone the repository and checkout the specified revision.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"hash\":\"a3c4e02c9a3755eccdc3764e6ea13facdf30f923\",\n            \"type\":\"commit\"\n          },\n          \"selector\": {\n            \"type\":\"custom\",\n            \"pattern\":\"Deploy to production\"\n          },\n          \"type\":\"pipeline_commit_target\"\n        }\n      }'\n```\n\n## Trigger a specific pipeline definition for a commit on a branch or tag\n\nYou can trigger a specific pipeline that is defined in your `bitbucket-pipelines.yml` file for a specific commit in the context of a specified reference.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies the pipeline definition, as well as the reference information. The resulting pipeline will then clone the repository a checkout the specified reference.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"hash\":\"a3c4e02c9a3755eccdc3764e6ea13facdf30f923\",\n            \"type\":\"commit\"\n          },\n          \"selector\": {\n            \"type\": \"custom\",\n            \"pattern\": \"Deploy to production\"\n          },\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\",\n          \"ref_type\": \"branch\"\n        }\n      }'\n```\n\n## Trigger a custom pipeline with variables\n\nIn addition to triggering a custom pipeline that is defined in your `bitbucket-pipelines.yml` file as shown in the examples above, you can specify variables that will be available for your build. In the request, provide a list of variables, specifying the following for each variable: key, value, and whether it should be secured or not (this field is optional and defaults to not secured).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"type\": \"pipeline_ref_target\",\n          \"ref_type\": \"branch\",\n          \"ref_name\": \"master\",\n          \"selector\": {\n            \"type\": \"custom\",\n            \"pattern\": \"Deploy to production\"\n          }\n        },\n        \"variables\": [\n          {\n            \"key\": \"var1key\",\n            \"value\": \"var1value\",\n            \"secured\": true\n          },\n          {\n            \"key\": \"var2key\",\n            \"value\": \"var2value\"\n          }\n        ]\n      }'\n```\n\n## Trigger a pull request pipeline\n\nYou can also initiate a pipeline for a specific pull request.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"type\": \"pipeline_pullrequest_target\",\n          \"source\": \"pull-request-branch\",\n          \"destination\": \"master\",\n          \"destination_commit\": {\n            \"hash\": \"9f848b7\"\n          },\n          \"commit\": {\n            \"hash\": \"1a372fc\"\n          },\n          \"pullrequest\": {\n            \"id\": \"3\"\n          },\n          \"selector\": {\n            \"type\": \"pull-requests\",\n            \"pattern\": \"**\"\n          }\n        }\n      }'\n```\n\n# On-demand pipeline\n\nBy default, pipelines run using the YAML in the repository’s `bitbucket-pipelines.yml` configuration file.\nWith an _on-demand_ pipeline, you include the pipeline’s YAML in the request body. That YAML applies only\nto that run and overrides the YAML in `bitbucket-pipelines.yml`.\n\nJust like with regular pipelines, there is a number of different options to initiate an on-demand pipeline.\nHowever, since the payload contains YAML configuration in this case, _query parameters_ are used to supply\nthe necessary metadata to determine which type of pipeline will be instantiated. These query parameters\nare derived from the JSON equivalent by turning each property into a key-value pair with the JSON path\nof the property as the new key.\n\n## Optional on-demand query parameters\n\nUse `merge_defaults=true` to merge repository-level defaults into the supplied YAML. Pipelines merges\n`image`, `options`, `clone`, `export`, `labels`, and definitions. The supplied YAML still controls\npipeline steps.\n\nUse `target_branch_to_create` to create a branch from the requested branch or commit target before the\nrun starts. Pipelines then uses the new branch as the on-demand pipeline target.\n\n## Trigger on-demand pipeline for a branch\n\nYou can initiate an on-demand pipeline for a specific branch. This branch will be used to determine\nwhich pipeline definition from the supplied YAML configuration will be applied to initiate the pipeline.\nThe pipeline will then do a clone of the repository and check out the latest revision of the specified branch.\n\nTo trigger an on-demand pipeline for a _branch_ the requesting user must have **write permission** for\nthat branch (which can be limited by [branch restrictions](https://support.atlassian.com/bitbucket-cloud/docs/use-branch-permissions/)).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master \\\n      -d '\npipelines:\n  default:\n    - step:\n        script:\n          - echo This is an on-demand pipeline'\n```\n\n## Trigger on-demand pipeline for a commit on a branch or tag\n\nYou can initiate an on-demand pipeline for a specific commit and in the context of a specified reference\n(branch or tag). The specified reference will be used to determine which pipeline definition from the supplied\nYAML configuration will be applied to initiate the pipeline. The pipeline will clone the repository and\ncheck out the specified reference.\n\nTo trigger an on-demand pipeline for a _branch_ the requesting user must have **write permission** for\nthat branch (which can be limited by [branch restrictions](https://support.atlassian.com/bitbucket-cloud/docs/use-branch-permissions/)).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master&target.commit.hash=ce5b7431602f7cbba007062eeb55225c6e18e956 \\\n      -d '\npipelines:\n  default:\n    - step:\n        script:\n          - echo This is an on-demand pipeline'\n```\n\n## Trigger a specific on-demand pipeline definition for a commit\n\nYou can trigger a specific pipeline that is defined in the supplied YAML configuration for a specific commit.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies\nthe pipeline definition. The resulting pipeline will then clone the repository and checkout the specified revision.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_commit_target&target.commit.hash=a3c4e02c9a3755eccdc3764e6ea13facdf30f923&target.selector.type=custom&target.selector.pattern=security-scan \\\n      -d '\npipelines:\n  custom:\n    security-scan:\n      - step:\n          script:\n            - echo Run on-demand security scan\n```\n\n## Trigger a custom on-demand pipeline with variables\n\nIn addition to triggering a custom on-demand pipeline that is defined in the supplied YAML configuration\nas shown in the examples above, you can specify variables that will be available for your build.\nIn the request, provide each variable as an indexed set of query parameters representing its key, value,\nand whether it should be secured or not (this field is optional and defaults to not secured).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master&target.selector.type=custom&target.selector.pattern=security-scan&variables[0].key=var1key&variables[0].value=var1value&variables[0].secured=true&variables[1].key=var2key&variables[1].value=var2value \\\n      -d '\npipelines:\n  custom:\n    security-scan:\n      - variables:\n          - name: var1key\n          - name: var2key\n      - step:\n          script:\n            - echo Run on-demand security scan'\n```\n\n## Trigger a pull request pipeline\n\nYou can also initiate an on-demand pipeline for a specific pull request.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_pullrequest_target&target.source=pull-request-branch&target.destination=destination&target.destination_commit.hash=9f848b7&target.commit.hash=1a372fc&target.pullrequest.id=3&target.selector.type=pull-requests&target.selector.pattern=** \\\n      -d '\npipelines:\n  pull-requests:\n    \"**\":\n      - step:\n          script:\n            - echo This is an on-demand pipeline'\n```\n",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"merge_defaults":          strconv.FormatBool(mergeDefaults),
-				"target_branch_to_create": targetBranchToCreate,
-			}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyBuildNumber != 0 {
-					handlers.SetNested(bodyObj, "build_number", bodyBuildNumber)
-				}
-				if bodyBuildSecondsUsed != 0 {
-					handlers.SetNested(bodyObj, "build_seconds_used", bodyBuildSecondsUsed)
-				}
-				if bodyCompletedOn != "" {
-					handlers.SetNested(bodyObj, "completed_on", bodyCompletedOn)
-				}
-				if bodyConfigurationSources != "" {
-					handlers.SetNested(bodyObj, "configuration_sources", bodyConfigurationSources)
-				}
-				if bodyCreatorDisplayName != "" {
-					handlers.SetNested(bodyObj, "creator.display_name", bodyCreatorDisplayName)
-				}
-				if bodyCreatorUuid != "" {
-					handlers.SetNested(bodyObj, "creator.uuid", bodyCreatorUuid)
-				}
-				if bodyRepositoryDescription != "" {
-					handlers.SetNested(bodyObj, "repository.description", bodyRepositoryDescription)
-				}
-				if cmd.Flags().Changed("repository-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "repository.enforced_signed_commits", bodyRepositoryEnforcedSignedCommits)
-				}
-				if bodyRepositoryForkPolicy != "" {
-					handlers.SetNested(bodyObj, "repository.fork_policy", bodyRepositoryForkPolicy)
-				}
-				if bodyRepositoryFullName != "" {
-					handlers.SetNested(bodyObj, "repository.full_name", bodyRepositoryFullName)
-				}
-				if cmd.Flags().Changed("repository-has-issues") {
-					handlers.SetNested(bodyObj, "repository.has_issues", bodyRepositoryHasIssues)
-				}
-				if cmd.Flags().Changed("repository-has-wiki") {
-					handlers.SetNested(bodyObj, "repository.has_wiki", bodyRepositoryHasWiki)
-				}
-				if cmd.Flags().Changed("repository-is-private") {
-					handlers.SetNested(bodyObj, "repository.is_private", bodyRepositoryIsPrivate)
-				}
-				if bodyRepositoryLanguage != "" {
-					handlers.SetNested(bodyObj, "repository.language", bodyRepositoryLanguage)
-				}
-				if bodyRepositoryName != "" {
-					handlers.SetNested(bodyObj, "repository.name", bodyRepositoryName)
-				}
-				if bodyRepositoryScm != "" {
-					handlers.SetNested(bodyObj, "repository.scm", bodyRepositoryScm)
-				}
-				if bodyRepositorySize != 0 {
-					handlers.SetNested(bodyObj, "repository.size", bodyRepositorySize)
-				}
-				if bodyRepositoryUuid != "" {
-					handlers.SetNested(bodyObj, "repository.uuid", bodyRepositoryUuid)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyVariables != "" {
-					handlers.SetNested(bodyObj, "variables", bodyVariables)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().BoolVar(&mergeDefaults, "merge-defaults", false, "merge_defaults (query parameter)")
-	cmd.Flags().StringVar(&targetBranchToCreate, "target-branch-to-create", "", "target_branch_to_create (query parameter)")
-	cmd.Flags().IntVar(&bodyBuildNumber, "build-number", 0, `The build number of the pipeline.`)
-	cmd.Flags().IntVar(&bodyBuildSecondsUsed, "build-seconds-used", 0, `The number of build seconds used by this pipeline.`)
-	cmd.Flags().StringVar(&bodyCompletedOn, "completed-on", "", `The timestamp when the Pipeline was completed. This is not set if the pipeline is still in progress.`)
-	cmd.Flags().StringVar(&bodyConfigurationSources, "configuration-sources", "", `An ordered list of sources of the pipeline configuration`)
-	cmd.Flags().StringVar(&bodyCreatorDisplayName, "creator-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyCreatorUuid, "creator-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyRepositoryDescription, "repository-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyRepositoryEnforcedSignedCommits, "repository-enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `createPipelineForRepository`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `merge_defaults`, In: `query`, Type: `boolean`, Desc: `merge_defaults (query parameter)`},
+					{Name: `target_branch_to_create`, In: `query`, Type: `string`, Desc: `target_branch_to_create (query parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `build_number`, Type: `integer`, Desc: `The build number of the pipeline.`},
+					{Path: `build_seconds_used`, Type: `integer`, Desc: `The number of build seconds used by this pipeline.`},
+					{Path: `completed_on`, Type: `string`, Desc: `The timestamp when the Pipeline was completed. This is not set if the pipeline is still in progress.`},
+					{Path: `configuration_sources`, Type: `string`, Desc: `An ordered list of sources of the pipeline configuration`},
+					{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `repository.description`, Type: `string`, Desc: `description`},
+					{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyRepositoryForkPolicy, "repository-fork-policy", "", `
+- otherwise false.`},
+					{Path: `repository.fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyRepositoryFullName, "repository-full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasIssues, "repository-has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasWiki, "repository-has-wiki", false, `
+`},
+					{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryIsPrivate, "repository-is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyRepositoryLanguage, "repository-language", "", `language`)
-	cmd.Flags().StringVar(&bodyRepositoryName, "repository-name", "", `name`)
-	cmd.Flags().StringVar(&bodyRepositoryScm, "repository-scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodyRepositorySize, "repository-size", 0, `size`)
-	cmd.Flags().StringVar(&bodyRepositoryUuid, "repository-uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the pipeline.`)
-	cmd.Flags().StringVar(&bodyVariables, "variables", "", `The variables for the pipeline.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineCachesCmd returns the "pipelines get-repository-pipeline-caches" cobra command.
-// operationId: getRepositoryPipelineCaches
-func newPipelinesGetRepositoryPipelineCachesCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-caches",
-		Short: `List caches`,
-		Long:  `Retrieve the repository pipelines caches.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/caches",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+`},
+					{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `repository.language`, Type: `string`, Desc: `language`},
+					{Path: `repository.name`, Type: `string`, Desc: `name`},
+					{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
+					{Path: `repository.size`, Type: `integer`, Desc: `size`},
+					{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the pipeline.`},
+					{Path: `variables`, Type: `string`, Desc: `The variables for the pipeline.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-pipeline-for-repository`,
+			Short: `Run a pipeline`,
+			Long:  "Endpoint to create and initiate a pipeline.\nThere are a number of different options to initiate a pipeline, where the payload of the request will determine which type of pipeline will be instantiated.\n\n## Trigger a pipeline for a branch\n\nOne way to trigger pipelines is by specifying the branch for which you want to trigger a pipeline.\nThe specified branch will be used to determine which pipeline definition from the `bitbucket-pipelines.yml` file will be applied to initiate the pipeline. The pipeline will then do a clone of the repository and checkout the latest revision of the specified branch.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"ref_type\": \"branch\",\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\"\n        }\n      }'\n```\n\n## Trigger a pipeline for a commit on a branch or tag\n\nYou can initiate a pipeline for a specific commit and in the context of a specified reference (e.g. a branch, tag or bookmark).\nThe specified reference will be used to determine which pipeline definition from the bitbucket-pipelines.yml file will be applied to initiate the pipeline. The pipeline will clone the repository and then do a checkout the specified reference.\n\nThe following reference types are supported:\n\n* `branch`\n* `named_branch`\n* `bookmark`\n * `tag`\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"type\": \"commit\",\n            \"hash\": \"ce5b7431602f7cbba007062eeb55225c6e18e956\"\n          },\n          \"ref_type\": \"branch\",\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\"\n        }\n      }'\n```\n\n## Trigger a specific pipeline definition for a commit\n\nYou can trigger a specific pipeline that is defined in your `bitbucket-pipelines.yml` file for a specific commit.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies the pipeline definition. The resulting pipeline will then clone the repository and checkout the specified revision.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"hash\":\"a3c4e02c9a3755eccdc3764e6ea13facdf30f923\",\n            \"type\":\"commit\"\n          },\n          \"selector\": {\n            \"type\":\"custom\",\n            \"pattern\":\"Deploy to production\"\n          },\n          \"type\":\"pipeline_commit_target\"\n        }\n      }'\n```\n\n## Trigger a specific pipeline definition for a commit on a branch or tag\n\nYou can trigger a specific pipeline that is defined in your `bitbucket-pipelines.yml` file for a specific commit in the context of a specified reference.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies the pipeline definition, as well as the reference information. The resulting pipeline will then clone the repository a checkout the specified reference.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"commit\": {\n            \"hash\":\"a3c4e02c9a3755eccdc3764e6ea13facdf30f923\",\n            \"type\":\"commit\"\n          },\n          \"selector\": {\n            \"type\": \"custom\",\n            \"pattern\": \"Deploy to production\"\n          },\n          \"type\": \"pipeline_ref_target\",\n          \"ref_name\": \"master\",\n          \"ref_type\": \"branch\"\n        }\n      }'\n```\n\n## Trigger a custom pipeline with variables\n\nIn addition to triggering a custom pipeline that is defined in your `bitbucket-pipelines.yml` file as shown in the examples above, you can specify variables that will be available for your build. In the request, provide a list of variables, specifying the following for each variable: key, value, and whether it should be secured or not (this field is optional and defaults to not secured).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"type\": \"pipeline_ref_target\",\n          \"ref_type\": \"branch\",\n          \"ref_name\": \"master\",\n          \"selector\": {\n            \"type\": \"custom\",\n            \"pattern\": \"Deploy to production\"\n          }\n        },\n        \"variables\": [\n          {\n            \"key\": \"var1key\",\n            \"value\": \"var1value\",\n            \"secured\": true\n          },\n          {\n            \"key\": \"var2key\",\n            \"value\": \"var2value\"\n          }\n        ]\n      }'\n```\n\n## Trigger a pull request pipeline\n\nYou can also initiate a pipeline for a specific pull request.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/json' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines/ \\\n      -d '\n      {\n        \"target\": {\n          \"type\": \"pipeline_pullrequest_target\",\n          \"source\": \"pull-request-branch\",\n          \"destination\": \"master\",\n          \"destination_commit\": {\n            \"hash\": \"9f848b7\"\n          },\n          \"commit\": {\n            \"hash\": \"1a372fc\"\n          },\n          \"pullrequest\": {\n            \"id\": \"3\"\n          },\n          \"selector\": {\n            \"type\": \"pull-requests\",\n            \"pattern\": \"**\"\n          }\n        }\n      }'\n```\n\n# On-demand pipeline\n\nBy default, pipelines run using the YAML in the repository’s `bitbucket-pipelines.yml` configuration file.\nWith an _on-demand_ pipeline, you include the pipeline’s YAML in the request body. That YAML applies only\nto that run and overrides the YAML in `bitbucket-pipelines.yml`.\n\nJust like with regular pipelines, there is a number of different options to initiate an on-demand pipeline.\nHowever, since the payload contains YAML configuration in this case, _query parameters_ are used to supply\nthe necessary metadata to determine which type of pipeline will be instantiated. These query parameters\nare derived from the JSON equivalent by turning each property into a key-value pair with the JSON path\nof the property as the new key.\n\n## Optional on-demand query parameters\n\nUse `merge_defaults=true` to merge repository-level defaults into the supplied YAML. Pipelines merges\n`image`, `options`, `clone`, `export`, `labels`, and definitions. The supplied YAML still controls\npipeline steps.\n\nUse `target_branch_to_create` to create a branch from the requested branch or commit target before the\nrun starts. Pipelines then uses the new branch as the on-demand pipeline target.\n\n## Trigger on-demand pipeline for a branch\n\nYou can initiate an on-demand pipeline for a specific branch. This branch will be used to determine\nwhich pipeline definition from the supplied YAML configuration will be applied to initiate the pipeline.\nThe pipeline will then do a clone of the repository and check out the latest revision of the specified branch.\n\nTo trigger an on-demand pipeline for a _branch_ the requesting user must have **write permission** for\nthat branch (which can be limited by [branch restrictions](https://support.atlassian.com/bitbucket-cloud/docs/use-branch-permissions/)).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master \\\n      -d '\npipelines:\n  default:\n    - step:\n        script:\n          - echo This is an on-demand pipeline'\n```\n\n## Trigger on-demand pipeline for a commit on a branch or tag\n\nYou can initiate an on-demand pipeline for a specific commit and in the context of a specified reference\n(branch or tag). The specified reference will be used to determine which pipeline definition from the supplied\nYAML configuration will be applied to initiate the pipeline. The pipeline will clone the repository and\ncheck out the specified reference.\n\nTo trigger an on-demand pipeline for a _branch_ the requesting user must have **write permission** for\nthat branch (which can be limited by [branch restrictions](https://support.atlassian.com/bitbucket-cloud/docs/use-branch-permissions/)).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master&target.commit.hash=ce5b7431602f7cbba007062eeb55225c6e18e956 \\\n      -d '\npipelines:\n  default:\n    - step:\n        script:\n          - echo This is an on-demand pipeline'\n```\n\n## Trigger a specific on-demand pipeline definition for a commit\n\nYou can trigger a specific pipeline that is defined in the supplied YAML configuration for a specific commit.\nIn addition to the commit revision, you specify the type and pattern of the selector that identifies\nthe pipeline definition. The resulting pipeline will then clone the repository and checkout the specified revision.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_commit_target&target.commit.hash=a3c4e02c9a3755eccdc3764e6ea13facdf30f923&target.selector.type=custom&target.selector.pattern=security-scan \\\n      -d '\npipelines:\n  custom:\n    security-scan:\n      - step:\n          script:\n            - echo Run on-demand security scan\n```\n\n## Trigger a custom on-demand pipeline with variables\n\nIn addition to triggering a custom on-demand pipeline that is defined in the supplied YAML configuration\nas shown in the examples above, you can specify variables that will be available for your build.\nIn the request, provide each variable as an indexed set of query parameters representing its key, value,\nand whether it should be secured or not (this field is optional and defaults to not secured).\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_ref_target&target.ref_type=branch&target.ref_name=master&target.selector.type=custom&target.selector.pattern=security-scan&variables[0].key=var1key&variables[0].value=var1value&variables[0].secured=true&variables[1].key=var2key&variables[1].value=var2value \\\n      -d '\npipelines:\n  custom:\n    security-scan:\n      - variables:\n          - name: var1key\n          - name: var2key\n      - step:\n          script:\n            - echo Run on-demand security scan'\n```\n\n## Trigger a pull request pipeline\n\nYou can also initiate an on-demand pipeline for a specific pull request.\n\n### Example\n\n```\n$ curl -X POST -is -u '{atlassian_account_email}:{api_token}' \\\n      -H 'Content-Type: application/yaml' \\\n      https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pipelines?target.type=pipeline_pullrequest_target&target.source=pull-request-branch&target.destination=destination&target.destination_commit.hash=9f848b7&target.commit.hash=1a372fc&target.pullrequest.id=3&target.selector.type=pull-requests&target.selector.pattern=** \\\n      -d '\npipelines:\n  pull-requests:\n    \"**\":\n      - step:\n          script:\n            - echo This is an on-demand pipeline'\n```\n",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineCachesCmd returns the "pipelines delete-repository-pipeline-caches" cobra command.
-// operationId: deleteRepositoryPipelineCaches
-func newPipelinesDeleteRepositoryPipelineCachesCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		name      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-caches",
-		Short: `Delete caches`,
-		Long:  `Delete repository cache versions by name.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"name": name,
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/caches",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineCaches`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/caches`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-pipeline-caches`,
+			Short: `List caches`,
+			Long:  `Retrieve the repository pipelines caches.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&name, "name", "", "name (query parameter)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineCacheCmd returns the "pipelines delete-repository-pipeline-cache" cobra command.
-// operationId: deleteRepositoryPipelineCache
-func newPipelinesDeleteRepositoryPipelineCacheCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		cacheUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-cache",
-		Short: `Delete a cache`,
-		Long:  `Delete a repository cache.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":  workspace,
-				"repo_slug":  repoSlug,
-				"cache_uuid": cacheUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["cache_uuid"] == "" {
-				return usageErrorf("--cache-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineCaches`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/caches`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `name`, In: `query`, Type: `string`, Desc: `name (query parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-caches`,
+			Short: `Delete caches`,
+			Long:  `Delete repository cache versions by name.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&cacheUuid, "cache-uuid", "", "cache_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineCacheContentURICmd returns the "pipelines get-repository-pipeline-cache-content-uri" cobra command.
-// operationId: getRepositoryPipelineCacheContentURI
-func newPipelinesGetRepositoryPipelineCacheContentURICmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		cacheUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-cache-content-uri",
-		Short: `Get cache content URI`,
-		Long:  `Retrieve the URI of the content of the specified cache.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":  workspace,
-				"repo_slug":  repoSlug,
-				"cache_uuid": cacheUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["cache_uuid"] == "" {
-				return usageErrorf("--cache-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}/content-uri",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineCache`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `cache_uuid`, In: `path`, Type: `string`, Required: true, Desc: `cache_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-cache`,
+			Short: `Delete a cache`,
+			Long:  `Delete a repository cache.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&cacheUuid, "cache-uuid", "", "cache_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryRunnersCmd returns the "pipelines get-repository-runners" cobra command.
-// operationId: getRepositoryRunners
-func newPipelinesGetRepositoryRunnersCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-runners",
-		Short: `Get repository runners`,
-		Long:  `Retrieve repository runners.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/runners",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineCacheContentURI`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}/content-uri`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `cache_uuid`, In: `path`, Type: `string`, Required: true, Desc: `cache_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-cache-content-uri`,
+			Short: `Get cache content URI`,
+			Long:  `Retrieve the URI of the content of the specified cache.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateRepositoryRunnerCmd returns the "pipelines create-repository-runner" cobra command.
-// operationId: createRepositoryRunner
-func newPipelinesCreateRepositoryRunnerCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-repository-runner",
-		Short: `Create repository runner`,
-		Long:  `Create repository runner.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/runners",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryRunners`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/runners`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-runners`,
+			Short: `Get repository runners`,
+			Long:  `Retrieve repository runners.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryRunnerCmd returns the "pipelines get-repository-runner" cobra command.
-// operationId: getRepositoryRunner
-func newPipelinesGetRepositoryRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		repoSlug   string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-runner",
-		Short: `Get repository runner`,
-		Long:  `Retrieve repository runner by uuid.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"repo_slug":   repoSlug,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createRepositoryRunner`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/runners`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+			},
+			Use:   `create-repository-runner`,
+			Short: `Create repository runner`,
+			Long:  `Create repository runner.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryRunnerCmd returns the "pipelines update-repository-runner" cobra command.
-// operationId: updateRepositoryRunner
-func newPipelinesUpdateRepositoryRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		repoSlug   string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-runner",
-		Short: `Update repository runner`,
-		Long:  `Update repository runner.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"repo_slug":   repoSlug,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryRunner`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-repository-runner`,
+			Short: `Get repository runner`,
+			Long:  `Retrieve repository runner by uuid.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryRunnerCmd returns the "pipelines delete-repository-runner" cobra command.
-// operationId: deleteRepositoryRunner
-func newPipelinesDeleteRepositoryRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		repoSlug   string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-runner",
-		Short: `Delete repository runner`,
-		Long:  `Delete repository runner by uuid.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"repo_slug":   repoSlug,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryRunner`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `update-repository-runner`,
+			Short: `Update repository runner`,
+			Long:  `Update repository runner.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineForRepositoryCmd returns the "pipelines get-pipeline-for-repository" cobra command.
-// operationId: getPipelineForRepository
-func newPipelinesGetPipelineForRepositoryCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		exitStatus   bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-for-repository",
-		Short: `Get a pipeline`,
-		Long:  `Retrieve a specified pipeline`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return dispatchWithExitStatus(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			}, exitStatus)
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryRunner`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-runner`,
+			Short: `Delete repository runner`,
+			Long:  `Delete repository runner by uuid.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
-	return cmd
-}
-
-// newPipelinesGetPipelineStepsForRepositoryCmd returns the "pipelines get-pipeline-steps-for-repository" cobra command.
-// operationId: getPipelineStepsForRepository
-func newPipelinesGetPipelineStepsForRepositoryCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-steps-for-repository",
-		Short: `List steps for a pipeline`,
-		Long:  `Find steps for the given pipeline.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+				},
+			},
+			Use:        `get-pipeline-for-repository`,
+			Short:      `Get a pipeline`,
+			Long:       `Retrieve a specified pipeline`,
+			ExitStatus: true,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesGetPipelineStepForRepositoryCmd returns the "pipelines get-pipeline-step-for-repository" cobra command.
-// operationId: getPipelineStepForRepository
-func newPipelinesGetPipelineStepForRepositoryCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-		exitStatus   bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-step-for-repository",
-		Short: `Get a step of a pipeline`,
-		Long:  `Retrieve a given step of a pipeline.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-				"step_uuid":     stepUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return dispatchWithExitStatus(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			}, exitStatus)
+		{
+			Def: operation.Def{
+				ID:     `getPipelineStepsForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pipeline-steps-for-repository`,
+			Short: `List steps for a pipeline`,
+			Long:  `Find steps for the given pipeline.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
-	return cmd
-}
-
-// newPipelinesGetPipelineStepLogForRepositoryCmd returns the "pipelines get-pipeline-step-log-for-repository" cobra command.
-// operationId: getPipelineStepLogForRepository
-func newPipelinesGetPipelineStepLogForRepositoryCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-step-log-for-repository",
-		Short: `Get log file for a step`,
-		Long: `Retrieve the log file for a given step of a pipeline.
+		{
+			Def: operation.Def{
+				ID:     `getPipelineStepForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+				},
+			},
+			Use:        `get-pipeline-step-for-repository`,
+			Short:      `Get a step of a pipeline`,
+			Long:       `Retrieve a given step of a pipeline.`,
+			ExitStatus: true,
+		},
+		{
+			Def: operation.Def{
+				ID:     `getPipelineStepLogForRepository`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-step-log-for-repository`,
+			Short: `Get log file for a step`,
+			Long: `Retrieve the log file for a given step of a pipeline.
 
 This endpoint supports (and encourages!) the use of [HTTP Range requests](https://tools.ietf.org/html/rfc7233) to deal with potentially very large log files.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-				"step_uuid":     stepUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineContainerLogCmd returns the "pipelines get-pipeline-container-log" cobra command.
-// operationId: getPipelineContainerLog
-func newPipelinesGetPipelineContainerLogCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-		logUuid      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-container-log",
-		Short: `Get the logs for the build container or a service container for a given step of a pipeline.`,
-		Long: `Retrieve the log file for a build container or service container.
+		{
+			Def: operation.Def{
+				ID:     `getPipelineContainerLog`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/logs/{log_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+					{Name: `log_uuid`, In: `path`, Type: `string`, Required: true, Desc: `log_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-container-log`,
+			Short: `Get the logs for the build container or a service container for a given step of a pipeline.`,
+			Long: `Retrieve the log file for a build container or service container.
 
 This endpoint supports (and encourages!) the use of [HTTP Range requests](https://tools.ietf.org/html/rfc7233) to deal with potentially very large log files.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-				"step_uuid":     stepUuid,
-				"log_uuid":      logUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			if pathParams["log_uuid"] == "" {
-				return usageErrorf("--log-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/logs/{log_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	cmd.Flags().StringVar(&logUuid, "log-uuid", "", "log_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineTestReportsCmd returns the "pipelines get-pipeline-test-reports" cobra command.
-// operationId: getPipelineTestReports
-func newPipelinesGetPipelineTestReportsCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-test-reports",
-		Short: `Get a summary of test reports for a given step of a pipeline.`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-				"step_uuid":     stepUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineTestReports`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-test-reports`,
+			Short: `Get a summary of test reports for a given step of a pipeline.`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineTestReportTestCasesCmd returns the "pipelines get-pipeline-test-report-test-cases" cobra command.
-// operationId: getPipelineTestReportTestCases
-func newPipelinesGetPipelineTestReportTestCasesCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-test-report-test-cases",
-		Short: `Get test cases for a given step of a pipeline.`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-				"step_uuid":     stepUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineTestReportTestCases`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-test-report-test-cases`,
+			Short: `Get test cases for a given step of a pipeline.`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineTestReportTestCaseReasonsCmd returns the "pipelines get-pipeline-test-report-test-case-reasons" cobra command.
-// operationId: getPipelineTestReportTestCaseReasons
-func newPipelinesGetPipelineTestReportTestCaseReasonsCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-		stepUuid     string
-		testCaseUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-test-report-test-case-reasons",
-		Short: `Get test case reasons (output) for a given test case in a step of a pipeline.`,
-		Long:  ``,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":      workspace,
-				"repo_slug":      repoSlug,
-				"pipeline_uuid":  pipelineUuid,
-				"step_uuid":      stepUuid,
-				"test_case_uuid": testCaseUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			if pathParams["step_uuid"] == "" {
-				return usageErrorf("--step-uuid is required")
-			}
-			if pathParams["test_case_uuid"] == "" {
-				return usageErrorf("--test-case-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases/{test_case_uuid}/test_case_reasons",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineTestReportTestCaseReasons`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases/{test_case_uuid}/test_case_reasons`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+					{Name: `step_uuid`, In: `path`, Type: `string`, Required: true, Desc: `step_uuid (path parameter)`},
+					{Name: `test_case_uuid`, In: `path`, Type: `string`, Required: true, Desc: `test_case_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-test-report-test-case-reasons`,
+			Short: `Get test case reasons (output) for a given test case in a step of a pipeline.`,
+			Long:  ``,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
-	cmd.Flags().StringVar(&testCaseUuid, "test-case-uuid", "", "test_case_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesStopPipelineCmd returns the "pipelines stop-pipeline" cobra command.
-// operationId: stopPipeline
-func newPipelinesStopPipelineCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		pipelineUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "stop-pipeline",
-		Short: `Stop a pipeline`,
-		Long:  `Signal the stop of a pipeline and all of its steps that not have completed yet.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"pipeline_uuid": pipelineUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["pipeline_uuid"] == "" {
-				return usageErrorf("--pipeline-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/stopPipeline",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `stopPipeline`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/stopPipeline`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `pipeline_uuid`, In: `path`, Type: `string`, Required: true, Desc: `pipeline_uuid (path parameter)`},
+				},
+			},
+			Use:   `stop-pipeline`,
+			Short: `Stop a pipeline`,
+			Long:  `Signal the stop of a pipeline and all of its steps that not have completed yet.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineConfigCmd returns the "pipelines get-repository-pipeline-config" cobra command.
-// operationId: getRepositoryPipelineConfig
-func newPipelinesGetRepositoryPipelineConfigCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-config",
-		Short: `Get configuration`,
-		Long:  `Retrieve the repository pipelines configuration.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineConfig`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-config`,
+			Short: `Get configuration`,
+			Long:  `Retrieve the repository pipelines configuration.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryPipelineConfigCmd returns the "pipelines update-repository-pipeline-config" cobra command.
-// operationId: updateRepositoryPipelineConfig
-func newPipelinesUpdateRepositoryPipelineConfigCmd() *cobra.Command {
-	var (
-		workspace                           string
-		repoSlug                            string
-		bodyEnabled                         bool
-		bodyRepositoryDescription           string
-		bodyRepositoryEnforcedSignedCommits bool
-		bodyRepositoryForkPolicy            string
-		bodyRepositoryFullName              string
-		bodyRepositoryHasIssues             bool
-		bodyRepositoryHasWiki               bool
-		bodyRepositoryIsPrivate             bool
-		bodyRepositoryLanguage              string
-		bodyRepositoryName                  string
-		bodyRepositoryScm                   string
-		bodyRepositorySize                  int
-		bodyRepositoryUuid                  string
-		body                                string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-pipeline-config",
-		Short: `Update configuration`,
-		Long:  `Update the pipelines configuration for a repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("enabled") {
-					handlers.SetNested(bodyObj, "enabled", bodyEnabled)
-				}
-				if bodyRepositoryDescription != "" {
-					handlers.SetNested(bodyObj, "repository.description", bodyRepositoryDescription)
-				}
-				if cmd.Flags().Changed("repository-enforced-signed-commits") {
-					handlers.SetNested(bodyObj, "repository.enforced_signed_commits", bodyRepositoryEnforcedSignedCommits)
-				}
-				if bodyRepositoryForkPolicy != "" {
-					handlers.SetNested(bodyObj, "repository.fork_policy", bodyRepositoryForkPolicy)
-				}
-				if bodyRepositoryFullName != "" {
-					handlers.SetNested(bodyObj, "repository.full_name", bodyRepositoryFullName)
-				}
-				if cmd.Flags().Changed("repository-has-issues") {
-					handlers.SetNested(bodyObj, "repository.has_issues", bodyRepositoryHasIssues)
-				}
-				if cmd.Flags().Changed("repository-has-wiki") {
-					handlers.SetNested(bodyObj, "repository.has_wiki", bodyRepositoryHasWiki)
-				}
-				if cmd.Flags().Changed("repository-is-private") {
-					handlers.SetNested(bodyObj, "repository.is_private", bodyRepositoryIsPrivate)
-				}
-				if bodyRepositoryLanguage != "" {
-					handlers.SetNested(bodyObj, "repository.language", bodyRepositoryLanguage)
-				}
-				if bodyRepositoryName != "" {
-					handlers.SetNested(bodyObj, "repository.name", bodyRepositoryName)
-				}
-				if bodyRepositoryScm != "" {
-					handlers.SetNested(bodyObj, "repository.scm", bodyRepositoryScm)
-				}
-				if bodyRepositorySize != 0 {
-					handlers.SetNested(bodyObj, "repository.size", bodyRepositorySize)
-				}
-				if bodyRepositoryUuid != "" {
-					handlers.SetNested(bodyObj, "repository.uuid", bodyRepositoryUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
-		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().BoolVar(&bodyEnabled, "enabled", false, `Whether Pipelines is enabled for the repository.`)
-	cmd.Flags().StringVar(&bodyRepositoryDescription, "repository-description", "", `description`)
-	cmd.Flags().BoolVar(&bodyRepositoryEnforcedSignedCommits, "repository-enforced-signed-commits", false, `Whether signed commits are required for this repository:
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryPipelineConfig`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `enabled`, Type: `boolean`, Desc: `Whether Pipelines is enabled for the repository.`},
+					{Path: `repository.description`, Type: `string`, Desc: `description`},
+					{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
-- otherwise false.`)
-	cmd.Flags().StringVar(&bodyRepositoryForkPolicy, "repository-fork-policy", "", `
+- otherwise false.`},
+					{Path: `repository.fork_policy`, Type: `string`, Desc: `
 Controls the rules for forking this repository.
 
 * **allow_forks**: unrestricted forking
 * **no_public_forks**: restrict forking to private forks (forks cannot
   be made public later)
 * **no_forks**: deny all forking
- [allow_forks, no_public_forks, no_forks]`)
-	cmd.Flags().StringVar(&bodyRepositoryFullName, "repository-full-name", "", `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasIssues, "repository-has-issues", false, `
+ [allow_forks, no_public_forks, no_forks]`},
+					{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
+					{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryHasWiki, "repository-has-wiki", false, `
+`},
+					{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
-`)
-	cmd.Flags().BoolVar(&bodyRepositoryIsPrivate, "repository-is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyRepositoryLanguage, "repository-language", "", `language`)
-	cmd.Flags().StringVar(&bodyRepositoryName, "repository-name", "", `name`)
-	cmd.Flags().StringVar(&bodyRepositoryScm, "repository-scm", "", `[git]`)
-	cmd.Flags().IntVar(&bodyRepositorySize, "repository-size", 0, `size`)
-	cmd.Flags().StringVar(&bodyRepositoryUuid, "repository-uuid", "", `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryBuildNumberCmd returns the "pipelines update-repository-build-number" cobra command.
-// operationId: updateRepositoryBuildNumber
-func newPipelinesUpdateRepositoryBuildNumberCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		bodyNext  int
-		body      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-build-number",
-		Short: `Update the next build number`,
-		Long:  `Update the next build number that should be assigned to a pipeline. The next build number that will be configured has to be strictly higher than the current latest build number for this repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyNext != 0 {
-					handlers.SetNested(bodyObj, "next", bodyNext)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/build_number",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+`},
+					{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `repository.language`, Type: `string`, Desc: `language`},
+					{Path: `repository.name`, Type: `string`, Desc: `name`},
+					{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
+					{Path: `repository.size`, Type: `integer`, Desc: `size`},
+					{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-pipeline-config`,
+			Short: `Update configuration`,
+			Long:  `Update the pipelines configuration for a repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&bodyNext, "next", 0, `The next number that will be used as build number.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineSchedulesCmd returns the "pipelines get-repository-pipeline-schedules" cobra command.
-// operationId: getRepositoryPipelineSchedules
-func newPipelinesGetRepositoryPipelineSchedulesCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-schedules",
-		Short: `List schedules`,
-		Long:  `Retrieve the configured schedules for the given repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryBuildNumber`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/build_number`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `next`, Type: `integer`, Desc: `The next number that will be used as build number.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-build-number`,
+			Short: `Update the next build number`,
+			Long:  `Update the next build number that should be assigned to a pipeline. The next build number that will be configured has to be strictly higher than the current latest build number for this repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateRepositoryPipelineScheduleCmd returns the "pipelines create-repository-pipeline-schedule" cobra command.
-// operationId: createRepositoryPipelineSchedule
-func newPipelinesCreateRepositoryPipelineScheduleCmd() *cobra.Command {
-	var (
-		workspace                 string
-		repoSlug                  string
-		bodyCronPattern           string
-		bodyEnabled               bool
-		bodyTargetRefName         string
-		bodyTargetRefType         string
-		bodyTargetSelectorPattern string
-		bodyTargetSelectorType    string
-		body                      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-repository-pipeline-schedule",
-		Short: `Create a schedule`,
-		Long:  `Create a schedule for the given repository.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCronPattern != "" {
-					handlers.SetNested(bodyObj, "cron_pattern", bodyCronPattern)
-				}
-				if cmd.Flags().Changed("enabled") {
-					handlers.SetNested(bodyObj, "enabled", bodyEnabled)
-				}
-				if bodyTargetRefName != "" {
-					handlers.SetNested(bodyObj, "target.ref_name", bodyTargetRefName)
-				}
-				if bodyTargetRefType != "" {
-					handlers.SetNested(bodyObj, "target.ref_type", bodyTargetRefType)
-				}
-				if bodyTargetSelectorPattern != "" {
-					handlers.SetNested(bodyObj, "target.selector.pattern", bodyTargetSelectorPattern)
-				}
-				if bodyTargetSelectorType != "" {
-					handlers.SetNested(bodyObj, "target.selector.type", bodyTargetSelectorType)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineSchedules`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-pipeline-schedules`,
+			Short: `List schedules`,
+			Long:  `Retrieve the configured schedules for the given repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&bodyCronPattern, "cron-pattern", "", `The cron expression with second precision (7 fields) that the schedule applies. For example, for expression: 0 0 12 * * ? *, will execute at 12pm UTC every day.`)
-	cmd.Flags().BoolVar(&bodyEnabled, "enabled", false, `Whether the schedule is enabled.`)
-	cmd.Flags().StringVar(&bodyTargetRefName, "target-ref-name", "", `The name of the reference.`)
-	cmd.Flags().StringVar(&bodyTargetRefType, "target-ref-type", "", `The type of reference (branch only). [branch]`)
-	cmd.Flags().StringVar(&bodyTargetSelectorPattern, "target-selector-pattern", "", `The name of the matching pipeline definition.`)
-	cmd.Flags().StringVar(&bodyTargetSelectorType, "target-selector-type", "", `The type of selector. [branches, tags, bookmarks, default, custom]`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineScheduleCmd returns the "pipelines get-repository-pipeline-schedule" cobra command.
-// operationId: getRepositoryPipelineSchedule
-func newPipelinesGetRepositoryPipelineScheduleCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		scheduleUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-schedule",
-		Short: `Get a schedule`,
-		Long:  `Retrieve a schedule by its UUID.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"schedule_uuid": scheduleUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["schedule_uuid"] == "" {
-				return usageErrorf("--schedule-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createRepositoryPipelineSchedule`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `cron_pattern`, Type: `string`, Desc: `The cron expression with second precision (7 fields) that the schedule applies. For example, for expression: 0 0 12 * * ? *, will execute at 12pm UTC every day.`},
+					{Path: `enabled`, Type: `boolean`, Desc: `Whether the schedule is enabled.`},
+					{Path: `target.ref_name`, Type: `string`, Desc: `The name of the reference.`},
+					{Path: `target.ref_type`, Type: `string`, Desc: `The type of reference (branch only). [branch]`},
+					{Path: `target.selector.pattern`, Type: `string`, Desc: `The name of the matching pipeline definition.`},
+					{Path: `target.selector.type`, Type: `string`, Desc: `The type of selector. [branches, tags, bookmarks, default, custom]`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-repository-pipeline-schedule`,
+			Short: `Create a schedule`,
+			Long:  `Create a schedule for the given repository.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&scheduleUuid, "schedule-uuid", "", "schedule_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryPipelineScheduleCmd returns the "pipelines update-repository-pipeline-schedule" cobra command.
-// operationId: updateRepositoryPipelineSchedule
-func newPipelinesUpdateRepositoryPipelineScheduleCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		scheduleUuid string
-		bodyEnabled  bool
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-pipeline-schedule",
-		Short: `Update a schedule`,
-		Long:  `Update a schedule.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"schedule_uuid": scheduleUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["schedule_uuid"] == "" {
-				return usageErrorf("--schedule-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("enabled") {
-					handlers.SetNested(bodyObj, "enabled", bodyEnabled)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineSchedule`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `schedule_uuid`, In: `path`, Type: `string`, Required: true, Desc: `schedule_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-schedule`,
+			Short: `Get a schedule`,
+			Long:  `Retrieve a schedule by its UUID.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&scheduleUuid, "schedule-uuid", "", "schedule_uuid (path parameter)")
-	cmd.Flags().BoolVar(&bodyEnabled, "enabled", false, `Whether the schedule is enabled.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineScheduleCmd returns the "pipelines delete-repository-pipeline-schedule" cobra command.
-// operationId: deleteRepositoryPipelineSchedule
-func newPipelinesDeleteRepositoryPipelineScheduleCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		scheduleUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-schedule",
-		Short: `Delete a schedule`,
-		Long:  `Delete a schedule.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"schedule_uuid": scheduleUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["schedule_uuid"] == "" {
-				return usageErrorf("--schedule-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryPipelineSchedule`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `schedule_uuid`, In: `path`, Type: `string`, Required: true, Desc: `schedule_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `enabled`, Type: `boolean`, Desc: `Whether the schedule is enabled.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-pipeline-schedule`,
+			Short: `Update a schedule`,
+			Long:  `Update a schedule.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&scheduleUuid, "schedule-uuid", "", "schedule_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineScheduleExecutionsCmd returns the "pipelines get-repository-pipeline-schedule-executions" cobra command.
-// operationId: getRepositoryPipelineScheduleExecutions
-func newPipelinesGetRepositoryPipelineScheduleExecutionsCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		scheduleUuid string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-schedule-executions",
-		Short: `List executions of a schedule`,
-		Long:  `Retrieve the executions of a given schedule.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"schedule_uuid": scheduleUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["schedule_uuid"] == "" {
-				return usageErrorf("--schedule-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}/executions",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineSchedule`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `schedule_uuid`, In: `path`, Type: `string`, Required: true, Desc: `schedule_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-schedule`,
+			Short: `Delete a schedule`,
+			Long:  `Delete a schedule.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&scheduleUuid, "schedule-uuid", "", "schedule_uuid (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineSshKeyPairCmd returns the "pipelines get-repository-pipeline-ssh-key-pair" cobra command.
-// operationId: getRepositoryPipelineSshKeyPair
-func newPipelinesGetRepositoryPipelineSshKeyPairCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-ssh-key-pair",
-		Short: `Get SSH key pair`,
-		Long:  `Retrieve the repository SSH key pair excluding the SSH private key. The private key is a write only field and will never be exposed in the logs or the REST API.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineScheduleExecutions`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}/executions`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `schedule_uuid`, In: `path`, Type: `string`, Required: true, Desc: `schedule_uuid (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-pipeline-schedule-executions`,
+			Short: `List executions of a schedule`,
+			Long:  `Retrieve the executions of a given schedule.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryPipelineKeyPairCmd returns the "pipelines update-repository-pipeline-key-pair" cobra command.
-// operationId: updateRepositoryPipelineKeyPair
-func newPipelinesUpdateRepositoryPipelineKeyPairCmd() *cobra.Command {
-	var (
-		workspace      string
-		repoSlug       string
-		bodyPrivateKey string
-		bodyPublicKey  string
-		body           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-pipeline-key-pair",
-		Short: `Update SSH key pair`,
-		Long:  `Create or update the repository SSH key pair. The private key will be set as a default SSH identity in your build container.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyPrivateKey != "" {
-					handlers.SetNested(bodyObj, "private_key", bodyPrivateKey)
-				}
-				if bodyPublicKey != "" {
-					handlers.SetNested(bodyObj, "public_key", bodyPublicKey)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineSshKeyPair`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-ssh-key-pair`,
+			Short: `Get SSH key pair`,
+			Long:  `Retrieve the repository SSH key pair excluding the SSH private key. The private key is a write only field and will never be exposed in the logs or the REST API.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&bodyPrivateKey, "private-key", "", `The SSH private key. This value will be empty when retrieving the SSH key pair.`)
-	cmd.Flags().StringVar(&bodyPublicKey, "public-key", "", `The SSH public key.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineKeyPairCmd returns the "pipelines delete-repository-pipeline-key-pair" cobra command.
-// operationId: deleteRepositoryPipelineKeyPair
-func newPipelinesDeleteRepositoryPipelineKeyPairCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-key-pair",
-		Short: `Delete SSH key pair`,
-		Long:  `Delete the repository SSH key pair.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryPipelineKeyPair`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `private_key`, Type: `string`, Desc: `The SSH private key. This value will be empty when retrieving the SSH key pair.`},
+					{Path: `public_key`, Type: `string`, Desc: `The SSH public key.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-pipeline-key-pair`,
+			Short: `Update SSH key pair`,
+			Long:  `Create or update the repository SSH key pair. The private key will be set as a default SSH identity in your build container.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineKnownHostsCmd returns the "pipelines get-repository-pipeline-known-hosts" cobra command.
-// operationId: getRepositoryPipelineKnownHosts
-func newPipelinesGetRepositoryPipelineKnownHostsCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-known-hosts",
-		Short: `List known hosts`,
-		Long:  `Find repository level known hosts.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineKeyPair`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-key-pair`,
+			Short: `Delete SSH key pair`,
+			Long:  `Delete the repository SSH key pair.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateRepositoryPipelineKnownHostCmd returns the "pipelines create-repository-pipeline-known-host" cobra command.
-// operationId: createRepositoryPipelineKnownHost
-func newPipelinesCreateRepositoryPipelineKnownHostCmd() *cobra.Command {
-	var (
-		workspace                      string
-		repoSlug                       string
-		bodyHostname                   string
-		bodyPublicKeyKey               string
-		bodyPublicKeyKeyType           string
-		bodyPublicKeyMd5Fingerprint    string
-		bodyPublicKeySha256Fingerprint string
-		bodyUuid                       string
-		body                           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-repository-pipeline-known-host",
-		Short: `Create a known host`,
-		Long:  `Create a repository level known host.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyHostname != "" {
-					handlers.SetNested(bodyObj, "hostname", bodyHostname)
-				}
-				if bodyPublicKeyKey != "" {
-					handlers.SetNested(bodyObj, "public_key.key", bodyPublicKeyKey)
-				}
-				if bodyPublicKeyKeyType != "" {
-					handlers.SetNested(bodyObj, "public_key.key_type", bodyPublicKeyKeyType)
-				}
-				if bodyPublicKeyMd5Fingerprint != "" {
-					handlers.SetNested(bodyObj, "public_key.md5_fingerprint", bodyPublicKeyMd5Fingerprint)
-				}
-				if bodyPublicKeySha256Fingerprint != "" {
-					handlers.SetNested(bodyObj, "public_key.sha256_fingerprint", bodyPublicKeySha256Fingerprint)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineKnownHosts`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-pipeline-known-hosts`,
+			Short: `List known hosts`,
+			Long:  `Find repository level known hosts.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&bodyHostname, "hostname", "", `The hostname of the known host.`)
-	cmd.Flags().StringVar(&bodyPublicKeyKey, "public-key-key", "", `The base64 encoded public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeyKeyType, "public-key-key-type", "", `The type of the public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeyMd5Fingerprint, "public-key-md5-fingerprint", "", `The MD5 fingerprint of the public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeySha256Fingerprint, "public-key-sha256-fingerprint", "", `The SHA-256 fingerprint of the public key.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the known host.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineKnownHostCmd returns the "pipelines get-repository-pipeline-known-host" cobra command.
-// operationId: getRepositoryPipelineKnownHost
-func newPipelinesGetRepositoryPipelineKnownHostCmd() *cobra.Command {
-	var (
-		workspace     string
-		repoSlug      string
-		knownHostUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-known-host",
-		Short: `Get a known host`,
-		Long:  `Retrieve a repository level known host.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":       workspace,
-				"repo_slug":       repoSlug,
-				"known_host_uuid": knownHostUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["known_host_uuid"] == "" {
-				return usageErrorf("--known-host-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createRepositoryPipelineKnownHost`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `hostname`, Type: `string`, Desc: `The hostname of the known host.`},
+					{Path: `public_key.key`, Type: `string`, Desc: `The base64 encoded public key.`},
+					{Path: `public_key.key_type`, Type: `string`, Desc: `The type of the public key.`},
+					{Path: `public_key.md5_fingerprint`, Type: `string`, Desc: `The MD5 fingerprint of the public key.`},
+					{Path: `public_key.sha256_fingerprint`, Type: `string`, Desc: `The SHA-256 fingerprint of the public key.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the known host.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-repository-pipeline-known-host`,
+			Short: `Create a known host`,
+			Long:  `Create a repository level known host.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&knownHostUuid, "known-host-uuid", "", "known_host_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryPipelineKnownHostCmd returns the "pipelines update-repository-pipeline-known-host" cobra command.
-// operationId: updateRepositoryPipelineKnownHost
-func newPipelinesUpdateRepositoryPipelineKnownHostCmd() *cobra.Command {
-	var (
-		workspace                      string
-		repoSlug                       string
-		knownHostUuid                  string
-		bodyHostname                   string
-		bodyPublicKeyKey               string
-		bodyPublicKeyKeyType           string
-		bodyPublicKeyMd5Fingerprint    string
-		bodyPublicKeySha256Fingerprint string
-		bodyUuid                       string
-		body                           string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-pipeline-known-host",
-		Short: `Update a known host`,
-		Long:  `Update a repository level known host.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":       workspace,
-				"repo_slug":       repoSlug,
-				"known_host_uuid": knownHostUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["known_host_uuid"] == "" {
-				return usageErrorf("--known-host-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyHostname != "" {
-					handlers.SetNested(bodyObj, "hostname", bodyHostname)
-				}
-				if bodyPublicKeyKey != "" {
-					handlers.SetNested(bodyObj, "public_key.key", bodyPublicKeyKey)
-				}
-				if bodyPublicKeyKeyType != "" {
-					handlers.SetNested(bodyObj, "public_key.key_type", bodyPublicKeyKeyType)
-				}
-				if bodyPublicKeyMd5Fingerprint != "" {
-					handlers.SetNested(bodyObj, "public_key.md5_fingerprint", bodyPublicKeyMd5Fingerprint)
-				}
-				if bodyPublicKeySha256Fingerprint != "" {
-					handlers.SetNested(bodyObj, "public_key.sha256_fingerprint", bodyPublicKeySha256Fingerprint)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineKnownHost`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `known_host_uuid`, In: `path`, Type: `string`, Required: true, Desc: `known_host_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-known-host`,
+			Short: `Get a known host`,
+			Long:  `Retrieve a repository level known host.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&knownHostUuid, "known-host-uuid", "", "known_host_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyHostname, "hostname", "", `The hostname of the known host.`)
-	cmd.Flags().StringVar(&bodyPublicKeyKey, "public-key-key", "", `The base64 encoded public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeyKeyType, "public-key-key-type", "", `The type of the public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeyMd5Fingerprint, "public-key-md5-fingerprint", "", `The MD5 fingerprint of the public key.`)
-	cmd.Flags().StringVar(&bodyPublicKeySha256Fingerprint, "public-key-sha256-fingerprint", "", `The SHA-256 fingerprint of the public key.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the known host.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineKnownHostCmd returns the "pipelines delete-repository-pipeline-known-host" cobra command.
-// operationId: deleteRepositoryPipelineKnownHost
-func newPipelinesDeleteRepositoryPipelineKnownHostCmd() *cobra.Command {
-	var (
-		workspace     string
-		repoSlug      string
-		knownHostUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-known-host",
-		Short: `Delete a known host`,
-		Long:  `Delete a repository level known host.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":       workspace,
-				"repo_slug":       repoSlug,
-				"known_host_uuid": knownHostUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["known_host_uuid"] == "" {
-				return usageErrorf("--known-host-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryPipelineKnownHost`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `known_host_uuid`, In: `path`, Type: `string`, Required: true, Desc: `known_host_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `hostname`, Type: `string`, Desc: `The hostname of the known host.`},
+					{Path: `public_key.key`, Type: `string`, Desc: `The base64 encoded public key.`},
+					{Path: `public_key.key_type`, Type: `string`, Desc: `The type of the public key.`},
+					{Path: `public_key.md5_fingerprint`, Type: `string`, Desc: `The MD5 fingerprint of the public key.`},
+					{Path: `public_key.sha256_fingerprint`, Type: `string`, Desc: `The SHA-256 fingerprint of the public key.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the known host.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-pipeline-known-host`,
+			Short: `Update a known host`,
+			Long:  `Update a repository level known host.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&knownHostUuid, "known-host-uuid", "", "known_host_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineVariablesCmd returns the "pipelines get-repository-pipeline-variables" cobra command.
-// operationId: getRepositoryPipelineVariables
-func newPipelinesGetRepositoryPipelineVariablesCmd() *cobra.Command {
-	var (
-		workspace string
-		repoSlug  string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-variables",
-		Short: `List variables for a repository`,
-		Long:  `Find repository level variables.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineKnownHost`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `known_host_uuid`, In: `path`, Type: `string`, Required: true, Desc: `known_host_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-known-host`,
+			Short: `Delete a known host`,
+			Long:  `Delete a repository level known host.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateRepositoryPipelineVariableCmd returns the "pipelines create-repository-pipeline-variable" cobra command.
-// operationId: createRepositoryPipelineVariable
-func newPipelinesCreateRepositoryPipelineVariableCmd() *cobra.Command {
-	var (
-		workspace   string
-		repoSlug    string
-		bodyKey     string
-		bodySecured bool
-		bodyUuid    string
-		bodyValue   string
-		body        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-repository-pipeline-variable",
-		Short: `Create a variable for a repository`,
-		Long:  `Create a repository level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-				"repo_slug": repoSlug,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineVariables`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-repository-pipeline-variables`,
+			Short: `List variables for a repository`,
+			Long:  `Find repository level variables.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetRepositoryPipelineVariableCmd returns the "pipelines get-repository-pipeline-variable" cobra command.
-// operationId: getRepositoryPipelineVariable
-func newPipelinesGetRepositoryPipelineVariableCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-repository-pipeline-variable",
-		Short: `Get a variable for a repository`,
-		Long:  `Retrieve a repository level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createRepositoryPipelineVariable`,
+				Method: `POST`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-repository-pipeline-variable`,
+			Short: `Create a variable for a repository`,
+			Long:  `Create a repository level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateRepositoryPipelineVariableCmd returns the "pipelines update-repository-pipeline-variable" cobra command.
-// operationId: updateRepositoryPipelineVariable
-func newPipelinesUpdateRepositoryPipelineVariableCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		variableUuid string
-		bodyKey      string
-		bodySecured  bool
-		bodyUuid     string
-		bodyValue    string
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-repository-pipeline-variable",
-		Short: `Update a variable for a repository`,
-		Long:  `Update a repository level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getRepositoryPipelineVariable`,
+				Method: `GET`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-repository-pipeline-variable`,
+			Short: `Get a variable for a repository`,
+			Long:  `Retrieve a repository level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeleteRepositoryPipelineVariableCmd returns the "pipelines delete-repository-pipeline-variable" cobra command.
-// operationId: deleteRepositoryPipelineVariable
-func newPipelinesDeleteRepositoryPipelineVariableCmd() *cobra.Command {
-	var (
-		workspace    string
-		repoSlug     string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-repository-pipeline-variable",
-		Short: `Delete a variable for a repository`,
-		Long:  `Delete a repository level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"repo_slug":     repoSlug,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["repo_slug"] == "" {
-				return usageErrorf("--repo-slug is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateRepositoryPipelineVariable`,
+				Method: `PUT`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-repository-pipeline-variable`,
+			Short: `Update a variable for a repository`,
+			Long:  `Update a repository level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariablesForTeamCmd returns the "pipelines get-pipeline-variables-for-team" cobra command.
-// operationId: getPipelineVariablesForTeam
-func newPipelinesGetPipelineVariablesForTeamCmd() *cobra.Command {
-	var (
-		username string
-		page     int
-		pagelen  int
-		all      bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variables-for-team",
-		Short: `List variables for an account`,
-		Long: `Find account level variables.
+		{
+			Def: operation.Def{
+				ID:     `deleteRepositoryPipelineVariable`,
+				Method: `DELETE`,
+				Path:   `/repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `repo_slug`, In: `path`, Type: `string`, Required: true, Desc: `repo_slug (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-repository-pipeline-variable`,
+			Short: `Delete a variable for a repository`,
+			Long:  `Delete a repository level variable.`,
+		},
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariablesForTeam`,
+				Method: `GET`,
+				Path:   `/teams/{username}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `username`, In: `path`, Type: `string`, Required: true, Desc: `username (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pipeline-variables-for-team`,
+			Short: `List variables for an account`,
+			Long: `Find account level variables.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"username": username,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["username"] == "" {
-				return usageErrorf("--username is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/teams/{username}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&username, "username", "", "username (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreatePipelineVariableForTeamCmd returns the "pipelines create-pipeline-variable-for-team" cobra command.
-// operationId: createPipelineVariableForTeam
-func newPipelinesCreatePipelineVariableForTeamCmd() *cobra.Command {
-	var (
-		username    string
-		bodyKey     string
-		bodySecured bool
-		bodyUuid    string
-		bodyValue   string
-		body        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-pipeline-variable-for-team",
-		Short: `Create a variable for a user`,
-		Long: `Create an account level variable.
+		{
+			Def: operation.Def{
+				ID:     `createPipelineVariableForTeam`,
+				Method: `POST`,
+				Path:   `/teams/{username}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `username`, In: `path`, Type: `string`, Required: true, Desc: `username (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-pipeline-variable-for-team`,
+			Short: `Create a variable for a user`,
+			Long: `Create an account level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"username": username,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["username"] == "" {
-				return usageErrorf("--username is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/teams/{username}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&username, "username", "", "username (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariableForTeamCmd returns the "pipelines get-pipeline-variable-for-team" cobra command.
-// operationId: getPipelineVariableForTeam
-func newPipelinesGetPipelineVariableForTeamCmd() *cobra.Command {
-	var (
-		username     string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variable-for-team",
-		Short: `Get a variable for a team`,
-		Long: `Retrieve a team level variable.
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariableForTeam`,
+				Method: `GET`,
+				Path:   `/teams/{username}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `username`, In: `path`, Type: `string`, Required: true, Desc: `username (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-variable-for-team`,
+			Short: `Get a variable for a team`,
+			Long: `Retrieve a team level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"username":      username,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["username"] == "" {
-				return usageErrorf("--username is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/teams/{username}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&username, "username", "", "username (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdatePipelineVariableForTeamCmd returns the "pipelines update-pipeline-variable-for-team" cobra command.
-// operationId: updatePipelineVariableForTeam
-func newPipelinesUpdatePipelineVariableForTeamCmd() *cobra.Command {
-	var (
-		username     string
-		variableUuid string
-		bodyKey      string
-		bodySecured  bool
-		bodyUuid     string
-		bodyValue    string
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-pipeline-variable-for-team",
-		Short: `Update a variable for a team`,
-		Long: `Update a team level variable.
+		{
+			Def: operation.Def{
+				ID:     `updatePipelineVariableForTeam`,
+				Method: `PUT`,
+				Path:   `/teams/{username}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `username`, In: `path`, Type: `string`, Required: true, Desc: `username (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-pipeline-variable-for-team`,
+			Short: `Update a variable for a team`,
+			Long: `Update a team level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"username":      username,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["username"] == "" {
-				return usageErrorf("--username is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/teams/{username}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&username, "username", "", "username (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeletePipelineVariableForTeamCmd returns the "pipelines delete-pipeline-variable-for-team" cobra command.
-// operationId: deletePipelineVariableForTeam
-func newPipelinesDeletePipelineVariableForTeamCmd() *cobra.Command {
-	var (
-		username     string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-pipeline-variable-for-team",
-		Short: `Delete a variable for a team`,
-		Long: `Delete a team level variable.
+		{
+			Def: operation.Def{
+				ID:     `deletePipelineVariableForTeam`,
+				Method: `DELETE`,
+				Path:   `/teams/{username}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `username`, In: `path`, Type: `string`, Required: true, Desc: `username (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-pipeline-variable-for-team`,
+			Short: `Delete a variable for a team`,
+			Long: `Delete a team level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"username":      username,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["username"] == "" {
-				return usageErrorf("--username is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/teams/{username}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&username, "username", "", "username (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariablesForUserCmd returns the "pipelines get-pipeline-variables-for-user" cobra command.
-// operationId: getPipelineVariablesForUser
-func newPipelinesGetPipelineVariablesForUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		page         int
-		pagelen      int
-		all          bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variables-for-user",
-		Short: `List variables for a user`,
-		Long: `Find user level variables.
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariablesForUser`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pipeline-variables-for-user`,
+			Short: `List variables for a user`,
+			Long: `Find user level variables.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreatePipelineVariableForUserCmd returns the "pipelines create-pipeline-variable-for-user" cobra command.
-// operationId: createPipelineVariableForUser
-func newPipelinesCreatePipelineVariableForUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		bodyKey      string
-		bodySecured  bool
-		bodyUuid     string
-		bodyValue    string
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-pipeline-variable-for-user",
-		Short: `Create a variable for a user`,
-		Long: `Create a user level variable.
+		{
+			Def: operation.Def{
+				ID:     `createPipelineVariableForUser`,
+				Method: `POST`,
+				Path:   `/users/{selected_user}/pipelines_config/variables`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-pipeline-variable-for-user`,
+			Short: `Create a variable for a user`,
+			Long: `Create a user level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/users/{selected_user}/pipelines_config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariableForUserCmd returns the "pipelines get-pipeline-variable-for-user" cobra command.
-// operationId: getPipelineVariableForUser
-func newPipelinesGetPipelineVariableForUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variable-for-user",
-		Short: `Get a variable for a user`,
-		Long: `Retrieve a user level variable.
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariableForUser`,
+				Method: `GET`,
+				Path:   `/users/{selected_user}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-variable-for-user`,
+			Short: `Get a variable for a user`,
+			Long: `Retrieve a user level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/users/{selected_user}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdatePipelineVariableForUserCmd returns the "pipelines update-pipeline-variable-for-user" cobra command.
-// operationId: updatePipelineVariableForUser
-func newPipelinesUpdatePipelineVariableForUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		variableUuid string
-		bodyKey      string
-		bodySecured  bool
-		bodyUuid     string
-		bodyValue    string
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-pipeline-variable-for-user",
-		Short: `Update a variable for a user`,
-		Long: `Update a user level variable.
+		{
+			Def: operation.Def{
+				ID:     `updatePipelineVariableForUser`,
+				Method: `PUT`,
+				Path:   `/users/{selected_user}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-pipeline-variable-for-user`,
+			Short: `Update a variable for a user`,
+			Long: `Update a user level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/users/{selected_user}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeletePipelineVariableForUserCmd returns the "pipelines delete-pipeline-variable-for-user" cobra command.
-// operationId: deletePipelineVariableForUser
-func newPipelinesDeletePipelineVariableForUserCmd() *cobra.Command {
-	var (
-		selectedUser string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-pipeline-variable-for-user",
-		Short: `Delete a variable for a user`,
-		Long: `Delete an account level variable.
+		{
+			Def: operation.Def{
+				ID:     `deletePipelineVariableForUser`,
+				Method: `DELETE`,
+				Path:   `/users/{selected_user}/pipelines_config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `selected_user`, In: `path`, Type: `string`, Required: true, Desc: `selected_user (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-pipeline-variable-for-user`,
+			Short: `Delete a variable for a user`,
+			Long: `Delete an account level variable.
 This endpoint has been deprecated, and you should use the new workspaces endpoint. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"selected_user": selectedUser,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["selected_user"] == "" {
-				return usageErrorf("--selected-user is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/users/{selected_user}/pipelines_config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&selectedUser, "selected-user", "", "selected_user (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetOIDCConfigurationCmd returns the "pipelines get-oidc-configuration" cobra command.
-// operationId: getOIDCConfiguration
-func newPipelinesGetOIDCConfigurationCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-oidc-configuration",
-		Short: `Get OpenID configuration for OIDC in Pipelines`,
-		Long:  `This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/identity/oidc/.well-known/openid-configuration",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getOIDCConfiguration`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/identity/oidc/.well-known/openid-configuration`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-oidc-configuration`,
+			Short: `Get OpenID configuration for OIDC in Pipelines`,
+			Long:  `This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetOIDCKeysCmd returns the "pipelines get-oidc-keys" cobra command.
-// operationId: getOIDCKeys
-func newPipelinesGetOIDCKeysCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-oidc-keys",
-		Short: `Get keys for OIDC in Pipelines`,
-		Long:  `This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/identity/oidc/keys.json",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getOIDCKeys`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/identity/oidc/keys.json`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-oidc-keys`,
+			Short: `Get keys for OIDC in Pipelines`,
+			Long:  `This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetWorkspaceRunnersCmd returns the "pipelines get-workspace-runners" cobra command.
-// operationId: getWorkspaceRunners
-func newPipelinesGetWorkspaceRunnersCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-workspace-runners",
-		Short: `Get workspace runners`,
-		Long:  `Retrieve workspace runners.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/runners",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getWorkspaceRunners`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/runners`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-workspace-runners`,
+			Short: `Get workspace runners`,
+			Long:  `Retrieve workspace runners.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreateWorkspaceRunnerCmd returns the "pipelines create-workspace-runner" cobra command.
-// operationId: createWorkspaceRunner
-func newPipelinesCreateWorkspaceRunnerCmd() *cobra.Command {
-	var (
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-workspace-runner",
-		Short: `Create workspace runner`,
-		Long:  `Create workspace runner.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/runners",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createWorkspaceRunner`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/pipelines-config/runners`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `create-workspace-runner`,
+			Short: `Create workspace runner`,
+			Long:  `Create workspace runner.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetWorkspaceRunnerCmd returns the "pipelines get-workspace-runner" cobra command.
-// operationId: getWorkspaceRunner
-func newPipelinesGetWorkspaceRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-workspace-runner",
-		Short: `Get workspace runner`,
-		Long:  `Get workspace runner by uuid.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getWorkspaceRunner`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-workspace-runner`,
+			Short: `Get workspace runner`,
+			Long:  `Get workspace runner by uuid.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdateWorkspaceRunnerCmd returns the "pipelines update-workspace-runner" cobra command.
-// operationId: updateWorkspaceRunner
-func newPipelinesUpdateWorkspaceRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-workspace-runner",
-		Short: `Update workspace runner`,
-		Long:  `Update workspace runner.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateWorkspaceRunner`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `update-workspace-runner`,
+			Short: `Update workspace runner`,
+			Long:  `Update workspace runner.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesDeleteWorkspaceRunnerCmd returns the "pipelines delete-workspace-runner" cobra command.
-// operationId: deleteWorkspaceRunner
-func newPipelinesDeleteWorkspaceRunnerCmd() *cobra.Command {
-	var (
-		workspace  string
-		runnerUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-workspace-runner",
-		Short: `Delete workspace runner`,
-		Long:  `Delete workspace runner by uuid.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":   workspace,
-				"runner_uuid": runnerUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["runner_uuid"] == "" {
-				return usageErrorf("--runner-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteWorkspaceRunner`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/pipelines-config/runners/{runner_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `runner_uuid`, In: `path`, Type: `string`, Required: true, Desc: `runner_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-workspace-runner`,
+			Short: `Delete workspace runner`,
+			Long:  `Delete workspace runner by uuid.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&runnerUuid, "runner-uuid", "", "runner_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariablesForWorkspaceCmd returns the "pipelines get-pipeline-variables-for-workspace" cobra command.
-// operationId: getPipelineVariablesForWorkspace
-func newPipelinesGetPipelineVariablesForWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variables-for-workspace",
-		Short: `List variables for a workspace`,
-		Long:  `Find workspace level variables.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariablesForWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `get-pipeline-variables-for-workspace`,
+			Short: `List variables for a workspace`,
+			Long:  `Find workspace level variables.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newPipelinesCreatePipelineVariableForWorkspaceCmd returns the "pipelines create-pipeline-variable-for-workspace" cobra command.
-// operationId: createPipelineVariableForWorkspace
-func newPipelinesCreatePipelineVariableForWorkspaceCmd() *cobra.Command {
-	var (
-		workspace   string
-		bodyKey     string
-		bodySecured bool
-		bodyUuid    string
-		bodyValue   string
-		body        string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-pipeline-variable-for-workspace",
-		Short: `Create a variable for a workspace`,
-		Long:  `Create a workspace level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/variables",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createPipelineVariableForWorkspace`,
+				Method: `POST`,
+				Path:   `/workspaces/{workspace}/pipelines-config/variables`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-pipeline-variable-for-workspace`,
+			Short: `Create a variable for a workspace`,
+			Long:  `Create a workspace level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesGetPipelineVariableForWorkspaceCmd returns the "pipelines get-pipeline-variable-for-workspace" cobra command.
-// operationId: getPipelineVariableForWorkspace
-func newPipelinesGetPipelineVariableForWorkspaceCmd() *cobra.Command {
-	var (
-		workspace    string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-pipeline-variable-for-workspace",
-		Short: `Get variable for a workspace`,
-		Long:  `Retrieve a workspace level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getPipelineVariableForWorkspace`,
+				Method: `GET`,
+				Path:   `/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `get-pipeline-variable-for-workspace`,
+			Short: `Get variable for a workspace`,
+			Long:  `Retrieve a workspace level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
-}
-
-// newPipelinesUpdatePipelineVariableForWorkspaceCmd returns the "pipelines update-pipeline-variable-for-workspace" cobra command.
-// operationId: updatePipelineVariableForWorkspace
-func newPipelinesUpdatePipelineVariableForWorkspaceCmd() *cobra.Command {
-	var (
-		workspace    string
-		variableUuid string
-		bodyKey      string
-		bodySecured  bool
-		bodyUuid     string
-		bodyValue    string
-		body         string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-pipeline-variable-for-workspace",
-		Short: `Update variable for a workspace`,
-		Long:  `Update a workspace level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyKey != "" {
-					handlers.SetNested(bodyObj, "key", bodyKey)
-				}
-				if cmd.Flags().Changed("secured") {
-					handlers.SetNested(bodyObj, "secured", bodySecured)
-				}
-				if bodyUuid != "" {
-					handlers.SetNested(bodyObj, "uuid", bodyUuid)
-				}
-				if bodyValue != "" {
-					handlers.SetNested(bodyObj, "value", bodyValue)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updatePipelineVariableForWorkspace`,
+				Method: `PUT`,
+				Path:   `/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
+					{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+					{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
+					{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-pipeline-variable-for-workspace`,
+			Short: `Update variable for a workspace`,
+			Long:  `Update a workspace level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	cmd.Flags().StringVar(&bodyKey, "key", "", `The unique name of the variable.`)
-	cmd.Flags().BoolVar(&bodySecured, "secured", false, `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`)
-	cmd.Flags().StringVar(&bodyUuid, "uuid", "", `The UUID identifying the variable.`)
-	cmd.Flags().StringVar(&bodyValue, "value", "", `The value of the variable. If the variable is secured, this will be empty.`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newPipelinesDeletePipelineVariableForWorkspaceCmd returns the "pipelines delete-pipeline-variable-for-workspace" cobra command.
-// operationId: deletePipelineVariableForWorkspace
-func newPipelinesDeletePipelineVariableForWorkspaceCmd() *cobra.Command {
-	var (
-		workspace    string
-		variableUuid string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-pipeline-variable-for-workspace",
-		Short: `Delete a variable for a workspace`,
-		Long:  `Delete a workspace level variable.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace":     workspace,
-				"variable_uuid": variableUuid,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			if pathParams["variable_uuid"] == "" {
-				return usageErrorf("--variable-uuid is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deletePipelineVariableForWorkspace`,
+				Method: `DELETE`,
+				Path:   `/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `variable_uuid`, In: `path`, Type: `string`, Required: true, Desc: `variable_uuid (path parameter)`},
+				},
+			},
+			Use:   `delete-pipeline-variable-for-workspace`,
+			Short: `Delete a variable for a workspace`,
+			Long:  `Delete a workspace level variable.`,
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&variableUuid, "variable-uuid", "", "variable_uuid (path parameter)")
-	return cmd
+	},
 }

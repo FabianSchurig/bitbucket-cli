@@ -269,14 +269,6 @@ func TestDataSourceSchemaAndParamHelperBranches(t *testing.T) {
 		t.Fatalf("expected unmatched read-only path param to become optional, got %#v", attrs["workspace"])
 	}
 
-	pathParams := map[string]string{}
-	queryParams := map[string]string{}
-	assignDataSourceParam(pathParams, queryParams, ParamDef{Name: "workspace", In: "path"}, "ws")
-	assignDataSourceParam(pathParams, queryParams, ParamDef{Name: "state", In: "query"}, "open")
-	if pathParams["workspace"] != "ws" || queryParams["state"] != "open" {
-		t.Fatalf("unexpected assigned params: path=%#v query=%#v", pathParams, queryParams)
-	}
-
 	responseAttrs := map[string]datasourceschema.Attribute{}
 	addDataSourceResponseFields(responseAttrs, []BodyFieldDef{{Path: "id"}, {Path: "title"}})
 	if _, ok := responseAttrs["id"]; ok || responseAttrs["title"] == nil {

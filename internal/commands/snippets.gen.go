@@ -7,1433 +7,438 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewSnippetsCommand returns the "snippets" cobra command with all sub-commands registered.
 func NewSnippetsCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "snippets",
-		Short: `Manage Bitbucket snippets`,
-		Long:  `Commands for listing, creating, updating, and deleting snippets, including comments, commits, and file operations.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newSnippetsListSnippetsCmd(),
-		newSnippetsCreateASnippetCmd(),
-		newSnippetsListSnippetsInAWorkspaceCmd(),
-		newSnippetsCreateASnippetForAWorkspaceCmd(),
-		newSnippetsGetASnippetCmd(),
-		newSnippetsUpdateASnippetCmd(),
-		newSnippetsDeleteASnippetCmd(),
-		newSnippetsListCommentsOnASnippetCmd(),
-		newSnippetsCreateACommentOnASnippetCmd(),
-		newSnippetsGetACommentOnASnippetCmd(),
-		newSnippetsUpdateACommentOnASnippetCmd(),
-		newSnippetsDeleteACommentOnASnippetCmd(),
-		newSnippetsListSnippetChangesCmd(),
-		newSnippetsGetAPreviousSnippetChangeCmd(),
-		newSnippetsGetASnippetsRawFileAtHeadCmd(),
-		newSnippetsCheckIfTheCurrentUserIsWatchingASnippetCmd(),
-		newSnippetsWatchASnippetCmd(),
-		newSnippetsStopWatchingASnippetCmd(),
-		newSnippetsListUsersWatchingASnippetCmd(),
-		newSnippetsGetAPreviousRevisionOfASnippetCmd(),
-		newSnippetsUpdateAPreviousRevisionOfASnippetCmd(),
-		newSnippetsDeleteAPreviousRevisionOfASnippetCmd(),
-		newSnippetsGetASnippetsRawFileCmd(),
-		newSnippetsGetSnippetChangesBetweenVersionsCmd(),
-		newSnippetsGetSnippetPatchBetweenVersionsCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupSnippets)
 }
 
-// newSnippetsListSnippetsCmd returns the "snippets list-snippets" cobra command.
-// operationId: listSnippets
-func newSnippetsListSnippetsCmd() *cobra.Command {
-	var (
-		role    string
-		page    int
-		pagelen int
-		all     bool
-	)
-
-	cmd := &cobra.Command{
-		Use:        "list-snippets",
-		Short:      `List snippets`,
-		Long:       "**This endpoint is deprecated. Please use the\n[workspace scoped alternative](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-workspace-get).**\n\nReturns all snippets. Like pull requests, repositories and workspaces, the\nfull set of snippets is defined by what the current user has access to.\n\nThis includes all snippets owned by any of the workspaces the user is a member of,\nor snippets by other users that the current user is either watching or has collaborated\non (for instance by commenting on it).\n\nTo limit the set of returned snippets, apply the\n`?role=[owner|contributor|member]` query parameter where the roles are\ndefined as follows:\n\n* `owner`: all snippets owned by the current user\n* `contributor`: all snippets owned by, or watched by the current user\n* `member`: created in a workspaces or watched by the current user\n\nWhen no role is specified, all public snippets are returned, as well as all\nprivately owned snippets watched or commented on.\n\nThe returned response is a normal paginated JSON list. This endpoint\nonly supports `application/json` responses and no\n`multipart/form-data` or `multipart/related`. As a result, it is not\npossible to include the file contents.",
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"role":    role,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+var groupSnippets = commandGroup{
+	Use:   `snippets`,
+	Short: `Manage Bitbucket snippets`,
+	Long:  `Commands for listing, creating, updating, and deleting snippets, including comments, commits, and file operations.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `listSnippets`,
+				Method: `GET`,
+				Path:   `/snippets`,
+				Params: []operation.Param{
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:        `list-snippets`,
+			Short:      `List snippets`,
+			Long:       "**This endpoint is deprecated. Please use the\n[workspace scoped alternative](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-workspace-get).**\n\nReturns all snippets. Like pull requests, repositories and workspaces, the\nfull set of snippets is defined by what the current user has access to.\n\nThis includes all snippets owned by any of the workspaces the user is a member of,\nor snippets by other users that the current user is either watching or has collaborated\non (for instance by commenting on it).\n\nTo limit the set of returned snippets, apply the\n`?role=[owner|contributor|member]` query parameter where the roles are\ndefined as follows:\n\n* `owner`: all snippets owned by the current user\n* `contributor`: all snippets owned by, or watched by the current user\n* `member`: created in a workspaces or watched by the current user\n\nWhen no role is specified, all public snippets are returned, as well as all\nprivately owned snippets watched or commented on.\n\nThe returned response is a normal paginated JSON list. This endpoint\nonly supports `application/json` responses and no\n`multipart/form-data` or `multipart/related`. As a result, it is not\npossible to include the file contents.",
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newSnippetsCreateASnippetCmd returns the "snippets create-a-snippet" cobra command.
-// operationId: createASnippet
-func newSnippetsCreateASnippetCmd() *cobra.Command {
-	var (
-		bodyCreatorDisplayName string
-		bodyCreatorUuid        string
-		bodyIsPrivate          bool
-		bodyOwnerDisplayName   string
-		bodyOwnerUuid          string
-		bodyScm                string
-		bodyTitle              string
-		body                   string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-snippet",
-		Short: `Create a snippet`,
-		Long:  "Creates a new snippet under the authenticated user's account.\n\nSnippets can contain multiple files. Both text and binary files are\nsupported.\n\nThe simplest way to create a new snippet from a local file:\n\n    $ curl -u username:password -X POST https://api.bitbucket.org/2.0/snippets               -F file=@image.png\n\nCreating snippets through curl has a few limitations and so let's look\nat a more complicated scenario.\n\nSnippets are created with a multipart POST. Both `multipart/form-data`\nand `multipart/related` are supported. Both allow the creation of\nsnippets with both meta data (title, etc), as well as multiple text\nand binary files.\n\nThe main difference is that `multipart/related` can use rich encoding\nfor the meta data (currently JSON).\n\n\nmultipart/related (RFC-2387)\n----------------------------\n\nThis is the most advanced and efficient way to create a paste.\n\n    POST /2.0/snippets/evzijst HTTP/1.1\n    Content-Length: 1188\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"title\": \"My snippet\",\n      \"is_private\": true,\n      \"scm\": \"git\",\n      \"files\": {\n          \"foo.txt\": {},\n          \"image.png\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    foo\n\n    --===============1438169132528273974==\n    Content-Type: image/png\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: base64\n    Content-ID: \"image.png\"\n    Content-Disposition: attachment; filename=\"image.png\"\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    --===============1438169132528273974==--\n\nThe request contains multiple parts and is structured as follows.\n\nThe first part is the JSON document that describes the snippet's\nproperties or meta data. It either has to be the first part, or the\nrequest's `Content-Type` header must contain the `start` parameter to\npoint to it.\n\nThe remaining parts are the files of which there can be zero or more.\nEach file part should contain the `Content-ID` MIME header through\nwhich the JSON meta data's `files` element addresses it. The value\nshould be the name of the file.\n\n`Content-Disposition` is an optional MIME header. The header's\noptional `filename` parameter can be used to specify the file name\nthat Bitbucket should use when writing the file to disk. When present,\n`filename` takes precedence over the value of `Content-ID`.\n\nWhen the JSON body omits the `files` element, the remaining parts are\nnot ignored. Instead, each file is added to the new snippet as if its\nname was explicitly linked (the use of the `files` elements is\nmandatory for some operations like deleting or renaming files).\n\n\nmultipart/form-data\n-------------------\n\nThe use of JSON for the snippet's meta data is optional. Meta data can\nalso be supplied as regular form fields in a more conventional\n`multipart/form-data` request:\n\n    $ curl -X POST -u credentials https://api.bitbucket.org/2.0/snippets               -F title=\"My snippet\"               -F file=@foo.txt -F file=@image.png\n\n    POST /2.0/snippets HTTP/1.1\n    Content-Length: 951\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"image.png\"\n    Content-Type: application/octet-stream\n\n    ?PNG\n\n    IHDR?1??I.....\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n\n    My snippet\n    ------------------------------63a4b224c59f--\n\nHere the meta data properties are included as flat, top-level form\nfields. The file attachments use the `file` field name. To attach\nmultiple files, simply repeat the field.\n\nThe advantage of `multipart/form-data` over `multipart/related` is\nthat it can be easier to build clients.\n\nEssentially all properties are optional, `title` and `files` included.\n\n\nSharing and Visibility\n----------------------\n\nSnippets can be either public (visible to anyone on Bitbucket, as well\nas anonymous users), or private (visible only to members of the workspace).\nThis is controlled through the snippet's `is_private` element:\n\n* **is_private=false** -- everyone, including anonymous users can view\n  the snippet\n* **is_private=true** -- only workspace members can view the snippet\n\nTo create the snippet under a workspace, just append the workspace ID\nto the URL. See [`/2.0/snippets/{workspace}`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-workspace-post).",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCreatorDisplayName != "" {
-					handlers.SetNested(bodyObj, "creator.display_name", bodyCreatorDisplayName)
-				}
-				if bodyCreatorUuid != "" {
-					handlers.SetNested(bodyObj, "creator.uuid", bodyCreatorUuid)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyScm != "" {
-					handlers.SetNested(bodyObj, "scm", bodyScm)
-				}
-				if bodyTitle != "" {
-					handlers.SetNested(bodyObj, "title", bodyTitle)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/snippets",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createASnippet`,
+				Method: `POST`,
+				Path:   `/snippets`,
+				BodyFields: []operation.BodyField{
+					{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
+					{Path: `title`, Type: `string`, Desc: `title`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-snippet`,
+			Short: `Create a snippet`,
+			Long:  "Creates a new snippet under the authenticated user's account.\n\nSnippets can contain multiple files. Both text and binary files are\nsupported.\n\nThe simplest way to create a new snippet from a local file:\n\n    $ curl -u username:password -X POST https://api.bitbucket.org/2.0/snippets               -F file=@image.png\n\nCreating snippets through curl has a few limitations and so let's look\nat a more complicated scenario.\n\nSnippets are created with a multipart POST. Both `multipart/form-data`\nand `multipart/related` are supported. Both allow the creation of\nsnippets with both meta data (title, etc), as well as multiple text\nand binary files.\n\nThe main difference is that `multipart/related` can use rich encoding\nfor the meta data (currently JSON).\n\n\nmultipart/related (RFC-2387)\n----------------------------\n\nThis is the most advanced and efficient way to create a paste.\n\n    POST /2.0/snippets/evzijst HTTP/1.1\n    Content-Length: 1188\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"title\": \"My snippet\",\n      \"is_private\": true,\n      \"scm\": \"git\",\n      \"files\": {\n          \"foo.txt\": {},\n          \"image.png\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    foo\n\n    --===============1438169132528273974==\n    Content-Type: image/png\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: base64\n    Content-ID: \"image.png\"\n    Content-Disposition: attachment; filename=\"image.png\"\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    --===============1438169132528273974==--\n\nThe request contains multiple parts and is structured as follows.\n\nThe first part is the JSON document that describes the snippet's\nproperties or meta data. It either has to be the first part, or the\nrequest's `Content-Type` header must contain the `start` parameter to\npoint to it.\n\nThe remaining parts are the files of which there can be zero or more.\nEach file part should contain the `Content-ID` MIME header through\nwhich the JSON meta data's `files` element addresses it. The value\nshould be the name of the file.\n\n`Content-Disposition` is an optional MIME header. The header's\noptional `filename` parameter can be used to specify the file name\nthat Bitbucket should use when writing the file to disk. When present,\n`filename` takes precedence over the value of `Content-ID`.\n\nWhen the JSON body omits the `files` element, the remaining parts are\nnot ignored. Instead, each file is added to the new snippet as if its\nname was explicitly linked (the use of the `files` elements is\nmandatory for some operations like deleting or renaming files).\n\n\nmultipart/form-data\n-------------------\n\nThe use of JSON for the snippet's meta data is optional. Meta data can\nalso be supplied as regular form fields in a more conventional\n`multipart/form-data` request:\n\n    $ curl -X POST -u credentials https://api.bitbucket.org/2.0/snippets               -F title=\"My snippet\"               -F file=@foo.txt -F file=@image.png\n\n    POST /2.0/snippets HTTP/1.1\n    Content-Length: 951\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"image.png\"\n    Content-Type: application/octet-stream\n\n    ?PNG\n\n    IHDR?1??I.....\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n\n    My snippet\n    ------------------------------63a4b224c59f--\n\nHere the meta data properties are included as flat, top-level form\nfields. The file attachments use the `file` field name. To attach\nmultiple files, simply repeat the field.\n\nThe advantage of `multipart/form-data` over `multipart/related` is\nthat it can be easier to build clients.\n\nEssentially all properties are optional, `title` and `files` included.\n\n\nSharing and Visibility\n----------------------\n\nSnippets can be either public (visible to anyone on Bitbucket, as well\nas anonymous users), or private (visible only to members of the workspace).\nThis is controlled through the snippet's `is_private` element:\n\n* **is_private=false** -- everyone, including anonymous users can view\n  the snippet\n* **is_private=true** -- only workspace members can view the snippet\n\nTo create the snippet under a workspace, just append the workspace ID\nto the URL. See [`/2.0/snippets/{workspace}`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-workspace-post).",
 		},
-	}
-	cmd.Flags().StringVar(&bodyCreatorDisplayName, "creator-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyCreatorUuid, "creator-uuid", "", `uuid`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyScm, "scm", "", `The DVCS used to store the snippet. [git]`)
-	cmd.Flags().StringVar(&bodyTitle, "title", "", `title`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newSnippetsListSnippetsInAWorkspaceCmd returns the "snippets list-snippets-in-a-workspace" cobra command.
-// operationId: listSnippetsInAWorkspace
-func newSnippetsListSnippetsInAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace string
-		role      string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-snippets-in-a-workspace",
-		Short: `List snippets in a workspace`,
-		Long:  "Returns a paginated list of snippets owned by `{workspace}`.\n\nTo limit the set of returned snippets, apply the\n`?role=[owner|contributor|member]` query parameter where the roles are\ndefined as follows:\n\n* `owner`: snippets owned by `{workspace}` that also belong to the current user\n    (only returns results when `{workspace}` is the current user's personal workspace)\n* `contributor`: snippets owned by `{workspace}` that the current user is watching,\n    plus any owned by `{workspace}` and the current user\n* `member`: all snippets owned by `{workspace}` if the current user is a member,\n    otherwise only those the current user is watching\n\nWhen no role is specified, all snippets owned by `{workspace}` are returned.\n\nIf the current user is not a member of `{workspace}`, only public snippets are\nreturned regardless of role.\n\nThe returned response is a normal paginated JSON list. This endpoint\nonly supports `application/json` responses and no\n`multipart/form-data` or `multipart/related`. As a result, it is not\npossible to include the file contents.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"role":    role,
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listSnippetsInAWorkspace`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `role`, In: `query`, Type: `string`, Desc: `role (query parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-snippets-in-a-workspace`,
+			Short: `List snippets in a workspace`,
+			Long:  "Returns a paginated list of snippets owned by `{workspace}`.\n\nTo limit the set of returned snippets, apply the\n`?role=[owner|contributor|member]` query parameter where the roles are\ndefined as follows:\n\n* `owner`: snippets owned by `{workspace}` that also belong to the current user\n    (only returns results when `{workspace}` is the current user's personal workspace)\n* `contributor`: snippets owned by `{workspace}` that the current user is watching,\n    plus any owned by `{workspace}` and the current user\n* `member`: all snippets owned by `{workspace}` if the current user is a member,\n    otherwise only those the current user is watching\n\nWhen no role is specified, all snippets owned by `{workspace}` are returned.\n\nIf the current user is not a member of `{workspace}`, only public snippets are\nreturned regardless of role.\n\nThe returned response is a normal paginated JSON list. This endpoint\nonly supports `application/json` responses and no\n`multipart/form-data` or `multipart/related`. As a result, it is not\npossible to include the file contents.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&role, "role", "", "role (query parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newSnippetsCreateASnippetForAWorkspaceCmd returns the "snippets create-a-snippet-for-a-workspace" cobra command.
-// operationId: createASnippetForAWorkspace
-func newSnippetsCreateASnippetForAWorkspaceCmd() *cobra.Command {
-	var (
-		workspace              string
-		bodyCreatorDisplayName string
-		bodyCreatorUuid        string
-		bodyIsPrivate          bool
-		bodyOwnerDisplayName   string
-		bodyOwnerUuid          string
-		bodyScm                string
-		bodyTitle              string
-		body                   string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-snippet-for-a-workspace",
-		Short: `Create a snippet for a workspace`,
-		Long:  "Identical to [`/snippets`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-post), except that the new snippet will be\ncreated under the workspace specified in the path parameter\n`{workspace}`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"workspace": workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if bodyCreatorDisplayName != "" {
-					handlers.SetNested(bodyObj, "creator.display_name", bodyCreatorDisplayName)
-				}
-				if bodyCreatorUuid != "" {
-					handlers.SetNested(bodyObj, "creator.uuid", bodyCreatorUuid)
-				}
-				if cmd.Flags().Changed("is-private") {
-					handlers.SetNested(bodyObj, "is_private", bodyIsPrivate)
-				}
-				if bodyOwnerDisplayName != "" {
-					handlers.SetNested(bodyObj, "owner.display_name", bodyOwnerDisplayName)
-				}
-				if bodyOwnerUuid != "" {
-					handlers.SetNested(bodyObj, "owner.uuid", bodyOwnerUuid)
-				}
-				if bodyScm != "" {
-					handlers.SetNested(bodyObj, "scm", bodyScm)
-				}
-				if bodyTitle != "" {
-					handlers.SetNested(bodyObj, "title", bodyTitle)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/snippets/{workspace}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createASnippetForAWorkspace`,
+				Method: `POST`,
+				Path:   `/snippets/{workspace}`,
+				Params: []operation.Param{
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
+					{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
+					{Path: `scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
+					{Path: `title`, Type: `string`, Desc: `title`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-snippet-for-a-workspace`,
+			Short: `Create a snippet for a workspace`,
+			Long:  "Identical to [`/snippets`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-post), except that the new snippet will be\ncreated under the workspace specified in the path parameter\n`{workspace}`.",
 		},
-	}
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&bodyCreatorDisplayName, "creator-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyCreatorUuid, "creator-uuid", "", `uuid`)
-	cmd.Flags().BoolVar(&bodyIsPrivate, "is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodyOwnerDisplayName, "owner-display-name", "", `display_name`)
-	cmd.Flags().StringVar(&bodyOwnerUuid, "owner-uuid", "", `uuid`)
-	cmd.Flags().StringVar(&bodyScm, "scm", "", `The DVCS used to store the snippet. [git]`)
-	cmd.Flags().StringVar(&bodyTitle, "title", "", `title`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newSnippetsGetASnippetCmd returns the "snippets get-a-snippet" cobra command.
-// operationId: getASnippet
-func newSnippetsGetASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-snippet",
-		Short: `Get a snippet`,
-		Long:  "Retrieves a single snippet.\n\nSnippets support multiple content types:\n\n* application/json\n* multipart/related\n* multipart/form-data\n\n\napplication/json\n----------------\n\nThe default content type of the response is `application/json`.\nSince JSON is always `utf-8`, it cannot reliably contain file contents\nfor files that are not text. Therefore, JSON snippet documents only\ncontain the filename and links to the file contents.\n\nThis means that in order to retrieve all parts of a snippet, N+1\nrequests need to be made (where N is the number of files in the\nsnippet).\n\n\nmultipart/related\n-----------------\n\nTo retrieve an entire snippet in a single response, use the\n`Accept: multipart/related` HTTP request header.\n\n    $ curl -H \"Accept: multipart/related\" https://api.bitbucket.org/2.0/snippets/evzijst/1\n\nResponse:\n\n    HTTP/1.1 200 OK\n    Content-Length: 2214\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj\"\n        },\n        \"html\": {\n          \"href\": \"https://bitbucket.org/snippets/evzijst/kypj\"\n        },\n        \"comments\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/comments\"\n        },\n        \"watchers\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/watchers\"\n        },\n        \"commits\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/commits\"\n        }\n      },\n      \"id\": kypj,\n      \"title\": \"My snippet\",\n      \"created_on\": \"2014-12-29T22:22:04.790331+00:00\",\n      \"updated_on\": \"2014-12-29T22:22:04.790331+00:00\",\n      \"is_private\": false,\n      \"files\": {\n        \"foo.txt\": {\n          \"links\": {\n            \"self\": {\n              \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/files/367ab19/foo.txt\"\n            },\n            \"html\": {\n              \"href\": \"https://bitbucket.org/snippets/evzijst/kypj#file-foo.txt\"\n            }\n          }\n        },\n        \"image.png\": {\n          \"links\": {\n            \"self\": {\n              \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/files/367ab19/image.png\"\n            },\n            \"html\": {\n              \"href\": \"https://bitbucket.org/snippets/evzijst/kypj#file-image.png\"\n            }\n          }\n        }\n      ],\n      \"owner\": {\n        \"username\": \"evzijst\",\n        \"nickname\": \"evzijst\",\n        \"display_name\": \"Erik van Zijst\",\n        \"uuid\": \"{d301aafa-d676-4ee0-88be-962be7417567}\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/users/evzijst\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/evzijst\"\n          },\n          \"avatar\": {\n            \"href\": \"https://bitbucket-staging-assetroot.s3.amazonaws.com/c/photos/2013/Jul/31/erik-avatar-725122544-0_avatar.png\"\n          }\n        }\n      },\n      \"creator\": {\n        \"username\": \"evzijst\",\n        \"nickname\": \"evzijst\",\n        \"display_name\": \"Erik van Zijst\",\n        \"uuid\": \"{d301aafa-d676-4ee0-88be-962be7417567}\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/users/evzijst\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/evzijst\"\n          },\n          \"avatar\": {\n            \"href\": \"https://bitbucket-staging-assetroot.s3.amazonaws.com/c/photos/2013/Jul/31/erik-avatar-725122544-0_avatar.png\"\n          }\n        }\n      }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    foo\n\n    --===============1438169132528273974==\n    Content-Type: image/png\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: base64\n    Content-ID: \"image.png\"\n    Content-Disposition: attachment; filename=\"image.png\"\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    --===============1438169132528273974==--\n\nmultipart/form-data\n-------------------\n\nAs with creating new snippets, `multipart/form-data` can be used as an\nalternative to `multipart/related`. However, the inherently flat\nstructure of form-data means that only basic, root-level properties\ncan be returned, while nested elements like `links` are omitted:\n\n    $ curl -H \"Accept: multipart/form-data\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj\n\nResponse:\n\n    HTTP/1.1 200 OK\n    Content-Length: 951\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n    Content-Type: text/plain; charset=\"utf-8\"\n\n    My snippet\n    ------------------------------63a4b224c59f--\n    Content-Disposition: attachment; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: attachment; name=\"file\"; filename=\"image.png\"\n    Content-Transfer-Encoding: base64\n    Content-Type: application/octet-stream\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    ------------------------------5957323a6b76--",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-snippet`,
+			Short: `Get a snippet`,
+			Long:  "Retrieves a single snippet.\n\nSnippets support multiple content types:\n\n* application/json\n* multipart/related\n* multipart/form-data\n\n\napplication/json\n----------------\n\nThe default content type of the response is `application/json`.\nSince JSON is always `utf-8`, it cannot reliably contain file contents\nfor files that are not text. Therefore, JSON snippet documents only\ncontain the filename and links to the file contents.\n\nThis means that in order to retrieve all parts of a snippet, N+1\nrequests need to be made (where N is the number of files in the\nsnippet).\n\n\nmultipart/related\n-----------------\n\nTo retrieve an entire snippet in a single response, use the\n`Accept: multipart/related` HTTP request header.\n\n    $ curl -H \"Accept: multipart/related\" https://api.bitbucket.org/2.0/snippets/evzijst/1\n\nResponse:\n\n    HTTP/1.1 200 OK\n    Content-Length: 2214\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"links\": {\n        \"self\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj\"\n        },\n        \"html\": {\n          \"href\": \"https://bitbucket.org/snippets/evzijst/kypj\"\n        },\n        \"comments\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/comments\"\n        },\n        \"watchers\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/watchers\"\n        },\n        \"commits\": {\n          \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/commits\"\n        }\n      },\n      \"id\": kypj,\n      \"title\": \"My snippet\",\n      \"created_on\": \"2014-12-29T22:22:04.790331+00:00\",\n      \"updated_on\": \"2014-12-29T22:22:04.790331+00:00\",\n      \"is_private\": false,\n      \"files\": {\n        \"foo.txt\": {\n          \"links\": {\n            \"self\": {\n              \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/files/367ab19/foo.txt\"\n            },\n            \"html\": {\n              \"href\": \"https://bitbucket.org/snippets/evzijst/kypj#file-foo.txt\"\n            }\n          }\n        },\n        \"image.png\": {\n          \"links\": {\n            \"self\": {\n              \"href\": \"https://api.bitbucket.org/2.0/snippets/evzijst/kypj/files/367ab19/image.png\"\n            },\n            \"html\": {\n              \"href\": \"https://bitbucket.org/snippets/evzijst/kypj#file-image.png\"\n            }\n          }\n        }\n      ],\n      \"owner\": {\n        \"username\": \"evzijst\",\n        \"nickname\": \"evzijst\",\n        \"display_name\": \"Erik van Zijst\",\n        \"uuid\": \"{d301aafa-d676-4ee0-88be-962be7417567}\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/users/evzijst\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/evzijst\"\n          },\n          \"avatar\": {\n            \"href\": \"https://bitbucket-staging-assetroot.s3.amazonaws.com/c/photos/2013/Jul/31/erik-avatar-725122544-0_avatar.png\"\n          }\n        }\n      },\n      \"creator\": {\n        \"username\": \"evzijst\",\n        \"nickname\": \"evzijst\",\n        \"display_name\": \"Erik van Zijst\",\n        \"uuid\": \"{d301aafa-d676-4ee0-88be-962be7417567}\",\n        \"links\": {\n          \"self\": {\n            \"href\": \"https://api.bitbucket.org/2.0/users/evzijst\"\n          },\n          \"html\": {\n            \"href\": \"https://bitbucket.org/evzijst\"\n          },\n          \"avatar\": {\n            \"href\": \"https://bitbucket-staging-assetroot.s3.amazonaws.com/c/photos/2013/Jul/31/erik-avatar-725122544-0_avatar.png\"\n          }\n        }\n      }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    foo\n\n    --===============1438169132528273974==\n    Content-Type: image/png\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: base64\n    Content-ID: \"image.png\"\n    Content-Disposition: attachment; filename=\"image.png\"\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    --===============1438169132528273974==--\n\nmultipart/form-data\n-------------------\n\nAs with creating new snippets, `multipart/form-data` can be used as an\nalternative to `multipart/related`. However, the inherently flat\nstructure of form-data means that only basic, root-level properties\ncan be returned, while nested elements like `links` are omitted:\n\n    $ curl -H \"Accept: multipart/form-data\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj\n\nResponse:\n\n    HTTP/1.1 200 OK\n    Content-Length: 951\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n    Content-Type: text/plain; charset=\"utf-8\"\n\n    My snippet\n    ------------------------------63a4b224c59f--\n    Content-Disposition: attachment; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: attachment; name=\"file\"; filename=\"image.png\"\n    Content-Transfer-Encoding: base64\n    Content-Type: application/octet-stream\n\n    iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAABD0lEQVR4Ae3VMUoDQRTG8ccUaW2m\n    TKONFxArJYJamCvkCnZTaa+VnQdJSBFl2SMsLFrEWNjZBZs0JgiL/+KrhhVmJRbCLPx4O+/DT2TB\n    cbblJxf+UWFVVRNsEGAtgvJxnLm2H+A5RQ93uIl+3632PZyl/skjfOn9Gvdwmlcw5aPUwimG+NT5\n    EnNN036IaZePUuIcK533NVfal7/5yjWeot2z9ta1cAczHEf7I+3J0ws9Cgx0fsOFpmlfwKcWPuBQ\n    73Oc4FHzBaZ8llq4q1mr5B2mOUCt815qYR8eB1hG2VJ7j35q4RofaH7IG+Xrf/PfJhfmwtfFYoIN\n    AqxFUD6OMxcvkO+UfKfkOyXfKdsv/AYCHMLVkHAFWgAAAABJRU5ErkJggg==\n    ------------------------------5957323a6b76--",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsUpdateASnippetCmd returns the "snippets update-a-snippet" cobra command.
-// operationId: updateASnippet
-func newSnippetsUpdateASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-snippet",
-		Short: `Update a snippet`,
-		Long:  "Used to update a snippet. Use this to add and delete files and to\nchange a snippet's title.\n\nTo update a snippet, one can either PUT a full snapshot, or only the\nparts that need to be changed.\n\nThe contract for PUT on this API is that properties missing from the\nrequest remain untouched so that snippets can be efficiently\nmanipulated with differential payloads.\n\nTo delete a property (e.g. the title, or a file), include its name in\nthe request, but omit its value (use `null`).\n\nAs in Git, explicit renaming of files is not supported. Instead, to\nrename a file, delete it and add it again under another name. This can\nbe done atomically in a single request. Rename detection is left to\nthe SCM.\n\nPUT supports three different content types for both request and\nresponse bodies:\n\n* `application/json`\n* `multipart/related`\n* `multipart/form-data`\n\nThe content type used for the request body can be different than that\nused for the response. Content types are specified using standard HTTP\nheaders.\n\nUse the `Content-Type` and `Accept` headers to select the desired\nrequest and response format.\n\n\napplication/json\n----------------\n\nAs with creation and retrieval, the content type determines what\nproperties can be manipulated. `application/json` does not support\nfile contents and is therefore limited to a snippet's meta data.\n\nTo update the title, without changing any of its files:\n\n    $ curl -X POST -H \"Content-Type: application/json\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj             -d '{\"title\": \"Updated title\"}'\n\n\nTo delete the title:\n\n    $ curl -X POST -H \"Content-Type: application/json\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj             -d '{\"title\": null}'\n\nNot all parts of a snippet can be manipulated. The owner and creator\nfor instance are immutable.\n\n\nmultipart/related\n-----------------\n\n`multipart/related` can be used to manipulate all of a snippet's\nproperties. The body is identical to a POST. properties omitted from\nthe request are left unchanged. Since the `start` part contains JSON,\nthe mechanism for manipulating the snippet's meta data is identical\nto `application/json` requests.\n\nTo update one of a snippet's file contents, while also changing its\ntitle:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 288\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"title\": \"My updated snippet\",\n      \"files\": {\n          \"foo.txt\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    Updated file contents.\n\n    --===============1438169132528273974==--\n\nHere only the parts that are changed are included in the body. The\nother files remain untouched.\n\nNote the use of the `files` list in the JSON part. This list contains\nthe files that are being manipulated. This list should have\ncorresponding multiparts in the request that contain the new contents\nof these files.\n\nIf a filename in the `files` list does not have a corresponding part,\nit will be deleted from the snippet, as shown below:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 188\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"files\": {\n        \"image.png\": {}\n      }\n    }\n\n    --===============1438169132528273974==--\n\nTo simulate a rename, delete a file and add the same file under\nanother name:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 212\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n        \"files\": {\n          \"foo.txt\": {},\n          \"bar.txt\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"bar.txt\"\n    Content-Disposition: attachment; filename=\"bar.txt\"\n\n    foo\n\n    --===============1438169132528273974==--\n\n\nmultipart/form-data\n-----------------\n\nAgain, one can also use `multipart/form-data` to manipulate file\ncontents and meta data atomically.\n\n    $ curl -X PUT http://localhost:12345/2.0/snippets/evzijst/kypj             -F title=\"My updated snippet\" -F file=@foo.txt\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 351\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n\n    My updated snippet\n    ------------------------------63a4b224c59f\n\nTo delete a file, omit its contents while including its name in the\n`files` field:\n\n    $ curl -X PUT https://api.bitbucket.org/2.0/snippets/evzijst/kypj -F files=image.png\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 149\n    Content-Type: multipart/form-data; boundary=----------------------------ef8871065a86\n\n    ------------------------------ef8871065a86\n    Content-Disposition: form-data; name=\"files\"\n\n    image.png\n    ------------------------------ef8871065a86--\n\nThe explicit use of the `files` element in `multipart/related` and\n`multipart/form-data` is only required when deleting files.\nThe default mode of operation is for file parts to be processed,\nregardless of whether or not they are listed in `files`, as a\nconvenience to the client.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateASnippet`,
+				Method: `PUT`,
+				Path:   `/snippets/{workspace}/{encoded_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `update-a-snippet`,
+			Short: `Update a snippet`,
+			Long:  "Used to update a snippet. Use this to add and delete files and to\nchange a snippet's title.\n\nTo update a snippet, one can either PUT a full snapshot, or only the\nparts that need to be changed.\n\nThe contract for PUT on this API is that properties missing from the\nrequest remain untouched so that snippets can be efficiently\nmanipulated with differential payloads.\n\nTo delete a property (e.g. the title, or a file), include its name in\nthe request, but omit its value (use `null`).\n\nAs in Git, explicit renaming of files is not supported. Instead, to\nrename a file, delete it and add it again under another name. This can\nbe done atomically in a single request. Rename detection is left to\nthe SCM.\n\nPUT supports three different content types for both request and\nresponse bodies:\n\n* `application/json`\n* `multipart/related`\n* `multipart/form-data`\n\nThe content type used for the request body can be different than that\nused for the response. Content types are specified using standard HTTP\nheaders.\n\nUse the `Content-Type` and `Accept` headers to select the desired\nrequest and response format.\n\n\napplication/json\n----------------\n\nAs with creation and retrieval, the content type determines what\nproperties can be manipulated. `application/json` does not support\nfile contents and is therefore limited to a snippet's meta data.\n\nTo update the title, without changing any of its files:\n\n    $ curl -X POST -H \"Content-Type: application/json\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj             -d '{\"title\": \"Updated title\"}'\n\n\nTo delete the title:\n\n    $ curl -X POST -H \"Content-Type: application/json\" https://api.bitbucket.org/2.0/snippets/evzijst/kypj             -d '{\"title\": null}'\n\nNot all parts of a snippet can be manipulated. The owner and creator\nfor instance are immutable.\n\n\nmultipart/related\n-----------------\n\n`multipart/related` can be used to manipulate all of a snippet's\nproperties. The body is identical to a POST. properties omitted from\nthe request are left unchanged. Since the `start` part contains JSON,\nthe mechanism for manipulating the snippet's meta data is identical\nto `application/json` requests.\n\nTo update one of a snippet's file contents, while also changing its\ntitle:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 288\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"title\": \"My updated snippet\",\n      \"files\": {\n          \"foo.txt\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"foo.txt\"\n    Content-Disposition: attachment; filename=\"foo.txt\"\n\n    Updated file contents.\n\n    --===============1438169132528273974==--\n\nHere only the parts that are changed are included in the body. The\nother files remain untouched.\n\nNote the use of the `files` list in the JSON part. This list contains\nthe files that are being manipulated. This list should have\ncorresponding multiparts in the request that contain the new contents\nof these files.\n\nIf a filename in the `files` list does not have a corresponding part,\nit will be deleted from the snippet, as shown below:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 188\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n      \"files\": {\n        \"image.png\": {}\n      }\n    }\n\n    --===============1438169132528273974==--\n\nTo simulate a rename, delete a file and add the same file under\nanother name:\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 212\n    Content-Type: multipart/related; start=\"snippet\"; boundary=\"===============1438169132528273974==\"\n    MIME-Version: 1.0\n\n    --===============1438169132528273974==\n    Content-Type: application/json; charset=\"utf-8\"\n    MIME-Version: 1.0\n    Content-ID: snippet\n\n    {\n        \"files\": {\n          \"foo.txt\": {},\n          \"bar.txt\": {}\n        }\n    }\n\n    --===============1438169132528273974==\n    Content-Type: text/plain; charset=\"us-ascii\"\n    MIME-Version: 1.0\n    Content-Transfer-Encoding: 7bit\n    Content-ID: \"bar.txt\"\n    Content-Disposition: attachment; filename=\"bar.txt\"\n\n    foo\n\n    --===============1438169132528273974==--\n\n\nmultipart/form-data\n-----------------\n\nAgain, one can also use `multipart/form-data` to manipulate file\ncontents and meta data atomically.\n\n    $ curl -X PUT http://localhost:12345/2.0/snippets/evzijst/kypj             -F title=\"My updated snippet\" -F file=@foo.txt\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 351\n    Content-Type: multipart/form-data; boundary=----------------------------63a4b224c59f\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"file\"; filename=\"foo.txt\"\n    Content-Type: text/plain\n\n    foo\n\n    ------------------------------63a4b224c59f\n    Content-Disposition: form-data; name=\"title\"\n\n    My updated snippet\n    ------------------------------63a4b224c59f\n\nTo delete a file, omit its contents while including its name in the\n`files` field:\n\n    $ curl -X PUT https://api.bitbucket.org/2.0/snippets/evzijst/kypj -F files=image.png\n\n    PUT /2.0/snippets/evzijst/kypj HTTP/1.1\n    Content-Length: 149\n    Content-Type: multipart/form-data; boundary=----------------------------ef8871065a86\n\n    ------------------------------ef8871065a86\n    Content-Disposition: form-data; name=\"files\"\n\n    image.png\n    ------------------------------ef8871065a86--\n\nThe explicit use of the `files` element in `multipart/related` and\n`multipart/form-data` is only required when deleting files.\nThe default mode of operation is for file parts to be processed,\nregardless of whether or not they are listed in `files`, as a\nconvenience to the client.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsDeleteASnippetCmd returns the "snippets delete-a-snippet" cobra command.
-// operationId: deleteASnippet
-func newSnippetsDeleteASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-snippet",
-		Short: `Delete a snippet`,
-		Long:  `Deletes a snippet and returns an empty response.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteASnippet`,
+				Method: `DELETE`,
+				Path:   `/snippets/{workspace}/{encoded_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-snippet`,
+			Short: `Delete a snippet`,
+			Long:  `Deletes a snippet and returns an empty response.`,
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsListCommentsOnASnippetCmd returns the "snippets list-comments-on-a-snippet" cobra command.
-// operationId: listCommentsOnASnippet
-func newSnippetsListCommentsOnASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-comments-on-a-snippet",
-		Short: `List comments on a snippet`,
-		Long:  "Used to retrieve a paginated list of all comments for a specific\nsnippet.\n\nThis resource works identical to commit and pull request comments.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listCommentsOnASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/comments`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-comments-on-a-snippet`,
+			Short: `List comments on a snippet`,
+			Long:  "Used to retrieve a paginated list of all comments for a specific\nsnippet.\n\nThis resource works identical to commit and pull request comments.\n\nThe default sorting is oldest to newest and can be overridden with\nthe `sort` query parameter.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newSnippetsCreateACommentOnASnippetCmd returns the "snippets create-a-comment-on-a-snippet" cobra command.
-// operationId: createACommentOnASnippet
-func newSnippetsCreateACommentOnASnippetCmd() *cobra.Command {
-	var (
-		encodedId            string
-		workspace            string
-		bodySnippetIsPrivate bool
-		bodySnippetScm       string
-		bodySnippetTitle     string
-		bodySnippetId        int
-		body                 string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "create-a-comment-on-a-snippet",
-		Short: `Create a comment on a snippet`,
-		Long:  "Creates a new comment.\n\nThe only required field in the body is `content.raw`.\n\nTo create a threaded reply to an existing comment, include `parent.id`.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("snippet-is-private") {
-					handlers.SetNested(bodyObj, "snippet.is_private", bodySnippetIsPrivate)
-				}
-				if bodySnippetScm != "" {
-					handlers.SetNested(bodyObj, "snippet.scm", bodySnippetScm)
-				}
-				if bodySnippetTitle != "" {
-					handlers.SetNested(bodyObj, "snippet.title", bodySnippetTitle)
-				}
-				if bodySnippetId != 0 {
-					handlers.SetNested(bodyObj, "snippet.id", bodySnippetId)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "POST",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/comments",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `createACommentOnASnippet`,
+				Method: `POST`,
+				Path:   `/snippets/{workspace}/{encoded_id}/comments`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `snippet.is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `snippet.scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
+					{Path: `snippet.title`, Type: `string`, Desc: `title`},
+					{Path: `snippet.id`, Type: `integer`, Desc: `id`},
+				},
+				HasBody: true,
+			},
+			Use:   `create-a-comment-on-a-snippet`,
+			Short: `Create a comment on a snippet`,
+			Long:  "Creates a new comment.\n\nThe only required field in the body is `content.raw`.\n\nTo create a threaded reply to an existing comment, include `parent.id`.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodySnippetIsPrivate, "snippet-is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodySnippetScm, "snippet-scm", "", `The DVCS used to store the snippet. [git]`)
-	cmd.Flags().StringVar(&bodySnippetTitle, "snippet-title", "", `title`)
-	cmd.Flags().IntVar(&bodySnippetId, "snippet-id", 0, `id`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newSnippetsGetACommentOnASnippetCmd returns the "snippets get-a-comment-on-a-snippet" cobra command.
-// operationId: getACommentOnASnippet
-func newSnippetsGetACommentOnASnippetCmd() *cobra.Command {
-	var (
-		commentId int
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-comment-on-a-snippet",
-		Short: `Get a comment on a snippet`,
-		Long:  `Returns the specific snippet comment.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getACommentOnASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-comment-on-a-snippet`,
+			Short: `Get a comment on a snippet`,
+			Long:  `Returns the specific snippet comment.`,
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsUpdateACommentOnASnippetCmd returns the "snippets update-a-comment-on-a-snippet" cobra command.
-// operationId: updateACommentOnASnippet
-func newSnippetsUpdateACommentOnASnippetCmd() *cobra.Command {
-	var (
-		commentId            int
-		encodedId            string
-		workspace            string
-		bodySnippetIsPrivate bool
-		bodySnippetScm       string
-		bodySnippetTitle     string
-		bodySnippetId        int
-		body                 string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-comment-on-a-snippet",
-		Short: `Update a comment on a snippet`,
-		Long:  "Updates a comment.\n\nThe only required field in the body is `content.raw`.\n\nComments can only be updated by their author.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			if body == "" {
-				bodyObj := map[string]any{}
-				if cmd.Flags().Changed("snippet-is-private") {
-					handlers.SetNested(bodyObj, "snippet.is_private", bodySnippetIsPrivate)
-				}
-				if bodySnippetScm != "" {
-					handlers.SetNested(bodyObj, "snippet.scm", bodySnippetScm)
-				}
-				if bodySnippetTitle != "" {
-					handlers.SetNested(bodyObj, "snippet.title", bodySnippetTitle)
-				}
-				if bodySnippetId != 0 {
-					handlers.SetNested(bodyObj, "snippet.id", bodySnippetId)
-				}
-				if len(bodyObj) > 0 {
-					b, _ := json.Marshal(bodyObj)
-					body = string(b)
-				}
-			}
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateACommentOnASnippet`,
+				Method: `PUT`,
+				Path:   `/snippets/{workspace}/{encoded_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+				BodyFields: []operation.BodyField{
+					{Path: `snippet.is_private`, Type: `boolean`, Desc: `is_private`},
+					{Path: `snippet.scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
+					{Path: `snippet.title`, Type: `string`, Desc: `title`},
+					{Path: `snippet.id`, Type: `integer`, Desc: `id`},
+				},
+				HasBody: true,
+			},
+			Use:   `update-a-comment-on-a-snippet`,
+			Short: `Update a comment on a snippet`,
+			Long:  "Updates a comment.\n\nThe only required field in the body is `content.raw`.\n\nComments can only be updated by their author.",
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().BoolVar(&bodySnippetIsPrivate, "snippet-is-private", false, `is_private`)
-	cmd.Flags().StringVar(&bodySnippetScm, "snippet-scm", "", `The DVCS used to store the snippet. [git]`)
-	cmd.Flags().StringVar(&bodySnippetTitle, "snippet-title", "", `title`)
-	cmd.Flags().IntVar(&bodySnippetId, "snippet-id", 0, `id`)
-	cmd.Flags().StringVar(&body, "body", "", "Raw JSON request body (advanced)")
-	return cmd
-}
-
-// newSnippetsDeleteACommentOnASnippetCmd returns the "snippets delete-a-comment-on-a-snippet" cobra command.
-// operationId: deleteACommentOnASnippet
-func newSnippetsDeleteACommentOnASnippetCmd() *cobra.Command {
-	var (
-		commentId int
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-comment-on-a-snippet",
-		Short: `Delete a comment on a snippet`,
-		Long: `Deletes a snippet comment.
+		{
+			Def: operation.Def{
+				ID:     `deleteACommentOnASnippet`,
+				Method: `DELETE`,
+				Path:   `/snippets/{workspace}/{encoded_id}/comments/{comment_id}`,
+				Params: []operation.Param{
+					{Name: `comment_id`, In: `path`, Type: `integer`, Required: true, Desc: `comment_id (path parameter)`},
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-comment-on-a-snippet`,
+			Short: `Delete a comment on a snippet`,
+			Long: `Deletes a snippet comment.
 
 Comments can only be removed by the comment author, snippet creator, or workspace admin.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"comment_id": strconv.Itoa(commentId),
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if commentId == 0 {
-				return usageErrorf("--comment-id is required")
-			}
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/comments/{comment_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().IntVar(&commentId, "comment-id", 0, "comment_id (path parameter)")
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsListSnippetChangesCmd returns the "snippets list-snippet-changes" cobra command.
-// operationId: listSnippetChanges
-func newSnippetsListSnippetChangesCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:   "list-snippet-changes",
-		Short: `List snippet changes`,
-		Long:  `Returns the changes (commits) made on this snippet.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/commits",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listSnippetChanges`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/commits`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:   `list-snippet-changes`,
+			Short: `List snippet changes`,
+			Long:  `Returns the changes (commits) made on this snippet.`,
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newSnippetsGetAPreviousSnippetChangeCmd returns the "snippets get-a-previous-snippet-change" cobra command.
-// operationId: getAPreviousSnippetChange
-func newSnippetsGetAPreviousSnippetChangeCmd() *cobra.Command {
-	var (
-		encodedId string
-		revision  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-previous-snippet-change",
-		Short: `Get a previous snippet change`,
-		Long:  `Returns the changes made on this snippet in this commit.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"revision":   revision,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["revision"] == "" {
-				return usageErrorf("--revision is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/commits/{revision}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAPreviousSnippetChange`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/commits/{revision}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `revision`, In: `path`, Type: `string`, Required: true, Desc: `revision (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-previous-snippet-change`,
+			Short: `Get a previous snippet change`,
+			Long:  `Returns the changes made on this snippet in this commit.`,
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&revision, "revision", "", "revision (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsGetASnippetsRawFileAtHeadCmd returns the "snippets get-a-snippets-raw-file-at-head" cobra command.
-// operationId: getASnippetsRawFileAtHead
-func newSnippetsGetASnippetsRawFileAtHeadCmd() *cobra.Command {
-	var (
-		encodedId string
-		path      string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-snippets-raw-file-at-head",
-		Short: `Get a snippet's raw file at HEAD`,
-		Long: `Convenience resource for getting to a snippet's raw files without the
+		{
+			Def: operation.Def{
+				ID:     `getASnippetsRawFileAtHead`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/files/{path}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `path`, In: `path`, Type: `string`, Required: true, Desc: `path (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-snippets-raw-file-at-head`,
+			Short: `Get a snippet's raw file at HEAD`,
+			Long: `Convenience resource for getting to a snippet's raw files without the
 need for first having to retrieve the snippet itself and having to pull
 out the versioned file links.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"path":       path,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["path"] == "" {
-				return usageErrorf("--path is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/files/{path}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsCheckIfTheCurrentUserIsWatchingASnippetCmd returns the "snippets check-if-the-current-user-is-watching-a-snippet" cobra command.
-// operationId: checkIfTheCurrentUserIsWatchingASnippet
-func newSnippetsCheckIfTheCurrentUserIsWatchingASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "check-if-the-current-user-is-watching-a-snippet",
-		Short: `Check if the current user is watching a snippet`,
-		Long: `Used to check if the current user is watching a specific snippet.
+		{
+			Def: operation.Def{
+				ID:     `checkIfTheCurrentUserIsWatchingASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/watch`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `check-if-the-current-user-is-watching-a-snippet`,
+			Short: `Check if the current user is watching a snippet`,
+			Long: `Used to check if the current user is watching a specific snippet.
 
 Returns 204 (No Content) if the user is watching the snippet and 404 if
 not.
 
 Hitting this endpoint anonymously always returns a 404.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/watch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsWatchASnippetCmd returns the "snippets watch-a-snippet" cobra command.
-// operationId: watchASnippet
-func newSnippetsWatchASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "watch-a-snippet",
-		Short: `Watch a snippet`,
-		Long:  `Used to start watching a specific snippet. Returns 204 (No Content).`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/watch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `watchASnippet`,
+				Method: `PUT`,
+				Path:   `/snippets/{workspace}/{encoded_id}/watch`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `watch-a-snippet`,
+			Short: `Watch a snippet`,
+			Long:  `Used to start watching a specific snippet. Returns 204 (No Content).`,
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsStopWatchingASnippetCmd returns the "snippets stop-watching-a-snippet" cobra command.
-// operationId: stopWatchingASnippet
-func newSnippetsStopWatchingASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "stop-watching-a-snippet",
-		Short: `Stop watching a snippet`,
-		Long: `Used to stop watching a specific snippet. Returns 204 (No Content)
+		{
+			Def: operation.Def{
+				ID:     `stopWatchingASnippet`,
+				Method: `DELETE`,
+				Path:   `/snippets/{workspace}/{encoded_id}/watch`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `stop-watching-a-snippet`,
+			Short: `Stop watching a snippet`,
+			Long: `Used to stop watching a specific snippet. Returns 204 (No Content)
 to indicate success.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/watch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsListUsersWatchingASnippetCmd returns the "snippets list-users-watching-a-snippet" cobra command.
-// operationId: listUsersWatchingASnippet
-func newSnippetsListUsersWatchingASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		workspace string
-		page      int
-		pagelen   int
-		all       bool
-	)
-
-	cmd := &cobra.Command{
-		Use:        "list-users-watching-a-snippet",
-		Short:      `List users watching a snippet`,
-		Long:       `Returns a paginated list of all users watching a specific snippet.`,
-		Deprecated: "This API endpoint is deprecated.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"page":    strconv.Itoa(page),
-				"pagelen": strconv.Itoa(pagelen),
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/watchers",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         all,
-			})
+		{
+			Def: operation.Def{
+				ID:     `listUsersWatchingASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/watchers`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `page`, In: `query`, Type: `integer`, Desc: `Page number (query parameter)`},
+					{Name: `pagelen`, In: `query`, Type: `integer`, Desc: `Number of items per page (query parameter)`},
+				},
+				Paginated: true,
+			},
+			Use:        `list-users-watching-a-snippet`,
+			Short:      `List users watching a snippet`,
+			Long:       `Returns a paginated list of all users watching a specific snippet.`,
+			Deprecated: true,
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().IntVar(&page, "page", 0, "Page number (query parameter)")
-	cmd.Flags().IntVar(&pagelen, "pagelen", 0, "Number of items per page (query parameter)")
-	cmd.Flags().BoolVar(&all, "all", true, "Traverse all pages (follows 'next' cursor)")
-	return cmd
-}
-
-// newSnippetsGetAPreviousRevisionOfASnippetCmd returns the "snippets get-a-previous-revision-of-a-snippet" cobra command.
-// operationId: getAPreviousRevisionOfASnippet
-func newSnippetsGetAPreviousRevisionOfASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		nodeId    string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-previous-revision-of-a-snippet",
-		Short: `Get a previous revision of a snippet`,
-		Long:  "Identical to `GET /snippets/encoded_id`, except that this endpoint\ncan be used to retrieve the contents of the snippet as it was at an\nolder revision, while `/snippets/encoded_id` always returns the\nsnippet's current revision.\n\nNote that only the snippet's file contents are versioned, not its\nmeta data properties like the title.\n\nOther than that, the two endpoints are identical in behavior.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"node_id":    nodeId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["node_id"] == "" {
-				return usageErrorf("--node-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{node_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getAPreviousRevisionOfASnippet`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{node_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `node_id`, In: `path`, Type: `string`, Required: true, Desc: `node_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-previous-revision-of-a-snippet`,
+			Short: `Get a previous revision of a snippet`,
+			Long:  "Identical to `GET /snippets/encoded_id`, except that this endpoint\ncan be used to retrieve the contents of the snippet as it was at an\nolder revision, while `/snippets/encoded_id` always returns the\nsnippet's current revision.\n\nNote that only the snippet's file contents are versioned, not its\nmeta data properties like the title.\n\nOther than that, the two endpoints are identical in behavior.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&nodeId, "node-id", "", "node_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsUpdateAPreviousRevisionOfASnippetCmd returns the "snippets update-a-previous-revision-of-a-snippet" cobra command.
-// operationId: updateAPreviousRevisionOfASnippet
-func newSnippetsUpdateAPreviousRevisionOfASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		nodeId    string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "update-a-previous-revision-of-a-snippet",
-		Short: `Update a previous revision of a snippet`,
-		Long:  "Identical to `UPDATE /snippets/encoded_id`, except that this endpoint\ntakes an explicit commit revision. Only the snippet's \"HEAD\"/\"tip\"\n(most recent) version can be updated and requests on all other,\nolder revisions fail by returning a 405 status.\n\nUsage of this endpoint over the unrestricted `/snippets/encoded_id`\ncould be desired if the caller wants to be sure no concurrent\nmodifications have taken place between the moment of the UPDATE\nrequest and the original GET.\n\nThis can be considered a so-called \"Compare And Swap\", or CAS\noperation.\n\nOther than that, the two endpoints are identical in behavior.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"node_id":    nodeId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["node_id"] == "" {
-				return usageErrorf("--node-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{node_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `updateAPreviousRevisionOfASnippet`,
+				Method: `PUT`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{node_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `node_id`, In: `path`, Type: `string`, Required: true, Desc: `node_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `update-a-previous-revision-of-a-snippet`,
+			Short: `Update a previous revision of a snippet`,
+			Long:  "Identical to `UPDATE /snippets/encoded_id`, except that this endpoint\ntakes an explicit commit revision. Only the snippet's \"HEAD\"/\"tip\"\n(most recent) version can be updated and requests on all other,\nolder revisions fail by returning a 405 status.\n\nUsage of this endpoint over the unrestricted `/snippets/encoded_id`\ncould be desired if the caller wants to be sure no concurrent\nmodifications have taken place between the moment of the UPDATE\nrequest and the original GET.\n\nThis can be considered a so-called \"Compare And Swap\", or CAS\noperation.\n\nOther than that, the two endpoints are identical in behavior.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&nodeId, "node-id", "", "node_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsDeleteAPreviousRevisionOfASnippetCmd returns the "snippets delete-a-previous-revision-of-a-snippet" cobra command.
-// operationId: deleteAPreviousRevisionOfASnippet
-func newSnippetsDeleteAPreviousRevisionOfASnippetCmd() *cobra.Command {
-	var (
-		encodedId string
-		nodeId    string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "delete-a-previous-revision-of-a-snippet",
-		Short: `Delete a previous revision of a snippet`,
-		Long:  "Deletes the snippet.\n\nNote that this only works for versioned URLs that point to the latest\ncommit of the snippet. Pointing to an older commit results in a 405\nstatus code.\n\nTo delete a snippet, regardless of whether or not concurrent changes\nare being made to it, use `DELETE /snippets/{encoded_id}` instead.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"node_id":    nodeId,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["node_id"] == "" {
-				return usageErrorf("--node-id is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{node_id}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteAPreviousRevisionOfASnippet`,
+				Method: `DELETE`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{node_id}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `node_id`, In: `path`, Type: `string`, Required: true, Desc: `node_id (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `delete-a-previous-revision-of-a-snippet`,
+			Short: `Delete a previous revision of a snippet`,
+			Long:  "Deletes the snippet.\n\nNote that this only works for versioned URLs that point to the latest\ncommit of the snippet. Pointing to an older commit results in a 405\nstatus code.\n\nTo delete a snippet, regardless of whether or not concurrent changes\nare being made to it, use `DELETE /snippets/{encoded_id}` instead.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&nodeId, "node-id", "", "node_id (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsGetASnippetsRawFileCmd returns the "snippets get-a-snippets-raw-file" cobra command.
-// operationId: getASnippetsRawFile
-func newSnippetsGetASnippetsRawFileCmd() *cobra.Command {
-	var (
-		encodedId string
-		nodeId    string
-		path      string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-a-snippets-raw-file",
-		Short: `Get a snippet's raw file`,
-		Long:  "Retrieves the raw contents of a specific file in the snippet. The\n`Content-Disposition` header will be \"attachment\" to avoid issues with\nmalevolent executable files.\n\nThe file's mime type is derived from its filename and returned in the\n`Content-Type` header.\n\nNote that for text files, no character encoding is included as part of\nthe content type.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"node_id":    nodeId,
-				"path":       path,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["node_id"] == "" {
-				return usageErrorf("--node-id is required")
-			}
-			if pathParams["path"] == "" {
-				return usageErrorf("--path is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{node_id}/files/{path}",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getASnippetsRawFile`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{node_id}/files/{path}`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `node_id`, In: `path`, Type: `string`, Required: true, Desc: `node_id (path parameter)`},
+					{Name: `path`, In: `path`, Type: `string`, Required: true, Desc: `path (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-a-snippets-raw-file`,
+			Short: `Get a snippet's raw file`,
+			Long:  "Retrieves the raw contents of a specific file in the snippet. The\n`Content-Disposition` header will be \"attachment\" to avoid issues with\nmalevolent executable files.\n\nThe file's mime type is derived from its filename and returned in the\n`Content-Type` header.\n\nNote that for text files, no character encoding is included as part of\nthe content type.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&nodeId, "node-id", "", "node_id (path parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
-}
-
-// newSnippetsGetSnippetChangesBetweenVersionsCmd returns the "snippets get-snippet-changes-between-versions" cobra command.
-// operationId: getSnippetChangesBetweenVersions
-func newSnippetsGetSnippetChangesBetweenVersionsCmd() *cobra.Command {
-	var (
-		encodedId string
-		revision  string
-		workspace string
-		path      string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-snippet-changes-between-versions",
-		Short: `Get snippet changes between versions`,
-		Long:  "Returns the diff of the specified commit against its first parent.\n\nNote that this resource is different in functionality from the `patch`\nresource.\n\nThe differences between a diff and a patch are:\n\n* patches have a commit header with the username, message, etc\n* diffs support the optional `path=foo/bar.py` query param to filter the\n  diff to just that one file diff (not supported for patches)\n* for a merge, the diff will show the diff between the merge commit and\n  its first parent (identical to how PRs work), while patch returns a\n  response containing separate patches for each commit on the second\n  parent's ancestry, up to the oldest common ancestor (identical to\n  its reachability).\n\nNote that the character encoding of the contents of the diff is\nunspecified as Git does not track this, making it hard for\nBitbucket to reliably determine this.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"revision":   revision,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["revision"] == "" {
-				return usageErrorf("--revision is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{
-				"path": path,
-			}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{revision}/diff",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getSnippetChangesBetweenVersions`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{revision}/diff`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `revision`, In: `path`, Type: `string`, Required: true, Desc: `revision (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+					{Name: `path`, In: `query`, Type: `string`, Desc: `path (query parameter)`},
+				},
+			},
+			Use:   `get-snippet-changes-between-versions`,
+			Short: `Get snippet changes between versions`,
+			Long:  "Returns the diff of the specified commit against its first parent.\n\nNote that this resource is different in functionality from the `patch`\nresource.\n\nThe differences between a diff and a patch are:\n\n* patches have a commit header with the username, message, etc\n* diffs support the optional `path=foo/bar.py` query param to filter the\n  diff to just that one file diff (not supported for patches)\n* for a merge, the diff will show the diff between the merge commit and\n  its first parent (identical to how PRs work), while patch returns a\n  response containing separate patches for each commit on the second\n  parent's ancestry, up to the oldest common ancestor (identical to\n  its reachability).\n\nNote that the character encoding of the contents of the diff is\nunspecified as Git does not track this, making it hard for\nBitbucket to reliably determine this.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&revision, "revision", "", "revision (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	cmd.Flags().StringVar(&path, "path", "", "path (query parameter)")
-	return cmd
-}
-
-// newSnippetsGetSnippetPatchBetweenVersionsCmd returns the "snippets get-snippet-patch-between-versions" cobra command.
-// operationId: getSnippetPatchBetweenVersions
-func newSnippetsGetSnippetPatchBetweenVersionsCmd() *cobra.Command {
-	var (
-		encodedId string
-		revision  string
-		workspace string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-snippet-patch-between-versions",
-		Short: `Get snippet patch between versions`,
-		Long:  "Returns the patch of the specified commit against its first\nparent.\n\nNote that this resource is different in functionality from the `diff`\nresource.\n\nThe differences between a diff and a patch are:\n\n* patches have a commit header with the username, message, etc\n* diffs support the optional `path=foo/bar.py` query param to filter the\n  diff to just that one file diff (not supported for patches)\n* for a merge, the diff will show the diff between the merge commit and\n  its first parent (identical to how PRs work), while patch returns a\n  response containing separate patches for each commit on the second\n  parent's ancestry, up to the oldest common ancestor (identical to\n  its reachability).\n\nNote that the character encoding of the contents of the patch is\nunspecified as Git does not track this, making it hard for\nBitbucket to reliably determine this.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"encoded_id": encodedId,
-				"revision":   revision,
-				"workspace":  workspace,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["encoded_id"] == "" {
-				return usageErrorf("--encoded-id is required")
-			}
-			if pathParams["revision"] == "" {
-				return usageErrorf("--revision is required")
-			}
-			if pathParams["workspace"] == "" {
-				return usageErrorf("--workspace is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/snippets/{workspace}/{encoded_id}/{revision}/patch",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getSnippetPatchBetweenVersions`,
+				Method: `GET`,
+				Path:   `/snippets/{workspace}/{encoded_id}/{revision}/patch`,
+				Params: []operation.Param{
+					{Name: `encoded_id`, In: `path`, Type: `string`, Required: true, Desc: `encoded_id (path parameter)`},
+					{Name: `revision`, In: `path`, Type: `string`, Required: true, Desc: `revision (path parameter)`},
+					{Name: `workspace`, In: `path`, Type: `string`, Required: true, Desc: `workspace (path parameter)`},
+				},
+			},
+			Use:   `get-snippet-patch-between-versions`,
+			Short: `Get snippet patch between versions`,
+			Long:  "Returns the patch of the specified commit against its first\nparent.\n\nNote that this resource is different in functionality from the `diff`\nresource.\n\nThe differences between a diff and a patch are:\n\n* patches have a commit header with the username, message, etc\n* diffs support the optional `path=foo/bar.py` query param to filter the\n  diff to just that one file diff (not supported for patches)\n* for a merge, the diff will show the diff between the merge commit and\n  its first parent (identical to how PRs work), while patch returns a\n  response containing separate patches for each commit on the second\n  parent's ancestry, up to the oldest common ancestor (identical to\n  its reachability).\n\nNote that the character encoding of the contents of the patch is\nunspecified as Git does not track this, making it hard for\nBitbucket to reliably determine this.",
 		},
-	}
-	cmd.Flags().StringVar(&encodedId, "encoded-id", "", "encoded_id (path parameter)")
-	cmd.Flags().StringVar(&revision, "revision", "", "revision (path parameter)")
-	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
-	return cmd
+	},
 }

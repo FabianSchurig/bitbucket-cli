@@ -37,8 +37,8 @@ type Request struct {
 	PathParams  map[string]string
 	QueryParams map[string]string
 	// ExplicitQuery sends every QueryParams entry. Without it, entries that
-	// are "", "0" or "false" are dropped, because the generated CLI and the
-	// Terraform provider pass unset flags and attributes as zero values.
+	// are "", "0" or "false" are dropped (the Terraform provider relies on
+	// this).
 	ExplicitQuery bool
 	Body          string
 	// BodyEnvelope, when set, wraps the JSON body as {"<BodyEnvelope>": body}

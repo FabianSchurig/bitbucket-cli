@@ -9,7 +9,7 @@ applyTo: ["scripts/**", "oapi-codegen.yaml"]
 1. **`scripts/enrich_spec.py`** — Injects `operationId` into raw Bitbucket OpenAPI spec (summary→camelCase), persisting every assignment in the committed lockfile `schema/operation-ids.json` so ids never change between runs
 2. **`scripts/partition_spec.py`** — Extracts PR-related paths, recursively resolves `$ref`s into a self-contained schema, and retains operations the live spec has dropped
 3. **`oapi-codegen`** — Generates Go model types from `schema/pr-schema.yaml`
-4. **`scripts/gen_commands/main.go`** — Generates Cobra commands wired to `handlers.Dispatch()`
+4. **`scripts/gen_commands/main.go`** — Generates the CLI operation tables; `internal/commands/builder.go` turns them into Cobra commands that send requests via `operation.Build` and `handlers.Dispatch()`
 
 ## Key principles
 

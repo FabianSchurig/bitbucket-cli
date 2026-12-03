@@ -35,11 +35,17 @@ func pipelineState(name, result string) map[string]any {
 // streams.
 func runCLI(t *testing.T, token string, status int, body any, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	return runCLIWith(t, token, func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(body)
-	}))
+	}, args...)
+}
+
+// runCLIWith is runCLI with a custom handler for the httptest server.
+func runCLIWith(t *testing.T, token string, handler http.HandlerFunc, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
 	t.Setenv("BITBUCKET_TOKEN", token)
 	t.Setenv("BITBUCKET_USERNAME", "testuser")

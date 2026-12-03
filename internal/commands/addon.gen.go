@@ -7,142 +7,53 @@
 package commands
 
 import (
-	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
-
 	"github.com/spf13/cobra"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/client"
-	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
-)
-
-// Ensure imports are used.
-var (
-	_ = context.Background
-	_ = fmt.Errorf
-	_ = json.Marshal
-	_ = strconv.Itoa
-	_ = client.NewClient
-	_ = handlers.Dispatch
-	_ = output.Format
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 )
 
 // NewAddonCommand returns the "addon" cobra command with all sub-commands registered.
 func NewAddonCommand() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "addon",
-		Short: `Manage Bitbucket Connect addons`,
-		Long:  `Commands for managing Bitbucket Connect addon installations and linker values.`,
-		RunE:  helpOrUnknownSubcommand,
-	}
-
-	cmd.AddCommand(
-		newAddonUpdateAnInstalledAppCmd(),
-		newAddonDeleteAnAppCmd(),
-		newAddonGetTheClientKeyOfAConnectAddonCmd(),
-	)
-
-	return cmd
+	return newGroupCommand(groupAddon)
 }
 
-// newAddonUpdateAnInstalledAppCmd returns the "addon update-an-installed-app" cobra command.
-// operationId: updateAnInstalledApp
-func newAddonUpdateAnInstalledAppCmd() *cobra.Command {
-
-	cmd := &cobra.Command{
-		Use:   "update-an-installed-app",
-		Short: `Update an installed app`,
-		Long:  "Updates the application installation for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket need not use this endpoint as updates for those\napplications can be sent out via the UI of that section.\n\nPassing an empty body will update the installation using the\nexisting descriptor URL.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{}'\n```\n\nThe new `descriptor` for the installation can be also provided\nin the body directly.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor\": $NEW_DESCRIPTOR}'\n```\n\nIn both these modes the URL of the descriptor cannot be changed. To\nchange the descriptor location and upgrade an installation\nthe request must be made exclusively with a `descriptor_url`.\n\n ```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor_url\": $NEW_URL}'\n```\n\nThe `descriptor_url` must exactly match the marketplace registration\nthat Atlassian has for the application. Contact your Atlassian\ndeveloper advocate to update this registration. Once the registration\nhas been updated you may call this resource for each installation.\n\nNote that the scopes of the application cannot be increased\nin the new descriptor nor reduced to none.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "PUT",
-				URLTemplate: "/addon",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+var groupAddon = commandGroup{
+	Use:   `addon`,
+	Short: `Manage Bitbucket Connect addons`,
+	Long:  `Commands for managing Bitbucket Connect addon installations and linker values.`,
+	Operations: []commandOperation{
+		{
+			Def: operation.Def{
+				ID:     `updateAnInstalledApp`,
+				Method: `PUT`,
+				Path:   `/addon`,
+			},
+			Use:   `update-an-installed-app`,
+			Short: `Update an installed app`,
+			Long:  "Updates the application installation for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket need not use this endpoint as updates for those\napplications can be sent out via the UI of that section.\n\nPassing an empty body will update the installation using the\nexisting descriptor URL.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{}'\n```\n\nThe new `descriptor` for the installation can be also provided\nin the body directly.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor\": $NEW_DESCRIPTOR}'\n```\n\nIn both these modes the URL of the descriptor cannot be changed. To\nchange the descriptor location and upgrade an installation\nthe request must be made exclusively with a `descriptor_url`.\n\n ```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor_url\": $NEW_URL}'\n```\n\nThe `descriptor_url` must exactly match the marketplace registration\nthat Atlassian has for the application. Contact your Atlassian\ndeveloper advocate to update this registration. Once the registration\nhas been updated you may call this resource for each installation.\n\nNote that the scopes of the application cannot be increased\nin the new descriptor nor reduced to none.",
 		},
-	}
-	return cmd
-}
-
-// newAddonDeleteAnAppCmd returns the "addon delete-an-app" cobra command.
-// operationId: deleteAnApp
-func newAddonDeleteAnAppCmd() *cobra.Command {
-
-	cmd := &cobra.Command{
-		Use:   "delete-an-app",
-		Short: `Delete an app`,
-		Long:  "Deletes the application for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket Marketplace need not use this endpoint as\nupdates for those applications can be sent out via the\nUI of that section.\n\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\"\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{}
-			handlers.InferRepoContext(pathParams)
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/addon",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `deleteAnApp`,
+				Method: `DELETE`,
+				Path:   `/addon`,
+			},
+			Use:   `delete-an-app`,
+			Short: `Delete an app`,
+			Long:  "Deletes the application for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket Marketplace need not use this endpoint as\nupdates for those applications can be sent out via the\nUI of that section.\n\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\"\n```",
 		},
-	}
-	return cmd
-}
-
-// newAddonGetTheClientKeyOfAConnectAddonCmd returns the "addon get-the-client-key-of-a-connect-addon" cobra command.
-// operationId: getTheClientKeyOfAConnectAddon
-func newAddonGetTheClientKeyOfAConnectAddonCmd() *cobra.Command {
-	var (
-		addonKey string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "get-the-client-key-of-a-connect-addon",
-		Short: `Get the client key of a Connect addon`,
-		Long:  "Get the client key of the Connect addon associated with a Forge app install via forgeAppId linkage.\n\nThis endpoint is part of the Connect -> Forge migration tooling. It is intended to be used by a Forge app\nusing `asApp().requestBitbucket()` only.\nPrerequisite: app developer needs to register the linkage between their Connect and Forge app by setting\n`forgeAppId` in the Connect addon descriptor to `app.id` from Forge app manifest, then update the installations.\nIf the request came from an installation of a registered Forge app, the client key of the linked Connect addon\ninstalled in the same workspace will be returned.\n\n```\napi.asApp().requestBitbucket(route`/2.0/addon/{addon-key}/client-key`)\n```",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			pathParams := map[string]string{
-				"addon_key": addonKey,
-			}
-			handlers.InferRepoContext(pathParams)
-			if pathParams["addon_key"] == "" {
-				return usageErrorf("--addon-key is required")
-			}
-			c, err := client.NewClient()
-			if err != nil {
-				return err
-			}
-			queryParams := map[string]string{}
-			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/addon/{addon_key}/client-key",
-				PathParams:  pathParams,
-				QueryParams: queryParams,
-				Body:        body,
-				All:         false,
-			})
+		{
+			Def: operation.Def{
+				ID:     `getTheClientKeyOfAConnectAddon`,
+				Method: `GET`,
+				Path:   `/addon/{addon_key}/client-key`,
+				Params: []operation.Param{
+					{Name: `addon_key`, In: `path`, Type: `string`, Required: true, Desc: `addon_key (path parameter)`},
+				},
+			},
+			Use:   `get-the-client-key-of-a-connect-addon`,
+			Short: `Get the client key of a Connect addon`,
+			Long:  "Get the client key of the Connect addon associated with a Forge app install via forgeAppId linkage.\n\nThis endpoint is part of the Connect -> Forge migration tooling. It is intended to be used by a Forge app\nusing `asApp().requestBitbucket()` only.\nPrerequisite: app developer needs to register the linkage between their Connect and Forge app by setting\n`forgeAppId` in the Connect addon descriptor to `app.id` from Forge app manifest, then update the installations.\nIf the request came from an installation of a registered Forge app, the client key of the linked Connect addon\ninstalled in the same workspace will be returned.\n\n```\napi.asApp().requestBitbucket(route`/2.0/addon/{addon-key}/client-key`)\n```",
 		},
-	}
-	cmd.Flags().StringVar(&addonKey, "addon-key", "", "addon_key (path parameter)")
-	return cmd
+	},
 }

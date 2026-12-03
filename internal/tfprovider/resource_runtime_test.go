@@ -820,9 +820,6 @@ func TestResourceBodyAndComputedParamHelpers(t *testing.T) {
 		t.Fatalf("expected string body field value, got %#v ok=%v", val, ok)
 	}
 
-	if body := marshalBodyObject(&diags, nil); body != "" {
-		t.Fatalf("expected empty marshaled body, got %q", body)
-	}
 	if body := rawRequestBody(ctx, newMockState(map[string]attr.Value{}), &diags); body != "" {
 		t.Fatalf("expected missing request body to be empty, got %q", body)
 	}
