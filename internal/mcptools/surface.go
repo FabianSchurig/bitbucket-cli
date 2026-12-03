@@ -312,7 +312,7 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 		names = append(names, t.Def.Name)
 	}
 	for _, s := range specs {
-		server.AddTool(workflowTool(s), workflowHandler(wf, s.Name))
+		server.AddTool(workflowTool(s), workflowHandler(wf, s))
 		names = append(names, s.Name)
 	}
 	return names, nil

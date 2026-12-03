@@ -269,11 +269,16 @@ func TestNew_EmbeddedWorkflowDisallowedByPolicyIsDisabled(t *testing.T) {
 		t.Fatal(err)
 	}
 	specs := e.List()
-	if len(specs) != 1 || specs[0].Name != "triage_pr_comments" || len(specs[0].Expose) != 0 {
-		t.Fatalf("List() = %+v, want triage_pr_comments exposed nowhere", specs)
+	if len(specs) != 3 {
+		t.Fatalf("List() = %+v, want all 3 embedded workflows exposed nowhere", specs)
 	}
-	if _, err := e.Run(t.Context(), "triage_pr_comments", workflow.Args{}); err == nil || !strings.Contains(err.Error(), "is disabled") {
-		t.Errorf("Run of a disabled workflow: err = %v", err)
+	for _, s := range specs {
+		if len(s.Expose) != 0 {
+			t.Errorf("%s: Expose = %v, want empty", s.Name, s.Expose)
+		}
+		if _, err := e.Run(t.Context(), s.Name, workflow.Args{}); err == nil || !strings.Contains(err.Error(), "is disabled") {
+			t.Errorf("Run of disabled workflow %s: err = %v", s.Name, err)
+		}
 	}
 }
 

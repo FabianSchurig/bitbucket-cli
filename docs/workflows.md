@@ -122,8 +122,9 @@ The operators are a closed set: `eq`, `ne` (a missing field is not equal),
 character, everything else — brackets included — is literal).
 
 **`inputs`** declares optional arguments besides the target, each with a
-`type` (`string` or `integer`) and a `description`; `bb-cli` turns them into
-flags (`file` → `--file`). They cannot be named like a target field,
+`type` (`string` or `integer`) and a `description`; `bb-mcp` exposes them as
+typed properties on the workflow tool's input schema and `bb-cli` turns them
+into flags (`file` → `--file`). They cannot be named like a target field,
 `cursor`, `trace` or `help`.
 
 ```yaml
@@ -141,9 +142,10 @@ list. A step field that is missing is an error.
 
 **`prompt`** is the text of the workflow's MCP prompt, after an instruction
 to call the workflow's tool. It names other tools with `{{tool "pr"}}`,
-`{{tool "pr_write"}}` or `{{tool "repos"}}`, which resolve to the tool that
-holds those operations in the server's tool mode; the prompt is only listed
-when those tools are.
+`{{tool "pr_write"}}`, `{{tool "repos"}}` or another workflow's name (such as
+`{{tool "get_pr_diff_chunk"}}`), which resolve to the tool that holds those
+operations in the server's tool mode (or to that workflow tool); the prompt is
+only listed when those tools are.
 
 **`output`** names the steps whose items are returned, the dot-path `fields`
 shown per item, the fields to `quote` and the top-level fields to keep

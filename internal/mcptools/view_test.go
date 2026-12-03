@@ -293,13 +293,36 @@ func TestPRView_LongPatchIsCutWithHint(t *testing.T) {
 	if !strings.HasPrefix(patch, body) || len(body) != 320*len(line) {
 		t.Errorf("body is %d bytes, want the first 320 lines byte for byte", len(body))
 	}
-	want := "# truncated: showing lines 1-320 of 500 (32000 of 50000 bytes) — pass view=full for the whole text"
+	want := "# truncated: showing lines 1-320 of 500 (32000 of 50000 bytes) — use get_pr_diff_chunk per file"
 	if note := res.Content[1].(*mcp.TextContent).Text; note != want {
 		t.Errorf("note = %q, want %q", note, want)
+	}
+
+	res, _ = callPR(t, ctx, cs, map[string]any{"operation": "listChangesInAPullRequest", "pull_request_id": 1})
+	if res.IsError || len(res.Content) != 2 || res.Content[1].(*mcp.TextContent).Text != want {
+		t.Errorf("listChangesInAPullRequest: result = %+v, want note %q", res.Content, want)
 	}
 
 	res, _ = callPR(t, ctx, cs, map[string]any{"operation": "getThePatchForAPullRequest", "pull_request_id": 1, "view": "full"})
 	if len(res.Content) != 1 || res.Content[0].(*mcp.TextContent).Text != patch {
 		t.Error("view=full does not return the whole patch byte for byte")
+	}
+
+	// Non-PR text responses (such as commit patches or pipeline logs) still point at view=full.
+	otherRes, err := cs.CallTool(ctx, &mcp.CallToolParams{
+		Name: "bitbucket_commits",
+		Arguments: map[string]any{
+			"operation": "getAPatchForTwoCommits",
+			"workspace": "acme",
+			"repo_slug": "sample-repo",
+			"spec":      "a..b",
+		},
+	})
+	if err != nil {
+		t.Fatalf("CallTool: %v", err)
+	}
+	wantOther := "# truncated: showing lines 1-320 of 500 (32000 of 50000 bytes) — pass view=full for the whole text"
+	if otherRes.IsError || len(otherRes.Content) != 2 || otherRes.Content[1].(*mcp.TextContent).Text != wantOther {
+		t.Errorf("non-PR text op: result = %+v, want note %q", otherRes.Content, wantOther)
 	}
 }

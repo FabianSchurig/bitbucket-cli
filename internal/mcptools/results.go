@@ -128,10 +128,15 @@ func elisionNote(paths []string) string {
 }
 
 // textCutNote tells the model how much of a text response (diff, patch,
-// log) it got and how to get all of it.
-func textCutNote(cut *view.TextCut) string {
+// log) it got and how to get more of it. Pull request diffs and patches point
+// at get_pr_diff_chunk rather than view=full so an agent reads file by file.
+func textCutNote(op OperationDef, cut *view.TextCut) string {
 	if cut == nil {
 		return ""
+	}
+	if op.OperationID == "getThePatchForAPullRequest" || op.OperationID == "listChangesInAPullRequest" {
+		return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — use get_pr_diff_chunk per file",
+			cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes)
 	}
 	return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — pass %s=full for the whole text",
 		cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes, viewKey)

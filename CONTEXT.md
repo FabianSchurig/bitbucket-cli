@@ -4,15 +4,14 @@ This document defines the domain model and glossary for the Model Context Protoc
 
 ## Glossary
 
-### Playbook
-A markdown-based template registered in `bb-mcp` that guides an LLM through a specific multi-step workflow using MCP tools.
-* A Playbook names tools through `{{tool "<key>"}}`, which resolves to the registered tool name, so a rendered Playbook never mentions a tool that is missing from `tools/list`.
-* A Playbook is only listed if the effective configuration exposes every tool it uses.
+### Playbook (Workflow prompt)
+An MCP prompt registered by `bb-mcp` from a Workflow's `prompt` template that calls the workflow tool and guides an LLM through follow-up steps using MCP tools.
+* A prompt names other tools through `{{tool "<key>"}}` (`pr`, `pr_write`, `repos`, or another workflow's name), which resolves to the registered tool name in the active tool mode, so a rendered prompt never mentions a tool that is missing from `tools/list`.
+* A prompt is only listed if the effective configuration exposes its workflow tool and every tool it references.
 
-### PR Reviewer Playbook (`bitbucket_pr_reviewer`)
-An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's `/review` skill) and helps the LLM reconcile, post, and manage them on the remote Bitbucket Pull Request. 
-* If no local review findings are present in the chat context, it runs a fallback code review along two axes: **Standards** and **Spec**, reading the diff file by file and hunk by hunk with `get_pr_diff_chunk` instead of fetching the whole patch.
-* Its data comes from the `pr_review_context` Workflow (summary, changed files, build statuses, open blockers).
+### PR Reviewer prompt (`pr_review_context`)
+The MCP prompt of the `pr_review_context` Workflow (formerly the `bitbucket_pr_reviewer` Playbook): it calls `pr_review_context` (summary, File Index, build statuses, open blockers), then helps the LLM reconcile, draft and post review findings on Bitbucket.
+* If no local review findings (e.g. from Matt Pocock's `/review` skill) are present in the chat context, it runs a fallback code review along two axes — **Standards** and **Spec** — reading the diff file by file and hunk by hunk with `get_pr_diff_chunk` instead of fetching the whole patch.
 
 ### PR Comments Griller prompt (`triage_pr_comments`)
 The MCP prompt of the `triage_pr_comments` Workflow (formerly the `bitbucket_comments_griller` Playbook): it calls the workflow tool, which returns the open blockers of the pull request, then guides the user through an interactive, step-by-step grilling session to address and resolve each one.
