@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"flag"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -96,10 +98,10 @@ func TestNewSSEHandler_CrossOriginProtection(t *testing.T) {
 	}
 }
 
-// registerTools registers the grouped Tool surface for cfg.
+// registerTools registers the Tool surface for cfg in its configured mode.
 func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []string {
 	t.Helper()
-	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, nil, mcptools.ResultOptions{})
+	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.Mode(cfg.Server.Mode), nil, mcptools.ResultOptions{})
 	if err != nil {
 		t.Fatalf("Register: %v", err)
 	}
@@ -109,8 +111,20 @@ func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []strin
 var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
+	for _, mode := range []string{"grouped", "tiered"} {
+		t.Run(mode, func(t *testing.T) {
+			cfg, err := config.Parse([]byte("server: {mode: " + mode + "}"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkPlaybookReferences(t, cfg)
+		})
+	}
+}
+
+func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerTools(t, server, config.DefaultConfig()))
+	prompts.Register(server, registerTools(t, server, cfg), mcptools.Mode(cfg.Server.Mode))
 	session := connect(t, server)
 	tools := listedTools(t, session)
 
@@ -151,20 +165,45 @@ func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 }
 
 func TestPlaybooks_SkippedWhenToolHidden(t *testing.T) {
-	cfg, err := config.Parse([]byte(`
-server:
-  ignored_tools: [bitbucket_repos]
-`))
-	if err != nil {
+	for name, yaml := range map[string]string{
+		"grouped, repos ignored": "server: {ignored_tools: [bitbucket_repos]}",
+		"tiered, read-only":      "server: {mode: tiered, read_only: true}",
+	} {
+		t.Run(name, func(t *testing.T) {
+			cfg, err := config.Parse([]byte(yaml))
+			if err != nil {
+				t.Fatal(err)
+			}
+			server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
+			prompts.Register(server, registerTools(t, server, cfg), mcptools.Mode(cfg.Server.Mode))
+
+			for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
+				if err != nil {
+					t.Fatalf("listing prompts: %v", err)
+				}
+				t.Errorf("prompt %s should not be listed", prompt.Name)
+			}
+		})
+	}
+}
+
+func TestFlagOverrides_OnlyGivenFlags(t *testing.T) {
+	fs := flag.NewFlagSet("bb-mcp", flag.ContinueOnError)
+	mode := fs.String("mode", "", "")
+	readOnly := fs.Bool("read-only", false, "")
+	toolsets := fs.String("toolsets", "", "")
+	exclude := fs.String("exclude-tools", "", "")
+	if err := fs.Parse([]string{"--read-only", "--toolsets", " pr, repos ,"}); err != nil {
 		t.Fatal(err)
 	}
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerTools(t, server, cfg))
-
-	for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
-		if err != nil {
-			t.Fatalf("listing prompts: %v", err)
-		}
-		t.Errorf("prompt %s should not be listed while bitbucket_repos is hidden", prompt.Name)
+	o := flagOverrides(fs, *mode, *readOnly, *toolsets, *exclude)
+	if o.Mode != nil || o.ExcludeTools != nil {
+		t.Errorf("flags that were not given must not override: %+v", o)
+	}
+	if o.ReadOnly == nil || !*o.ReadOnly {
+		t.Error("--read-only should override read_only")
+	}
+	if o.Toolsets == nil || strings.Join(*o.Toolsets, ",") != "pr,repos" {
+		t.Errorf("--toolsets: got %v, want [pr repos]", o.Toolsets)
 	}
 }

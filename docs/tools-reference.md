@@ -12,6 +12,9 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 
 Inputs not listed under a type are advertised as `string`.
 
+The tier of an operation decides its tool in tiered mode:
+`bitbucket_<group>_read`, `_write` or `_destructive` (see [mcp.md](mcp.md#tool-modes)).
+
 ---
 
 ## `bitbucket_addon` *(hidden by default)*
@@ -24,13 +27,13 @@ Manage Bitbucket Connect addons
 
 Manage Bitbucket branch restrictions
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listBranchRestrictions` | `GET` | Returns a paginated list of all branch restrictions on the |
-| `createABranchRestrictionRule` | `POST` | Creates a new branch restriction rule for a repository. |
-| `getABranchRestrictionRule` | `GET` | Returns a specific branch restriction rule. |
-| `updateABranchRestrictionRule` | `PUT` | Updates an existing branch restriction rule. |
-| `deleteABranchRestrictionRule` | `DELETE` | Deletes an existing branch restriction rule. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listBranchRestrictions` | `GET` | read | Returns a paginated list of all branch restrictions on the |
+| `createABranchRestrictionRule` | `POST` | write | Creates a new branch restriction rule for a repository. |
+| `getABranchRestrictionRule` | `GET` | read | Returns a specific branch restriction rule. |
+| `updateABranchRestrictionRule` | `PUT` | write | Updates an existing branch restriction rule. |
+| `deleteABranchRestrictionRule` | `DELETE` | destructive | Deletes an existing branch restriction rule. |
 
 **Inputs of type `integer`:** `body_value`, `limit`, `page`, `pagelen`
 
@@ -40,15 +43,15 @@ Manage Bitbucket branch restrictions
 
 Manage Bitbucket branching models
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getTheBranchingModelForARepository` | `GET` | Return the branching model as applied to the repository. This view is |
-| `getTheBranchingModelConfigForARepository` | `GET` | Return the branching model configuration for a repository. The returned |
-| `updateTheBranchingModelConfigForARepository` | `PUT` | Update the branching model configuration for a repository. |
-| `getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository` | `GET` | Get the effective, or currently applied, branching model for a repository |
-| `getTheBranchingModelForAProject` | `GET` | Return the branching model set at the project level. This view is |
-| `getTheBranchingModelConfigForAProject` | `GET` | Return the branching model configuration for a project. The returned |
-| `updateTheBranchingModelConfigForAProject` | `PUT` | Update the branching model configuration for a project. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getTheBranchingModelForARepository` | `GET` | read | Return the branching model as applied to the repository. This view is |
+| `getTheBranchingModelConfigForARepository` | `GET` | read | Return the branching model configuration for a repository. The returned |
+| `updateTheBranchingModelConfigForARepository` | `PUT` | write | Update the branching model configuration for a repository. |
+| `getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository` | `GET` | read | Get the effective, or currently applied, branching model for a repository |
+| `getTheBranchingModelForAProject` | `GET` | read | Return the branching model set at the project level. This view is |
+| `getTheBranchingModelConfigForAProject` | `GET` | read | Return the branching model configuration for a project. The returned |
+| `updateTheBranchingModelConfigForAProject` | `PUT` | write | Update the branching model configuration for a project. |
 
 **Inputs of type `boolean`:** `body_development_is_valid`, `body_development_use_mainbranch`, `body_production_enabled`, `body_production_is_valid`, `body_production_use_mainbranch`
 
@@ -58,13 +61,13 @@ Manage Bitbucket branching models
 
 Read or post CI/CD build statuses tied to individual commits.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listCommitStatusesForACommit` | `GET` | Returns all CI/lint/coverage status checks for a commit SHA. Each entry has key (unique identifier), state (SUCCESSFUL/FAILED/INPROGRESS), name, url (link to the build), and description. Check this before approving or merging a PR. ✏️ |
-| `createABuildStatusForACommit` | `POST` | Creates a new build status against the specified commit. |
-| `getABuildStatusForACommit` | `GET` | Returns the specified build status for a commit. |
-| `updateABuildStatusForACommit` | `PUT` | Used to update the current status of a build status object on the |
-| `listCommitStatusesForAPullRequest` | `GET` | Returns the aggregate CI statuses across all commits in a pull request. Useful to confirm that all required checks have passed before merging. ✏️ |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listCommitStatusesForACommit` | `GET` | read | Returns all CI/lint/coverage status checks for a commit SHA. Each entry has key (unique identifier), state (SUCCESSFUL/FAILED/INPROGRESS), name, url (link to the build), and description. Check this before approving or merging a PR. ✏️ |
+| `createABuildStatusForACommit` | `POST` | write | Creates a new build status against the specified commit. |
+| `getABuildStatusForACommit` | `GET` | read | Returns the specified build status for a commit. |
+| `updateABuildStatusForACommit` | `PUT` | write | Used to update the current status of a build status object on the |
+| `listCommitStatusesForAPullRequest` | `GET` | read | Returns the aggregate CI statuses across all commits in a pull request. Useful to confirm that all required checks have passed before merging. ✏️ |
 
 **Inputs of type `integer`:** `limit`, `page`, `pagelen`, `pull_request_id`
 
@@ -74,24 +77,24 @@ Read or post CI/CD build statuses tied to individual commits.
 
 Read commit history and compare branches or commits.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getACommit` | `GET` | Returns the specified commit. |
-| `approveACommit` | `POST` | Approve the specified commit as the authenticated user. |
-| `unapproveACommit` | `DELETE` | Redact the authenticated user's approval of the specified commit. |
-| `listACommitsComments` | `GET` | Returns the commit's comments. |
-| `createCommentForACommit` | `POST` | Creates new comment on the specified commit. |
-| `getACommitComment` | `GET` | Returns the specified commit comment. |
-| `updateACommitComment` | `PUT` | Used to update the contents of a comment. Only the content of the comment can be updated. |
-| `deleteACommitComment` | `DELETE` | Deletes the specified commit comment. |
-| `listCommits` | `GET` | These are the repository's commits. They are paginated and returned |
-| `listCommitsWithIncludeexclude` | `POST` | Identical to `GET /repositories/{workspace}/{repo_slug}/commits`, |
-| `listCommitsForRevision` | `GET` | Lists commits reachable from a branch, tag, or SHA. Pass the branch name or full SHA as the `revision` path parameter. Use `include` to add refs and `exclude` to stop at a base ref (e.g., exclude=main). ✏️ |
-| `listCommitsForRevisionUsingIncludeexclude` | `POST` | Identical to `GET /repositories/{workspace}/{repo_slug}/commits/{revision}`, |
-| `compareTwoCommits` | `GET` | Returns the diff between two refs (branch names, tags, or commit SHAs). spec parameter is "<new>..<old>" or "<new>...<old>" for three-dot diff. Returns raw unified diff text. ✏️ |
-| `compareTwoCommitDiffStats` | `GET` | Returns a file-level summary (files changed, lines added/removed) for the diff between two refs. Cheaper than compareTwoCommits when you only need to know which files changed, not their contents. ✏️ |
-| `getTheCommonAncestorBetweenTwoCommits` | `GET` | Returns the best common ancestor between two commits, specified in a revspec |
-| `getAPatchForTwoCommits` | `GET` | Produces a raw patch for a single commit (diffed against its first |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getACommit` | `GET` | read | Returns the specified commit. |
+| `approveACommit` | `POST` | write | Approve the specified commit as the authenticated user. |
+| `unapproveACommit` | `DELETE` | write | Redact the authenticated user's approval of the specified commit. |
+| `listACommitsComments` | `GET` | read | Returns the commit's comments. |
+| `createCommentForACommit` | `POST` | write | Creates new comment on the specified commit. |
+| `getACommitComment` | `GET` | read | Returns the specified commit comment. |
+| `updateACommitComment` | `PUT` | write | Used to update the contents of a comment. Only the content of the comment can be updated. |
+| `deleteACommitComment` | `DELETE` | destructive | Deletes the specified commit comment. |
+| `listCommits` | `GET` | read | These are the repository's commits. They are paginated and returned |
+| `listCommitsWithIncludeexclude` | `POST` | read | Identical to `GET /repositories/{workspace}/{repo_slug}/commits`, |
+| `listCommitsForRevision` | `GET` | read | Lists commits reachable from a branch, tag, or SHA. Pass the branch name or full SHA as the `revision` path parameter. Use `include` to add refs and `exclude` to stop at a base ref (e.g., exclude=main). ✏️ |
+| `listCommitsForRevisionUsingIncludeexclude` | `POST` | read | Identical to `GET /repositories/{workspace}/{repo_slug}/commits/{revision}`, |
+| `compareTwoCommits` | `GET` | read | Returns the diff between two refs (branch names, tags, or commit SHAs). spec parameter is "<new>..<old>" or "<new>...<old>" for three-dot diff. Returns raw unified diff text. ✏️ |
+| `compareTwoCommitDiffStats` | `GET` | read | Returns a file-level summary (files changed, lines added/removed) for the diff between two refs. Cheaper than compareTwoCommits when you only need to know which files changed, not their contents. ✏️ |
+| `getTheCommonAncestorBetweenTwoCommits` | `GET` | read | Returns the best common ancestor between two commits, specified in a revspec |
+| `getAPatchForTwoCommits` | `GET` | read | Produces a raw patch for a single commit (diffed against its first |
 
 **Inputs of type `boolean`:** `binary`, `ignore_whitespace`, `merge`, `renames`, `topic`
 
@@ -103,24 +106,24 @@ Read commit history and compare branches or commits.
 
 Track deployments across environments (staging, production, etc.).
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listRepositoryDeployKeys` | `GET` | Returns all deploy-keys belonging to a repository. |
-| `addARepositoryDeployKey` | `POST` | Create a new deploy key in a repository. Note: If authenticating a deploy key |
-| `getARepositoryDeployKey` | `GET` | Returns the deploy key belonging to a specific key. |
-| `updateARepositoryDeployKey` | `PUT` | Update an existing deploy key in a repository. |
-| `deleteARepositoryDeployKey` | `DELETE` | This deletes a deploy key from a repository. |
-| `getDeploymentsForRepository` | `GET` | Find deployments |
-| `getDeploymentForRepository` | `GET` | Retrieve a deployment |
-| `getEnvironmentsForRepository` | `GET` | Find environments |
-| `createEnvironment` | `POST` | Create an environment. |
-| `getEnvironmentForRepository` | `GET` | Retrieve an environment |
-| `deleteEnvironmentForRepository` | `DELETE` | Delete an environment |
-| `updateEnvironmentForRepository` | `POST` | Update an environment |
-| `listProjectDeployKeys` | `GET` | Returns all deploy keys belonging to a project. |
-| `createAProjectDeployKey` | `POST` | Create a new deploy key in a project. |
-| `getAProjectDeployKey` | `GET` | Returns the deploy key belonging to a specific key ID. |
-| `deleteADeployKeyFromAProject` | `DELETE` | This deletes a deploy key from a project. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listRepositoryDeployKeys` | `GET` | read | Returns all deploy-keys belonging to a repository. |
+| `addARepositoryDeployKey` | `POST` | write | Create a new deploy key in a repository. Note: If authenticating a deploy key |
+| `getARepositoryDeployKey` | `GET` | read | Returns the deploy key belonging to a specific key. |
+| `updateARepositoryDeployKey` | `PUT` | write | Update an existing deploy key in a repository. |
+| `deleteARepositoryDeployKey` | `DELETE` | destructive | This deletes a deploy key from a repository. |
+| `getDeploymentsForRepository` | `GET` | read | Lists recent deployments across all environments. Each entry includes the environment name, state (IN_PROGRESS/COMPLETED/FAILED), the deployed commit hash, and timestamps. Use this to check what version is live before starting a hotfix. ✏️ |
+| `getDeploymentForRepository` | `GET` | read | Retrieve a deployment |
+| `getEnvironmentsForRepository` | `GET` | read | Lists all deployment environments configured for the repository (e.g., Test, Staging, Production) with their UUIDs. Use the UUID with getEnvironmentForRepository, or with the pipelines operation createDeploymentVariable. ✏️ |
+| `createEnvironment` | `POST` | write | Create an environment. |
+| `getEnvironmentForRepository` | `GET` | read | Retrieve an environment |
+| `deleteEnvironmentForRepository` | `DELETE` | destructive | Delete an environment |
+| `updateEnvironmentForRepository` | `POST` | write | Update an environment |
+| `listProjectDeployKeys` | `GET` | read | Returns all deploy keys belonging to a project. |
+| `createAProjectDeployKey` | `POST` | write | Create a new deploy key in a project. |
+| `getAProjectDeployKey` | `GET` | read | Returns the deploy key belonging to a specific key ID. |
+| `deleteADeployKeyFromAProject` | `DELETE` | destructive | This deletes a deploy key from a project. |
 
 **Inputs of type `boolean`:** `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_restrictions_admin_only`
 
@@ -132,12 +135,12 @@ Track deployments across environments (staging, production, etc.).
 
 Manage Bitbucket repository downloads
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listDownloadArtifacts` | `GET` | Returns a list of download links associated with the repository. |
-| `uploadADownloadArtifact` | `POST` | Upload new download artifacts. |
-| `getADownloadArtifactLink` | `GET` | Return a redirect to the contents of a download artifact. |
-| `deleteADownloadArtifact` | `DELETE` | Deletes the specified download artifact from the repository. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listDownloadArtifacts` | `GET` | read | Returns a list of download links associated with the repository. |
+| `uploadADownloadArtifact` | `POST` | write | Upload new download artifacts. |
+| `getADownloadArtifactLink` | `GET` | read | Return a redirect to the contents of a download artifact. |
+| `deleteADownloadArtifact` | `DELETE` | destructive | Deletes the specified download artifact from the repository. |
 
 ---
 
@@ -145,20 +148,20 @@ Manage Bitbucket repository downloads
 
 Manage Bitbucket webhooks
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getAWebhookResource` | `GET` | Returns the webhook resource or subject types on which webhooks can be registered. |
-| `listSubscribableWebhookTypes` | `GET` | Returns a paginated list of all valid webhook events for the specified entity. |
-| `listWebhooksForARepository` | `GET` | Returns a paginated list of webhooks installed on this repository. |
-| `createAWebhookForARepository` | `POST` | Creates a new webhook on the specified repository. |
-| `getAWebhookForARepository` | `GET` | Returns the webhook with the specified id installed on the |
-| `updateAWebhookForARepository` | `PUT` | Updates the specified webhook subscription. |
-| `deleteAWebhookForARepository` | `DELETE` | Deletes the specified webhook subscription from the given |
-| `listWebhooksForAWorkspace` | `GET` | Returns a paginated list of webhooks installed on this workspace. |
-| `createAWebhookForAWorkspace` | `POST` | Creates a new webhook on the specified workspace. |
-| `getAWebhookForAWorkspace` | `GET` | Returns the webhook with the specified id installed on the |
-| `updateAWebhookForAWorkspace` | `PUT` | Updates the specified webhook subscription. |
-| `deleteAWebhookForAWorkspace` | `DELETE` | Deletes the specified webhook subscription from the given |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getAWebhookResource` | `GET` | read | Returns the webhook resource or subject types on which webhooks can be registered. |
+| `listSubscribableWebhookTypes` | `GET` | read | Returns a paginated list of all valid webhook events for the specified entity. |
+| `listWebhooksForARepository` | `GET` | read | Returns a paginated list of webhooks installed on this repository. |
+| `createAWebhookForARepository` | `POST` | write | Creates a new webhook on the specified repository. |
+| `getAWebhookForARepository` | `GET` | read | Returns the webhook with the specified id installed on the |
+| `updateAWebhookForARepository` | `PUT` | write | Updates the specified webhook subscription. |
+| `deleteAWebhookForARepository` | `DELETE` | destructive | Deletes the specified webhook subscription from the given |
+| `listWebhooksForAWorkspace` | `GET` | read | Returns a paginated list of webhooks installed on this workspace. |
+| `createAWebhookForAWorkspace` | `POST` | write | Creates a new webhook on the specified workspace. |
+| `getAWebhookForAWorkspace` | `GET` | read | Returns the webhook with the specified id installed on the |
+| `updateAWebhookForAWorkspace` | `PUT` | write | Updates the specified webhook subscription. |
+| `deleteAWebhookForAWorkspace` | `DELETE` | destructive | Deletes the specified webhook subscription from the given |
 
 **Inputs of type `boolean`:** `body_active`
 
@@ -175,76 +178,76 @@ Debugging a failing build:
   3. getPipelineStepsForRepository   — List steps; identify which step failed.
   4. getPipelineStepLogForRepository — Read the raw log for the failed step.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getDeploymentVariables` | `GET` | Find deployment environment level variables. |
-| `createDeploymentVariable` | `POST` | Create a deployment environment level variable. |
-| `updateDeploymentVariable` | `PUT` | Update a deployment environment level variable. |
-| `deleteDeploymentVariable` | `DELETE` | Delete a deployment environment level variable. |
-| `getPipelinesForRepository` | `GET` | Lists recent pipeline runs sorted by creation time (newest first). Each entry includes the UUID, state (PENDING/IN_PROGRESS/COMPLETED), result (SUCCESSFUL/FAILED/ERROR/STOPPED), trigger type, and branch. Use UUID in subsequent step and log calls. ✏️ |
-| `createPipelineForRepository` | `POST` | Triggers a new pipeline run. Specify target.ref_type="branch" and target.ref_name="<branch>" to run on a specific branch. Optionally set target.selector.type="custom" and target.selector.pattern to target a custom pipeline defined in bitbucket-pipelines.yml. ✏️ |
-| `getRepositoryPipelineCaches` | `GET` | Retrieve the repository pipelines caches. |
-| `deleteRepositoryPipelineCaches` | `DELETE` | Delete repository cache versions by name. |
-| `deleteRepositoryPipelineCache` | `DELETE` | Delete a repository cache. |
-| `getRepositoryPipelineCacheContentURI` | `GET` | Retrieve the URI of the content of the specified cache. |
-| `getRepositoryRunners` | `GET` | Retrieve repository runners. |
-| `createRepositoryRunner` | `POST` | Create repository runner. |
-| `getRepositoryRunner` | `GET` | Retrieve repository runner by uuid. |
-| `updateRepositoryRunner` | `PUT` | Update repository runner. |
-| `deleteRepositoryRunner` | `DELETE` | Delete repository runner by uuid. |
-| `getPipelineForRepository` | `GET` | Retrieve a specified pipeline |
-| `getPipelineStepsForRepository` | `GET` | Lists all steps of a pipeline run. Each step has a UUID, name, state, and result. Identify the failed step by result=FAILED, then pass its UUID to getPipelineStepLogForRepository to read the log. ✏️ |
-| `getPipelineStepForRepository` | `GET` | Retrieve a given step of a pipeline. |
-| `getPipelineStepLogForRepository` | `GET` | Returns the raw stdout/stderr log for a pipeline step as plain text. This is the primary way to diagnose build failures. The response is large text — look for "ERROR", "FAILED", or exception stack traces. ✏️ |
-| `getPipelineContainerLog` | `GET` | Retrieve the log file for a build container or service container. |
-| `getPipelineTestReports` | `GET` | Get a summary of test reports for a given step of a pipeline. |
-| `getPipelineTestReportTestCases` | `GET` | Get test cases for a given step of a pipeline. |
-| `getPipelineTestReportTestCaseReasons` | `GET` | Get test case reasons (output) for a given test case in a step of a pipeline. |
-| `stopPipeline` | `POST` | Signal the stop of a pipeline and all of its steps that not have completed yet. |
-| `getRepositoryPipelineConfig` | `GET` | Retrieve the repository pipelines configuration. |
-| `updateRepositoryPipelineConfig` | `PUT` | Update the pipelines configuration for a repository. |
-| `updateRepositoryBuildNumber` | `PUT` | Update the next build number that should be assigned to a pipeline. The next build number that will be configured has to be strictly higher than the current latest build number for this repository. |
-| `getRepositoryPipelineSchedules` | `GET` | Retrieve the configured schedules for the given repository. |
-| `createRepositoryPipelineSchedule` | `POST` | Create a schedule for the given repository. |
-| `getRepositoryPipelineSchedule` | `GET` | Retrieve a schedule by its UUID. |
-| `updateRepositoryPipelineSchedule` | `PUT` | Update a schedule. |
-| `deleteRepositoryPipelineSchedule` | `DELETE` | Delete a schedule. |
-| `getRepositoryPipelineScheduleExecutions` | `GET` | Retrieve the executions of a given schedule. |
-| `getRepositoryPipelineSshKeyPair` | `GET` | Retrieve the repository SSH key pair excluding the SSH private key. The private key is a write only field and will never be exposed in the logs or the REST API. |
-| `updateRepositoryPipelineKeyPair` | `PUT` | Create or update the repository SSH key pair. The private key will be set as a default SSH identity in your build container. |
-| `deleteRepositoryPipelineKeyPair` | `DELETE` | Delete the repository SSH key pair. |
-| `getRepositoryPipelineKnownHosts` | `GET` | Find repository level known hosts. |
-| `createRepositoryPipelineKnownHost` | `POST` | Create a repository level known host. |
-| `getRepositoryPipelineKnownHost` | `GET` | Retrieve a repository level known host. |
-| `updateRepositoryPipelineKnownHost` | `PUT` | Update a repository level known host. |
-| `deleteRepositoryPipelineKnownHost` | `DELETE` | Delete a repository level known host. |
-| `getRepositoryPipelineVariables` | `GET` | Find repository level variables. |
-| `createRepositoryPipelineVariable` | `POST` | Create a repository level variable. |
-| `getRepositoryPipelineVariable` | `GET` | Retrieve a repository level variable. |
-| `updateRepositoryPipelineVariable` | `PUT` | Update a repository level variable. |
-| `deleteRepositoryPipelineVariable` | `DELETE` | Delete a repository level variable. |
-| `getPipelineVariablesForTeam` | `GET` | Find account level variables. |
-| `createPipelineVariableForTeam` | `POST` | Create an account level variable. |
-| `getPipelineVariableForTeam` | `GET` | Retrieve a team level variable. |
-| `updatePipelineVariableForTeam` | `PUT` | Update a team level variable. |
-| `deletePipelineVariableForTeam` | `DELETE` | Delete a team level variable. |
-| `getPipelineVariablesForUser` | `GET` | Find user level variables. |
-| `createPipelineVariableForUser` | `POST` | Create a user level variable. |
-| `getPipelineVariableForUser` | `GET` | Retrieve a user level variable. |
-| `updatePipelineVariableForUser` | `PUT` | Update a user level variable. |
-| `deletePipelineVariableForUser` | `DELETE` | Delete an account level variable. |
-| `getOIDCConfiguration` | `GET` | This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/ |
-| `getOIDCKeys` | `GET` | This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/ |
-| `getWorkspaceRunners` | `GET` | Retrieve workspace runners. |
-| `createWorkspaceRunner` | `POST` | Create workspace runner. |
-| `getWorkspaceRunner` | `GET` | Get workspace runner by uuid. |
-| `updateWorkspaceRunner` | `PUT` | Update workspace runner. |
-| `deleteWorkspaceRunner` | `DELETE` | Delete workspace runner by uuid. |
-| `getPipelineVariablesForWorkspace` | `GET` | Find workspace level variables. |
-| `createPipelineVariableForWorkspace` | `POST` | Create a workspace level variable. |
-| `getPipelineVariableForWorkspace` | `GET` | Retrieve a workspace level variable. |
-| `updatePipelineVariableForWorkspace` | `PUT` | Update a workspace level variable. |
-| `deletePipelineVariableForWorkspace` | `DELETE` | Delete a workspace level variable. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getDeploymentVariables` | `GET` | read | Find deployment environment level variables. |
+| `createDeploymentVariable` | `POST` | write | Create a deployment environment level variable. |
+| `updateDeploymentVariable` | `PUT` | write | Update a deployment environment level variable. |
+| `deleteDeploymentVariable` | `DELETE` | destructive | Delete a deployment environment level variable. |
+| `getPipelinesForRepository` | `GET` | read | Lists recent pipeline runs sorted by creation time (newest first). Each entry includes the UUID, state (PENDING/IN_PROGRESS/COMPLETED), result (SUCCESSFUL/FAILED/ERROR/STOPPED), trigger type, and branch. Use UUID in subsequent step and log calls. ✏️ |
+| `createPipelineForRepository` | `POST` | write | Triggers a new pipeline run. Specify target.ref_type="branch" and target.ref_name="<branch>" to run on a specific branch. Optionally set target.selector.type="custom" and target.selector.pattern to target a custom pipeline defined in bitbucket-pipelines.yml. ✏️ |
+| `getRepositoryPipelineCaches` | `GET` | read | Retrieve the repository pipelines caches. |
+| `deleteRepositoryPipelineCaches` | `DELETE` | destructive | Delete repository cache versions by name. |
+| `deleteRepositoryPipelineCache` | `DELETE` | destructive | Delete a repository cache. |
+| `getRepositoryPipelineCacheContentURI` | `GET` | read | Retrieve the URI of the content of the specified cache. |
+| `getRepositoryRunners` | `GET` | read | Retrieve repository runners. |
+| `createRepositoryRunner` | `POST` | write | Create repository runner. |
+| `getRepositoryRunner` | `GET` | read | Retrieve repository runner by uuid. |
+| `updateRepositoryRunner` | `PUT` | write | Update repository runner. |
+| `deleteRepositoryRunner` | `DELETE` | destructive | Delete repository runner by uuid. |
+| `getPipelineForRepository` | `GET` | read | Retrieve a specified pipeline |
+| `getPipelineStepsForRepository` | `GET` | read | Lists all steps of a pipeline run. Each step has a UUID, name, state, and result. Identify the failed step by result=FAILED, then pass its UUID to getPipelineStepLogForRepository to read the log. ✏️ |
+| `getPipelineStepForRepository` | `GET` | read | Retrieve a given step of a pipeline. |
+| `getPipelineStepLogForRepository` | `GET` | read | Returns the raw stdout/stderr log for a pipeline step as plain text. This is the primary way to diagnose build failures. The response is large text — look for "ERROR", "FAILED", or exception stack traces. ✏️ |
+| `getPipelineContainerLog` | `GET` | read | Retrieve the log file for a build container or service container. |
+| `getPipelineTestReports` | `GET` | read | Get a summary of test reports for a given step of a pipeline. |
+| `getPipelineTestReportTestCases` | `GET` | read | Get test cases for a given step of a pipeline. |
+| `getPipelineTestReportTestCaseReasons` | `GET` | read | Get test case reasons (output) for a given test case in a step of a pipeline. |
+| `stopPipeline` | `POST` | destructive | Signal the stop of a pipeline and all of its steps that not have completed yet. |
+| `getRepositoryPipelineConfig` | `GET` | read | Retrieve the repository pipelines configuration. |
+| `updateRepositoryPipelineConfig` | `PUT` | write | Update the pipelines configuration for a repository. |
+| `updateRepositoryBuildNumber` | `PUT` | write | Update the next build number that should be assigned to a pipeline. The next build number that will be configured has to be strictly higher than the current latest build number for this repository. |
+| `getRepositoryPipelineSchedules` | `GET` | read | Retrieve the configured schedules for the given repository. |
+| `createRepositoryPipelineSchedule` | `POST` | write | Create a schedule for the given repository. |
+| `getRepositoryPipelineSchedule` | `GET` | read | Retrieve a schedule by its UUID. |
+| `updateRepositoryPipelineSchedule` | `PUT` | write | Update a schedule. |
+| `deleteRepositoryPipelineSchedule` | `DELETE` | destructive | Delete a schedule. |
+| `getRepositoryPipelineScheduleExecutions` | `GET` | read | Retrieve the executions of a given schedule. |
+| `getRepositoryPipelineSshKeyPair` | `GET` | read | Retrieve the repository SSH key pair excluding the SSH private key. The private key is a write only field and will never be exposed in the logs or the REST API. |
+| `updateRepositoryPipelineKeyPair` | `PUT` | destructive | Create or update the repository SSH key pair. The private key will be set as a default SSH identity in your build container. |
+| `deleteRepositoryPipelineKeyPair` | `DELETE` | destructive | Delete the repository SSH key pair. |
+| `getRepositoryPipelineKnownHosts` | `GET` | read | Find repository level known hosts. |
+| `createRepositoryPipelineKnownHost` | `POST` | write | Create a repository level known host. |
+| `getRepositoryPipelineKnownHost` | `GET` | read | Retrieve a repository level known host. |
+| `updateRepositoryPipelineKnownHost` | `PUT` | write | Update a repository level known host. |
+| `deleteRepositoryPipelineKnownHost` | `DELETE` | destructive | Delete a repository level known host. |
+| `getRepositoryPipelineVariables` | `GET` | read | Find repository level variables. |
+| `createRepositoryPipelineVariable` | `POST` | write | Create a repository level variable. |
+| `getRepositoryPipelineVariable` | `GET` | read | Retrieve a repository level variable. |
+| `updateRepositoryPipelineVariable` | `PUT` | write | Update a repository level variable. |
+| `deleteRepositoryPipelineVariable` | `DELETE` | destructive | Delete a repository level variable. |
+| `getPipelineVariablesForTeam` | `GET` | read | Find account level variables. |
+| `createPipelineVariableForTeam` | `POST` | write | Create an account level variable. |
+| `getPipelineVariableForTeam` | `GET` | read | Retrieve a team level variable. |
+| `updatePipelineVariableForTeam` | `PUT` | write | Update a team level variable. |
+| `deletePipelineVariableForTeam` | `DELETE` | destructive | Delete a team level variable. |
+| `getPipelineVariablesForUser` | `GET` | read | Find user level variables. |
+| `createPipelineVariableForUser` | `POST` | write | Create a user level variable. |
+| `getPipelineVariableForUser` | `GET` | read | Retrieve a user level variable. |
+| `updatePipelineVariableForUser` | `PUT` | write | Update a user level variable. |
+| `deletePipelineVariableForUser` | `DELETE` | destructive | Delete an account level variable. |
+| `getOIDCConfiguration` | `GET` | read | This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/ |
+| `getOIDCKeys` | `GET` | read | This is part of OpenID Connect for Pipelines, see https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/ |
+| `getWorkspaceRunners` | `GET` | read | Retrieve workspace runners. |
+| `createWorkspaceRunner` | `POST` | write | Create workspace runner. |
+| `getWorkspaceRunner` | `GET` | read | Get workspace runner by uuid. |
+| `updateWorkspaceRunner` | `PUT` | write | Update workspace runner. |
+| `deleteWorkspaceRunner` | `DELETE` | destructive | Delete workspace runner by uuid. |
+| `getPipelineVariablesForWorkspace` | `GET` | read | Find workspace level variables. |
+| `createPipelineVariableForWorkspace` | `POST` | write | Create a workspace level variable. |
+| `getPipelineVariableForWorkspace` | `GET` | read | Retrieve a workspace level variable. |
+| `updatePipelineVariableForWorkspace` | `PUT` | write | Update a workspace level variable. |
+| `deletePipelineVariableForWorkspace` | `DELETE` | destructive | Delete a workspace level variable. |
 
 **Inputs of type `boolean`:** `body_enabled`, `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_secured`, `merge_defaults`
 
@@ -264,47 +267,47 @@ Typical workflow:
   6. approveAPullRequest / requestChangesForAPullRequest — Submit review.
   7. mergeAPullRequest          — Merge when all checks pass.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getPullrequestsForCommit` | `GET` | Returns a paginated list of all pull requests as part of which this commit was reviewed. Pull Request Commit Links app must be installed first before using this API; installation automatically occurs when 'Go to pull request' is clicked from the web interface for a commit's details. |
-| `listDefaultReviewers` | `GET` | Returns the repository's default reviewers. |
-| `getADefaultReviewer` | `GET` | Returns the specified reviewer. |
-| `addAUserToTheDefaultReviewers` | `PUT` | Adds the specified user to the repository's list of default |
-| `removeAUserFromTheDefaultReviewers` | `DELETE` | Removes a default reviewer from the repository. |
-| `listEffectiveDefaultReviewers` | `GET` | Returns the repository's effective default reviewers. This includes both default |
-| `listPullRequests` | `GET` | Returns open (or filtered) pull requests for the repository. Always call this first to get the pull_request_id before reading PR details or posting comments. Filter by state with ?q=state="OPEN" or ?q=state="MERGED". ✏️ |
-| `createAPullRequest` | `POST` | Opens a new pull request. Required body fields: title, source.branch.name, destination.branch.name. Optional: description, reviewers (array of {uuid} objects), close_source_branch. ✏️ |
-| `listAPullRequestActivityLog` | `GET` | Returns a paginated list of the pull request's activity log. |
-| `getAPullRequest` | `GET` | Returns full details of a single pull request: title, description, source/destination branches, reviewers, state, and task count. Requires pull_request_id from listPullRequests. ✏️ |
-| `updateAPullRequest` | `PUT` | Mutates the specified pull request. |
-| `getRepositoriesPullrequestsActivity` | `GET` | Returns a paginated list of the pull request's activity log. |
-| `approveAPullRequest` | `POST` | Approves the pull request as the authenticated user. No body required. Use requestChangesForAPullRequest instead if you want to block the merge. ✏️ |
-| `unapproveAPullRequest` | `DELETE` | Redact the authenticated user's approval of the specified pull |
-| `listCommentsOnAPullRequest` | `GET` | Returns a paginated list of the pull request's comments. |
-| `createACommentOnAPullRequest` | `POST` | Posts a review comment on the pull request. To anchor a comment to a specific file line, include inline.path (file path), inline.from (start line, optional), and inline.to (line number). ✏️ |
-| `getACommentOnAPullRequest` | `GET` | Returns a specific pull request comment. |
-| `updateACommentOnAPullRequest` | `PUT` | Updates a specific pull request comment. |
-| `deleteACommentOnAPullRequest` | `DELETE` | Deletes a specific pull request comment. |
-| `resolveACommentThread` | `POST` | Resolve a comment thread |
-| `reopenACommentThread` | `DELETE` | Reopen a comment thread |
-| `listCommitsOnAPullRequest` | `GET` | Returns a paginated list of the pull request's commits. |
-| `getFileConflictsForAPullRequest` | `GET` | Redirects to the [repository file conflicts](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-file-conflicts-spec-get) |
-| `declineAPullRequest` | `POST` | Declines the pull request. |
-| `listChangesInAPullRequest` | `GET` | Returns the list of files changed in the pull request with their change type (added, modified, removed). Use this to understand the scope of changes before reading individual file diffs. ✏️ |
-| `getTheDiffStatForAPullRequest` | `GET` | Redirects to the [repository diffstat](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diffstat-spec-get) |
-| `mergeAPullRequest` | `POST` | Merges the pull request. Common merge strategies: merge_commit, squash, fast_forward. Requires all required approvals and passing builds. Confirm with listCommitStatusesForAPullRequest first. ✏️ |
-| `getTheMergeTaskStatusForAPullRequest` | `GET` | When merging a pull request takes too long, the client receives a |
-| `listPullRequestMergeabilityChecks` | `GET` | Returns the mergeability checks Bitbucket performs for this pull request, and whether each one |
-| `getThePatchForAPullRequest` | `GET` | Redirects to the [repository patch](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-patch-spec-get) |
-| `requestChangesForAPullRequest` | `POST` | Marks the pull request as needing changes from the author. This blocks merge until the change request is resolved or removed. ✏️ |
-| `removeChangeRequestForAPullRequest` | `DELETE` | Remove change request for a pull request |
-| `listCommitStatusesForAPullRequest` | `GET` | Returns all statuses (e.g. build results) for the given pull |
-| `listTasksOnAPullRequest` | `GET` | Returns a paginated list of the pull request's tasks. |
-| `createATaskOnAPullRequest` | `POST` | Creates a new pull request task. |
-| `getATaskOnAPullRequest` | `GET` | Returns a specific pull request task. |
-| `updateATaskOnAPullRequest` | `PUT` | Updates a specific pull request task. |
-| `deleteATaskOnAPullRequest` | `DELETE` | Deletes a specific pull request task. |
-| `listWorkspacePullRequestsForAUser` | `GET` | Returns all workspace pull requests authored by the specified user. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getPullrequestsForCommit` | `GET` | read | Returns a paginated list of all pull requests as part of which this commit was reviewed. Pull Request Commit Links app must be installed first before using this API; installation automatically occurs when 'Go to pull request' is clicked from the web interface for a commit's details. |
+| `listDefaultReviewers` | `GET` | read | Returns the repository's default reviewers. |
+| `getADefaultReviewer` | `GET` | read | Returns the specified reviewer. |
+| `addAUserToTheDefaultReviewers` | `PUT` | write | Adds the specified user to the repository's list of default |
+| `removeAUserFromTheDefaultReviewers` | `DELETE` | destructive | Removes a default reviewer from the repository. |
+| `listEffectiveDefaultReviewers` | `GET` | read | Returns the repository's effective default reviewers. This includes both default |
+| `listPullRequests` | `GET` | read | Returns open (or filtered) pull requests for the repository. Always call this first to get the pull_request_id before reading PR details or posting comments. Filter by state with ?q=state="OPEN" or ?q=state="MERGED". ✏️ |
+| `createAPullRequest` | `POST` | write | Opens a new pull request. Required body fields: title, source.branch.name, destination.branch.name. Optional: description, reviewers (array of {uuid} objects), close_source_branch. ✏️ |
+| `listAPullRequestActivityLog` | `GET` | read | Returns a paginated list of the pull request's activity log. |
+| `getAPullRequest` | `GET` | read | Returns full details of a single pull request: title, description, source/destination branches, reviewers, state, and task count. Requires pull_request_id from listPullRequests. ✏️ |
+| `updateAPullRequest` | `PUT` | write | Mutates the specified pull request. |
+| `getRepositoriesPullrequestsActivity` | `GET` | read | Returns a paginated list of the pull request's activity log. |
+| `approveAPullRequest` | `POST` | write | Approves the pull request as the authenticated user. No body required. Use requestChangesForAPullRequest instead if you want to block the merge. ✏️ |
+| `unapproveAPullRequest` | `DELETE` | write | Redact the authenticated user's approval of the specified pull |
+| `listCommentsOnAPullRequest` | `GET` | read | Returns a paginated list of the pull request's comments. |
+| `createACommentOnAPullRequest` | `POST` | write | Posts a review comment on the pull request. To anchor a comment to a specific file line, include inline.path (file path), inline.from (start line, optional), and inline.to (line number). ✏️ |
+| `getACommentOnAPullRequest` | `GET` | read | Returns a specific pull request comment. |
+| `updateACommentOnAPullRequest` | `PUT` | write | Updates a specific pull request comment. |
+| `deleteACommentOnAPullRequest` | `DELETE` | destructive | Deletes a specific pull request comment. |
+| `resolveACommentThread` | `POST` | write | Resolve a comment thread |
+| `reopenACommentThread` | `DELETE` | write | Reopen a comment thread |
+| `listCommitsOnAPullRequest` | `GET` | read | Returns a paginated list of the pull request's commits. |
+| `getFileConflictsForAPullRequest` | `GET` | read | Redirects to the [repository file conflicts](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-file-conflicts-spec-get) |
+| `declineAPullRequest` | `POST` | destructive | Declines the pull request. |
+| `listChangesInAPullRequest` | `GET` | read | Returns the list of files changed in the pull request with their change type (added, modified, removed). Use this to understand the scope of changes before reading individual file diffs. ✏️ |
+| `getTheDiffStatForAPullRequest` | `GET` | read | Redirects to the [repository diffstat](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-diffstat-spec-get) |
+| `mergeAPullRequest` | `POST` | destructive | Merges the pull request. Common merge strategies: merge_commit, squash, fast_forward. Requires all required approvals and passing builds. Confirm with listCommitStatusesForAPullRequest first. ✏️ |
+| `getTheMergeTaskStatusForAPullRequest` | `GET` | read | When merging a pull request takes too long, the client receives a |
+| `listPullRequestMergeabilityChecks` | `GET` | read | Returns the mergeability checks Bitbucket performs for this pull request, and whether each one |
+| `getThePatchForAPullRequest` | `GET` | read | Redirects to the [repository patch](/cloud/bitbucket/rest/api-group-commits/#api-repositories-workspace-repo-slug-patch-spec-get) |
+| `requestChangesForAPullRequest` | `POST` | write | Marks the pull request as needing changes from the author. This blocks merge until the change request is resolved or removed. ✏️ |
+| `removeChangeRequestForAPullRequest` | `DELETE` | write | Remove change request for a pull request |
+| `listCommitStatusesForAPullRequest` | `GET` | read | Returns all statuses (e.g. build results) for the given pull |
+| `listTasksOnAPullRequest` | `GET` | read | Returns a paginated list of the pull request's tasks. |
+| `createATaskOnAPullRequest` | `POST` | write | Creates a new pull request task. |
+| `getATaskOnAPullRequest` | `GET` | read | Returns a specific pull request task. |
+| `updateATaskOnAPullRequest` | `PUT` | write | Updates a specific pull request task. |
+| `deleteATaskOnAPullRequest` | `DELETE` | destructive | Deletes a specific pull request task. |
+| `listWorkspacePullRequestsForAUser` | `GET` | read | Returns all workspace pull requests authored by the specified user. |
 
 **Inputs of type `boolean`:** `async`, `body_close_source_branch`, `body_draft`, `body_pending`, `body_pullrequest_close_source_branch`, `body_pullrequest_draft`
 
@@ -316,11 +319,11 @@ Typical workflow:
 
 Manage Bitbucket project-level branch restrictions (internal API)
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `replaceProjectBranchRestrictionsByBranchType` | `PUT` | Replaces the full set of project-level branch restriction rules that |
-| `replaceProjectBranchRestrictionsByPattern` | `PUT` | Replaces the full set of project-level branch restriction rules that |
-| `getProjectBranchRestrictionsGroupedByBranch` | `GET` | Returns the project-level branch restriction rules grouped by the |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `replaceProjectBranchRestrictionsByBranchType` | `PUT` | destructive | Replaces the full set of project-level branch restriction rules that |
+| `replaceProjectBranchRestrictionsByPattern` | `PUT` | destructive | Replaces the full set of project-level branch restriction rules that |
+| `getProjectBranchRestrictionsGroupedByBranch` | `GET` | read | Returns the project-level branch restriction rules grouped by the |
 
 ---
 
@@ -328,25 +331,25 @@ Manage Bitbucket project-level branch restrictions (internal API)
 
 Manage Bitbucket projects
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listProjectsInAWorkspace` | `GET` | Returns the list of projects in this workspace. |
-| `createAProjectInAWorkspace` | `POST` | Creates a new project. |
-| `getAProjectForAWorkspace` | `GET` | Returns the requested project. |
-| `updateAProjectForAWorkspace` | `PUT` | Since this endpoint can be used to both update and to create a |
-| `deleteAProjectForAWorkspace` | `DELETE` | Deletes this project. This is an irreversible operation. |
-| `listTheDefaultReviewersInAProject` | `GET` | Return a list of all default reviewers for a project. This is a list of users that will be added as default |
-| `getWorkspacesProjectsDefault-Reviewers` | `GET` | Returns the specified default reviewer. |
-| `addTheSpecificUserAsADefaultReviewerForTheProject` | `PUT` | Adds the specified user to the project's list of default reviewers. The method is |
-| `removeTheSpecificUserFromTheProjectsDefaultReviewers` | `DELETE` | Removes a default reviewer from the project. |
-| `listExplicitGroupPermissionsForAProject` | `GET` | Returns a paginated list of explicit group permissions for the given project. |
-| `getAnExplicitGroupPermissionForAProject` | `GET` | Returns the group permission for a given group and project. |
-| `updateAnExplicitGroupPermissionForAProject` | `PUT` | Updates the group permission, or grants a new permission if one does not already exist. |
-| `deleteAnExplicitGroupPermissionForAProject` | `DELETE` | Deletes the project group permission between the requested project and group, if one exists. |
-| `listExplicitUserPermissionsForAProject` | `GET` | Returns a paginated list of explicit user permissions for the given project. |
-| `getAnExplicitUserPermissionForAProject` | `GET` | Returns the explicit user permission for a given user and project. |
-| `updateAnExplicitUserPermissionForAProject` | `PUT` | Updates the explicit user permission for a given user and project. The selected |
-| `deleteAnExplicitUserPermissionForAProject` | `DELETE` | Deletes the project user permission between the requested project and user, if one exists. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listProjectsInAWorkspace` | `GET` | read | Returns the list of projects in this workspace. |
+| `createAProjectInAWorkspace` | `POST` | write | Creates a new project. |
+| `getAProjectForAWorkspace` | `GET` | read | Returns the requested project. |
+| `updateAProjectForAWorkspace` | `PUT` | write | Since this endpoint can be used to both update and to create a |
+| `deleteAProjectForAWorkspace` | `DELETE` | destructive | Deletes this project. This is an irreversible operation. |
+| `listTheDefaultReviewersInAProject` | `GET` | read | Return a list of all default reviewers for a project. This is a list of users that will be added as default |
+| `getWorkspacesProjectsDefault-Reviewers` | `GET` | read | Returns the specified default reviewer. |
+| `addTheSpecificUserAsADefaultReviewerForTheProject` | `PUT` | write | Adds the specified user to the project's list of default reviewers. The method is |
+| `removeTheSpecificUserFromTheProjectsDefaultReviewers` | `DELETE` | destructive | Removes a default reviewer from the project. |
+| `listExplicitGroupPermissionsForAProject` | `GET` | read | Returns a paginated list of explicit group permissions for the given project. |
+| `getAnExplicitGroupPermissionForAProject` | `GET` | read | Returns the group permission for a given group and project. |
+| `updateAnExplicitGroupPermissionForAProject` | `PUT` | write | Updates the group permission, or grants a new permission if one does not already exist. |
+| `deleteAnExplicitGroupPermissionForAProject` | `DELETE` | destructive | Deletes the project group permission between the requested project and group, if one exists. |
+| `listExplicitUserPermissionsForAProject` | `GET` | read | Returns a paginated list of explicit user permissions for the given project. |
+| `getAnExplicitUserPermissionForAProject` | `GET` | read | Returns the explicit user permission for a given user and project. |
+| `updateAnExplicitUserPermissionForAProject` | `PUT` | write | Updates the explicit user permission for a given user and project. The selected |
+| `deleteAnExplicitUserPermissionForAProject` | `DELETE` | destructive | Deletes the project user permission between the requested project and user, if one exists. |
 
 **Inputs of type `boolean`:** `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
 
@@ -364,17 +367,17 @@ Manage Bitbucket application properties
 
 Manage branches and tags in a Bitbucket repository.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listBranchesAndTags` | `GET` | Returns the branches and tags in the repository. |
-| `listOpenBranches` | `GET` | Lists all branches in the repository. Filter by name with ?q=name~"feature". Each entry includes the branch name and the latest commit hash (target.hash). Use this before createAPullRequest to verify the source branch exists. ✏️ |
-| `createABranch` | `POST` | Creates a new branch. Required body fields: name (branch name) and target.hash (the commit SHA or an existing branch name to branch from). ✏️ |
-| `getABranch` | `GET` | Returns a branch object within the specified repository. |
-| `deleteABranch` | `DELETE` | Delete a branch in the specified repository. |
-| `listTags` | `GET` | Returns the tags in the repository. |
-| `createATag` | `POST` | Creates a new annotated tag in the specified repository. |
-| `getATag` | `GET` | Returns the specified tag. |
-| `deleteATag` | `DELETE` | Delete a tag in the specified repository. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listBranchesAndTags` | `GET` | read | Returns the branches and tags in the repository. |
+| `listOpenBranches` | `GET` | read | Lists all branches in the repository. Filter by name with ?q=name~"feature". Each entry includes the branch name and the latest commit hash (target.hash). Use this before createAPullRequest to verify the source branch exists. ✏️ |
+| `createABranch` | `POST` | write | Creates a new branch. Required body fields: name (branch name) and target.hash (the commit SHA or an existing branch name to branch from). ✏️ |
+| `getABranch` | `GET` | read | Returns a branch object within the specified repository. |
+| `deleteABranch` | `DELETE` | destructive | Delete a branch in the specified repository. |
+| `listTags` | `GET` | read | Returns the tags in the repository. |
+| `createATag` | `POST` | write | Creates a new annotated tag in the specified repository. |
+| `getATag` | `GET` | read | Returns the specified tag. |
+| `deleteATag` | `DELETE` | destructive | Delete a tag in the specified repository. |
 
 **Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
@@ -384,17 +387,17 @@ Manage branches and tags in a Bitbucket repository.
 
 Manage Bitbucket commit reports and annotations
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getReportsForCommit` | `GET` | Returns a paginated list of Reports linked to this commit. |
-| `getReport` | `GET` | Returns a single Report matching the provided ID. |
-| `createOrUpdateReport` | `PUT` | Creates or updates a report for the specified commit. |
-| `deleteReport` | `DELETE` | Deletes a single Report matching the provided ID. |
-| `getAnnotationsForReport` | `GET` | Returns a paginated list of Annotations for a specified report. |
-| `bulkCreateOrUpdateAnnotations` | `POST` | Bulk upload of annotations. |
-| `getAnnotation` | `GET` | Returns a single Annotation matching the provided ID. |
-| `createOrUpdateAnnotation` | `PUT` | Creates or updates an individual annotation for the specified report. |
-| `deleteAnnotation` | `DELETE` | Deletes a single Annotation matching the provided ID. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getReportsForCommit` | `GET` | read | Returns a paginated list of Reports linked to this commit. |
+| `getReport` | `GET` | read | Returns a single Report matching the provided ID. |
+| `createOrUpdateReport` | `PUT` | write | Creates or updates a report for the specified commit. |
+| `deleteReport` | `DELETE` | destructive | Deletes a single Report matching the provided ID. |
+| `getAnnotationsForReport` | `GET` | read | Returns a paginated list of Annotations for a specified report. |
+| `bulkCreateOrUpdateAnnotations` | `POST` | write | Bulk upload of annotations. |
+| `getAnnotation` | `GET` | read | Returns a single Annotation matching the provided ID. |
+| `createOrUpdateAnnotation` | `PUT` | write | Creates or updates an individual annotation for the specified report. |
+| `deleteAnnotation` | `DELETE` | destructive | Deletes a single Annotation matching the provided ID. |
 
 **Inputs of type `boolean`:** `body_remote_link_enabled`
 
@@ -411,38 +414,38 @@ Common operations:
   - getFileOrDirectoryContents   — Read source files or list a directory.
   - createARepository            — Create a new repo.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listPublicRepositories` | `GET` | **This endpoint is deprecated. Please use the |
-| `listRepositoriesInAWorkspace` | `GET` | Lists all repositories the authenticated user can access in the workspace. Filter with ?q=name~"keyword". Returns slug, full_name, main_branch, description, and links for each repo. ✏️ |
-| `getARepository` | `GET` | Returns the object describing this repository. |
-| `createARepository` | `POST` | Creates a new repository. Required body fields: scm ("git"), is_private (true/false). Optional: project.key (links to a project), description, fork_policy ("no_forks", "no_public_forks", "allow_forks"). ✏️ |
-| `updateARepository` | `PUT` | Since this endpoint can be used to both update and to create a |
-| `deleteARepository` | `DELETE` | Deletes the repository. This is an irreversible operation. |
-| `listCommitsThatModifiedAFile` | `GET` | Returns a paginated list of commits that modified the specified file. |
-| `listRepositoryForks` | `GET` | Returns a paginated list of all the forks of the specified |
-| `forkARepository` | `POST` | Creates a new fork of the specified repository. |
-| `listWebhooksForARepository` | `GET` | Returns a paginated list of webhooks installed on this repository. |
-| `createAWebhookForARepository` | `POST` | Creates a new webhook on the specified repository. |
-| `getAWebhookForARepository` | `GET` | Returns the webhook with the specified id installed on the |
-| `updateAWebhookForARepository` | `PUT` | Updates the specified webhook subscription. |
-| `deleteAWebhookForARepository` | `DELETE` | Deletes the specified webhook subscription from the given |
-| `retrieveTheInheritanceStateForRepositorySettings` | `GET` | Retrieve the inheritance state for repository settings |
-| `setTheInheritanceStateForRepositorySettings` | `PUT` | Set the inheritance state for repository settings |
-| `listExplicitGroupPermissionsForARepository` | `GET` | Returns a paginated list of explicit group permissions for the given repository. |
-| `getAnExplicitGroupPermissionForARepository` | `GET` | Returns the group permission for a given group slug and repository |
-| `updateAnExplicitGroupPermissionForARepository` | `PUT` | Updates the group permission, or grants a new permission if one does not already exist. |
-| `deleteAnExplicitGroupPermissionForARepository` | `DELETE` | Deletes the repository group permission between the requested repository and group, if one exists. |
-| `listExplicitUserPermissionsForARepository` | `GET` | Returns a paginated list of explicit user permissions for the given repository. |
-| `getAnExplicitUserPermissionForARepository` | `GET` | Returns the explicit user permission for a given user and repository. |
-| `updateAnExplicitUserPermissionForARepository` | `PUT` | Updates the explicit user permission for a given user and repository. The selected user must be a member of |
-| `deleteAnExplicitUserPermissionForARepository` | `DELETE` | Deletes the repository user permission between the requested repository and user, if one exists. |
-| `getTheRootDirectoryOfTheMainBranch` | `GET` | This endpoint redirects the client to the directory listing of the |
-| `createACommitByUploadingAFile` | `POST` | This endpoint is used to create new commits in the repository by |
-| `getFileOrDirectoryContents` | `GET` | Returns the contents of a file or lists a directory. Pass the file path in the `path` query parameter (e.g., path=src/main.go). Omit `path` to list the repo root. Add `at=<branch>` to read a specific branch. File contents are returned as raw text. ✏️ |
-| `listRepositoriesWatchers` | `GET` | Returns a paginated list of all the watchers on the specified |
-| `listRepositoryPermissionsForAUser` | `GET` | **This endpoint is deprecated. Please use the |
-| `listRepositoryPermissionsInAWorkspaceForAUser` | `GET` | Returns an object for each repository the caller has explicit access to in the |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listPublicRepositories` | `GET` | read | **This endpoint is deprecated. Please use the |
+| `listRepositoriesInAWorkspace` | `GET` | read | Lists all repositories the authenticated user can access in the workspace. Filter with ?q=name~"keyword". Returns slug, full_name, main_branch, description, and links for each repo. ✏️ |
+| `getARepository` | `GET` | read | Returns the object describing this repository. |
+| `createARepository` | `POST` | write | Creates a new repository. Required body fields: scm ("git"), is_private (true/false). Optional: project.key (links to a project), description, fork_policy ("no_forks", "no_public_forks", "allow_forks"). ✏️ |
+| `updateARepository` | `PUT` | write | Since this endpoint can be used to both update and to create a |
+| `deleteARepository` | `DELETE` | destructive | Deletes the repository. This is an irreversible operation. |
+| `listCommitsThatModifiedAFile` | `GET` | read | Returns a paginated list of commits that modified the specified file. |
+| `listRepositoryForks` | `GET` | read | Returns a paginated list of all the forks of the specified |
+| `forkARepository` | `POST` | write | Creates a new fork of the specified repository. |
+| `listWebhooksForARepository` | `GET` | read | Returns a paginated list of webhooks installed on this repository. |
+| `createAWebhookForARepository` | `POST` | write | Creates a new webhook on the specified repository. |
+| `getAWebhookForARepository` | `GET` | read | Returns the webhook with the specified id installed on the |
+| `updateAWebhookForARepository` | `PUT` | write | Updates the specified webhook subscription. |
+| `deleteAWebhookForARepository` | `DELETE` | destructive | Deletes the specified webhook subscription from the given |
+| `retrieveTheInheritanceStateForRepositorySettings` | `GET` | read | Retrieve the inheritance state for repository settings |
+| `setTheInheritanceStateForRepositorySettings` | `PUT` | write | Set the inheritance state for repository settings |
+| `listExplicitGroupPermissionsForARepository` | `GET` | read | Returns a paginated list of explicit group permissions for the given repository. |
+| `getAnExplicitGroupPermissionForARepository` | `GET` | read | Returns the group permission for a given group slug and repository |
+| `updateAnExplicitGroupPermissionForARepository` | `PUT` | write | Updates the group permission, or grants a new permission if one does not already exist. |
+| `deleteAnExplicitGroupPermissionForARepository` | `DELETE` | destructive | Deletes the repository group permission between the requested repository and group, if one exists. |
+| `listExplicitUserPermissionsForARepository` | `GET` | read | Returns a paginated list of explicit user permissions for the given repository. |
+| `getAnExplicitUserPermissionForARepository` | `GET` | read | Returns the explicit user permission for a given user and repository. |
+| `updateAnExplicitUserPermissionForARepository` | `PUT` | write | Updates the explicit user permission for a given user and repository. The selected user must be a member of |
+| `deleteAnExplicitUserPermissionForARepository` | `DELETE` | destructive | Deletes the repository user permission between the requested repository and user, if one exists. |
+| `getTheRootDirectoryOfTheMainBranch` | `GET` | read | This endpoint redirects the client to the directory listing of the |
+| `createACommitByUploadingAFile` | `POST` | write | This endpoint is used to create new commits in the repository by |
+| `getFileOrDirectoryContents` | `GET` | read | Returns the contents of a file or lists a directory. Pass the file path in the `path` query parameter (e.g., path=src/main.go). Omit `path` to list the repo root. Add `at=<branch>` to read a specific branch. File contents are returned as raw text. ✏️ |
+| `listRepositoriesWatchers` | `GET` | read | Returns a paginated list of all the watchers on the specified |
+| `listRepositoryPermissionsForAUser` | `GET` | read | **This endpoint is deprecated. Please use the |
+| `listRepositoryPermissionsInAWorkspaceForAUser` | `GET` | read | Returns an object for each repository the caller has explicit access to in the |
 
 **Inputs of type `boolean`:** `body_active`, `body_enforced_signed_commits`, `body_has_issues`, `body_has_wiki`, `body_is_private`, `body_project_enforced_signed_commits`, `body_project_has_publicly_visible_repos`, `body_project_is_private`
 
@@ -456,11 +459,11 @@ Common operations:
 
 Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `searchTeam` | `GET` | This API will be deprecated on November 1, 2026. |
-| `searchAccount` | `GET` | This API will be deprecated on November 1, 2026. |
-| `searchWorkspace` | `GET` | Full-text and path search across all repos in a workspace. search_query examples: ✏️ |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `searchTeam` | `GET` | read | This API will be deprecated on November 1, 2026. |
+| `searchAccount` | `GET` | read | This API will be deprecated on November 1, 2026. |
+| `searchWorkspace` | `GET` | read | Full-text and path search across all repos in a workspace. search_query examples: ✏️ |
 
 **Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
@@ -470,33 +473,33 @@ Search for code across all repositories in a Bitbucket workspace. Use operation 
 
 Manage Bitbucket snippets
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listSnippets` | `GET` | **This endpoint is deprecated. Please use the |
-| `createASnippet` | `POST` | Creates a new snippet under the authenticated user's account. |
-| `listSnippetsInAWorkspace` | `GET` | Returns a paginated list of snippets owned by `{workspace}`. |
-| `createASnippetForAWorkspace` | `POST` | Identical to [`/snippets`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-post), except that the new snippet will be |
-| `getASnippet` | `GET` | Retrieves a single snippet. |
-| `updateASnippet` | `PUT` | Used to update a snippet. Use this to add and delete files and to |
-| `deleteASnippet` | `DELETE` | Deletes a snippet and returns an empty response. |
-| `listCommentsOnASnippet` | `GET` | Used to retrieve a paginated list of all comments for a specific |
-| `createACommentOnASnippet` | `POST` | Creates a new comment. |
-| `getACommentOnASnippet` | `GET` | Returns the specific snippet comment. |
-| `updateACommentOnASnippet` | `PUT` | Updates a comment. |
-| `deleteACommentOnASnippet` | `DELETE` | Deletes a snippet comment. |
-| `listSnippetChanges` | `GET` | Returns the changes (commits) made on this snippet. |
-| `getAPreviousSnippetChange` | `GET` | Returns the changes made on this snippet in this commit. |
-| `getASnippetsRawFileAtHead` | `GET` | Convenience resource for getting to a snippet's raw files without the |
-| `checkIfTheCurrentUserIsWatchingASnippet` | `GET` | Used to check if the current user is watching a specific snippet. |
-| `watchASnippet` | `PUT` | Used to start watching a specific snippet. Returns 204 (No Content). |
-| `stopWatchingASnippet` | `DELETE` | Used to stop watching a specific snippet. Returns 204 (No Content) |
-| `listUsersWatchingASnippet` | `GET` | Returns a paginated list of all users watching a specific snippet. |
-| `getAPreviousRevisionOfASnippet` | `GET` | Identical to `GET /snippets/encoded_id`, except that this endpoint |
-| `updateAPreviousRevisionOfASnippet` | `PUT` | Identical to `UPDATE /snippets/encoded_id`, except that this endpoint |
-| `deleteAPreviousRevisionOfASnippet` | `DELETE` | Deletes the snippet. |
-| `getASnippetsRawFile` | `GET` | Retrieves the raw contents of a specific file in the snippet. The |
-| `getSnippetChangesBetweenVersions` | `GET` | Returns the diff of the specified commit against its first parent. |
-| `getSnippetPatchBetweenVersions` | `GET` | Returns the patch of the specified commit against its first |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listSnippets` | `GET` | read | **This endpoint is deprecated. Please use the |
+| `createASnippet` | `POST` | write | Creates a new snippet under the authenticated user's account. |
+| `listSnippetsInAWorkspace` | `GET` | read | Returns a paginated list of snippets owned by `{workspace}`. |
+| `createASnippetForAWorkspace` | `POST` | write | Identical to [`/snippets`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-post), except that the new snippet will be |
+| `getASnippet` | `GET` | read | Retrieves a single snippet. |
+| `updateASnippet` | `PUT` | write | Used to update a snippet. Use this to add and delete files and to |
+| `deleteASnippet` | `DELETE` | destructive | Deletes a snippet and returns an empty response. |
+| `listCommentsOnASnippet` | `GET` | read | Used to retrieve a paginated list of all comments for a specific |
+| `createACommentOnASnippet` | `POST` | write | Creates a new comment. |
+| `getACommentOnASnippet` | `GET` | read | Returns the specific snippet comment. |
+| `updateACommentOnASnippet` | `PUT` | write | Updates a comment. |
+| `deleteACommentOnASnippet` | `DELETE` | destructive | Deletes a snippet comment. |
+| `listSnippetChanges` | `GET` | read | Returns the changes (commits) made on this snippet. |
+| `getAPreviousSnippetChange` | `GET` | read | Returns the changes made on this snippet in this commit. |
+| `getASnippetsRawFileAtHead` | `GET` | read | Convenience resource for getting to a snippet's raw files without the |
+| `checkIfTheCurrentUserIsWatchingASnippet` | `GET` | read | Used to check if the current user is watching a specific snippet. |
+| `watchASnippet` | `PUT` | write | Used to start watching a specific snippet. Returns 204 (No Content). |
+| `stopWatchingASnippet` | `DELETE` | write | Used to stop watching a specific snippet. Returns 204 (No Content) |
+| `listUsersWatchingASnippet` | `GET` | read | Returns a paginated list of all users watching a specific snippet. |
+| `getAPreviousRevisionOfASnippet` | `GET` | read | Identical to `GET /snippets/encoded_id`, except that this endpoint |
+| `updateAPreviousRevisionOfASnippet` | `PUT` | write | Identical to `UPDATE /snippets/encoded_id`, except that this endpoint |
+| `deleteAPreviousRevisionOfASnippet` | `DELETE` | destructive | Deletes the snippet. |
+| `getASnippetsRawFile` | `GET` | read | Retrieves the raw contents of a specific file in the snippet. The |
+| `getSnippetChangesBetweenVersions` | `GET` | read | Returns the diff of the specified commit against its first parent. |
+| `getSnippetPatchBetweenVersions` | `GET` | read | Returns the patch of the specified commit against its first |
 
 **Inputs of type `boolean`:** `body_is_private`, `body_snippet_is_private`
 
@@ -508,21 +511,21 @@ Manage Bitbucket snippets
 
 Manage Bitbucket users
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `getCurrentUser` | `GET` | Returns the currently logged in user. |
-| `listEmailAddressesForCurrentUser` | `GET` | Returns all the authenticated user's email addresses. Both |
-| `getAnEmailAddressForCurrentUser` | `GET` | Returns details about a specific one of the authenticated user's |
-| `getAUser` | `GET` | Gets the public information associated with a user account. |
-| `listGpgKeys` | `GET` | Returns a paginated list of the user's GPG public keys. |
-| `addANewGpgKey` | `POST` | Adds a new GPG public key to the specified user account and returns the resulting key. |
-| `getAGpgKey` | `GET` | Returns a specific GPG public key belonging to a user. |
-| `deleteAGpgKey` | `DELETE` | Deletes a specific GPG public key from a user's account. |
-| `listSshKeys` | `GET` | Returns a paginated list of the user's SSH public keys. |
-| `addANewSshKey` | `POST` | Adds a new SSH public key to the specified user account and returns the resulting key. |
-| `getASshKey` | `GET` | Returns a specific SSH public key belonging to a user. |
-| `updateASshKey` | `PUT` | Updates a specific SSH public key on a user's account |
-| `deleteASshKey` | `DELETE` | Deletes a specific SSH public key from a user's account. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `getCurrentUser` | `GET` | read | Returns the currently logged in user. |
+| `listEmailAddressesForCurrentUser` | `GET` | read | Returns all the authenticated user's email addresses. Both |
+| `getAnEmailAddressForCurrentUser` | `GET` | read | Returns details about a specific one of the authenticated user's |
+| `getAUser` | `GET` | read | Gets the public information associated with a user account. |
+| `listGpgKeys` | `GET` | read | Returns a paginated list of the user's GPG public keys. |
+| `addANewGpgKey` | `POST` | write | Adds a new GPG public key to the specified user account and returns the resulting key. |
+| `getAGpgKey` | `GET` | read | Returns a specific GPG public key belonging to a user. |
+| `deleteAGpgKey` | `DELETE` | destructive | Deletes a specific GPG public key from a user's account. |
+| `listSshKeys` | `GET` | read | Returns a paginated list of the user's SSH public keys. |
+| `addANewSshKey` | `POST` | write | Adds a new SSH public key to the specified user account and returns the resulting key. |
+| `getASshKey` | `GET` | read | Returns a specific SSH public key belonging to a user. |
+| `updateASshKey` | `PUT` | write | Updates a specific SSH public key on a user's account |
+| `deleteASshKey` | `DELETE` | destructive | Deletes a specific SSH public key from a user's account. |
 
 **Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
@@ -532,31 +535,31 @@ Manage Bitbucket users
 
 Manage Bitbucket workspaces
 
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `listWorkspacesForTheCurrentUser` | `GET` | **This endpoint is deprecated. Please use the supported alternatives:** |
-| `getUserWorkspaces` | `GET` | Returns an object for each workspace accessible to the caller. This object |
-| `getUserPermissionOnAWorkspace` | `GET` | Returns the caller's effective role; as in, the highest level of privilege |
-| `listWorkspacesForUser` | `GET` | **This endpoint is deprecated. Please use the |
-| `getAWorkspace` | `GET` | Returns the requested workspace. |
-| `searchCodeInAWorkspace` | `POST` | Search code across repositories in a workspace. |
-| `listWebhooksForAWorkspace` | `GET` | Returns a paginated list of webhooks installed on this workspace. |
-| `createAWebhookForAWorkspace` | `POST` | Creates a new webhook on the specified workspace. |
-| `getAWebhookForAWorkspace` | `GET` | Returns the webhook with the specified id installed on the |
-| `updateAWebhookForAWorkspace` | `PUT` | Updates the specified webhook subscription. |
-| `deleteAWebhookForAWorkspace` | `DELETE` | Deletes the specified webhook subscription from the given |
-| `listUsersInAWorkspace` | `GET` | Returns all members of the requested workspace. |
-| `getUserMembershipForAWorkspace` | `GET` | Returns the workspace membership, which includes |
-| `listUserPermissionsInAWorkspace` | `GET` | Returns the list of members in a workspace |
-| `listAllRepositoryPermissionsForAWorkspace` | `GET` | Returns an object for each repository permission for all of a |
-| `listARepositoryPermissionsForAWorkspace` | `GET` | Returns an object for the repository permission of each user in the |
-| `listProjectsInAWorkspace` | `GET` | Returns the list of projects in this workspace. |
-| `createAProjectInAWorkspace` | `POST` | Creates a new project. |
-| `getAProjectForAWorkspace` | `GET` | Returns the requested project. |
-| `updateAProjectForAWorkspace` | `PUT` | Since this endpoint can be used to both update and to create a |
-| `deleteAProjectForAWorkspace` | `DELETE` | Deletes this project. This is an irreversible operation. |
-| `listWorkspacePullRequestsForAUser` | `GET` | Returns all workspace pull requests authored by the specified user. |
-| `getTheWorkspaceSystemGpgPublicKeys` | `GET` | Returns the system public GPG key(s). In most cases a single key is returned. |
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
+| `listWorkspacesForTheCurrentUser` | `GET` | read | **This endpoint is deprecated. Please use the supported alternatives:** |
+| `getUserWorkspaces` | `GET` | read | Returns an object for each workspace accessible to the caller. This object |
+| `getUserPermissionOnAWorkspace` | `GET` | read | Returns the caller's effective role; as in, the highest level of privilege |
+| `listWorkspacesForUser` | `GET` | read | **This endpoint is deprecated. Please use the |
+| `getAWorkspace` | `GET` | read | Returns the requested workspace. |
+| `searchCodeInAWorkspace` | `POST` | read | Search code across repositories in a workspace. |
+| `listWebhooksForAWorkspace` | `GET` | read | Returns a paginated list of webhooks installed on this workspace. |
+| `createAWebhookForAWorkspace` | `POST` | write | Creates a new webhook on the specified workspace. |
+| `getAWebhookForAWorkspace` | `GET` | read | Returns the webhook with the specified id installed on the |
+| `updateAWebhookForAWorkspace` | `PUT` | write | Updates the specified webhook subscription. |
+| `deleteAWebhookForAWorkspace` | `DELETE` | destructive | Deletes the specified webhook subscription from the given |
+| `listUsersInAWorkspace` | `GET` | read | Returns all members of the requested workspace. |
+| `getUserMembershipForAWorkspace` | `GET` | read | Returns the workspace membership, which includes |
+| `listUserPermissionsInAWorkspace` | `GET` | read | Returns the list of members in a workspace |
+| `listAllRepositoryPermissionsForAWorkspace` | `GET` | read | Returns an object for each repository permission for all of a |
+| `listARepositoryPermissionsForAWorkspace` | `GET` | read | Returns an object for the repository permission of each user in the |
+| `listProjectsInAWorkspace` | `GET` | read | Returns the list of projects in this workspace. |
+| `createAProjectInAWorkspace` | `POST` | write | Creates a new project. |
+| `getAProjectForAWorkspace` | `GET` | read | Returns the requested project. |
+| `updateAProjectForAWorkspace` | `PUT` | write | Since this endpoint can be used to both update and to create a |
+| `deleteAProjectForAWorkspace` | `DELETE` | destructive | Deletes this project. This is an irreversible operation. |
+| `listWorkspacePullRequestsForAUser` | `GET` | read | Returns all workspace pull requests authored by the specified user. |
+| `getTheWorkspaceSystemGpgPublicKeys` | `GET` | read | Returns the system public GPG key(s). In most cases a single key is returned. |
 
 **Inputs of type `boolean`:** `administrator`, `body_active`, `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
 

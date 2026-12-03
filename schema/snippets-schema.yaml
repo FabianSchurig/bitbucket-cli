@@ -1186,6 +1186,7 @@ paths:
       x-atlassian-auth-types:
       - api-token
       operationId: stopWatchingASnippet
+      x-bb-risk: write
     get:
       tags:
       - Snippets

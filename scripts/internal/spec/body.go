@@ -14,6 +14,7 @@ type BodyField struct {
 	GoType     string      // "string", "int", "bool"
 	Default    string      // Go zero-value literal
 	Desc       string      // human-readable description
+	Enum       []string    // allowed values of a scalar field, in schema order
 	Required   bool        // true when listed in the parent schema's "required" array
 	IsArray    bool        // true when the field is an array
 	JSONArray  bool        // true when an array is exposed as a string holding a JSON array
@@ -335,7 +336,9 @@ func flattenProperty(schemas map[string]any, name, path string, prop map[string]
 
 	switch typ {
 	case "string", "integer", "boolean":
-		return []BodyField{MakeBodyField(path, typ, desc)}
+		f := MakeBodyField(path, typ, desc)
+		f.Enum = enumValues(prop)
+		return []BodyField{f}
 	case "object":
 		if subProps, ok := prop["properties"].(map[string]any); ok {
 			nested := flattenProperties(schemas, subProps, "", visited, opts)
@@ -630,18 +633,22 @@ func extractPaginatedItemRef(schemas map[string]any, schemaName string) string {
 	return ref
 }
 
-func appendEnumValues(prop map[string]any, desc string) string {
-	enumRaw, ok := prop["enum"]
-	if !ok {
-		return desc
-	}
-	enumArr, ok := enumRaw.([]any)
-	if !ok {
-		return desc
+func enumValues(prop map[string]any) []string {
+	enumArr, ok := prop["enum"].([]any)
+	if !ok || len(enumArr) == 0 {
+		return nil
 	}
 	vals := make([]string, 0, len(enumArr))
 	for _, v := range enumArr {
 		vals = append(vals, fmt.Sprintf("%v", v))
+	}
+	return vals
+}
+
+func appendEnumValues(prop map[string]any, desc string) string {
+	vals := enumValues(prop)
+	if vals == nil {
+		return desc
 	}
 	if desc != "" {
 		desc += " "

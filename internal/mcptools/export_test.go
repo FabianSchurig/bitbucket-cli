@@ -14,8 +14,8 @@ func CatalogToolGroup(id string) ToolGroup {
 	policy := &config.Config{Server: config.ServerConfig{AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"}}}
 	for _, g := range catalog.Default().Groups {
 		if g.ID == id {
-			if group, _, ok := groupedTool(g, policy); ok {
-				return group
+			if ops, err := allowedOperations(g, policy); err == nil && len(ops) > 0 {
+				return groupedTool(g, ops, policy).group
 			}
 		}
 	}

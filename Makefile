@@ -66,6 +66,6 @@ clean:
 generate-docs:
 	go run scripts/gen_tfdocs/main.go
 	go run scripts/gen_mcpdocs/main.go
-	go test ./internal/mcptools -run TestRegister_GoldenDefaultConfig -update
+	go test ./internal/mcptools -run 'TestRegister_Golden' -update
 	go run scripts/gen_e2e_coverage/main.go
 	go test ./cmd/bb-cli -run '^TestCommandTree$$' -update

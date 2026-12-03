@@ -177,6 +177,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: unapproveACommit
+      x-bb-risk: write
     post:
       tags:
       - Commits
@@ -656,6 +657,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: listCommitsWithIncludeexclude
+      x-bb-risk: read
     parameters:
     - name: repo_slug
       in: path
@@ -813,6 +815,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: listCommitsForRevisionUsingIncludeexclude
+      x-bb-risk: read
     parameters:
     - name: repo_slug
       in: path

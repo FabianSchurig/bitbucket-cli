@@ -8,11 +8,16 @@
 // with the optional user mcp_config.yaml merged over it:
 //
 //   - A key the user sets replaces the default value, including lists
-//     (allowed_methods, ignored_tools) and descriptions.
+//     (allowed_methods, ignored_tools, toolsets, exclude_tools) and
+//     descriptions.
 //   - A key the user omits (or sets to null) keeps the default value.
 //   - Maps (tool_overrides and their operations) merge key by key.
 //
-// After merging, allowed_methods must name at least one known HTTP method.
+// Command-line Overrides are merged over the result with the same rule: a
+// flag that is set replaces the value from the files.
+//
+// After merging, allowed_methods must name at least one known HTTP method,
+// toolsets must be omitted or non-empty, and mode must be a known mode.
 package config
 
 import (
@@ -36,6 +41,8 @@ const DefaultConfigFile = "mcp_config.yaml"
 
 var knownMethods = []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 
+var knownModes = []string{"grouped", "tiered"}
+
 // Config holds the effective (merged and validated) MCP server configuration.
 type Config struct {
 	Server        ServerConfig
@@ -44,8 +51,26 @@ type Config struct {
 
 // ServerConfig controls which tools are exposed.
 type ServerConfig struct {
+	// Mode is the tool mode: "grouped" or "tiered".
+	Mode string
+	// ReadOnly exposes only read operations, whatever the other settings say.
+	ReadOnly bool
+	// Toolsets lists the catalog groups to expose; nil exposes every group.
+	Toolsets []string
+	// ExcludeTools lists tool names to hide: a group tool (bitbucket_pr)
+	// hides the group, a tier tool (bitbucket_pr_destructive) hides that tier.
+	ExcludeTools   []string
 	AllowedMethods []string
 	IgnoredTools   []string
+}
+
+// Overrides are command-line settings merged over the configuration files.
+// A nil field keeps the value from the files.
+type Overrides struct {
+	Mode         *string
+	ReadOnly     *bool
+	Toolsets     *[]string
+	ExcludeTools *[]string
 }
 
 // ToolOverrideItem holds per-tool overrides.
@@ -67,6 +92,10 @@ type fileConfig struct {
 }
 
 type fileServer struct {
+	Mode           *string   `yaml:"mode"`
+	ReadOnly       *bool     `yaml:"read_only"`
+	Toolsets       *[]string `yaml:"toolsets"`
+	ExcludeTools   *[]string `yaml:"exclude_tools"`
 	AllowedMethods *[]string `yaml:"allowed_methods"`
 	IgnoredTools   *[]string `yaml:"ignored_tools"`
 }
@@ -80,16 +109,17 @@ type fileOperationOverride struct {
 	Description *string `yaml:"description"`
 }
 
-// Load reads the user configuration from path and merges it over the embedded
-// defaults. A missing file yields the embedded defaults.
-func Load(path string) (*Config, error) {
+// Load reads the user configuration from path, merges it over the embedded
+// defaults and merges flags over the result. A missing file yields the
+// embedded defaults.
+func Load(path string, flags Overrides) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if !os.IsNotExist(err) {
 			return nil, fmt.Errorf("reading config: %w", err)
 		}
 	}
-	cfg, err := Parse(data)
+	cfg, err := parse(data, flags)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -101,6 +131,10 @@ func Load(path string) (*Config, error) {
 // Unknown keys are rejected so that typos (e.g. "allowed_method" instead of
 // "allowed_methods") do not silently fall back to a default.
 func Parse(data []byte) (*Config, error) {
+	return parse(data, Overrides{})
+}
+
+func parse(data []byte, flags Overrides) (*Config, error) {
 	defaults, err := decode(defaultYAML)
 	if err != nil {
 		return nil, fmt.Errorf("embedded default config: %w", err)
@@ -109,7 +143,13 @@ func Parse(data []byte) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	return resolve(merge(defaults, user))
+	cli := fileConfig{Server: fileServer{
+		Mode:         flags.Mode,
+		ReadOnly:     flags.ReadOnly,
+		Toolsets:     flags.Toolsets,
+		ExcludeTools: flags.ExcludeTools,
+	}}
+	return resolve(merge(merge(defaults, user), cli))
 }
 
 // DefaultConfig returns the embedded default configuration.
@@ -136,12 +176,12 @@ func merge(base, overlay fileConfig) fileConfig {
 		Server:        base.Server,
 		ToolOverrides: map[string]fileToolOverride{},
 	}
-	if overlay.Server.AllowedMethods != nil {
-		out.Server.AllowedMethods = overlay.Server.AllowedMethods
-	}
-	if overlay.Server.IgnoredTools != nil {
-		out.Server.IgnoredTools = overlay.Server.IgnoredTools
-	}
+	replace(&out.Server.Mode, overlay.Server.Mode)
+	replace(&out.Server.ReadOnly, overlay.Server.ReadOnly)
+	replace(&out.Server.Toolsets, overlay.Server.Toolsets)
+	replace(&out.Server.ExcludeTools, overlay.Server.ExcludeTools)
+	replace(&out.Server.AllowedMethods, overlay.Server.AllowedMethods)
+	replace(&out.Server.IgnoredTools, overlay.Server.IgnoredTools)
 	for name, t := range base.ToolOverrides {
 		out.ToolOverrides[name] = t
 	}
@@ -167,6 +207,12 @@ func merge(base, overlay fileConfig) fileConfig {
 	return out
 }
 
+func replace[T any](dst **T, overlay *T) {
+	if overlay != nil {
+		*dst = overlay
+	}
+}
+
 func resolve(fc fileConfig) (*Config, error) {
 	if fc.Server.AllowedMethods == nil || len(*fc.Server.AllowedMethods) == 0 {
 		return nil, errors.New("server.allowed_methods must list at least one HTTP method " +
@@ -183,6 +229,24 @@ func resolve(fc fileConfig) (*Config, error) {
 	}
 	if fc.Server.IgnoredTools != nil {
 		cfg.Server.IgnoredTools = *fc.Server.IgnoredTools
+	}
+	if fc.Server.Mode != nil {
+		cfg.Server.Mode = *fc.Server.Mode
+	}
+	if !slices.Contains(knownModes, cfg.Server.Mode) {
+		return nil, fmt.Errorf("server.mode: unknown mode %q (valid: %s)", cfg.Server.Mode, strings.Join(knownModes, ", "))
+	}
+	if fc.Server.ReadOnly != nil {
+		cfg.Server.ReadOnly = *fc.Server.ReadOnly
+	}
+	if fc.Server.Toolsets != nil {
+		if len(*fc.Server.Toolsets) == 0 {
+			return nil, errors.New("server.toolsets must list at least one toolset; omit it to expose every toolset")
+		}
+		cfg.Server.Toolsets = *fc.Server.Toolsets
+	}
+	if fc.Server.ExcludeTools != nil {
+		cfg.Server.ExcludeTools = *fc.Server.ExcludeTools
 	}
 	for name, t := range fc.ToolOverrides {
 		item := ToolOverrideItem{Operations: map[string]OperationOverride{}}

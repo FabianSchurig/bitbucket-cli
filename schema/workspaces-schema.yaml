@@ -658,6 +658,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: searchCodeInAWorkspace
+      x-bb-risk: read
     parameters:
     - name: workspace
       in: path

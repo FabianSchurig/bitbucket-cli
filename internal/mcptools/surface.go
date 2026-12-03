@@ -2,6 +2,7 @@ package mcptools
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -16,9 +17,15 @@ import (
 // Mode selects how catalog operations are shaped into tools.
 type Mode string
 
-// ModeGrouped exposes one tool per catalog group, named bitbucket_<group>,
-// with an "operation" enum selecting the API operation.
-const ModeGrouped Mode = "grouped"
+const (
+	// ModeGrouped exposes one tool per catalog group, named bitbucket_<group>,
+	// with an "operation" enum selecting the API operation.
+	ModeGrouped Mode = "grouped"
+	// ModeTiered exposes one tool per catalog group and tier, named
+	// bitbucket_<group>_<tier>, annotated for its tier and taking the request
+	// body as one typed "body" object.
+	ModeTiered Mode = "tiered"
+)
 
 // Tool is one tool of the Tool surface.
 type Tool struct {
@@ -29,6 +36,9 @@ type Tool struct {
 	Summary string
 	// Operations are the operations the tool executes, after policy.
 	Operations []OperationDef
+	// Tier is the tier of every operation of a tiered-mode tool; it is empty
+	// in grouped mode.
+	Tier catalog.Tier
 
 	group ToolGroup
 }
@@ -38,43 +48,106 @@ func ToolName(group string) string {
 	return "bitbucket_" + group
 }
 
+// TierToolName returns the tiered-mode tool name of a catalog group's tier.
+func TierToolName(group string, tier catalog.Tier) string {
+	return ToolName(group) + "_" + string(tier)
+}
+
+// ModeToolName returns the name of the tool that holds operations of group
+// and tier in mode.
+func ModeToolName(mode Mode, group string, tier catalog.Tier) string {
+	if mode == ModeTiered {
+		return TierToolName(group, tier)
+	}
+	return ToolName(group)
+}
+
 // Tools builds the tools that policy exposes in mode, sorted by name.
-// Policy decides, in order: ignored tools, allowed HTTP methods, then
-// description overrides. A tool left without operations is dropped.
+//
+// Policy removes operations in this order of precedence: read_only (only the
+// read tier is left), ignored_tools and exclude_tools, toolsets, then
+// allowed_methods. Every rule only removes operations, so no later rule can
+// bring back what an earlier one removed. Group-keyed settings
+// (bitbucket_<group> in ignored_tools, exclude_tools and tool_overrides)
+// apply to every tier of the group. A tool left without operations is
+// dropped. toolsets and exclude_tools must name groups and tools of cat.
 func Tools(cat *catalog.Catalog, policy *config.Config, mode Mode) ([]Tool, error) {
-	if mode != ModeGrouped {
-		return nil, fmt.Errorf("unknown tool mode %q (valid: %s)", mode, ModeGrouped)
+	if mode != ModeGrouped && mode != ModeTiered {
+		return nil, fmt.Errorf("unknown tool mode %q (valid: %s, %s)", mode, ModeGrouped, ModeTiered)
 	}
 	if cat == nil || policy == nil {
 		return nil, fmt.Errorf("tool surface needs a catalog and a policy")
 	}
+	if err := checkPolicyNames(cat, policy); err != nil {
+		return nil, err
+	}
 	var tools []Tool
 	for _, g := range cat.Groups {
-		group, summary, ok := groupedTool(g, policy)
-		if !ok {
+		ops, err := allowedOperations(g, policy)
+		if err != nil {
+			return nil, err
+		}
+		if len(ops) == 0 {
 			continue
 		}
-		tools = append(tools, Tool{
-			Def:        toolDefinition(group),
-			Summary:    summary,
-			Operations: group.Operations,
-			group:      group,
-		})
+		if mode == ModeGrouped {
+			tools = append(tools, groupedTool(g, ops, policy))
+			continue
+		}
+		for _, tier := range catalog.Tiers {
+			if tierOps := operationsOfTier(ops, tier); len(tierOps) > 0 {
+				tools = append(tools, tieredTool(g, tier, tierOps, policy))
+			}
+		}
 	}
 	sort.Slice(tools, func(i, j int) bool { return tools[i].Def.Name < tools[j].Def.Name })
 	return tools, nil
 }
 
-// groupedTool applies policy to g. ok is false when the tool is ignored or
-// no operation is left.
-func groupedTool(g catalog.Group, policy *config.Config) (group ToolGroup, summary string, ok bool) {
+func checkPolicyNames(cat *catalog.Catalog, policy *config.Config) error {
+	groups := map[string]bool{}
+	tools := map[string]bool{}
+	for _, g := range cat.Groups {
+		groups[g.ID] = true
+		tools[ToolName(g.ID)] = true
+		for _, tier := range catalog.Tiers {
+			tools[TierToolName(g.ID, tier)] = true
+		}
+	}
+	for _, ts := range policy.Server.Toolsets {
+		if !groups[ts] {
+			return fmt.Errorf("server.toolsets: unknown toolset %q (valid: the group ids in docs/tools-reference.md, e.g. pr, repos)", ts)
+		}
+	}
+	for _, name := range policy.Server.ExcludeTools {
+		if !tools[name] {
+			return fmt.Errorf("server.exclude_tools: unknown tool %q (valid: bitbucket_<group> or bitbucket_<group>_read|write|destructive)", name)
+		}
+	}
+	return nil
+}
+
+// allowedOperations returns the operations of g that policy exposes.
+func allowedOperations(g catalog.Group, policy *config.Config) ([]OperationDef, error) {
 	name := ToolName(g.ID)
-	if policy.IsToolIgnored(name) {
-		return ToolGroup{}, "", false
+	if policy.IsToolIgnored(name) || slices.Contains(policy.Server.ExcludeTools, name) {
+		return nil, nil
+	}
+	if policy.Server.Toolsets != nil && !slices.Contains(policy.Server.Toolsets, g.ID) {
+		return nil, nil
 	}
 	override := policy.ToolOverrides[name]
 	var ops []OperationDef
 	for _, op := range g.Operations {
+		if !op.Tier.Valid() {
+			return nil, fmt.Errorf("operation %s: invalid tier %q", op.ID, op.Tier)
+		}
+		if policy.Server.ReadOnly && op.Tier != catalog.TierRead {
+			continue
+		}
+		if slices.Contains(policy.Server.ExcludeTools, TierToolName(g.ID, op.Tier)) {
+			continue
+		}
 		if !policy.IsMethodAllowed(op.Method) {
 			continue
 		}
@@ -82,16 +155,77 @@ func groupedTool(g catalog.Group, policy *config.Config) (group ToolGroup, summa
 		def.Guidance = strings.TrimSpace(override.Operations[op.ID].Description)
 		ops = append(ops, def)
 	}
-	if len(ops) == 0 {
-		return ToolGroup{}, "", false
+	return ops, nil
+}
+
+func operationsOfTier(ops []OperationDef, tier catalog.Tier) []OperationDef {
+	var out []OperationDef
+	for _, op := range ops {
+		if op.Tier == tier {
+			out = append(out, op)
+		}
 	}
-	group = ToolGroup{Name: name, Description: operationList(firstLine(g.Summary), ops), Operations: ops}
-	summary = g.Summary
-	if override.Description != "" {
+	return out
+}
+
+func groupedTool(g catalog.Group, ops []OperationDef, policy *config.Config) Tool {
+	group := ToolGroup{Name: ToolName(g.ID), Description: operationList(firstLine(g.Summary), ops), Operations: ops}
+	summary := g.Summary
+	if override := policy.ToolOverrides[group.Name]; override.Description != "" {
 		group.Description = override.Description
 		summary = override.Description
 	}
-	return group, summary, true
+	return Tool{Def: toolDefinition(group), Summary: summary, Operations: ops, group: group}
+}
+
+var tierDescriptions = map[catalog.Tier]string{
+	catalog.TierRead:        "Read-only.",
+	catalog.TierWrite:       "Creates or updates resources.",
+	catalog.TierDestructive: "Deletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
+}
+
+func tieredTool(g catalog.Group, tier catalog.Tier, ops []OperationDef, policy *config.Config) Tool {
+	summary := firstLine(g.Summary)
+	if override := policy.ToolOverrides[ToolName(g.ID)]; override.Description != "" {
+		summary = strings.TrimSpace(override.Description)
+	}
+	group := ToolGroup{
+		Name:        TierToolName(g.ID, tier),
+		Description: summary + "\n\n" + tierDescriptions[tier],
+		Operations:  ops,
+	}
+	def := &mcp.Tool{
+		Name:        group.Name,
+		Description: group.Description,
+		Annotations: tierAnnotations(tier, ops),
+		InputSchema: mustMarshal(map[string]any{
+			"type":       "object",
+			"properties": tieredToolProperties(ops),
+			"required":   []string{"operation"},
+		}),
+	}
+	return Tool{Def: def, Summary: summary, Operations: ops, Tier: tier, group: group}
+}
+
+// tierAnnotations reports idempotentHint only when every operation is
+// idempotent: reads, and PUT or DELETE requests.
+func tierAnnotations(tier catalog.Tier, ops []OperationDef) *mcp.ToolAnnotations {
+	idempotent := true
+	for _, op := range ops {
+		if op.Tier != catalog.TierRead && op.Method != "PUT" && op.Method != "DELETE" {
+			idempotent = false
+		}
+	}
+	a := &mcp.ToolAnnotations{IdempotentHint: idempotent}
+	switch tier {
+	case catalog.TierRead:
+		a.ReadOnlyHint = true
+	case catalog.TierWrite:
+		a.DestructiveHint = new(false)
+	case catalog.TierDestructive:
+		a.DestructiveHint = new(true)
+	}
+	return a
 }
 
 // Register adds the tools that policy exposes in mode to server and returns
@@ -134,8 +268,10 @@ func operationDef(op catalog.Operation) OperationDef {
 		Path:         op.Path,
 		Summary:      op.Summary,
 		Description:  op.Description,
+		Tier:         op.Tier,
 		Params:       params,
 		BodyFields:   fields,
+		Body:         op.Body,
 		HasBody:      op.HasBody,
 		BodyEnvelope: op.BodyEnvelope,
 		Paginated:    op.Paginated,

@@ -54,6 +54,7 @@ type TypedInputs struct {
 type OpDoc struct {
 	OperationID string
 	Method      string
+	Tier        string // read, write or destructive
 	Summary     string
 	Description string // may be overridden by config
 	Overridden  bool   // true when an override applies
@@ -75,16 +76,19 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 
 Inputs not listed under a type are advertised as ` + "`" + `string` + "`" + `.
 
+The tier of an operation decides its tool in tiered mode:
+` + "`" + `bitbucket_<group>_read` + "`" + `, ` + "`" + `_write` + "`" + ` or ` + "`" + `_destructive` + "`" + ` (see [mcp.md](mcp.md#tool-modes)).
+
 ---
 {{range .}}
 ## ` + "`" + `{{.ToolName}}` + "`" + `{{if .Ignored}} *(hidden by default)*{{end}}
 
 {{.Description}}
 {{if not .Ignored}}
-| Operation | Method | Description |
-|-----------|--------|-------------|
+| Operation | Method | Tier | Description |
+|-----------|--------|------|-------------|
 {{- range .Operations}}
-| ` + "`" + `{{.OperationID}}` + "`" + ` | ` + "`" + `{{.Method}}` + "`" + ` | {{oneliner .Description}}{{if .Overridden}} ✏️{{end}} |
+| ` + "`" + `{{.OperationID}}` + "`" + ` | ` + "`" + `{{.Method}}` + "`" + ` | {{.Tier}} | {{oneliner .Description}}{{if .Overridden}} ✏️{{end}} |
 {{- end}}
 {{range .TypedInputs}}
 **Inputs of type ` + "`" + `{{.Type}}` + "`" + `:** {{codelist .Names}}
@@ -148,7 +152,7 @@ func typedInputs(def *mcp.Tool) ([]TypedInputs, error) {
 
 func main() {
 	// Load default config so we can resolve overrides and ignored tools.
-	cfg, err := config.Load(defaultConfigPath)
+	cfg, err := config.Load(defaultConfigPath, config.Overrides{})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "loading default config: %v\n", err)
 		os.Exit(1)
@@ -176,6 +180,7 @@ func main() {
 			opDocs = append(opDocs, OpDoc{
 				OperationID: op.OperationID,
 				Method:      op.Method,
+				Tier:        string(op.Tier),
 				Summary:     op.Summary,
 				Description: desc,
 				Overridden:  op.Guidance != "",

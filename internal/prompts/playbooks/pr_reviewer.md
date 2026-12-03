@@ -42,7 +42,7 @@ If there is no prior code-review output in the context, perform a structured rev
 3. Present the drafted list of comments to the user for approval. 
 
 ### Step 4: Post Comments & Submit Review
-1. For each approved comment, create it on Bitbucket using `{{tool "pr"}}` with operation `createACommentOnAPullRequest`.
+1. For each approved comment, create it on Bitbucket using `{{tool "pr_write"}}` with operation `createACommentOnAPullRequest`.
 2. For inline comments, specify the `inline` object properties:
    - `inline.path`: The relative path to the file.
    - `inline.to` (or `inline.from`): The line number.

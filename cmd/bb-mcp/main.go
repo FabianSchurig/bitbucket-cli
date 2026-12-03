@@ -31,6 +31,10 @@
 //
 //	bb-mcp                  # stdio transport (default, for MCP clients)
 //	bb-mcp --transport sse  # SSE transport (for HTTP-based MCP clients)
+//	bb-mcp --mode tiered --read-only --toolsets pr,repos
+//
+// --mode, --read-only, --toolsets and --exclude-tools replace the matching
+// server.* values of the configuration when they are given.
 package main
 
 import (
@@ -40,6 +44,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -60,9 +65,13 @@ func main() {
 	addr := flag.String("addr", ":8080", "Address to listen on (SSE transport only)")
 	configFile := flag.String("config", config.DefaultConfigFile, "Path to MCP configuration file")
 	outputFmt := flag.String("output", "markdown", "Response format for tool results: markdown, table, json, id")
+	mode := flag.String("mode", "", "Tool mode: grouped or tiered (default from config: grouped)")
+	readOnly := flag.Bool("read-only", false, "Expose only read operations")
+	toolsets := flag.String("toolsets", "", "Comma-separated groups to expose, e.g. pr,repos")
+	excludeTools := flag.String("exclude-tools", "", "Comma-separated tool names to hide, e.g. bitbucket_pr_destructive")
 	flag.Parse()
 
-	cfg, err := config.Load(*configFile)
+	cfg, err := config.Load(*configFile, flagOverrides(flag.CommandLine, *mode, *readOnly, *toolsets, *excludeTools))
 	if err != nil {
 		log.Fatalf("loading config: %v", err)
 	}
@@ -83,13 +92,14 @@ func main() {
 		fmt.Fprintf(os.Stderr, "warning: %v\n", err)
 	}
 
-	registered, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, c, mcptools.ResultOptions{Format: *outputFmt})
+	toolMode := mcptools.Mode(cfg.Server.Mode)
+	registered, err := mcptools.Register(server, catalog.Default(), cfg, toolMode, c, mcptools.ResultOptions{Format: *outputFmt})
 	if err != nil {
 		log.Fatalf("registering tools: %v", err)
 	}
 
 	// Register MCP prompts (playbooks) whose tools are available.
-	prompts.Register(server, registered)
+	prompts.Register(server, registered, toolMode)
 
 	ctx := context.Background()
 	switch *transport {
@@ -106,6 +116,37 @@ func main() {
 	default:
 		log.Fatalf("unknown transport: %s (valid: stdio, sse)", *transport)
 	}
+}
+
+// flagOverrides returns the tool selection flags that were given on the
+// command line, so that flags left out keep the configured values.
+func flagOverrides(fs *flag.FlagSet, mode string, readOnly bool, toolsets, excludeTools string) config.Overrides {
+	var o config.Overrides
+	fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "mode":
+			o.Mode = &mode
+		case "read-only":
+			o.ReadOnly = &readOnly
+		case "toolsets":
+			list := splitList(toolsets)
+			o.Toolsets = &list
+		case "exclude-tools":
+			list := splitList(excludeTools)
+			o.ExcludeTools = &list
+		}
+	})
+	return o
+}
+
+func splitList(s string) []string {
+	list := []string{}
+	for _, item := range strings.Split(s, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			list = append(list, item)
+		}
+	}
+	return list
 }
 
 // newSSEHandler creates the HTTP handler for the SSE transport with

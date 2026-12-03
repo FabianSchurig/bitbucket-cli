@@ -153,6 +153,55 @@ OPERATION_EXTENSION_PATCHES: dict[tuple[str, str], dict] = {
 }
 
 
+# ─── Risk overlay ─────────────────────────────────────────────────────────────
+# x-bb-risk: the tier of an operation whose HTTP method misrepresents its
+# effect. Without it the tier follows the method: GET/HEAD read, POST/PUT/PATCH
+# write, DELETE destructive. bb-mcp exposes each tier as its own tool, so an
+# entry here decides which tool, annotations and read-only policy apply.
+#   read:        POSTs that only query.
+#   write:       DELETEs that undo a reversible action (unapprove, reopen).
+#   destructive: POSTs/PUTs that cannot be undone or that discard data
+#                (merge, decline, stop a run, replace a key pair).
+RISK_TIERS = ("read", "write", "destructive")
+
+RISK_PATCHES: dict[tuple[str, str], str] = {
+    # listCommitsWithIncludeexclude, listCommitsForRevisionUsingIncludeexclude
+    ("post", "/repositories/{workspace}/{repo_slug}/commits"): "read",
+    ("post", "/repositories/{workspace}/{repo_slug}/commits/{revision}"): "read",
+    # searchCodeInAWorkspace
+    ("post", "/workspaces/{workspace}/codesearch"): "read",
+    # unapproveAPullRequest, removeChangeRequestForAPullRequest, reopenACommentThread
+    ("delete", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve"): "write",
+    ("delete", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes"): "write",
+    ("delete", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve"): "write",
+    # unapproveACommit
+    ("delete", "/repositories/{workspace}/{repo_slug}/commit/{commit}/approve"): "write",
+    # stopWatchingASnippet
+    ("delete", "/snippets/{workspace}/{encoded_id}/watch"): "write",
+    # mergeAPullRequest, declineAPullRequest
+    ("post", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge"): "destructive",
+    ("post", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline"): "destructive",
+    # stopPipeline
+    ("post", "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/stopPipeline"): "destructive",
+    # updateRepositoryPipelineKeyPair replaces the private key
+    ("put", "/repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair"): "destructive",
+}
+
+
+def apply_risk_patches(spec: dict) -> int:
+    """Set x-bb-risk on existing operations without overriding a published one."""
+    applied = 0
+    for (method, path), tier in RISK_PATCHES.items():
+        if tier not in RISK_TIERS:
+            raise ValueError(f"x-bb-risk for {method} {path}: unknown tier {tier!r}")
+        op = spec.get("paths", {}).get(path, {}).get(method)
+        if not isinstance(op, dict) or "x-bb-risk" in op:
+            continue
+        op["x-bb-risk"] = tier
+        applied += 1
+    return applied
+
+
 # ─── Missing schema property patches ──────────────────────────────────────────
 # Properties the API accepts and returns but the published component schema
 # omits. Without them the only way to create a deployment environment is the
@@ -490,6 +539,7 @@ def main():
 
     patched = apply_request_body_patches(spec)
     extended = apply_operation_extension_patches(spec)
+    risks = apply_risk_patches(spec)
     properties = apply_schema_property_patches(spec)
     schema_extensions = apply_schema_extension_patches(spec)
 
@@ -504,6 +554,8 @@ def main():
         print(f"Injected {patched} missing requestBody object(s)")
     if extended:
         print(f"Injected {extended} operation extension(s)")
+    if risks:
+        print(f"Injected {risks} x-bb-risk tier(s)")
     if properties:
         print(f"Injected {properties} missing schema propert(y/ies)")
     if schema_extensions:

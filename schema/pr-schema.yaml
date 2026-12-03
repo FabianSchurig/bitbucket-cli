@@ -1153,6 +1153,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: unapproveAPullRequest
+      x-bb-risk: write
     post:
       tags:
       - Pullrequests
@@ -1550,6 +1551,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: reopenACommentThread
+      x-bb-risk: write
     post:
       tags:
       - Pullrequests
@@ -1795,6 +1797,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: declineAPullRequest
+      x-bb-risk: destructive
     parameters:
     - name: pull_request_id
       in: path
@@ -2040,6 +2043,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: mergeAPullRequest
+      x-bb-risk: destructive
     parameters:
     - name: pull_request_id
       in: path
@@ -2417,6 +2421,7 @@ paths:
       - forge-oauth2
       - api-token
       operationId: removeChangeRequestForAPullRequest
+      x-bb-risk: write
     post:
       tags:
       - Pullrequests
