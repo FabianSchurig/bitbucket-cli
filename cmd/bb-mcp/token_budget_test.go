@@ -87,7 +87,7 @@ func runPRReviewSession(t *testing.T, transport http.RoundTripper, c *client.BBC
 	t.Helper()
 	c.SetTransport(transport)
 	server := mcp.NewServer(&mcp.Implementation{Name: "bitbucket-mcp", Version: "test"}, nil)
-	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), currentMode, c); err != nil {
+	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), currentMode, c, mcptools.ResultOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	session := connect(t, server)

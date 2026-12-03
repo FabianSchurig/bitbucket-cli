@@ -13,12 +13,12 @@
 # Raise a budget only for a deliberate, reviewed trade-off and say why in the
 # pull request. See docs/token-budget.md.
 grouped:
-  session: 61805
+  session: 50336
   steps:
-    tools/list: 35576
-    list_open_pull_requests: 6286
-    get_pull_request: 6158
+    tools/list: 37181
+    list_open_pull_requests: 186
+    get_pull_request: 720
     list_comments: 4
-    diffstat: 759
-    commits: 1247
+    diffstat: 243
+    commits: 227
     patch: 11775
