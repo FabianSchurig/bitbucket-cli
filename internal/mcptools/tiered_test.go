@@ -157,7 +157,7 @@ func TestTiered_BodyIsOneTypedObject(t *testing.T) {
 		t.Errorf("body.content.markup should hint its enum values, got %v", content["markup"])
 	}
 
-	desc := props["operation"].(map[string]any)["description"].(string)
+	desc, _ := props["operation"].(map[string]any)["description"].(string)
 	if strings.Contains(desc, "[POST") || strings.Contains(desc, "/repositories/") {
 		t.Errorf("tiered labels must not repeat method or path:\n%s", desc)
 	}
@@ -207,7 +207,6 @@ func asMap(v any) map[string]any {
 }
 
 func TestTiered_ObjectBodyIsSent(t *testing.T) {
-	setupEnv(t)
 	var gotBody map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
@@ -383,8 +382,8 @@ func TestTools_PolicyFilters(t *testing.T) {
 			mode:   mcptools.ModeTiered,
 			want: func(t *testing.T, tools map[string]mcptools.Tool) {
 				for _, name := range []string{"bitbucket_refs_read", "bitbucket_refs_write"} {
-					if !strings.HasPrefix(tools[name].Def.Description, "Custom refs\n\n") {
-						t.Errorf("%s description %q should start with the override", name, tools[name].Def.Description)
+					if tools[name].Def.Description != "Custom refs" {
+						t.Errorf("%s description %q should be the override", name, tools[name].Def.Description)
 					}
 				}
 			},
@@ -448,7 +447,7 @@ func TestTiered_ToolsListTokenBudget(t *testing.T) {
 		budget int
 	}{
 		{"read-only", "server: {mode: tiered, read_only: true}", 6000},
-		{"read and write", "server: {mode: tiered, exclude_tools: [bitbucket_pr_destructive, bitbucket_pipelines_destructive, bitbucket_project-branch-restrictions_destructive]}", 13500},
+		{"read and write", "server: {mode: tiered, exclude_tools: [bitbucket_pr_destructive, bitbucket_pipelines_destructive, bitbucket_project-branch-restrictions_destructive]}", 14000},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

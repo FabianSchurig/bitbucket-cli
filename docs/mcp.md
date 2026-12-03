@@ -207,8 +207,8 @@ Set the mode with `server.mode` in `mcp_config.yaml` or `--mode`. The default is
 
 | Mode | Tools | `tools/list` with the default configuration |
 |---|---|---|
-| `grouped` | One `bitbucket_<group>` tool per area, for example `bitbucket_pr`. Body fields are flattened into `body_<path>` parameters. No annotations. | 18 tools, about 35,700 tokens |
-| `tiered` | Up to three tools per area: `bitbucket_<group>_read`, `bitbucket_<group>_write` and `bitbucket_<group>_destructive`. Each tool is annotated for its tier and takes the request body as one typed `body` object. | 37 tools, about 14,600 tokens; 34 tools and about 13,200 tokens without the destructive tools; 18 tools and about 5,800 tokens with `--read-only` |
+| `grouped` | One `bitbucket_<group>` tool per area, for example `bitbucket_pr`. Body fields are flattened into `body_<path>` parameters. No annotations. | 18 tools, about 37,300 tokens |
+| `tiered` | Up to three tools per area: `bitbucket_<group>_read`, `bitbucket_<group>_write` and `bitbucket_<group>_destructive`. Each tool is annotated for its tier and takes the request body as one typed `body` object. | 37 tools, about 15,000 tokens; 34 tools and about 13,600 tokens without the destructive tools; 18 tools and about 6,000 tokens with `--read-only` |
 
 Token counts are estimates (bytes of the listed tools ÷ 3.5).
 
@@ -231,8 +231,9 @@ Tiered tools carry these annotations:
 In tiered mode:
 
 - The `body` argument is typed with the merged body schemas of the tool's operations. Allowed values appear as a `One of: …` hint rather than an `enum` constraint, because the merged schema also covers operations that do not declare the field. A property that two operations declare with different types is left untyped, and so is the whole body when one operation takes something other than an object (`bulkCreateOrUpdateAnnotations` takes a JSON array). Fields the schema does not list are still sent.
-- Operation labels are short: `id: summary`, without method and path, and only where the summary says more than the id. List operations page with `limit` and `cursor`; `page` and `pagelen` are still accepted but not advertised. Operation description overrides are not shown in tiered labels; they appear in grouped mode and in [tools-reference.md](./tools-reference.md).
-- A `tool_overrides.bitbucket_<group>.description` override is used for every tier of the group, followed by one sentence about the tier.
+- Operation labels are short: `id: summary`, without method and path, and only where the summary says more than the id. Operation description overrides are not shown in tiered labels; they appear in grouped mode and in [tools-reference.md](./tools-reference.md).
+- `limit`, `cursor`, `view` and `fields` work as in grouped mode, but are advertised as bare schemas: `view` still defaults to `concise` and `limit` to 30, and a truncated result names the `cursor`, `fields` or `view` to pass. List operations page with `limit` and `cursor`; `page` and `pagelen` are still accepted but not advertised.
+- A `tool_overrides.bitbucket_<group>.description` override is used for every tier of the group. Destructive tools add a sentence asking the agent to confirm with the user first.
 
 ## Choosing which tools are exposed
 

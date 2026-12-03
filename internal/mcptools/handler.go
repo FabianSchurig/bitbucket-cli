@@ -181,18 +181,18 @@ func buildToolProperties(group ToolGroup) map[string]any {
 // cursor only; page and pagelen are still accepted but not advertised.
 func tieredToolProperties(ops []OperationDef) map[string]any {
 	opIDs := make([]any, 0, len(ops))
-	desc := "The API operation to execute."
-	sep := "\n\n"
+	var labels []string
 	for _, op := range ops {
 		opIDs = append(opIDs, op.OperationID)
 		if label := shortLabel(op); label != "" {
-			desc += sep + "- " + op.OperationID + ": " + label
-			sep = "\n"
+			labels = append(labels, "- "+op.OperationID+": "+label)
 		}
 	}
-	properties := map[string]any{
-		"operation": map[string]any{"type": "string", "enum": opIDs, "description": desc},
+	operation := map[string]any{"type": "string", "enum": opIDs}
+	if len(labels) > 0 {
+		operation["description"] = strings.Join(labels, "\n")
 	}
+	properties := map[string]any{"operation": operation}
 	for _, op := range ops {
 		for _, p := range op.Params {
 			if op.Paginated && (p.Name == "page" || p.Name == "pagelen") {
@@ -205,7 +205,7 @@ func tieredToolProperties(ops []OperationDef) map[string]any {
 		properties["body"] = body
 	}
 	addUploadsProperty(properties, ops)
-	addShortPaginationProperties(properties, ops)
+	addShortResultProperties(properties, ops)
 	return properties
 }
 

@@ -10,7 +10,8 @@
      "method": "PUT",
      "path": "/addon",
      "summary": "Update an installed app",
-     "description": "Updates the application installation for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket need not use this endpoint as updates for those\napplications can be sent out via the UI of that section.\n\nPassing an empty body will update the installation using the\nexisting descriptor URL.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{}'\n```\n\nThe new `descriptor` for the installation can be also provided\nin the body directly.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor\": $NEW_DESCRIPTOR}'\n```\n\nIn both these modes the URL of the descriptor cannot be changed. To\nchange the descriptor location and upgrade an installation\nthe request must be made exclusively with a `descriptor_url`.\n\n ```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor_url\": $NEW_URL}'\n```\n\nThe `descriptor_url` must exactly match the marketplace registration\nthat Atlassian has for the application. Contact your Atlassian\ndeveloper advocate to update this registration. Once the registration\nhas been updated you may call this resource for each installation.\n\nNote that the scopes of the application cannot be increased\nin the new descriptor nor reduced to none."
+     "description": "Updates the application installation for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket need not use this endpoint as updates for those\napplications can be sent out via the UI of that section.\n\nPassing an empty body will update the installation using the\nexisting descriptor URL.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{}'\n```\n\nThe new `descriptor` for the installation can be also provided\nin the body directly.\n\n```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor\": $NEW_DESCRIPTOR}'\n```\n\nIn both these modes the URL of the descriptor cannot be changed. To\nchange the descriptor location and upgrade an installation\nthe request must be made exclusively with a `descriptor_url`.\n\n ```\n$ curl -X PUT https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"descriptor_url\": $NEW_URL}'\n```\n\nThe `descriptor_url` must exactly match the marketplace registration\nthat Atlassian has for the application. Contact your Atlassian\ndeveloper advocate to update this registration. Once the registration\nhas been updated you may call this resource for each installation.\n\nNote that the scopes of the application cannot be increased\nin the new descriptor nor reduced to none.",
+     "tier": "write"
     },
     {
      "id": "deleteAnApp",
@@ -18,7 +19,8 @@
      "method": "DELETE",
      "path": "/addon",
      "summary": "Delete an app",
-     "description": "Deletes the application for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket Marketplace need not use this endpoint as\nupdates for those applications can be sent out via the\nUI of that section.\n\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\"\n```"
+     "description": "Deletes the application for the user.\n\nThis endpoint is intended to be used by Bitbucket Connect apps\nand only supports JWT authentication -- that is how Bitbucket\nidentifies the particular installation of the app. Developers\nwith applications registered in the \"Develop Apps\" section\nof Bitbucket Marketplace need not use this endpoint as\nupdates for those applications can be sent out via the\nUI of that section.\n\n```\n$ curl -X DELETE https://api.bitbucket.org/2.0/addon \\\n  -H \"Authorization: JWT <JWT Token>\"\n```",
+     "tier": "destructive"
     },
     {
      "id": "getTheClientKeyOfAConnectAddon",
@@ -37,7 +39,8 @@
      ],
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -89,7 +92,8 @@
      "paginated": true,
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createABranchRestrictionRule",
@@ -118,12 +122,24 @@
        "name": "branch_match_kind",
        "type": "string",
        "description": "Indicates how the restriction is matched against a branch. The default is `glob`. [branching_model, glob]",
+       "enum": [
+        "branching_model",
+        "glob"
+       ],
        "required": true
       },
       {
        "name": "branch_type",
        "type": "string",
-       "description": "Apply the restriction to branches of this type. Active when `branch_match_kind` is `branching_model`. The branch type will be calculated using the branching model configured for the repository. [feature, bugfix, release, hotfix, development, production]"
+       "description": "Apply the restriction to branches of this type. Active when `branch_match_kind` is `branching_model`. The branch type will be calculated using the branching model configured for the repository. [feature, bugfix, release, hotfix, development, production]",
+       "enum": [
+        "feature",
+        "bugfix",
+        "release",
+        "hotfix",
+        "development",
+        "production"
+       ]
       },
       {
        "name": "groups",
@@ -151,6 +167,26 @@
        "name": "kind",
        "type": "string",
        "description": "The type of restriction that is being applied. [push, delete, force, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_review_group_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass, require_all_comments_resolved]",
+       "enum": [
+        "push",
+        "delete",
+        "force",
+        "restrict_merges",
+        "require_tasks_to_be_completed",
+        "require_approvals_to_merge",
+        "require_review_group_approvals_to_merge",
+        "require_default_reviewer_approvals_to_merge",
+        "require_no_changes_requested",
+        "require_passing_builds_to_merge",
+        "require_commits_behind",
+        "reset_pullrequest_approvals_on_change",
+        "smart_reset_pullrequest_approvals",
+        "reset_pullrequest_changes_requested_on_change",
+        "require_all_dependencies_merged",
+        "enforce_merge_checks",
+        "allow_auto_merge_when_builds_pass",
+        "require_all_comments_resolved"
+       ],
        "required": true
       },
       {
@@ -194,7 +230,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getABranchRestrictionRule",
@@ -225,7 +262,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateABranchRestrictionRule",
@@ -260,12 +298,24 @@
        "name": "branch_match_kind",
        "type": "string",
        "description": "Indicates how the restriction is matched against a branch. The default is `glob`. [branching_model, glob]",
+       "enum": [
+        "branching_model",
+        "glob"
+       ],
        "required": true
       },
       {
        "name": "branch_type",
        "type": "string",
-       "description": "Apply the restriction to branches of this type. Active when `branch_match_kind` is `branching_model`. The branch type will be calculated using the branching model configured for the repository. [feature, bugfix, release, hotfix, development, production]"
+       "description": "Apply the restriction to branches of this type. Active when `branch_match_kind` is `branching_model`. The branch type will be calculated using the branching model configured for the repository. [feature, bugfix, release, hotfix, development, production]",
+       "enum": [
+        "feature",
+        "bugfix",
+        "release",
+        "hotfix",
+        "development",
+        "production"
+       ]
       },
       {
        "name": "groups",
@@ -293,6 +343,26 @@
        "name": "kind",
        "type": "string",
        "description": "The type of restriction that is being applied. [push, delete, force, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_review_group_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass, require_all_comments_resolved]",
+       "enum": [
+        "push",
+        "delete",
+        "force",
+        "restrict_merges",
+        "require_tasks_to_be_completed",
+        "require_approvals_to_merge",
+        "require_review_group_approvals_to_merge",
+        "require_default_reviewer_approvals_to_merge",
+        "require_no_changes_requested",
+        "require_passing_builds_to_merge",
+        "require_commits_behind",
+        "reset_pullrequest_approvals_on_change",
+        "smart_reset_pullrequest_approvals",
+        "reset_pullrequest_changes_requested_on_change",
+        "require_all_dependencies_merged",
+        "enforce_merge_checks",
+        "allow_auto_merge_when_builds_pass",
+        "require_all_comments_resolved"
+       ],
        "required": true
       },
       {
@@ -336,7 +406,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteABranchRestrictionRule",
@@ -367,7 +438,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -398,7 +470,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getTheBranchingModelConfigForARepository",
@@ -423,7 +496,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateTheBranchingModelConfigForARepository",
@@ -461,7 +535,13 @@
         {
          "name": "kind",
          "type": "string",
-         "description": "The kind of the branch type. [feature, bugfix, release, hotfix]"
+         "description": "The kind of the branch type. [feature, bugfix, release, hotfix]",
+         "enum": [
+          "feature",
+          "bugfix",
+          "release",
+          "hotfix"
+         ]
         },
         {
          "name": "prefix",
@@ -522,7 +602,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository",
@@ -546,7 +627,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getTheBranchingModelForAProject",
@@ -571,7 +653,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getTheBranchingModelConfigForAProject",
@@ -596,7 +679,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateTheBranchingModelConfigForAProject",
@@ -634,7 +718,13 @@
         {
          "name": "kind",
          "type": "string",
-         "description": "The kind of the branch type. [feature, bugfix, release, hotfix]"
+         "description": "The kind of the branch type. [feature, bugfix, release, hotfix]",
+         "enum": [
+          "feature",
+          "bugfix",
+          "release",
+          "hotfix"
+         ]
         },
         {
          "name": "prefix",
@@ -695,7 +785,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     }
    ]
   },
@@ -758,7 +849,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createABuildStatusForACommit",
@@ -814,6 +906,12 @@
        "name": "state",
        "type": "string",
        "description": "Provides some indication of the status of this commit [FAILED, INPROGRESS, STOPPED, SUCCESSFUL]",
+       "enum": [
+        "FAILED",
+        "INPROGRESS",
+        "STOPPED",
+        "SUCCESSFUL"
+       ],
        "required": true
       },
       {
@@ -824,7 +922,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getABuildStatusForACommit",
@@ -861,7 +960,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateABuildStatusForACommit",
@@ -923,6 +1023,12 @@
        "name": "state",
        "type": "string",
        "description": "Provides some indication of the status of this commit [FAILED, INPROGRESS, STOPPED, SUCCESSFUL]",
+       "enum": [
+        "FAILED",
+        "INPROGRESS",
+        "STOPPED",
+        "SUCCESSFUL"
+       ],
        "required": true
       },
       {
@@ -933,7 +1039,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listCommitStatusesForAPullRequest",
@@ -985,7 +1092,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -1022,7 +1130,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "approveACommit",
@@ -1054,7 +1163,8 @@
      "scopes": [
       "read:repository:bitbucket",
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "unapproveACommit",
@@ -1085,7 +1195,8 @@
      ],
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listACommitsComments",
@@ -1137,7 +1248,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createCommentForACommit",
@@ -1203,7 +1315,12 @@
         {
          "name": "markup",
          "type": "string",
-         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
+         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]",
+         "enum": [
+          "markdown",
+          "creole",
+          "plaintext"
+         ]
         },
         {
          "name": "raw",
@@ -1259,7 +1376,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getACommitComment",
@@ -1296,7 +1414,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateACommitComment",
@@ -1368,7 +1487,12 @@
         {
          "name": "markup",
          "type": "string",
-         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
+         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]",
+         "enum": [
+          "markdown",
+          "creole",
+          "plaintext"
+         ]
         },
         {
          "name": "raw",
@@ -1424,7 +1548,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteACommitComment",
@@ -1461,7 +1586,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listCommits",
@@ -1497,7 +1623,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listCommitsWithIncludeexclude",
@@ -1533,7 +1660,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listCommitsForRevision",
@@ -1575,7 +1703,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listCommitsForRevisionUsingIncludeexclude",
@@ -1617,7 +1746,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "compareTwoCommits",
@@ -1683,7 +1813,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "compareTwoCommitDiffStats",
@@ -1750,7 +1881,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getTheCommonAncestorBetweenTwoCommits",
@@ -1781,7 +1913,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAPatchForTwoCommits",
@@ -1812,7 +1945,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -1854,7 +1988,8 @@
      "paginated": true,
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "addARepositoryDeployKey",
@@ -1939,7 +2074,12 @@
         {
          "name": "fork_policy",
          "type": "string",
-         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+         "enum": [
+          "allow_forks",
+          "no_public_forks",
+          "no_forks"
+         ]
         },
         {
          "name": "full_name",
@@ -1974,7 +2114,10 @@
         {
          "name": "scm",
          "type": "string",
-         "description": "[git]"
+         "description": "[git]",
+         "enum": [
+          "git"
+         ]
         },
         {
          "name": "size",
@@ -1992,7 +2135,8 @@
      "scopes": [
       "admin:repository:bitbucket",
       "write:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getARepositoryDeployKey",
@@ -2023,7 +2167,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateARepositoryDeployKey",
@@ -2055,7 +2200,8 @@
      "scopes": [
       "admin:repository:bitbucket",
       "write:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteARepositoryDeployKey",
@@ -2087,7 +2233,8 @@
      "scopes": [
       "admin:repository:bitbucket",
       "delete:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getDeploymentsForRepository",
@@ -2123,7 +2270,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getDeploymentForRepository",
@@ -2154,7 +2302,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getEnvironmentsForRepository",
@@ -2190,7 +2339,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createEnvironment",
@@ -2223,7 +2373,12 @@
         {
          "name": "name",
          "type": "string",
-         "description": "The name of the environment type. [Test, Staging, Production]"
+         "description": "The name of the environment type. [Test, Staging, Production]",
+         "enum": [
+          "Test",
+          "Staging",
+          "Production"
+         ]
         }
        ]
       },
@@ -2252,7 +2407,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getEnvironmentForRepository",
@@ -2283,7 +2439,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteEnvironmentForRepository",
@@ -2314,7 +2471,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "updateEnvironmentForRepository",
@@ -2353,7 +2511,12 @@
         {
          "name": "name",
          "type": "string",
-         "description": "The name of the environment type. [Test, Staging, Production]"
+         "description": "The name of the environment type. [Test, Staging, Production]",
+         "enum": [
+          "Test",
+          "Staging",
+          "Production"
+         ]
         }
        ]
       },
@@ -2383,7 +2546,8 @@
      "body_envelope": "change",
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listProjectDeployKeys",
@@ -2419,7 +2583,8 @@
      "paginated": true,
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAProjectDeployKey",
@@ -2445,7 +2610,8 @@
      "scopes": [
       "admin:project:bitbucket",
       "write:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAProjectDeployKey",
@@ -2476,7 +2642,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteADeployKeyFromAProject",
@@ -2508,7 +2675,8 @@
      "scopes": [
       "admin:project:bitbucket",
       "delete:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -2539,7 +2707,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "uploadADownloadArtifact",
@@ -2564,7 +2733,8 @@
      ],
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getADownloadArtifactLink",
@@ -2595,7 +2765,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteADownloadArtifact",
@@ -2626,7 +2797,8 @@
      ],
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -2640,7 +2812,8 @@
      "method": "GET",
      "path": "/hook_events",
      "summary": "Get a webhook resource",
-     "description": "Returns the webhook resource or subject types on which webhooks can be registered.\nEach resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.\nThis endpoint is publicly accessible and does not require authentication or scopes."
+     "description": "Returns the webhook resource or subject types on which webhooks can be registered.\nEach resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.\nThis endpoint is publicly accessible and does not require authentication or scopes.",
+     "tier": "read"
     },
     {
      "id": "listSubscribableWebhookTypes",
@@ -2667,7 +2840,8 @@
        "type": "integer"
       }
      ],
-     "paginated": true
+     "paginated": true,
+     "tier": "read"
     },
     {
      "id": "listWebhooksForARepository",
@@ -2703,7 +2877,8 @@
      "paginated": true,
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAWebhookForARepository",
@@ -2757,7 +2932,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAWebhookForARepository",
@@ -2788,7 +2964,8 @@
      ],
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAWebhookForARepository",
@@ -2848,7 +3025,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAWebhookForARepository",
@@ -2879,7 +3057,8 @@
      ],
      "scopes": [
       "delete:webhook:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listWebhooksForAWorkspace",
@@ -2909,7 +3088,8 @@
      "paginated": true,
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAWebhookForAWorkspace",
@@ -2957,7 +3137,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAWebhookForAWorkspace",
@@ -2982,7 +3163,8 @@
      ],
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAWebhookForAWorkspace",
@@ -3036,7 +3218,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAWebhookForAWorkspace",
@@ -3061,7 +3244,8 @@
      ],
      "scopes": [
       "delete:webhook:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -3109,7 +3293,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createDeploymentVariable",
@@ -3163,7 +3348,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "updateDeploymentVariable",
@@ -3223,7 +3409,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteDeploymentVariable",
@@ -3260,7 +3447,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPipelinesForRepository",
@@ -3351,7 +3539,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createPipelineForRepository",
@@ -3455,7 +3644,12 @@
         {
          "name": "fork_policy",
          "type": "string",
-         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+         "enum": [
+          "allow_forks",
+          "no_public_forks",
+          "no_forks"
+         ]
         },
         {
          "name": "full_name",
@@ -3490,7 +3684,10 @@
         {
          "name": "scm",
          "type": "string",
-         "description": "[git]"
+         "description": "[git]",
+         "enum": [
+          "git"
+         ]
         },
         {
          "name": "size",
@@ -3540,7 +3737,8 @@
      "scopes": [
       "read:pipeline:bitbucket",
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryPipelineCaches",
@@ -3576,7 +3774,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteRepositoryPipelineCaches",
@@ -3606,7 +3805,8 @@
      ],
      "scopes": [
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "deleteRepositoryPipelineCache",
@@ -3637,7 +3837,8 @@
      ],
      "scopes": [
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryPipelineCacheContentURI",
@@ -3668,7 +3869,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getRepositoryRunners",
@@ -3704,7 +3906,8 @@
      "paginated": true,
      "scopes": [
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createRepositoryRunner",
@@ -3730,7 +3933,8 @@
      "scopes": [
       "write:runner:bitbucket",
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryRunner",
@@ -3761,7 +3965,8 @@
      ],
      "scopes": [
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryRunner",
@@ -3793,7 +3998,8 @@
      "scopes": [
       "read:runner:bitbucket",
       "write:runner:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteRepositoryRunner",
@@ -3824,7 +4030,8 @@
      ],
      "scopes": [
       "write:runner:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPipelineForRepository",
@@ -3855,7 +4062,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineStepsForRepository",
@@ -3897,7 +4105,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineStepForRepository",
@@ -3934,7 +4143,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineStepLogForRepository",
@@ -3971,7 +4181,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineContainerLog",
@@ -4014,7 +4225,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineTestReports",
@@ -4050,7 +4262,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineTestReportTestCases",
@@ -4086,7 +4299,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getPipelineTestReportTestCaseReasons",
@@ -4128,7 +4342,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "stopPipeline",
@@ -4159,7 +4374,8 @@
      ],
      "scopes": [
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryPipelineConfig",
@@ -4184,7 +4400,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryPipelineConfig",
@@ -4232,7 +4449,12 @@
         {
          "name": "fork_policy",
          "type": "string",
-         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+         "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+         "enum": [
+          "allow_forks",
+          "no_public_forks",
+          "no_forks"
+         ]
         },
         {
          "name": "full_name",
@@ -4267,7 +4489,10 @@
         {
          "name": "scm",
          "type": "string",
-         "description": "[git]"
+         "description": "[git]",
+         "enum": [
+          "git"
+         ]
         },
         {
          "name": "size",
@@ -4284,7 +4509,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "updateRepositoryBuildNumber",
@@ -4317,7 +4543,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryPipelineSchedules",
@@ -4353,7 +4580,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createRepositoryPipelineSchedule",
@@ -4403,7 +4631,10 @@
         {
          "name": "ref_type",
          "type": "string",
-         "description": "The type of reference (branch only). [branch]"
+         "description": "The type of reference (branch only). [branch]",
+         "enum": [
+          "branch"
+         ]
         },
         {
          "name": "selector",
@@ -4418,7 +4649,14 @@
           {
            "name": "type",
            "type": "string",
-           "description": "The type of selector. [branches, tags, bookmarks, default, custom]"
+           "description": "The type of selector. [branches, tags, bookmarks, default, custom]",
+           "enum": [
+            "branches",
+            "tags",
+            "bookmarks",
+            "default",
+            "custom"
+           ]
           }
          ]
         }
@@ -4428,7 +4666,8 @@
      "scopes": [
       "read:pipeline:bitbucket",
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryPipelineSchedule",
@@ -4459,7 +4698,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryPipelineSchedule",
@@ -4499,7 +4739,8 @@
      "scopes": [
       "read:pipeline:bitbucket",
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteRepositoryPipelineSchedule",
@@ -4530,7 +4771,8 @@
      ],
      "scopes": [
       "write:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryPipelineScheduleExecutions",
@@ -4572,7 +4814,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getRepositoryPipelineSshKeyPair",
@@ -4597,7 +4840,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryPipelineKeyPair",
@@ -4635,7 +4879,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "deleteRepositoryPipelineKeyPair",
@@ -4660,7 +4905,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryPipelineKnownHosts",
@@ -4696,7 +4942,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createRepositoryPipelineKnownHost",
@@ -4761,7 +5008,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryPipelineKnownHost",
@@ -4792,7 +5040,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryPipelineKnownHost",
@@ -4863,7 +5112,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteRepositoryPipelineKnownHost",
@@ -4894,7 +5144,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryPipelineVariables",
@@ -4930,7 +5181,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createRepositoryPipelineVariable",
@@ -4978,7 +5230,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getRepositoryPipelineVariable",
@@ -5009,7 +5262,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryPipelineVariable",
@@ -5063,7 +5317,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteRepositoryPipelineVariable",
@@ -5094,7 +5349,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPipelineVariablesForTeam",
@@ -5122,7 +5378,8 @@
        "type": "integer"
       }
      ],
-     "paginated": true
+     "paginated": true,
+     "tier": "read"
     },
     {
      "id": "createPipelineVariableForTeam",
@@ -5162,7 +5419,8 @@
        "type": "string",
        "description": "The value of the variable. If the variable is secured, this will be empty."
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getPipelineVariableForTeam",
@@ -5185,7 +5443,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updatePipelineVariableForTeam",
@@ -5231,7 +5490,8 @@
        "type": "string",
        "description": "The value of the variable. If the variable is secured, this will be empty."
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deletePipelineVariableForTeam",
@@ -5254,7 +5514,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPipelineVariablesForUser",
@@ -5282,7 +5543,8 @@
        "type": "integer"
       }
      ],
-     "paginated": true
+     "paginated": true,
+     "tier": "read"
     },
     {
      "id": "createPipelineVariableForUser",
@@ -5322,7 +5584,8 @@
        "type": "string",
        "description": "The value of the variable. If the variable is secured, this will be empty."
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getPipelineVariableForUser",
@@ -5345,7 +5608,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updatePipelineVariableForUser",
@@ -5391,7 +5655,8 @@
        "type": "string",
        "description": "The value of the variable. If the variable is secured, this will be empty."
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deletePipelineVariableForUser",
@@ -5414,7 +5679,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getOIDCConfiguration",
@@ -5430,7 +5696,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getOIDCKeys",
@@ -5446,7 +5713,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getWorkspaceRunners",
@@ -5476,7 +5744,8 @@
      "paginated": true,
      "scopes": [
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createWorkspaceRunner",
@@ -5496,7 +5765,8 @@
      "scopes": [
       "write:runner:bitbucket",
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getWorkspaceRunner",
@@ -5521,7 +5791,8 @@
      ],
      "scopes": [
       "read:runner:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateWorkspaceRunner",
@@ -5547,7 +5818,8 @@
      "scopes": [
       "read:runner:bitbucket",
       "write:runner:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteWorkspaceRunner",
@@ -5572,7 +5844,8 @@
      ],
      "scopes": [
       "write:runner:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPipelineVariablesForWorkspace",
@@ -5602,7 +5875,8 @@
      "paginated": true,
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createPipelineVariableForWorkspace",
@@ -5644,7 +5918,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getPipelineVariableForWorkspace",
@@ -5669,7 +5944,8 @@
      ],
      "scopes": [
       "read:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updatePipelineVariableForWorkspace",
@@ -5717,7 +5993,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deletePipelineVariableForWorkspace",
@@ -5742,7 +6019,8 @@
      ],
      "scopes": [
       "admin:pipeline:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -5831,7 +6109,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "read"
     },
     {
      "id": "listDefaultReviewers",
@@ -5867,7 +6146,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getADefaultReviewer",
@@ -5898,7 +6178,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "addAUserToTheDefaultReviewers",
@@ -5929,7 +6210,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "removeAUserFromTheDefaultReviewers",
@@ -5960,7 +6242,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listEffectiveDefaultReviewers",
@@ -5996,7 +6279,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listPullRequests",
@@ -6078,7 +6362,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "read"
     },
     {
      "id": "createAPullRequest",
@@ -6186,7 +6471,13 @@
       {
        "name": "state",
        "type": "string",
-       "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
+       "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]",
+       "enum": [
+        "OPEN",
+        "MERGED",
+        "DECLINED",
+        "SUPERSEDED"
+       ]
       },
       {
        "name": "title",
@@ -6238,7 +6529,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "write"
     },
     {
      "id": "listAPullRequestActivityLog",
@@ -6263,7 +6555,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAPullRequest",
@@ -6335,7 +6628,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "read"
     },
     {
      "id": "updateAPullRequest",
@@ -6449,7 +6743,13 @@
       {
        "name": "state",
        "type": "string",
-       "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
+       "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]",
+       "enum": [
+        "OPEN",
+        "MERGED",
+        "DECLINED",
+        "SUPERSEDED"
+       ]
       },
       {
        "name": "title",
@@ -6501,7 +6801,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "write"
     },
     {
      "id": "getRepositoriesPullrequestsActivity",
@@ -6532,7 +6833,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "approveAPullRequest",
@@ -6564,7 +6866,8 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "unapproveAPullRequest",
@@ -6595,7 +6898,8 @@
      ],
      "scopes": [
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listCommentsOnAPullRequest",
@@ -6637,7 +6941,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createACommentOnAPullRequest",
@@ -6676,7 +6981,12 @@
         {
          "name": "markup",
          "type": "string",
-         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
+         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]",
+         "enum": [
+          "markdown",
+          "creole",
+          "plaintext"
+         ]
         },
         {
          "name": "raw",
@@ -6784,7 +7094,13 @@
         {
          "name": "state",
          "type": "string",
-         "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
+         "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]",
+         "enum": [
+          "OPEN",
+          "MERGED",
+          "DECLINED",
+          "SUPERSEDED"
+         ]
         },
         {
          "name": "title",
@@ -6814,7 +7130,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getACommentOnAPullRequest",
@@ -6851,7 +7168,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateACommentOnAPullRequest",
@@ -6896,7 +7214,12 @@
         {
          "name": "markup",
          "type": "string",
-         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
+         "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]",
+         "enum": [
+          "markdown",
+          "creole",
+          "plaintext"
+         ]
         },
         {
          "name": "raw",
@@ -7004,7 +7327,13 @@
         {
          "name": "state",
          "type": "string",
-         "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]"
+         "description": "The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED]",
+         "enum": [
+          "OPEN",
+          "MERGED",
+          "DECLINED",
+          "SUPERSEDED"
+         ]
         },
         {
          "name": "title",
@@ -7034,7 +7363,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteACommentOnAPullRequest",
@@ -7071,7 +7401,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "resolveACommentThread",
@@ -7107,7 +7438,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "reopenACommentThread",
@@ -7143,7 +7475,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listCommitsOnAPullRequest",
@@ -7174,7 +7507,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getFileConflictsForAPullRequest",
@@ -7205,7 +7539,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "declineAPullRequest",
@@ -7278,7 +7613,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "destructive"
     },
     {
      "id": "listChangesInAPullRequest",
@@ -7309,7 +7645,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getTheDiffStatForAPullRequest",
@@ -7340,7 +7677,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "mergeAPullRequest",
@@ -7384,7 +7722,15 @@
       {
        "name": "merge_strategy",
        "type": "string",
-       "description": "The merge strategy that will be used to merge the pull request. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]"
+       "description": "The merge strategy that will be used to merge the pull request. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge]",
+       "enum": [
+        "merge_commit",
+        "squash",
+        "fast_forward",
+        "squash_fast_forward",
+        "rebase_fast_forward",
+        "rebase_merge"
+       ]
       },
       {
        "name": "message",
@@ -7442,7 +7788,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "destructive"
     },
     {
      "id": "getTheMergeTaskStatusForAPullRequest",
@@ -7479,7 +7826,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listPullRequestMergeabilityChecks",
@@ -7515,7 +7863,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getThePatchForAPullRequest",
@@ -7546,7 +7895,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "requestChangesForAPullRequest",
@@ -7577,7 +7927,8 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "removeChangeRequestForAPullRequest",
@@ -7607,7 +7958,8 @@
      ],
      "scopes": [
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listCommitStatusesForAPullRequest",
@@ -7659,7 +8011,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listTasksOnAPullRequest",
@@ -7711,7 +8064,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createATaskOnAPullRequest",
@@ -7755,7 +8109,12 @@
           {
            "name": "markup",
            "type": "string",
-           "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]"
+           "description": "The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext]",
+           "enum": [
+            "markdown",
+            "creole",
+            "plaintext"
+           ]
           },
           {
            "name": "raw",
@@ -7836,7 +8195,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getATaskOnAPullRequest",
@@ -7873,7 +8233,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateATaskOnAPullRequest",
@@ -7925,12 +8286,17 @@
       {
        "name": "state",
        "type": "string",
-       "description": "[RESOLVED, UNRESOLVED]"
+       "description": "[RESOLVED, UNRESOLVED]",
+       "enum": [
+        "RESOLVED",
+        "UNRESOLVED"
+       ]
       }
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteATaskOnAPullRequest",
@@ -7967,7 +8333,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listWorkspacePullRequestsForAUser",
@@ -8049,7 +8416,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "read"
     }
    ]
   },
@@ -8096,12 +8464,24 @@
          "name": "branch_match_kind",
          "type": "string",
          "description": "How the rule selects branches. Must be \"glob\" when used with\nthe by-pattern endpoint, or \"branching_model\" with by-branch-type.\n [glob, branching_model]",
+         "enum": [
+          "glob",
+          "branching_model"
+         ],
          "required": true
         },
         {
          "name": "branch_type",
          "type": "string",
-         "description": "Branching-model branch type (when branch_match_kind=branching_model).\n [production, development, bugfix, release, feature, hotfix]"
+         "description": "Branching-model branch type (when branch_match_kind=branching_model).\n [production, development, bugfix, release, feature, hotfix]",
+         "enum": [
+          "production",
+          "development",
+          "bugfix",
+          "release",
+          "feature",
+          "hotfix"
+         ]
         },
         {
          "name": "groups",
@@ -8131,6 +8511,24 @@
          "name": "kind",
          "type": "string",
          "description": "The kind of restriction.\n [push, force, delete, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass]",
+         "enum": [
+          "push",
+          "force",
+          "delete",
+          "restrict_merges",
+          "require_tasks_to_be_completed",
+          "require_approvals_to_merge",
+          "require_default_reviewer_approvals_to_merge",
+          "require_no_changes_requested",
+          "require_passing_builds_to_merge",
+          "require_commits_behind",
+          "reset_pullrequest_approvals_on_change",
+          "smart_reset_pullrequest_approvals",
+          "reset_pullrequest_changes_requested_on_change",
+          "require_all_dependencies_merged",
+          "enforce_merge_checks",
+          "allow_auto_merge_when_builds_pass"
+         ],
          "required": true
         },
         {
@@ -8157,7 +8555,8 @@
         }
        ]
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "replaceProjectBranchRestrictionsByPattern",
@@ -8198,12 +8597,24 @@
          "name": "branch_match_kind",
          "type": "string",
          "description": "How the rule selects branches. Must be \"glob\" when used with\nthe by-pattern endpoint, or \"branching_model\" with by-branch-type.\n [glob, branching_model]",
+         "enum": [
+          "glob",
+          "branching_model"
+         ],
          "required": true
         },
         {
          "name": "branch_type",
          "type": "string",
-         "description": "Branching-model branch type (when branch_match_kind=branching_model).\n [production, development, bugfix, release, feature, hotfix]"
+         "description": "Branching-model branch type (when branch_match_kind=branching_model).\n [production, development, bugfix, release, feature, hotfix]",
+         "enum": [
+          "production",
+          "development",
+          "bugfix",
+          "release",
+          "feature",
+          "hotfix"
+         ]
         },
         {
          "name": "groups",
@@ -8233,6 +8644,24 @@
          "name": "kind",
          "type": "string",
          "description": "The kind of restriction.\n [push, force, delete, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass]",
+         "enum": [
+          "push",
+          "force",
+          "delete",
+          "restrict_merges",
+          "require_tasks_to_be_completed",
+          "require_approvals_to_merge",
+          "require_default_reviewer_approvals_to_merge",
+          "require_no_changes_requested",
+          "require_passing_builds_to_merge",
+          "require_commits_behind",
+          "reset_pullrequest_approvals_on_change",
+          "smart_reset_pullrequest_approvals",
+          "reset_pullrequest_changes_requested_on_change",
+          "require_all_dependencies_merged",
+          "enforce_merge_checks",
+          "allow_auto_merge_when_builds_pass"
+         ],
          "required": true
         },
         {
@@ -8259,7 +8688,8 @@
         }
        ]
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getProjectBranchRestrictionsGroupedByBranch",
@@ -8281,7 +8711,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -8317,7 +8748,8 @@
      "paginated": true,
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAProjectInAWorkspace",
@@ -8391,7 +8823,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAProjectForAWorkspace",
@@ -8416,7 +8849,8 @@
      ],
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAProjectForAWorkspace",
@@ -8496,7 +8930,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAProjectForAWorkspace",
@@ -8521,7 +8956,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listTheDefaultReviewersInAProject",
@@ -8557,7 +8993,8 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getWorkspacesProjectsDefault-Reviewers",
@@ -8588,7 +9025,8 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "addTheSpecificUserAsADefaultReviewerForTheProject",
@@ -8619,7 +9057,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "removeTheSpecificUserFromTheProjectsDefaultReviewers",
@@ -8650,7 +9089,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listExplicitGroupPermissionsForAProject",
@@ -8686,7 +9126,8 @@
      "paginated": true,
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAnExplicitGroupPermissionForAProject",
@@ -8717,7 +9158,8 @@
      ],
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAnExplicitGroupPermissionForAProject",
@@ -8752,13 +9194,20 @@
        "name": "permission",
        "type": "string",
        "description": "[read, write, create-repo, admin]",
+       "enum": [
+        "read",
+        "write",
+        "create-repo",
+        "admin"
+       ],
        "required": true
       }
      ],
      "scopes": [
       "admin:project:bitbucket",
       "write:permission:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAnExplicitGroupPermissionForAProject",
@@ -8790,7 +9239,8 @@
      "scopes": [
       "admin:project:bitbucket",
       "delete:permission:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listExplicitUserPermissionsForAProject",
@@ -8826,7 +9276,8 @@
      "paginated": true,
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAnExplicitUserPermissionForAProject",
@@ -8857,7 +9308,8 @@
      ],
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAnExplicitUserPermissionForAProject",
@@ -8892,13 +9344,20 @@
        "name": "permission",
        "type": "string",
        "description": "[read, write, create-repo, admin]",
+       "enum": [
+        "read",
+        "write",
+        "create-repo",
+        "admin"
+       ],
        "required": true
       }
      ],
      "scopes": [
       "admin:project:bitbucket",
       "write:permission:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAnExplicitUserPermissionForAProject",
@@ -8930,7 +9389,8 @@
      "scopes": [
       "admin:project:bitbucket",
       "delete:permission:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -8980,7 +9440,8 @@
      ],
      "scopes": [
       "admin:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateCommitHostedPropertyValue",
@@ -9029,7 +9490,8 @@
        "type": "array",
        "description": "_attributes [public, read_only]"
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteCommitHostedPropertyValue",
@@ -9070,7 +9532,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getRepositoryHostedPropertyValue",
@@ -9108,7 +9571,8 @@
      ],
      "scopes": [
       "admin:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateRepositoryHostedPropertyValue",
@@ -9151,7 +9615,8 @@
        "type": "array",
        "description": "_attributes [public, read_only]"
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteRepositoryHostedPropertyValue",
@@ -9186,7 +9651,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getPullRequestHostedPropertyValue",
@@ -9230,7 +9696,8 @@
      ],
      "scopes": [
       "admin:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updatePullRequestHostedPropertyValue",
@@ -9279,7 +9746,8 @@
        "type": "array",
        "description": "_attributes [public, read_only]"
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deletePullRequestHostedPropertyValue",
@@ -9320,7 +9788,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "retrieveUserHostedPropertyValue",
@@ -9352,7 +9821,8 @@
      ],
      "scopes": [
       "admin:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateUserHostedPropertyValue",
@@ -9389,7 +9859,8 @@
        "type": "array",
        "description": "_attributes [public, read_only]"
       }
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteUserHostedPropertyValue",
@@ -9418,7 +9889,8 @@
        "type": "string",
        "required": true
       }
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -9470,7 +9942,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listOpenBranches",
@@ -9516,7 +9989,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createABranch",
@@ -9542,7 +10016,8 @@
      "scopes": [
       "write:repository:bitbucket",
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getABranch",
@@ -9573,7 +10048,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteABranch",
@@ -9604,7 +10080,8 @@
      ],
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listTags",
@@ -9650,7 +10127,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createATag",
@@ -9739,7 +10217,8 @@
      "scopes": [
       "write:repository:bitbucket",
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getATag",
@@ -9770,7 +10249,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteATag",
@@ -9801,7 +10281,8 @@
      ],
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -9849,7 +10330,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getReport",
@@ -9886,7 +10368,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createOrUpdateReport",
@@ -9936,7 +10419,16 @@
         {
          "name": "type",
          "type": "string",
-         "description": "The type of data contained in the value field. If not provided, then the value will be detected as a boolean, number or string. [BOOLEAN, DATE, DURATION, LINK, NUMBER, PERCENTAGE, TEXT]"
+         "description": "The type of data contained in the value field. If not provided, then the value will be detected as a boolean, number or string. [BOOLEAN, DATE, DURATION, LINK, NUMBER, PERCENTAGE, TEXT]",
+         "enum": [
+          "BOOLEAN",
+          "DATE",
+          "DURATION",
+          "LINK",
+          "NUMBER",
+          "PERCENTAGE",
+          "TEXT"
+         ]
         }
        ]
       },
@@ -9968,7 +10460,13 @@
       {
        "name": "report_type",
        "type": "string",
-       "description": "The type of the report. [SECURITY, COVERAGE, TEST, BUG]"
+       "description": "The type of the report. [SECURITY, COVERAGE, TEST, BUG]",
+       "enum": [
+        "SECURITY",
+        "COVERAGE",
+        "TEST",
+        "BUG"
+       ]
       },
       {
        "name": "reporter",
@@ -9978,7 +10476,12 @@
       {
        "name": "result",
        "type": "string",
-       "description": "The state of the report. May be set to PENDING and later updated. [PASSED, FAILED, PENDING]"
+       "description": "The state of the report. May be set to PENDING and later updated. [PASSED, FAILED, PENDING]",
+       "enum": [
+        "PASSED",
+        "FAILED",
+        "PENDING"
+       ]
       },
       {
        "name": "title",
@@ -9993,7 +10496,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteReport",
@@ -10030,7 +10534,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getAnnotationsForReport",
@@ -10078,7 +10583,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "bulkCreateOrUpdateAnnotations",
@@ -10116,7 +10622,8 @@
      "has_body": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAnnotation",
@@ -10159,7 +10666,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createOrUpdateAnnotation",
@@ -10205,7 +10713,12 @@
       {
        "name": "annotation_type",
        "type": "string",
-       "description": "The type of the report. [VULNERABILITY, CODE_SMELL, BUG]"
+       "description": "The type of the report. [VULNERABILITY, CODE_SMELL, BUG]",
+       "enum": [
+        "VULNERABILITY",
+        "CODE_SMELL",
+        "BUG"
+       ]
       },
       {
        "name": "details",
@@ -10235,12 +10748,24 @@
       {
        "name": "result",
        "type": "string",
-       "description": "The state of the report. May be set to PENDING and later updated. [PASSED, FAILED, SKIPPED, IGNORED]"
+       "description": "The state of the report. May be set to PENDING and later updated. [PASSED, FAILED, SKIPPED, IGNORED]",
+       "enum": [
+        "PASSED",
+        "FAILED",
+        "SKIPPED",
+        "IGNORED"
+       ]
       },
       {
        "name": "severity",
        "type": "string",
-       "description": "The severity of the annotation. [CRITICAL, HIGH, MEDIUM, LOW]"
+       "description": "The severity of the annotation. [CRITICAL, HIGH, MEDIUM, LOW]",
+       "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+       ]
       },
       {
        "name": "uuid",
@@ -10250,7 +10775,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAnnotation",
@@ -10293,7 +10819,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -10344,7 +10871,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listRepositoriesInAWorkspace",
@@ -10389,7 +10917,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getARepository",
@@ -10414,7 +10943,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createARepository",
@@ -10452,7 +10982,12 @@
       {
        "name": "fork_policy",
        "type": "string",
-       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+       "enum": [
+        "allow_forks",
+        "no_public_forks",
+        "no_forks"
+       ]
       },
       {
        "name": "full_name",
@@ -10574,7 +11109,10 @@
       {
        "name": "scm",
        "type": "string",
-       "description": "[git]"
+       "description": "[git]",
+       "enum": [
+        "git"
+       ]
       },
       {
        "name": "size",
@@ -10589,7 +11127,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "updateARepository",
@@ -10627,7 +11166,12 @@
       {
        "name": "fork_policy",
        "type": "string",
-       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+       "enum": [
+        "allow_forks",
+        "no_public_forks",
+        "no_forks"
+       ]
       },
       {
        "name": "full_name",
@@ -10749,7 +11293,10 @@
       {
        "name": "scm",
        "type": "string",
-       "description": "[git]"
+       "description": "[git]",
+       "enum": [
+        "git"
+       ]
       },
       {
        "name": "size",
@@ -10764,7 +11311,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteARepository",
@@ -10794,7 +11342,8 @@
      ],
      "scopes": [
       "delete:repository:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listCommitsThatModifiedAFile",
@@ -10857,7 +11406,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listRepositoryForks",
@@ -10908,7 +11458,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "forkARepository",
@@ -10946,7 +11497,12 @@
       {
        "name": "fork_policy",
        "type": "string",
-       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]"
+       "description": "\nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks]",
+       "enum": [
+        "allow_forks",
+        "no_public_forks",
+        "no_forks"
+       ]
       },
       {
        "name": "full_name",
@@ -11068,7 +11624,10 @@
       {
        "name": "scm",
        "type": "string",
-       "description": "[git]"
+       "description": "[git]",
+       "enum": [
+        "git"
+       ]
       },
       {
        "name": "size",
@@ -11084,7 +11643,8 @@
      "scopes": [
       "read:repository:bitbucket",
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listWebhooksForARepository",
@@ -11120,7 +11680,8 @@
      "paginated": true,
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAWebhookForARepository",
@@ -11174,7 +11735,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAWebhookForARepository",
@@ -11205,7 +11767,8 @@
      ],
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAWebhookForARepository",
@@ -11265,7 +11828,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAWebhookForARepository",
@@ -11296,7 +11860,8 @@
      ],
      "scopes": [
       "delete:webhook:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "retrieveTheInheritanceStateForRepositorySettings",
@@ -11320,7 +11885,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "setTheInheritanceStateForRepositorySettings",
@@ -11344,7 +11910,8 @@
      ],
      "scopes": [
       "admin:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listExplicitGroupPermissionsForARepository",
@@ -11380,7 +11947,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAnExplicitGroupPermissionForARepository",
@@ -11411,7 +11979,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAnExplicitGroupPermissionForARepository",
@@ -11446,13 +12015,19 @@
        "name": "permission",
        "type": "string",
        "description": "[read, write, admin]",
+       "enum": [
+        "read",
+        "write",
+        "admin"
+       ],
        "required": true
       }
      ],
      "scopes": [
       "admin:repository:bitbucket",
       "write:permission:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAnExplicitGroupPermissionForARepository",
@@ -11484,7 +12059,8 @@
      "scopes": [
       "admin:repository:bitbucket",
       "delete:permission:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listExplicitUserPermissionsForARepository",
@@ -11520,7 +12096,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAnExplicitUserPermissionForARepository",
@@ -11551,7 +12128,8 @@
      ],
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAnExplicitUserPermissionForARepository",
@@ -11586,13 +12164,19 @@
        "name": "permission",
        "type": "string",
        "description": "[read, write, admin]",
+       "enum": [
+        "read",
+        "write",
+        "admin"
+       ],
        "required": true
       }
      ],
      "scopes": [
       "admin:repository:bitbucket",
       "write:permission:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAnExplicitUserPermissionForARepository",
@@ -11624,7 +12208,8 @@
      "scopes": [
       "admin:repository:bitbucket",
       "delete:permission:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getTheRootDirectoryOfTheMainBranch",
@@ -11665,7 +12250,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createACommitByUploadingAFile",
@@ -11716,7 +12302,8 @@
      "multipart": true,
      "scopes": [
       "write:repository:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getFileOrDirectoryContents",
@@ -11784,7 +12371,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listRepositoriesWatchers",
@@ -11820,7 +12408,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listRepositoryPermissionsForAUser",
@@ -11855,7 +12444,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listRepositoryPermissionsInAWorkspaceForAUser",
@@ -11895,7 +12485,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -11937,7 +12528,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "searchAccount",
@@ -11973,7 +12565,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "searchWorkspace",
@@ -12009,7 +12602,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -12045,7 +12639,8 @@
      "paginated": true,
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createASnippet",
@@ -12098,7 +12693,10 @@
       {
        "name": "scm",
        "type": "string",
-       "description": "The DVCS used to store the snippet. [git]"
+       "description": "The DVCS used to store the snippet. [git]",
+       "enum": [
+        "git"
+       ]
       },
       {
        "name": "title",
@@ -12109,7 +12707,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listSnippetsInAWorkspace",
@@ -12144,7 +12743,8 @@
      "paginated": true,
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createASnippetForAWorkspace",
@@ -12205,7 +12805,10 @@
       {
        "name": "scm",
        "type": "string",
-       "description": "The DVCS used to store the snippet. [git]"
+       "description": "The DVCS used to store the snippet. [git]",
+       "enum": [
+        "git"
+       ]
       },
       {
        "name": "title",
@@ -12216,7 +12819,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getASnippet",
@@ -12241,7 +12845,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateASnippet",
@@ -12267,7 +12872,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteASnippet",
@@ -12292,7 +12898,8 @@
      ],
      "scopes": [
       "delete:snippet:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listCommentsOnASnippet",
@@ -12328,7 +12935,8 @@
      "paginated": true,
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createACommentOnASnippet",
@@ -12366,7 +12974,10 @@
         {
          "name": "scm",
          "type": "string",
-         "description": "The DVCS used to store the snippet. [git]"
+         "description": "The DVCS used to store the snippet. [git]",
+         "enum": [
+          "git"
+         ]
         },
         {
          "name": "title",
@@ -12384,7 +12995,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getACommentOnASnippet",
@@ -12415,7 +13027,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateACommentOnASnippet",
@@ -12459,7 +13072,10 @@
         {
          "name": "scm",
          "type": "string",
-         "description": "The DVCS used to store the snippet. [git]"
+         "description": "The DVCS used to store the snippet. [git]",
+         "enum": [
+          "git"
+         ]
         },
         {
          "name": "title",
@@ -12477,7 +13093,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteACommentOnASnippet",
@@ -12508,7 +13125,8 @@
      ],
      "scopes": [
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listSnippetChanges",
@@ -12544,7 +13162,8 @@
      "paginated": true,
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAPreviousSnippetChange",
@@ -12575,7 +13194,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getASnippetsRawFileAtHead",
@@ -12606,7 +13226,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "checkIfTheCurrentUserIsWatchingASnippet",
@@ -12631,7 +13252,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "watchASnippet",
@@ -12656,7 +13278,8 @@
      ],
      "scopes": [
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "stopWatchingASnippet",
@@ -12681,7 +13304,8 @@
      ],
      "scopes": [
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "listUsersWatchingASnippet",
@@ -12715,7 +13339,8 @@
        "type": "integer"
       }
      ],
-     "paginated": true
+     "paginated": true,
+     "tier": "read"
     },
     {
      "id": "getAPreviousRevisionOfASnippet",
@@ -12746,7 +13371,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAPreviousRevisionOfASnippet",
@@ -12778,7 +13404,8 @@
      "scopes": [
       "read:snippet:bitbucket",
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAPreviousRevisionOfASnippet",
@@ -12809,7 +13436,8 @@
      ],
      "scopes": [
       "write:snippet:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "getASnippetsRawFile",
@@ -12846,7 +13474,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getSnippetChangesBetweenVersions",
@@ -12882,7 +13511,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getSnippetPatchBetweenVersions",
@@ -12913,7 +13543,8 @@
      ],
      "scopes": [
       "read:snippet:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   },
@@ -12930,7 +13561,8 @@
      "description": "Returns the currently logged in user.",
      "scopes": [
       "read:user:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listEmailAddressesForCurrentUser",
@@ -12941,7 +13573,8 @@
      "description": "Returns all the authenticated user's email addresses. Both\nconfirmed and unconfirmed.",
      "scopes": [
       "read:user:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAnEmailAddressForCurrentUser",
@@ -12960,7 +13593,8 @@
      ],
      "scopes": [
       "read:user:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAUser",
@@ -12979,7 +13613,8 @@
      ],
      "scopes": [
       "read:user:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listGpgKeys",
@@ -13009,7 +13644,8 @@
      "paginated": true,
      "scopes": [
       "read:gpg-key:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "addANewGpgKey",
@@ -13094,7 +13730,8 @@
      "scopes": [
       "read:gpg-key:bitbucket",
       "write:gpg-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAGpgKey",
@@ -13119,7 +13756,8 @@
      ],
      "scopes": [
       "read:gpg-key:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "deleteAGpgKey",
@@ -13144,7 +13782,8 @@
      ],
      "scopes": [
       "delete:gpg-key:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listSshKeys",
@@ -13174,7 +13813,8 @@
      "paginated": true,
      "scopes": [
       "read:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "addANewSshKey",
@@ -13254,7 +13894,8 @@
      "scopes": [
       "read:ssh-key:bitbucket",
       "write:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getASshKey",
@@ -13279,7 +13920,8 @@
      ],
      "scopes": [
       "read:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateASshKey",
@@ -13360,7 +14002,8 @@
      "scopes": [
       "read:ssh-key:bitbucket",
       "write:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteASshKey",
@@ -13385,7 +14028,8 @@
      ],
      "scopes": [
       "delete:ssh-key:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     }
    ]
   },
@@ -13427,7 +14071,8 @@
      "scopes": [
       "read:workspace:bitbucket",
       "read:user:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getUserWorkspaces",
@@ -13461,7 +14106,8 @@
      "paginated": true,
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getUserPermissionOnAWorkspace",
@@ -13480,7 +14126,8 @@
      ],
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listWorkspacesForUser",
@@ -13521,7 +14168,8 @@
      "scopes": [
       "read:user:bitbucket",
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getAWorkspace",
@@ -13540,7 +14188,8 @@
      ],
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "searchCodeInAWorkspace",
@@ -13560,7 +14209,8 @@
      "scopes": [
       "read:repository:bitbucket",
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listWebhooksForAWorkspace",
@@ -13590,7 +14240,8 @@
      "paginated": true,
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAWebhookForAWorkspace",
@@ -13638,7 +14289,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAWebhookForAWorkspace",
@@ -13663,7 +14315,8 @@
      ],
      "scopes": [
       "read:webhook:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAWebhookForAWorkspace",
@@ -13717,7 +14370,8 @@
      "scopes": [
       "read:webhook:bitbucket",
       "write:webhook:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAWebhookForAWorkspace",
@@ -13742,7 +14396,8 @@
      ],
      "scopes": [
       "delete:webhook:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listUsersInAWorkspace",
@@ -13772,7 +14427,8 @@
      "paginated": true,
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "getUserMembershipForAWorkspace",
@@ -13797,7 +14453,8 @@
      ],
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listUserPermissionsInAWorkspace",
@@ -13832,7 +14489,8 @@
      "paginated": true,
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listAllRepositoryPermissionsForAWorkspace",
@@ -13872,7 +14530,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listARepositoryPermissionsForAWorkspace",
@@ -13918,7 +14577,8 @@
      "paginated": true,
      "scopes": [
       "read:repository:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "listProjectsInAWorkspace",
@@ -13948,7 +14608,8 @@
      "paginated": true,
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "createAProjectInAWorkspace",
@@ -14022,7 +14683,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "getAProjectForAWorkspace",
@@ -14047,7 +14709,8 @@
      ],
      "scopes": [
       "read:project:bitbucket"
-     ]
+     ],
+     "tier": "read"
     },
     {
      "id": "updateAProjectForAWorkspace",
@@ -14127,7 +14790,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "write"
     },
     {
      "id": "deleteAProjectForAWorkspace",
@@ -14152,7 +14816,8 @@
      ],
      "scopes": [
       "admin:project:bitbucket"
-     ]
+     ],
+     "tier": "destructive"
     },
     {
      "id": "listWorkspacePullRequestsForAUser",
@@ -14234,7 +14899,8 @@
        "links.html.href",
        "description"
       ]
-     }
+     },
+     "tier": "read"
     },
     {
      "id": "getTheWorkspaceSystemGpgPublicKeys",
@@ -14253,7 +14919,8 @@
      ],
      "scopes": [
       "read:workspace:bitbucket"
-     ]
+     ],
+     "tier": "read"
     }
    ]
   }

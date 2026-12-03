@@ -14,11 +14,17 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket branch restrictions\n\nRead-only.",
+      "description": "Manage Bitbucket branch restrictions",
       "inputSchema": {
         "properties": {
           "cursor": {
             "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "id": {
             "type": "string"
@@ -28,12 +34,9 @@
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listBranchRestrictions",
               "getABranchRestrictionRule"
@@ -44,6 +47,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -63,7 +74,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket branch restrictions\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket branch restrictions",
       "inputSchema": {
         "properties": {
           "body": {
@@ -127,11 +138,16 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createABranchRestrictionRule",
               "updateABranchRestrictionRule"
@@ -139,6 +155,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -157,11 +181,16 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket branching models\n\nRead-only.",
+      "description": "Manage Bitbucket branching models",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "getTheBranchingModelForARepository",
               "getTheBranchingModelConfigForARepository",
@@ -175,6 +204,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -194,7 +231,7 @@
         "idempotentHint": true,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket branching models\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket branching models",
       "inputSchema": {
         "properties": {
           "body": {
@@ -252,8 +289,13 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "updateTheBranchingModelConfigForARepository",
               "updateTheBranchingModelConfigForAProject"
@@ -264,6 +306,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -282,7 +332,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Read or post CI/CD build statuses tied to individual commits.\n\nRead-only.",
+      "description": "Read or post CI/CD build statuses tied to individual commits.",
       "inputSchema": {
         "properties": {
           "commit": {
@@ -291,17 +341,20 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key": {
             "type": "string"
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listCommitStatusesForACommit",
               "getABuildStatusForACommit",
@@ -324,6 +377,14 @@
           "sort": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -341,7 +402,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Read or post CI/CD build statuses tied to individual commits.\n\nCreates or updates resources.",
+      "description": "Read or post CI/CD build statuses tied to individual commits.",
       "inputSchema": {
         "properties": {
           "body": {
@@ -372,11 +433,16 @@
           "commit": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createABuildStatusForACommit",
               "updateABuildStatusForACommit"
@@ -384,6 +450,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -402,7 +476,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Read commit history and compare branches or commits.\n\nRead-only.",
+      "description": "Read commit history and compare branches or commits.",
       "inputSchema": {
         "properties": {
           "binary": {
@@ -420,20 +494,23 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "ignore_whitespace": {
             "type": "boolean"
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "merge": {
             "type": "boolean"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "getACommit",
               "listACommitsComments",
@@ -476,6 +553,14 @@
           "topic": {
             "type": "boolean"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -493,7 +578,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Read commit history and compare branches or commits.\n\nCreates or updates resources.",
+      "description": "Read commit history and compare branches or commits.",
       "inputSchema": {
         "properties": {
           "body": {
@@ -565,8 +650,13 @@
           "commit": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "approveACommit",
               "createCommentForACommit",
@@ -575,6 +665,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -593,7 +691,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Track deployments across environments (staging, production, etc.).\n\nRead-only.",
+      "description": "Track deployments across environments (staging, production, etc.).",
       "inputSchema": {
         "properties": {
           "cursor": {
@@ -605,17 +703,21 @@
           "environment_uuid": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key_id": {
             "type": "string"
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getDeploymentsForRepository: List deployments\n- getDeploymentForRepository: Get a deployment\n- getEnvironmentsForRepository: List environments\n- getEnvironmentForRepository: Get an environment",
+            "description": "- getDeploymentsForRepository: List deployments\n- getDeploymentForRepository: Get a deployment\n- getEnvironmentsForRepository: List environments\n- getEnvironmentForRepository: Get an environment",
             "enum": [
               "listRepositoryDeployKeys",
               "getARepositoryDeployKey",
@@ -632,6 +734,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -651,7 +761,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Track deployments across environments (staging, production, etc.).\n\nCreates or updates resources.",
+      "description": "Track deployments across environments (staging, production, etc.).",
       "inputSchema": {
         "properties": {
           "body": {
@@ -755,11 +865,17 @@
           "environment_uuid": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key_id": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- createEnvironment: Create an environment\n- updateEnvironmentForRepository: Update an environment",
+            "description": "- createEnvironment: Create an environment\n- updateEnvironmentForRepository: Update an environment",
             "enum": [
               "addARepositoryDeployKey",
               "updateARepositoryDeployKey",
@@ -773,6 +889,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -791,14 +915,19 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket repository downloads\n\nRead-only.",
+      "description": "Manage Bitbucket repository downloads",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "filename": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listDownloadArtifacts",
               "getADownloadArtifactLink"
@@ -806,6 +935,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -825,17 +962,30 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket repository downloads\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket repository downloads",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "uploadADownloadArtifact"
             ],
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -854,20 +1004,23 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket webhooks\n\nRead-only.",
+      "description": "Manage Bitbucket webhooks",
       "inputSchema": {
         "properties": {
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "getAWebhookResource",
               "listSubscribableWebhookTypes",
@@ -887,6 +1040,14 @@
           "uid": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -904,7 +1065,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket webhooks\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket webhooks",
       "inputSchema": {
         "properties": {
           "body": {
@@ -928,8 +1089,13 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createAWebhookForARepository",
               "updateAWebhookForARepository",
@@ -942,6 +1108,14 @@
             "type": "string"
           },
           "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -976,8 +1150,14 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.\n\n- stopPipeline: Stop a pipeline\n- updateRepositoryPipelineKeyPair: Update SSH key pair",
+            "description": "- stopPipeline: Stop a pipeline\n- updateRepositoryPipelineKeyPair: Update SSH key pair",
             "enum": [
               "stopPipeline",
               "updateRepositoryPipelineKeyPair"
@@ -988,6 +1168,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1006,7 +1194,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.\n\nRead-only.",
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.",
       "inputSchema": {
         "properties": {
           "cache_uuid": {
@@ -1024,20 +1212,24 @@
           "environment_uuid": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "known_host_uuid": {
             "type": "string"
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "log_uuid": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getDeploymentVariables: List variables for an environment\n- getPipelinesForRepository: List pipelines\n- getRepositoryPipelineCaches: List caches\n- getRepositoryPipelineCacheContentURI: Get cache content URI\n- getPipelineForRepository: Get a pipeline\n- getPipelineStepsForRepository: List steps for a pipeline\n- getPipelineStepForRepository: Get a step of a pipeline\n- getPipelineStepLogForRepository: Get log file for a step\n- getPipelineContainerLog: Get the logs for the build container or a service container for a given step of a pipeline.\n- getPipelineTestReports: Get a summary of test reports for a given step of a pipeline.\n- getPipelineTestReportTestCases: Get test cases for a given step of a pipeline.\n- getPipelineTestReportTestCaseReasons: Get test case reasons (output) for a given test case in a step of a pipeline.\n- getRepositoryPipelineConfig: Get configuration\n- getRepositoryPipelineSchedules: List schedules\n- getRepositoryPipelineSchedule: Get a schedule\n- getRepositoryPipelineScheduleExecutions: List executions of a schedule\n- getRepositoryPipelineSshKeyPair: Get SSH key pair\n- getRepositoryPipelineKnownHosts: List known hosts\n- getRepositoryPipelineKnownHost: Get a known host\n- getRepositoryPipelineVariables: List variables for a repository\n- getRepositoryPipelineVariable: Get a variable for a repository\n- getPipelineVariablesForTeam: List variables for an account\n- getPipelineVariableForTeam: Get a variable for a team\n- getPipelineVariablesForUser: List variables for a user\n- getPipelineVariableForUser: Get a variable for a user\n- getOIDCConfiguration: Get OpenID configuration for OIDC in Pipelines\n- getOIDCKeys: Get keys for OIDC in Pipelines\n- getPipelineVariablesForWorkspace: List variables for a workspace\n- getPipelineVariableForWorkspace: Get variable for a workspace",
+            "description": "- getDeploymentVariables: List variables for an environment\n- getPipelinesForRepository: List pipelines\n- getRepositoryPipelineCaches: List caches\n- getRepositoryPipelineCacheContentURI: Get cache content URI\n- getPipelineForRepository: Get a pipeline\n- getPipelineStepsForRepository: List steps for a pipeline\n- getPipelineStepForRepository: Get a step of a pipeline\n- getPipelineStepLogForRepository: Get log file for a step\n- getPipelineContainerLog: Get the logs for the build container or a service container for a given step of a pipeline.\n- getPipelineTestReports: Get a summary of test reports for a given step of a pipeline.\n- getPipelineTestReportTestCases: Get test cases for a given step of a pipeline.\n- getPipelineTestReportTestCaseReasons: Get test case reasons (output) for a given test case in a step of a pipeline.\n- getRepositoryPipelineConfig: Get configuration\n- getRepositoryPipelineSchedules: List schedules\n- getRepositoryPipelineSchedule: Get a schedule\n- getRepositoryPipelineScheduleExecutions: List executions of a schedule\n- getRepositoryPipelineSshKeyPair: Get SSH key pair\n- getRepositoryPipelineKnownHosts: List known hosts\n- getRepositoryPipelineKnownHost: Get a known host\n- getRepositoryPipelineVariables: List variables for a repository\n- getRepositoryPipelineVariable: Get a variable for a repository\n- getPipelineVariablesForTeam: List variables for an account\n- getPipelineVariableForTeam: Get a variable for a team\n- getPipelineVariablesForUser: List variables for a user\n- getPipelineVariableForUser: Get a variable for a user\n- getOIDCConfiguration: Get OpenID configuration for OIDC in Pipelines\n- getOIDCKeys: Get keys for OIDC in Pipelines\n- getPipelineVariablesForWorkspace: List variables for a workspace\n- getPipelineVariableForWorkspace: Get variable for a workspace",
             "enum": [
               "getDeploymentVariables",
               "getPipelinesForRepository",
@@ -1129,6 +1321,14 @@
           "variable_uuid": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -1146,7 +1346,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.\n\nCreates or updates resources.",
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.",
       "inputSchema": {
         "properties": {
           "body": {
@@ -1320,6 +1520,12 @@
           "environment_uuid": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "known_host_uuid": {
             "type": "string"
           },
@@ -1327,7 +1533,7 @@
             "type": "boolean"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- createDeploymentVariable: Create a variable for an environment\n- updateDeploymentVariable: Update a variable for an environment\n- createPipelineForRepository: Run a pipeline\n- updateRepositoryPipelineConfig: Update configuration\n- updateRepositoryBuildNumber: Update the next build number\n- createRepositoryPipelineSchedule: Create a schedule\n- updateRepositoryPipelineSchedule: Update a schedule\n- createRepositoryPipelineKnownHost: Create a known host\n- updateRepositoryPipelineKnownHost: Update a known host\n- createRepositoryPipelineVariable: Create a variable for a repository\n- updateRepositoryPipelineVariable: Update a variable for a repository\n- createPipelineVariableForTeam: Create a variable for a user\n- updatePipelineVariableForTeam: Update a variable for a team\n- createPipelineVariableForUser: Create a variable for a user\n- updatePipelineVariableForUser: Update a variable for a user\n- createPipelineVariableForWorkspace: Create a variable for a workspace\n- updatePipelineVariableForWorkspace: Update variable for a workspace",
+            "description": "- createDeploymentVariable: Create a variable for an environment\n- updateDeploymentVariable: Update a variable for an environment\n- createPipelineForRepository: Run a pipeline\n- updateRepositoryPipelineConfig: Update configuration\n- updateRepositoryBuildNumber: Update the next build number\n- createRepositoryPipelineSchedule: Create a schedule\n- updateRepositoryPipelineSchedule: Update a schedule\n- createRepositoryPipelineKnownHost: Create a known host\n- updateRepositoryPipelineKnownHost: Update a known host\n- createRepositoryPipelineVariable: Create a variable for a repository\n- updateRepositoryPipelineVariable: Update a variable for a repository\n- createPipelineVariableForTeam: Create a variable for a user\n- updatePipelineVariableForTeam: Update a variable for a team\n- createPipelineVariableForUser: Create a variable for a user\n- updatePipelineVariableForUser: Update a variable for a user\n- createPipelineVariableForWorkspace: Create a variable for a workspace\n- updatePipelineVariableForWorkspace: Update variable for a workspace",
             "enum": [
               "createDeploymentVariable",
               "updateDeploymentVariable",
@@ -1374,6 +1580,14 @@
           "variable_uuid": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -1416,8 +1630,13 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "declineAPullRequest",
               "mergeAPullRequest"
@@ -1428,6 +1647,14 @@
             "type": "integer"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1446,7 +1673,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.\n\nRead-only.",
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.",
       "inputSchema": {
         "properties": {
           "comment_id": {
@@ -1458,14 +1685,18 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getPullrequestsForCommit: List pull requests that contain a commit\n- getRepositoriesPullrequestsActivity: List a pull request activity log",
+            "description": "- getPullrequestsForCommit: List pull requests that contain a commit\n- getRepositoriesPullrequestsActivity: List a pull request activity log",
             "enum": [
               "getPullrequestsForCommit",
               "listDefaultReviewers",
@@ -1515,6 +1746,14 @@
           "task_id": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -1532,7 +1771,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.\n\nCreates or updates resources.",
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.",
       "inputSchema": {
         "properties": {
           "body": {
@@ -1749,8 +1988,13 @@
           "comment_id": {
             "type": "integer"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "addAUserToTheDefaultReviewers",
               "createAPullRequest",
@@ -1776,6 +2020,14 @@
           },
           "task_id": {
             "type": "integer"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
           },
           "workspace": {
             "type": "string"
@@ -1862,8 +2114,14 @@
           "branch_type": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.\n\n- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern",
+            "description": "- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern",
             "enum": [
               "replaceProjectBranchRestrictionsByBranchType",
               "replaceProjectBranchRestrictionsByPattern"
@@ -1874,6 +2132,14 @@
             "type": "string"
           },
           "project_key": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1892,17 +2158,31 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket project-level branch restrictions (internal API)\n\nRead-only.",
+      "description": "Manage Bitbucket project-level branch restrictions (internal API)",
       "inputSchema": {
         "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.\n\n- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch",
+            "description": "- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch",
             "enum": [
               "getProjectBranchRestrictionsGroupedByBranch"
             ],
             "type": "string"
           },
           "project_key": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1921,23 +2201,27 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket projects\n\nRead-only.",
+      "description": "Manage Bitbucket projects",
       "inputSchema": {
         "properties": {
           "cursor": {
             "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "group_slug": {
             "type": "string"
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer",
+            "description": "- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer",
             "enum": [
               "listProjectsInAWorkspace",
               "getAProjectForAWorkspace",
@@ -1959,6 +2243,14 @@
           "selected_user_id": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -1976,7 +2268,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket projects\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket projects",
       "inputSchema": {
         "properties": {
           "body": {
@@ -2021,11 +2313,16 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "group_slug": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createAProjectInAWorkspace",
               "updateAProjectForAWorkspace",
@@ -2044,6 +2341,14 @@
           "selected_user_id": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -2060,23 +2365,26 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage branches and tags in a Bitbucket repository.\n\nRead-only.",
+      "description": "Manage branches and tags in a Bitbucket repository.",
       "inputSchema": {
         "properties": {
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "name": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listBranchesAndTags",
               "listOpenBranches",
@@ -2093,6 +2401,14 @@
             "type": "string"
           },
           "sort": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2112,7 +2428,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage branches and tags in a Bitbucket repository.\n\nCreates or updates resources.",
+      "description": "Manage branches and tags in a Bitbucket repository.",
       "inputSchema": {
         "properties": {
           "body": {
@@ -2158,8 +2474,13 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createABranch",
               "createATag"
@@ -2167,6 +2488,14 @@
             "type": "string"
           },
           "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2185,7 +2514,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket commit reports and annotations\n\nRead-only.",
+      "description": "Manage Bitbucket commit reports and annotations",
       "inputSchema": {
         "properties": {
           "annotationId": {
@@ -2197,14 +2526,18 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getReportsForCommit: List reports\n- getReport: Get a report\n- getAnnotationsForReport: List annotations\n- getAnnotation: Get an annotation",
+            "description": "- getReportsForCommit: List reports\n- getReport: Get a report\n- getAnnotationsForReport: List annotations\n- getAnnotation: Get an annotation",
             "enum": [
               "getReportsForCommit",
               "getReport",
@@ -2217,6 +2550,14 @@
             "type": "string"
           },
           "reportId": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2236,7 +2577,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket commit reports and annotations\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket commit reports and annotations",
       "inputSchema": {
         "properties": {
           "annotationId": {
@@ -2311,8 +2652,14 @@
           "commit": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.\n\n- createOrUpdateReport: Create or update a report\n- createOrUpdateAnnotation: Create or update an annotation",
+            "description": "- createOrUpdateReport: Create or update a report\n- createOrUpdateAnnotation: Create or update an annotation",
             "enum": [
               "createOrUpdateReport",
               "bulkCreateOrUpdateAnnotations",
@@ -2324,6 +2671,14 @@
             "type": "string"
           },
           "reportId": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2342,7 +2697,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.\n\nRead-only.",
+      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.",
       "inputSchema": {
         "properties": {
           "after": {
@@ -2354,6 +2709,12 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "format": {
             "type": "string"
           },
@@ -2362,15 +2723,12 @@
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "max_depth": {
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listPublicRepositories",
               "listRepositoriesInAWorkspace",
@@ -2416,6 +2774,14 @@
           "uid": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -2433,7 +2799,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.\n\nCreates or updates resources.",
+      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.",
       "inputSchema": {
         "properties": {
           "author": {
@@ -2556,6 +2922,12 @@
           "branch": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "files": {
             "type": "string"
           },
@@ -2566,7 +2938,6 @@
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createARepository",
               "updateARepository",
@@ -2599,6 +2970,14 @@
             "description": "Files to upload (operations: createACommitByUploadingAFile), as an object mapping each repository path to the file's text content, e.g. {\"docs/README.md\": \"# Title\\n\"}.",
             "type": "object"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -2615,20 +2994,24 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.\n\nRead-only.",
+      "description": "Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.",
       "inputSchema": {
         "properties": {
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- searchTeam: Search for code in a team's repositories\n- searchAccount: Search for code in a user's repositories\n- searchWorkspace: Search for code in a workspace",
+            "description": "- searchTeam: Search for code in a team's repositories\n- searchAccount: Search for code in a user's repositories\n- searchWorkspace: Search for code in a workspace",
             "enum": [
               "searchTeam",
               "searchAccount",
@@ -2643,6 +3026,14 @@
             "type": "string"
           },
           "username": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2661,7 +3052,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket snippets\n\nRead-only.",
+      "description": "Manage Bitbucket snippets",
       "inputSchema": {
         "properties": {
           "comment_id": {
@@ -2673,17 +3064,20 @@
           "encoded_id": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "node_id": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "listSnippets",
               "listSnippetsInAWorkspace",
@@ -2711,6 +3105,14 @@
           "role": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -2728,7 +3130,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket snippets\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket snippets",
       "inputSchema": {
         "properties": {
           "body": {
@@ -2793,11 +3195,16 @@
           "encoded_id": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "node_id": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createASnippet",
               "createASnippetForAWorkspace",
@@ -2806,6 +3213,14 @@
               "updateACommentOnASnippet",
               "watchASnippet",
               "updateAPreviousRevisionOfASnippet"
+            ],
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
             ],
             "type": "string"
           },
@@ -2825,7 +3240,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket users\n\nRead-only.",
+      "description": "Manage Bitbucket users",
       "inputSchema": {
         "properties": {
           "cursor": {
@@ -2833,6 +3248,12 @@
           },
           "email": {
             "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "fingerprint": {
             "type": "string"
@@ -2842,12 +3263,9 @@
           },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "getCurrentUser",
               "listEmailAddressesForCurrentUser",
@@ -2861,6 +3279,14 @@
             "type": "string"
           },
           "selected_user": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           }
         },
@@ -2877,7 +3303,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket users\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket users",
       "inputSchema": {
         "properties": {
           "body": {
@@ -2936,11 +3362,16 @@
           "expires_on": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key_id": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "addANewGpgKey",
               "addANewSshKey",
@@ -2949,6 +3380,14 @@
             "type": "string"
           },
           "selected_user": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           }
         },
@@ -2964,7 +3403,7 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Manage Bitbucket workspaces\n\nRead-only.",
+      "description": "Manage Bitbucket workspaces",
       "inputSchema": {
         "properties": {
           "administrator": {
@@ -2973,17 +3412,21 @@
           "cursor": {
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
-            "maximum": 100,
-            "minimum": 1,
             "type": "integer"
           },
           "member": {
             "type": "string"
           },
           "operation": {
-            "description": "The API operation to execute.\n\n- getUserWorkspaces: List workspaces for the current user",
+            "description": "- getUserWorkspaces: List workspaces for the current user",
             "enum": [
               "listWorkspacesForTheCurrentUser",
               "getUserWorkspaces",
@@ -3029,6 +3472,14 @@
           "uid": {
             "type": "string"
           },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "type": "string"
           }
@@ -3046,7 +3497,7 @@
         "idempotentHint": false,
         "readOnlyHint": false
       },
-      "description": "Manage Bitbucket workspaces\n\nCreates or updates resources.",
+      "description": "Manage Bitbucket workspaces",
       "inputSchema": {
         "properties": {
           "body": {
@@ -3099,8 +3550,13 @@
             },
             "type": "object"
           },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
-            "description": "The API operation to execute.",
             "enum": [
               "createAWebhookForAWorkspace",
               "updateAWebhookForAWorkspace",
@@ -3113,6 +3569,14 @@
             "type": "string"
           },
           "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {

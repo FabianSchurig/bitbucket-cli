@@ -178,22 +178,20 @@ func groupedTool(g catalog.Group, ops []OperationDef, policy *config.Config) Too
 	return Tool{Def: toolDefinition(group), Summary: summary, Operations: ops, group: group}
 }
 
-var tierDescriptions = map[catalog.Tier]string{
-	catalog.TierRead:        "Read-only.",
-	catalog.TierWrite:       "Creates or updates resources.",
-	catalog.TierDestructive: "Deletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
-}
+// destructiveNote is appended to destructive tool descriptions; the tool
+// name already says what the read and write tools do.
+const destructiveNote = "Deletes data or cannot be undone (e.g. merge, decline); confirm with the user first."
 
 func tieredTool(g catalog.Group, tier catalog.Tier, ops []OperationDef, policy *config.Config) Tool {
 	summary := firstLine(g.Summary)
 	if override := policy.ToolOverrides[ToolName(g.ID)]; override.Description != "" {
 		summary = strings.TrimSpace(override.Description)
 	}
-	group := ToolGroup{
-		Name:        TierToolName(g.ID, tier),
-		Description: summary + "\n\n" + tierDescriptions[tier],
-		Operations:  ops,
+	desc := summary
+	if tier == catalog.TierDestructive {
+		desc += "\n\n" + destructiveNote
 	}
+	group := ToolGroup{Name: TierToolName(g.ID, tier), Description: desc, Operations: ops}
 	def := &mcp.Tool{
 		Name:        group.Name,
 		Description: group.Description,
