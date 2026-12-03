@@ -534,3 +534,14 @@ Earlier `bb-mcp` releases followed every page of a list, so listing pull request
 - `bb-cli` still returns every page by default (`--all=true`) and gains `--limit`. The Terraform provider always reads complete lists.
 
 See [List results are bounded](./docs/mcp.md#list-results-are-bounded).
+
+## `bb-mcp`: concise results by default
+
+Tool results used to contain the whole Bitbucket response. They now default to `view: "concise"`: pull requests show their key fields (getting one drops from about 6,200 to about 720 tokens on the test fixture), and other responses leave out links other than the web page, avatars, server-rendered HTML, summaries that repeat the description, and empty values. Long text is cut and a `# truncated: …` footer says how to get it.
+
+- To get the previous output for a call, pass `view: "full"`. To choose fields, pass `fields`, e.g. `["id","title","author.display_name"]`; an unknown field returns an error listing the valid keys.
+- With `--output json`, shaped results are compact JSON; `view: "full"` keeps the previous indented JSON.
+- Markdown tables are no longer padded to a common column width, and multi-line values in tables are put on one line, in `bb-mcp` and in `bb-cli --output markdown`. `bb-cli` otherwise still shows the full response, and `--output json` is unchanged.
+- `tools/list` grows by about 1,600 tokens (the two arguments on every tool).
+
+See [Concise results](./docs/mcp.md#concise-results).

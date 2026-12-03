@@ -5790,7 +5790,48 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "listDefaultReviewers",
@@ -5996,7 +6037,48 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "createAPullRequest",
@@ -6115,7 +6197,48 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "listAPullRequestActivityLog",
@@ -6171,7 +6294,48 @@
      ],
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "updateAPullRequest",
@@ -6296,7 +6460,48 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "getRepositoriesPullrequestsActivity",
@@ -7032,7 +7237,48 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "listChangesInAPullRequest",
@@ -7155,7 +7401,48 @@
      "scopes": [
       "read:pullrequest:bitbucket",
       "write:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "getTheMergeTaskStatusForAPullRequest",
@@ -7721,7 +8008,48 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     }
    ]
   },
@@ -13865,7 +14193,48 @@
      "paginated": true,
      "scopes": [
       "read:pullrequest:bitbucket"
-     ]
+     ],
+     "view": {
+      "concise": [
+       "id",
+       "title",
+       "state",
+       "author.display_name",
+       "source.branch.name",
+       "destination.branch.name",
+       "comment_count",
+       "task_count",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "detailed": [
+       "id",
+       "title",
+       "state",
+       "draft",
+       "author.display_name",
+       "source.branch.name",
+       "source.commit.hash",
+       "destination.branch.name",
+       "destination.commit.hash",
+       "reviewers.display_name",
+       "participants.user.display_name",
+       "participants.role",
+       "participants.approved",
+       "participants.state",
+       "comment_count",
+       "task_count",
+       "close_source_branch",
+       "closed_by.display_name",
+       "merge_commit.hash",
+       "reason",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ]
+     }
     },
     {
      "id": "getTheWorkspaceSystemGpgPublicKeys",

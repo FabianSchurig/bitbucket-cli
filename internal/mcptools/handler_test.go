@@ -39,14 +39,6 @@ const (
 
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
-// setupEnv sets Format to json for test output.
-func setupEnv(t *testing.T) {
-	t.Helper()
-	prev := mcptools.Format
-	mcptools.Format = "json"
-	t.Cleanup(func() { mcptools.Format = prev })
-}
-
 // testToolGroup returns a minimal ToolGroup for testing.
 func testToolGroup() mcptools.ToolGroup {
 	return mcptools.ToolGroup{
@@ -142,11 +134,17 @@ func newConnectedServerClient(t *testing.T, group mcptools.ToolGroup) (context.C
 	return newConnectedServerClientWith(t, group, nil)
 }
 
+// newConnectedServerClientWith encodes results as json.
 func newConnectedServerClientWith(t *testing.T, group mcptools.ToolGroup, c *client.BBClient) (context.Context, *mcp.ClientSession, *mcp.ServerSession) {
+	t.Helper()
+	return newConnectedServerClientOpts(t, group, c, mcptools.ResultOptions{Format: "json"})
+}
+
+func newConnectedServerClientOpts(t *testing.T, group mcptools.ToolGroup, c *client.BBClient, results mcptools.ResultOptions) (context.Context, *mcp.ClientSession, *mcp.ServerSession) {
 	t.Helper()
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	mcptools.RegisterToolGroup(server, group, c)
+	mcptools.RegisterToolGroup(server, group, c, results)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -305,7 +303,6 @@ func TestToolHandler_NoAuth(t *testing.T) {
 }
 
 func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
-	setupEnv(t)
 
 	const retryAfter = time.Second
 	var (
@@ -385,7 +382,6 @@ func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
 }
 
 func TestToolHandler_RetryAfterBeyondCap_ReturnsRateLimitError(t *testing.T) {
-	setupEnv(t)
 
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -413,7 +409,6 @@ func TestToolHandler_RetryAfterBeyondCap_ReturnsRateLimitError(t *testing.T) {
 }
 
 func TestToolHandler_GET_Success(t *testing.T) {
-	setupEnv(t)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -449,7 +444,6 @@ func TestToolHandler_GET_Success(t *testing.T) {
 }
 
 func TestToolHandler_POST_WithBodyFields(t *testing.T) {
-	setupEnv(t)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -494,7 +488,6 @@ func TestToolHandler_POST_WithBodyFields(t *testing.T) {
 }
 
 func TestToolHandler_DELETE_Success(t *testing.T) {
-	setupEnv(t)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodDelete {
@@ -521,7 +514,6 @@ func TestToolHandler_DELETE_Success(t *testing.T) {
 }
 
 func TestToolHandler_POST_WithRawBody(t *testing.T) {
-	setupEnv(t)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
@@ -609,7 +601,6 @@ func TestPRTool_AdvertisesTypedBodyFields(t *testing.T) {
 }
 
 func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
-	setupEnv(t)
 
 	var body map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -654,7 +645,6 @@ func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
 }
 
 func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
-	setupEnv(t)
 
 	var path, body string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -688,7 +678,6 @@ func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
 }
 
 func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
-	setupEnv(t)
 
 	res := callTool(t, mcptools.CatalogToolGroup("pr"), nil, map[string]any{
 		"operation":  "createAPullRequest",
@@ -705,7 +694,6 @@ func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
 }
 
 func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
-	setupEnv(t)
 
 	var query, body string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -754,7 +742,6 @@ func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
 }
 
 func TestToolHandler_RawBodyRejectedForOperationWithoutBody(t *testing.T) {
-	setupEnv(t)
 
 	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "deleteItem",
@@ -789,7 +776,6 @@ func TestReposTool_AdvertisesInlineUploads(t *testing.T) {
 }
 
 func TestToolHandler_UploadsInlineFiles(t *testing.T) {
-	setupEnv(t)
 
 	var (
 		path, rawQuery string
@@ -849,7 +835,6 @@ func TestToolHandler_UploadsInlineFiles(t *testing.T) {
 }
 
 func TestToolHandler_InvalidInlineUploads(t *testing.T) {
-	setupEnv(t)
 
 	for name, uploads := range map[string]any{
 		"not an object":      `{"a.md":"x"}`,
@@ -898,7 +883,6 @@ func setupFakeGitRepo(t *testing.T, remoteURL string) {
 }
 
 func TestToolHandler_InferWorkspaceRepoFromGit(t *testing.T) {
-	setupEnv(t)
 	setupFakeGitRepo(t, "git@bitbucket.org:git-ws/git-repo.git")
 	t.Setenv("BITBUCKET_WORKSPACE", "")
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
@@ -926,7 +910,6 @@ func TestToolHandler_InferWorkspaceRepoFromGit(t *testing.T) {
 }
 
 func TestToolHandler_InferWorkspaceRepoFromHTTPS(t *testing.T) {
-	setupEnv(t)
 	setupFakeGitRepo(t, "https://bitbucket.org/https-ws/https-repo.git")
 	t.Setenv("BITBUCKET_WORKSPACE", "")
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
@@ -953,7 +936,6 @@ func TestToolHandler_InferWorkspaceRepoFromHTTPS(t *testing.T) {
 }
 
 func TestToolHandler_ExplicitParamsOverrideGit(t *testing.T) {
-	setupEnv(t)
 	setupFakeGitRepo(t, "git@bitbucket.org:inferred-ws/inferred-repo.git")
 	t.Setenv("BITBUCKET_WORKSPACE", "")
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
@@ -983,7 +965,6 @@ func TestToolHandler_ExplicitParamsOverrideGit(t *testing.T) {
 }
 
 func TestToolHandler_EnvVarOverridesGit(t *testing.T) {
-	setupEnv(t)
 	setupFakeGitRepo(t, "git@bitbucket.org:inferred-ws/inferred-repo.git")
 	t.Setenv("BITBUCKET_WORKSPACE", "env-ws")
 	t.Setenv("BITBUCKET_REPO_SLUG", "env-repo")

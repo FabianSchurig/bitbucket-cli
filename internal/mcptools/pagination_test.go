@@ -132,7 +132,6 @@ func wantItemRange(t *testing.T, ids []int, from, to int) {
 }
 
 func TestToolHandler_ListDefaultsToLimit(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 76)
 
 	ids, footer := listResult(t, callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), listItemsArgs()))
@@ -147,7 +146,6 @@ func TestToolHandler_ListDefaultsToLimit(t *testing.T) {
 }
 
 func TestToolHandler_ListCursorRoundTrip(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 76)
 	c := newTestClient(t, srv.URL+"/2.0")
 
@@ -165,7 +163,6 @@ func TestToolHandler_ListCursorRoundTrip(t *testing.T) {
 }
 
 func TestToolHandler_ListCompleteHasNoFooter(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 5)
 	ids, footer := listResult(t, callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), listItemsArgs()))
 	wantItemRange(t, ids, 1, 5)
@@ -175,7 +172,6 @@ func TestToolHandler_ListCompleteHasNoFooter(t *testing.T) {
 }
 
 func TestToolHandler_ListRejectsInvalidArguments(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 5)
 	c := newTestClient(t, srv.URL+"/2.0")
 	for name, tc := range map[string]struct {
@@ -200,7 +196,6 @@ func TestToolHandler_ListRejectsInvalidArguments(t *testing.T) {
 }
 
 func TestToolHandler_ListRateLimitedMidFetchReturnsPartialResult(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 100)
 	srv.setRateLimitPage(2)
 	c := newTestClient(t, srv.URL+"/2.0")
@@ -217,7 +212,6 @@ func TestToolHandler_ListRateLimitedMidFetchReturnsPartialResult(t *testing.T) {
 }
 
 func TestToolHandler_ListRateLimitedOnFirstPageIsError(t *testing.T) {
-	setupEnv(t)
 	srv := newItemServer(t, 100)
 	srv.setRateLimitPage(1)
 	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), listItemsArgs())
@@ -249,7 +243,6 @@ func TestRegisterToolGroup_AdvertisesLimitAndCursorForLists(t *testing.T) {
 }
 
 func TestToolHandler_ListRateLimitedWithNothingCollectedIsError(t *testing.T) {
-	setupEnv(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("page") == "2" {
 			w.Header().Set("Retry-After", "3600")

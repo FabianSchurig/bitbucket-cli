@@ -21,17 +21,12 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
+	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
 // uploadsKey is the tool argument holding inline file content for
 // multipart operations.
 const uploadsKey = "upload_files"
-
-// Format controls the response format for MCP tool results.
-// Defaults to "markdown" for LLM-friendly output.
-// Valid values: markdown, table, json, id.
-var Format = "markdown"
 
 // ─── Operation metadata (shared with generators) ─────────────────────────────
 
@@ -63,6 +58,8 @@ type OperationDef struct {
 	BodyEnvelope string
 	Paginated    bool
 	Multipart    bool
+	// View holds the preset fields of the response (x-bb-view).
+	View view.Spec
 	// Guidance is the curated description from tool_overrides.
 	Guidance string
 }
@@ -105,8 +102,9 @@ type ToolGroup struct {
 // Every call is sent through c, which the server shares across all tool
 // groups so that connections and rate-limit state are reused. A nil c
 // registers the tool anyway; calls then fail with an authentication error.
-func RegisterToolGroup(server *mcp.Server, group ToolGroup, c *client.BBClient) {
-	server.AddTool(toolDefinition(group), groupHandler(group, c))
+// Results are encoded as results says.
+func RegisterToolGroup(server *mcp.Server, group ToolGroup, c *client.BBClient, results ResultOptions) {
+	server.AddTool(toolDefinition(group), groupHandler(group, c, results))
 }
 
 func toolDefinition(group ToolGroup) *mcp.Tool {
@@ -121,12 +119,12 @@ func toolDefinition(group ToolGroup) *mcp.Tool {
 	}
 }
 
-func groupHandler(group ToolGroup, c *client.BBClient) mcp.ToolHandler {
+func groupHandler(group ToolGroup, c *client.BBClient, results ResultOptions) mcp.ToolHandler {
 	opMap := make(map[string]OperationDef, len(group.Operations))
 	for _, op := range group.Operations {
 		opMap[op.OperationID] = op
 	}
-	return recoverToolPanics(newToolHandler(opMap, c))
+	return recoverToolPanics(newToolHandler(opMap, c, results))
 }
 
 // recoverToolPanics turns a panic in h into an error result. The SDK does not
@@ -168,7 +166,7 @@ func buildToolProperties(group ToolGroup) map[string]any {
 	addParamProperties(properties, group.Operations)
 	addBodyFieldProperties(properties, group.Operations)
 	addUploadsProperty(properties, group.Operations)
-	addPaginationProperties(properties, group.Operations)
+	addResultProperties(properties, group.Operations)
 	return properties
 }
 
@@ -250,7 +248,7 @@ func addTypedProperty(properties map[string]any, key, oaType, desc string) {
 
 // newToolHandler returns an MCP tool handler that dispatches to the Bitbucket API
 // based on the "operation" parameter.
-func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolHandler {
+func newToolHandler(opMap map[string]OperationDef, c *client.BBClient, results ResultOptions) mcp.ToolHandler {
 	return func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		args, err := parseToolArgs(req)
 		if err != nil {
@@ -272,6 +270,11 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolH
 			return errResult(err.Error()), nil
 		}
 
+		viewOpts, err := viewArgs(args)
+		if err != nil {
+			return errResult(err.Error()), nil
+		}
+
 		if c == nil {
 			return errResult(fmt.Sprintf("authentication error: %v", client.ErrNoCredentials)), nil
 		}
@@ -281,7 +284,14 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolH
 			return errResult(fmt.Sprintf("API error: %v", err)), nil
 		}
 
-		return formatToolResult(res.Value, paginationFooter(op, res, err))
+		if res.Value == nil {
+			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "OK"}}}, nil
+		}
+		shaped, shapeErr := view.Shape(res.Value, op.View, viewOpts)
+		if shapeErr != nil {
+			return errResult(shapeErr.Error()), nil
+		}
+		return formatToolResult(shaped, results.format(), elisionNote(shaped.Elided()), paginationFooter(op, res, err))
 	}
 }
 
@@ -384,23 +394,23 @@ func bodyFieldDescription(bf BodyFieldDef) string {
 	return fmt.Sprintf("%s (use parameter name: body_%s)", desc, strings.ReplaceAll(bf.Path, ".", "_"))
 }
 
-// formatToolResult renders result; a non-empty footer is appended as a
-// separate text block so that json output stays parseable.
-func formatToolResult(result any, footer string) (*mcp.CallToolResult, error) {
-	if result == nil {
-		return &mcp.CallToolResult{
-			Content: []mcp.Content{&mcp.TextContent{Text: "OK"}},
-		}, nil
-	}
-
+// formatToolResult encodes result in format; non-empty notes are appended
+// as one separate text block so that json output stays parseable.
+func formatToolResult(result *view.Response, format string, notes ...string) (*mcp.CallToolResult, error) {
 	var buf strings.Builder
-	if err := output.RenderToFormat(&buf, result, Format); err != nil {
+	if err := result.Encode(&buf, format); err != nil {
 		return errResult(fmt.Sprintf("failed to format response: %v", err)), nil
 	}
 
 	content := []mcp.Content{&mcp.TextContent{Text: buf.String()}}
-	if footer != "" {
-		content = append(content, &mcp.TextContent{Text: footer})
+	var footer []string
+	for _, n := range notes {
+		if n != "" {
+			footer = append(footer, n)
+		}
+	}
+	if len(footer) > 0 {
+		content = append(content, &mcp.TextContent{Text: strings.Join(footer, "\n")})
 	}
 	return &mcp.CallToolResult{Content: content}, nil
 }

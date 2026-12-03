@@ -382,6 +382,65 @@ def make_overview(
     return matched, legacy_only, new_only
 
 
+# Changes to bb-mcp and bb-cli that users must act on, rendered after the
+# Terraform guide in this order. Each entry is (heading, markdown body).
+RELEASE_NOTES: list[tuple[str, str]] = [
+    (
+        "`bb-mcp`: `mcp_config.yaml` is merged over the defaults",
+        """\
+Earlier `bb-mcp` releases used a user `mcp_config.yaml` *instead of* the embedded default configuration. It is now merged over the defaults, so a file with a single `tool_overrides` entry keeps the default `DELETE` denial and the hidden `bitbucket_addon` / `bitbucket_properties` tools.
+
+If you relied on the old replace semantics:
+
+- To expose `DELETE`, set `server.allowed_methods` explicitly, e.g. `["GET", "POST", "PUT", "PATCH", "DELETE"]`.
+- To show every tool, set `server.ignored_tools: []`.
+- Default description overrides stay unless you override them; set `description: ""` to fall back to the generated description.
+- `allowed_methods: []` used to allow every method and is now a startup error. List the methods you want explicitly.
+
+See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics).""",
+    ),
+    (
+        "`bb-mcp`: operation description overrides reach clients",
+        """\
+`tool_overrides.<tool>.operations.<id>.description` used to appear only in [tools-reference.md](docs/tools-reference.md). It now also replaces the operation's summary in the `operation` parameter description that clients receive in `tools/list`. With the default configuration this adds the curated guidance for 23 operations across 7 tools (about 4 KB). To keep the old text for an operation, set its override to `""` in your `mcp_config.yaml`.""",
+    ),
+    (
+        "`bb-mcp`: list results are bounded",
+        """\
+Earlier `bb-mcp` releases followed every page of a list, so listing pull requests or repositories could return hundreds of items. List operations now return at most `limit` items (default 30, max 100) and end with a `# showing 30 of 76 — pass cursor=…` line when more items exist.
+
+- To get more items, pass the `cursor` from that line with the same operation and parameters, or raise `limit`.
+- Prefer narrowing with Bitbucket's `q` filter over paging through long lists.
+- `bb-cli` still returns every page by default (`--all=true`) and gains `--limit`. The Terraform provider always reads complete lists.
+
+See [List results are bounded](./docs/mcp.md#list-results-are-bounded).""",
+    ),
+    (
+        "`bb-mcp`: concise results by default",
+        """\
+Tool results used to contain the whole Bitbucket response. They now default to `view: "concise"`: pull requests show their key fields (getting one drops from about 6,200 to about 720 tokens on the test fixture), and other responses leave out links other than the web page, avatars, server-rendered HTML, summaries that repeat the description, and empty values. Long text is cut and a `# truncated: …` footer says how to get it.
+
+- To get the previous output for a call, pass `view: "full"`. To choose fields, pass `fields`, e.g. `["id","title","author.display_name"]`; an unknown field returns an error listing the valid keys.
+- With `--output json`, shaped results are compact JSON; `view: "full"` keeps the previous indented JSON.
+- Markdown tables are no longer padded to a common column width, and multi-line values in tables are put on one line, in `bb-mcp` and in `bb-cli --output markdown`. `bb-cli` otherwise still shows the full response, and `--output json` is unchanged.
+- `tools/list` grows by about 1,600 tokens (the two arguments on every tool).
+
+See [Concise results](./docs/mcp.md#concise-results).""",
+    ),
+]
+
+
+def render_release_notes() -> list[str]:
+    """Render RELEASE_NOTES as markdown lines."""
+    lines: list[str] = []
+    for heading, body in RELEASE_NOTES:
+        lines.append(f"## {heading}")
+        lines.append("")
+        lines.extend(body.split("\n"))
+        lines.append("")
+    return lines
+
+
 def render(repo_root: Path) -> str:
     current = current_objects(repo_root)
     legacy = legacy_names()
@@ -598,60 +657,7 @@ def render(repo_root: Path) -> str:
     lines.append("- nested or computed fields")
     lines.append("- fields whose semantics changed even when the name looks similar")
     lines.append("")
-    lines.append("## `bb-mcp`: `mcp_config.yaml` is merged over the defaults")
-    lines.append("")
-    lines.append(
-        "Earlier `bb-mcp` releases used a user `mcp_config.yaml` *instead of* the "
-        "embedded default configuration. It is now merged over the defaults, so a "
-        "file with a single `tool_overrides` entry keeps the default `DELETE` denial "
-        "and the hidden `bitbucket_addon` / `bitbucket_properties` tools."
-    )
-    lines.append("")
-    lines.append("If you relied on the old replace semantics:")
-    lines.append("")
-    lines.append(
-        "- To expose `DELETE`, set `server.allowed_methods` explicitly, e.g. "
-        '`["GET", "POST", "PUT", "PATCH", "DELETE"]`.'
-    )
-    lines.append("- To show every tool, set `server.ignored_tools: []`.")
-    lines.append(
-        "- Default description overrides stay unless you override them; set "
-        '`description: ""` to fall back to the generated description.'
-    )
-    lines.append(
-        "- `allowed_methods: []` used to allow every method and is now a startup "
-        "error. List the methods you want explicitly."
-    )
-    lines.append("")
-    lines.append(
-        "See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics)."
-    )
-    lines.append("")
-    lines.append("## `bb-mcp`: list results are bounded")
-    lines.append("")
-    lines.append(
-        "Earlier `bb-mcp` releases followed every page of a list, so listing pull "
-        "requests or repositories could return hundreds of items. List operations now "
-        "return at most `limit` items (default 30, max 100) and end with a "
-        "`# showing 30 of 76 — pass cursor=…` line when more items exist."
-    )
-    lines.append("")
-    lines.append(
-        "- To get more items, pass the `cursor` from that line with the same "
-        "operation and parameters, or raise `limit`."
-    )
-    lines.append(
-        "- Prefer narrowing with Bitbucket's `q` filter over paging through long lists."
-    )
-    lines.append(
-        "- `bb-cli` still returns every page by default (`--all=true`) and gains "
-        "`--limit`. The Terraform provider always reads complete lists."
-    )
-    lines.append("")
-    lines.append(
-        "See [List results are bounded](./docs/mcp.md#list-results-are-bounded)."
-    )
-    lines.append("")
+    lines.extend(render_release_notes())
     return "\n".join(lines) + "\n"
 
 

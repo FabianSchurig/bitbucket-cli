@@ -186,6 +186,58 @@ SCHEMA_PROPERTY_PATCHES: dict[str, dict[str, dict]] = {
 }
 
 
+# ─── Schema extension patches ─────────────────────────────────────────────────
+# Vendor extensions on component schemas.
+# x-bb-view: the dot-path fields bb-mcp shows for the "concise" and "detailed"
+#   views of a response of this schema (a path through an array applies to
+#   every element). Fields are listed in display order.
+SCHEMA_EXTENSION_PATCHES: dict[str, dict] = {
+    "pullrequest": {
+        "x-bb-view": {
+            "concise": [
+                "id",
+                "title",
+                "state",
+                "author.display_name",
+                "source.branch.name",
+                "destination.branch.name",
+                "comment_count",
+                "task_count",
+                "updated_on",
+                "links.html.href",
+                "description",
+            ],
+            "detailed": [
+                "id",
+                "title",
+                "state",
+                "draft",
+                "author.display_name",
+                "source.branch.name",
+                "source.commit.hash",
+                "destination.branch.name",
+                "destination.commit.hash",
+                "reviewers.display_name",
+                "participants.user.display_name",
+                "participants.role",
+                "participants.approved",
+                "participants.state",
+                "comment_count",
+                "task_count",
+                "close_source_branch",
+                "closed_by.display_name",
+                "merge_commit.hash",
+                "reason",
+                "created_on",
+                "updated_on",
+                "links.html.href",
+                "description",
+            ],
+        },
+    },
+}
+
+
 def _refs_resolvable(node, spec: dict) -> bool:
     """Return True when every ``$ref`` in ``node`` resolves within ``spec``.
 
@@ -269,6 +321,21 @@ def apply_schema_property_patches(spec: dict) -> int:
         for prop_name, prop in props.items():
             if prop_name not in container:
                 container[prop_name] = copy.deepcopy(prop)
+                applied += 1
+    return applied
+
+
+def apply_schema_extension_patches(spec: dict) -> int:
+    """Set vendor extensions on existing component schemas without overriding any."""
+    schemas = spec.get("components", {}).get("schemas", {})
+    applied = 0
+    for name, extensions in SCHEMA_EXTENSION_PATCHES.items():
+        schema = schemas.get(name)
+        if not isinstance(schema, dict):
+            continue
+        for key, value in extensions.items():
+            if key not in schema:
+                schema[key] = copy.deepcopy(value)
                 applied += 1
     return applied
 
@@ -424,6 +491,7 @@ def main():
     patched = apply_request_body_patches(spec)
     extended = apply_operation_extension_patches(spec)
     properties = apply_schema_property_patches(spec)
+    schema_extensions = apply_schema_extension_patches(spec)
 
     output_path.write_text(json.dumps(spec, indent=2))
     write_lock(updated_lock, lock_path)
@@ -438,6 +506,8 @@ def main():
         print(f"Injected {extended} operation extension(s)")
     if properties:
         print(f"Injected {properties} missing schema propert(y/ies)")
+    if schema_extensions:
+        print(f"Injected {schema_extensions} schema extension(s)")
 
 
 if __name__ == "__main__":

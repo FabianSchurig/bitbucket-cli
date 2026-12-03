@@ -10,6 +10,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
+	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
 // Mode selects how catalog operations are shaped into tools.
@@ -96,14 +97,18 @@ func groupedTool(g catalog.Group, policy *config.Config) (group ToolGroup, summa
 // Register adds the tools that policy exposes in mode to server and returns
 // their names in registration order. Every call is sent through c; a nil c
 // still registers the tools, and calls then fail with an authentication error.
-func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, mode Mode, c *client.BBClient) ([]string, error) {
+// Results are encoded as results says.
+func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, mode Mode, c *client.BBClient, results ResultOptions) ([]string, error) {
+	if err := results.check(); err != nil {
+		return nil, err
+	}
 	tools, err := Tools(cat, policy, mode)
 	if err != nil {
 		return nil, err
 	}
 	names := make([]string, 0, len(tools))
 	for _, t := range tools {
-		server.AddTool(t.Def, groupHandler(t.group, c))
+		server.AddTool(t.Def, groupHandler(t.group, c, results))
 		names = append(names, t.Def.Name)
 	}
 	return names, nil
@@ -119,6 +124,10 @@ func operationDef(op catalog.Operation) OperationDef {
 	for _, f := range flat {
 		fields = append(fields, BodyFieldDef{Path: f.Path, Type: f.Type, Desc: f.Description})
 	}
+	var spec view.Spec
+	if op.View != nil {
+		spec = view.Spec(*op.View)
+	}
 	return OperationDef{
 		OperationID:  op.ID,
 		Method:       op.Method,
@@ -131,6 +140,7 @@ func operationDef(op catalog.Operation) OperationDef {
 		BodyEnvelope: op.BodyEnvelope,
 		Paginated:    op.Paginated,
 		Multipart:    op.Multipart,
+		View:         spec,
 	}
 }
 

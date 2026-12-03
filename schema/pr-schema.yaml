@@ -4099,6 +4099,44 @@ components:
             type: string
             description: Explains what the pull request does.
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - id
+        - title
+        - state
+        - author.display_name
+        - source.branch.name
+        - destination.branch.name
+        - comment_count
+        - task_count
+        - updated_on
+        - links.html.href
+        - description
+        detailed:
+        - id
+        - title
+        - state
+        - draft
+        - author.display_name
+        - source.branch.name
+        - source.commit.hash
+        - destination.branch.name
+        - destination.commit.hash
+        - reviewers.display_name
+        - participants.user.display_name
+        - participants.role
+        - participants.approved
+        - participants.state
+        - comment_count
+        - task_count
+        - close_source_branch
+        - closed_by.display_name
+        - merge_commit.hash
+        - reason
+        - created_on
+        - updated_on
+        - links.html.href
+        - description
     pullrequest_comment:
       allOf:
       - $ref: '#/components/schemas/comment'

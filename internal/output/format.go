@@ -72,95 +72,40 @@ func padRight(s string, n int) string {
 	return s + strings.Repeat(" ", n-len(s))
 }
 
-// mdTable writes a markdown-style table to w given headers and rows.
+// mdTable writes a markdown table to w without padding cells to a common
+// width; cells are single-line with the column separator escaped.
 func mdTable(w io.Writer, headers []string, rows [][]string) error {
 	if len(headers) == 0 {
 		return nil
 	}
-	widths := columnWidths(headers, rows)
-	if err := writeMdRow(w, headers, widths); err != nil {
+	if err := writeMdRow(w, headers, len(headers)); err != nil {
 		return err
 	}
-	if err := writeMdSeparator(w, widths); err != nil {
+	seps := make([]string, len(headers))
+	for i := range seps {
+		seps[i] = "---"
+	}
+	if err := writeMdRow(w, seps, len(headers)); err != nil {
 		return err
 	}
 	for _, row := range rows {
-		if err := writeMdRow(w, row, widths); err != nil {
+		if err := writeMdRow(w, row, len(headers)); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// columnWidths computes the visual width of each column from headers and rows.
-func columnWidths(headers []string, rows [][]string) []int {
-	widths := make([]int, len(headers))
-	for i, h := range headers {
-		widths[i] = len(stripANSI(h))
-	}
-	for _, row := range rows {
-		for i, cell := range row {
-			if i < len(widths) {
-				if plain := len(stripANSI(cell)); plain > widths[i] {
-					widths[i] = plain
-				}
-			}
-		}
-	}
-	return widths
-}
-
-// writeMdRow writes a single markdown table row.
-func writeMdRow(w io.Writer, cells []string, widths []int) error {
-	padded := make([]string, len(widths))
-	for i := range widths {
-		val := ""
+// writeMdRow writes a single markdown table row of n cells.
+func writeMdRow(w io.Writer, cells []string, n int) error {
+	out := make([]string, n)
+	for i := range out {
 		if i < len(cells) {
-			val = cells[i]
+			out[i] = strings.ReplaceAll(cells[i], "|", `\|`)
 		}
-		padded[i] = padWithANSI(val, widths[i])
 	}
-	_, err := fmt.Fprintf(w, mdRowFormat, strings.Join(padded, " | "))
+	_, err := fmt.Fprintf(w, mdRowFormat, strings.Join(out, " | "))
 	return err
-}
-
-// writeMdSeparator writes the markdown table separator row.
-func writeMdSeparator(w io.Writer, widths []int) error {
-	seps := make([]string, len(widths))
-	for i, width := range widths {
-		seps[i] = strings.Repeat("-", width)
-	}
-	_, err := fmt.Fprintf(w, mdRowFormat, strings.Join(seps, " | "))
-	return err
-}
-
-// stripANSI removes ANSI escape sequences for width calculation.
-func stripANSI(s string) string {
-	var out strings.Builder
-	inEsc := false
-	for _, r := range s {
-		if r == '\033' {
-			inEsc = true
-			continue
-		}
-		if inEsc {
-			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') {
-				inEsc = false
-			}
-			continue
-		}
-		out.WriteRune(r)
-	}
-	return out.String()
-}
-
-// padWithANSI pads a string that may contain ANSI codes to a visual width.
-func padWithANSI(s string, width int) string {
-	plainLen := len(stripANSI(s))
-	if plainLen >= width {
-		return s
-	}
-	return s + strings.Repeat(" ", width-plainLen)
 }
 
 // renderTable renders v as a human-friendly terminal table (key-value blocks).
@@ -237,11 +182,10 @@ func renderMapSliceKV(w io.Writer, items []any) error {
 		_, err := fmt.Fprintln(w, noResults)
 		return err
 	}
-	first, ok := items[0].(map[string]any)
-	if !ok {
+	if _, ok := items[0].(map[string]any); !ok {
 		return writePlainItems(w, items)
 	}
-	cols := pickMapColumns(first)
+	cols := pickItemColumns(items)
 	for i, item := range items {
 		if i > 0 {
 			if _, err := fmt.Fprintln(w); err != nil {
@@ -544,8 +488,7 @@ func renderMapSliceTable(w io.Writer, items []any) error {
 		return err
 	}
 
-	first, ok := items[0].(map[string]any)
-	if !ok {
+	if _, ok := items[0].(map[string]any); !ok {
 		for _, item := range items {
 			if _, err := fmt.Fprintf(w, "%v\n", item); err != nil {
 				return err
@@ -554,7 +497,7 @@ func renderMapSliceTable(w io.Writer, items []any) error {
 		return nil
 	}
 
-	cols := pickMapColumns(first)
+	cols := pickItemColumns(items)
 	bold := color.New(color.Bold)
 	headers := make([]string, len(cols))
 	for i, c := range cols {
@@ -595,23 +538,33 @@ func renderMapTable(w io.Writer, m map[string]any) error {
 // pickMapColumns returns map keys to display: priority keys first (in defined
 // order), then all remaining keys sorted alphabetically.
 func pickMapColumns(m map[string]any) []string {
-	seen := make(map[string]bool, len(m))
+	return pickItemColumns([]any{m})
+}
+
+// pickItemColumns is pickMapColumns over the keys of every map in items, so
+// a key missing from the first item still gets a column.
+func pickItemColumns(items []any) []string {
+	keys := map[string]bool{}
+	for _, item := range items {
+		if m, ok := item.(map[string]any); ok {
+			for k := range m {
+				keys[k] = true
+			}
+		}
+	}
 	var cols []string
 	for _, k := range mapPriorityKeys {
-		if _, ok := m[k]; ok {
+		if keys[k] {
 			cols = append(cols, k)
-			seen[k] = true
+			delete(keys, k)
 		}
 	}
-	var rest []string
-	for k := range m {
-		if !seen[k] {
-			rest = append(rest, k)
-		}
+	rest := make([]string, 0, len(keys))
+	for k := range keys {
+		rest = append(rest, k)
 	}
 	sort.Strings(rest)
-	cols = append(cols, rest...)
-	return cols
+	return append(cols, rest...)
 }
 
 // flatValue converts any value to a flat string for table display.
@@ -684,9 +637,10 @@ func extractMapSummary(m map[string]any) string {
 	return string(b)
 }
 
-// sanitize replaces newlines with spaces for single-line display.
+// sanitize puts s on one line, collapsing runs of whitespace (including
+// line breaks) into single spaces.
 func sanitize(s string) string {
-	return strings.ReplaceAll(s, "\n", " ")
+	return strings.Join(strings.Fields(s), " ")
 }
 
 // formatDate tries to parse s as an ISO 8601 timestamp and returns a

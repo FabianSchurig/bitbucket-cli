@@ -13,6 +13,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/output"
+	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
 // Process exit codes of bb-cli (documented in docs/cli.md).
@@ -61,6 +62,16 @@ func CheckOutputFlag() error {
 		return &UsageError{Err: err}
 	}
 	return nil
+}
+
+// render prints result in the --output format. The CLI shows the full
+// response, so json output is exactly what Bitbucket returned.
+func render(result any) error {
+	shaped, err := view.Shape(result, view.Spec{}, view.Options{Preset: view.Full})
+	if err != nil {
+		return err
+	}
+	return shaped.Encode(os.Stdout, output.Format)
 }
 
 // ErrNotSuccessful is returned by --exit-status commands after rendering the
@@ -113,7 +124,7 @@ func dispatchWithExitStatus(ctx context.Context, c *client.BBClient, r handlers.
 		fmt.Println("OK")
 		return nil
 	}
-	if err := output.Render(result); err != nil {
+	if err := render(result); err != nil {
 		return err
 	}
 	if res.Truncated {

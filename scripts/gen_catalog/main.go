@@ -34,7 +34,11 @@ func main() {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", schemaPath, err)
 			os.Exit(1)
 		}
-		group := buildGroup(schema)
+		group, err := buildGroup(schema)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", schemaPath, err)
+			os.Exit(1)
+		}
 		ops += len(group.Operations)
 		cat.Groups = append(cat.Groups, group)
 	}
@@ -61,13 +65,21 @@ func main() {
 	fmt.Printf("Generated catalog with %d groups and %d operations → %s\n", len(cat.Groups), ops, outputPath)
 }
 
-func buildGroup(schema *spec.Schema) catalog.Group {
+func buildGroup(schema *spec.Schema) (catalog.Group, error) {
 	_, use, short, _ := spec.CommandMeta(schema.Info)
 	group := catalog.Group{ID: use, Summary: short}
 	for _, op := range spec.BuildOperations(schema) {
-		group.Operations = append(group.Operations, buildOperation(use, op))
+		o := buildOperation(use, op)
+		view, err := spec.SchemaView(schema.Components.Schemas, op.ResponseSchema)
+		if err != nil {
+			return catalog.Group{}, fmt.Errorf("operation %s: %w", op.OperationID, err)
+		}
+		if view != nil {
+			o.View = &catalog.View{Concise: view.Concise, Detailed: view.Detailed}
+		}
+		group.Operations = append(group.Operations, o)
 	}
-	return group
+	return group, nil
 }
 
 func buildOperation(group string, op spec.OperationDef) catalog.Operation {

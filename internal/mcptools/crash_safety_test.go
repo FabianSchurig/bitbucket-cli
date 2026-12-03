@@ -14,11 +14,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
-func useIDFormat(t *testing.T) {
-	t.Helper()
-	setupEnv(t)
-	mcptools.Format = "id"
-}
+var idFormat = mcptools.ResultOptions{Format: "id"}
 
 func idFormatToolGroup() mcptools.ToolGroup {
 	repoParams := []mcptools.ParamDef{
@@ -87,10 +83,9 @@ func callOperation(t *testing.T, ctx context.Context, cs *mcp.ClientSession, too
 }
 
 func TestIDFormat_TextResponseIsErrorAndServerKeepsServing(t *testing.T) {
-	useIDFormat(t)
 	c := idFormatAPI(t)
 	group := idFormatToolGroup()
-	ctx, cs, ss := newConnectedServerClientWith(t, group, c)
+	ctx, cs, ss := newConnectedServerClientOpts(t, group, c, idFormat)
 	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
 
 	res := callOperation(t, ctx, cs, group.Name, "getPatch")
@@ -108,10 +103,9 @@ func TestIDFormat_TextResponseIsErrorAndServerKeepsServing(t *testing.T) {
 }
 
 func TestIDFormat_IdentifierFields(t *testing.T) {
-	useIDFormat(t)
 	c := idFormatAPI(t)
 	group := idFormatToolGroup()
-	ctx, cs, ss := newConnectedServerClientWith(t, group, c)
+	ctx, cs, ss := newConnectedServerClientOpts(t, group, c, idFormat)
 	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
 
 	tests := []struct {
