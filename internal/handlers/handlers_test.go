@@ -120,46 +120,6 @@ func TestDispatchRaw_ZeroQueryValues(t *testing.T) {
 	}
 }
 
-func TestDispatch_GET_Paginated_AllPages(t *testing.T) {
-	output.Format = "json"
-
-	callCount := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		callCount++
-		w.Header().Set(headerContentType, contentTypeJSON)
-
-		switch r.URL.Path {
-		case "/repositories/myorg/myrepo/pullrequests":
-			nextURL := "http://" + r.Host + "/page2"
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"values": []any{map[string]any{"id": 1, "title": "PR 1"}},
-				"next":   nextURL,
-			})
-		case "/page2":
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"values": []any{map[string]any{"id": 2, "title": "PR 2"}},
-			})
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	defer srv.Close()
-
-	c := newTestClient(t, srv.URL)
-	err := handlers.Dispatch(context.Background(), c, handlers.Request{
-		Method:      "GET",
-		URLTemplate: pullRequestsPath,
-		PathParams:  map[string]string{"workspace": "myorg", "repo_slug": "myrepo"},
-		All:         true,
-	})
-	if err != nil {
-		t.Fatalf(dispatchErrFmt, err)
-	}
-	if callCount != 2 {
-		t.Errorf("expected 2 pages fetched, got %d", callCount)
-	}
-}
-
 func TestDispatch_POST_WithBody(t *testing.T) {
 	output.Format = "json"
 

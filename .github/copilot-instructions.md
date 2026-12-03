@@ -68,6 +68,6 @@ go run scripts/gen_catalog/main.go internal/catalog/catalog.gen.json schema/*-sc
 - **Auth**: `BITBUCKET_USERNAME` + `BITBUCKET_TOKEN` (Basic) or `BITBUCKET_TOKEN` alone (workspace/repo access tokens)
 - **Flags**: path params → `--workspace`, `--repo-slug`; body fields → flattened with dots (`--source-branch` maps to `source.branch`)
 - **Output**: `--output table|json|id`; table is default
-- **Pagination**: `--all` flag (default: **true**) auto-follows cursor-based `next` links; pass `--all=false` for a single page
+- **Pagination**: `handlers.Retrieve` owns the page loop under a `Budget`. CLI: `--all` (default **true**) follows every `next` link, `--all=false` fetches one page, `--limit N` stops after N items. MCP: list results are bounded by `limit` (default 30, max 100) with an opaque `cursor`. Terraform always reads complete lists
 - **Versioning**: semver `v1.x.y` — compatible with `go install` / pkg.go.dev; patch is auto-bumped by CI on schema changes
 - **CI**: Daily cron at 03:00 UTC fetches spec, regenerates, tests, and releases if changed

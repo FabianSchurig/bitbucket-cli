@@ -524,3 +524,13 @@ See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics)
 ## `bb-mcp`: operation description overrides reach clients
 
 `tool_overrides.<tool>.operations.<id>.description` used to appear only in [tools-reference.md](docs/tools-reference.md). It now also replaces the operation's summary in the `operation` parameter description that clients receive in `tools/list`. With the default configuration this adds the curated guidance for 23 operations across 7 tools (about 4 KB). To keep the old text for an operation, set its override to `""` in your `mcp_config.yaml`.
+
+## `bb-mcp`: list results are bounded
+
+Earlier `bb-mcp` releases followed every page of a list, so listing pull requests or repositories could return hundreds of items. List operations now return at most `limit` items (default 30, max 100) and end with a `# showing 30 of 76 — pass cursor=…` line when more items exist.
+
+- To get more items, pass the `cursor` from that line with the same operation and parameters, or raise `limit`.
+- Prefer narrowing with Bitbucket's `q` filter over paging through long lists.
+- `bb-cli` still returns every page by default (`--all=true`) and gains `--limit`. The Terraform provider always reads complete lists.
+
+See [List results are bounded](./docs/mcp.md#list-results-are-bounded).

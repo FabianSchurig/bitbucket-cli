@@ -1275,7 +1275,6 @@ func testAccCheckProjectDestroy(workspace, projectKey string) resource.TestCheck
 			Method:      "GET",
 			URLTemplate: "/workspaces/{workspace}/projects/{project_key}",
 			PathParams:  map[string]string{"workspace": workspace, "project_key": projectKey},
-			All:         false,
 		})
 		if err == nil {
 			return fmt.Errorf("project %s still exists in workspace %s after destroy", projectKey, workspace)
@@ -1673,7 +1672,6 @@ func testAccCheckBranchRestrictionDestroy(workspace, repoSlug, kind string, patt
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
 				PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
 				QueryParams: map[string]string{"kind": kind, "pattern": pattern},
-				All:         true,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to list branch restrictions for destroy check: %v", err)
@@ -1736,7 +1734,6 @@ func testAccFindAnotherWorkspaceMemberUUID(ctx context.Context, c *client.BBClie
 		Method:      "GET",
 		URLTemplate: "/workspaces/{workspace}/permissions",
 		PathParams:  map[string]string{"workspace": workspace},
-		All:         true,
 	})
 	if err != nil {
 		return "", err
@@ -1890,7 +1887,6 @@ func testAccDeleteBranchRestrictionsByPattern(ctx context.Context, c *client.BBC
 			URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
 			PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
 			QueryParams: map[string]string{"kind": kind, "pattern": pattern},
-			All:         true,
 		})
 		if err != nil {
 			return err
@@ -2458,7 +2454,6 @@ func testAccCheckRepoDestroy(workspace, repoSlug string) resource.TestCheckFunc 
 			Method:      "GET",
 			URLTemplate: "/repositories/{workspace}/{repo_slug}",
 			PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
-			All:         false,
 		})
 		if err == nil {
 			return fmt.Errorf("repository %s/%s still exists after destroy", workspace, repoSlug)
@@ -2576,7 +2571,6 @@ func testAccCheckPipelinesEnabled(workspace, repoSlug string, want bool) resourc
 				Method:      "GET",
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines_config",
 				PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
-				All:         false,
 			})
 			cancel()
 			if err != nil {

@@ -2,8 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strconv"
 	"testing"
 )
 
@@ -121,5 +124,63 @@ func assertJSONBody(t *testing.T, got, want string) {
 	wb, _ := json.Marshal(w)
 	if string(gb) != string(wb) {
 		t.Errorf("body = %s, want %s", gb, wb)
+	}
+}
+
+func TestListBudgetFromFlags(t *testing.T) {
+	const total = 76
+	// Pages honour page and pagelen (default 10) like Bitbucket.
+	listPage := func(queries *[]url.Values) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			q := r.URL.Query()
+			*queries = append(*queries, q)
+			page, pagelen := 1, 10
+			if v, err := strconv.Atoi(q.Get("page")); err == nil {
+				page = v
+			}
+			if v, err := strconv.Atoi(q.Get("pagelen")); err == nil {
+				pagelen = v
+			}
+			values := []any{}
+			for id := (page-1)*pagelen + 1; id <= total && id <= page*pagelen; id++ {
+				values = append(values, map[string]any{"id": id})
+			}
+			body := map[string]any{"values": values, "size": total}
+			if page*pagelen < total {
+				body["next"] = fmt.Sprintf("http://%s%s?page=%d&pagelen=%d", r.Host, r.URL.Path, page+1, pagelen)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(body)
+		}
+	}
+	for _, tt := range []struct {
+		name         string
+		flags        []string
+		wantPagelens []string
+		wantItems    int
+	}{
+		{"default follows every page", nil, []string{"", "10", "10", "10", "10", "10", "10", "10"}, total},
+		{"--limit stops at a page boundary", []string{"--limit", "20"}, []string{"20"}, 20},
+		{"--all=false fetches the first page", []string{"--all=false"}, []string{""}, 10},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var queries []url.Values
+			args := append([]string{"pr", "list-pull-requests", "--workspace", "ws", "--repo-slug", "repo"}, tt.flags...)
+			code, stdout, stderr := runCLIWith(t, "test-token", listPage(&queries), args...)
+			if code != 0 {
+				t.Fatalf("exit code %d, stderr: %s", code, stderr)
+			}
+			var items []any
+			if err := json.Unmarshal([]byte(stdout), &items); err != nil || len(items) != tt.wantItems {
+				t.Fatalf("stdout has %d items (%v), want %d", len(items), err, tt.wantItems)
+			}
+			var pagelens []string
+			for _, q := range queries {
+				pagelens = append(pagelens, q.Get("pagelen"))
+			}
+			if fmt.Sprint(pagelens) != fmt.Sprint(tt.wantPagelens) {
+				t.Errorf("pagelen per request = %q, want %q", pagelens, tt.wantPagelens)
+			}
+		})
 	}
 }

@@ -156,6 +156,27 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 - `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format.
 - Every call returns a tool result. If a handler fails unexpectedly, the call returns `isError: true` naming the operation, and the server keeps running.
 
+## List results are bounded
+
+List operations return at most `limit` items (default **30**, max **100**), not the whole list. Tools that have list operations accept two arguments for this:
+
+| Argument | Meaning |
+|---|---|
+| `limit` | Maximum number of items, 1–100 (default 30). The server asks Bitbucket for pages of that size (`pagelen`, at most 50 per page), so one call with `limit: 10` sends one request. With a `limit` above 50 that is odd, the last page can add one more item. |
+| `cursor` | Continues a truncated list. Repeat the operation and its parameters and add the cursor. |
+
+When more items exist, the result ends with a separate footer line:
+
+```text
+# showing 30 of 76 — pass cursor=aHR0cHM6Ly9hcGkuYml0YnVja2V0Lm9yZy8yLjAv… for more, or narrow with q=…
+```
+
+`of 76` appears only when Bitbucket reports a total (`size`); the server never sends extra requests to count. `or narrow with q=…` appears for operations that support Bitbucket's `q` filter, which is usually cheaper than paging.
+
+- A cursor only works with the configured Bitbucket API host. A cursor that points anywhere else is rejected before any request, because credentials are sent with the request.
+- If Bitbucket rate-limits a later page, the call still succeeds with the items collected so far and a footer `# showing 50 of 120 — stopped early: … 429 … — pass cursor=… to continue`. If the first page is rate-limited, the call fails as described in [`rate limited, retry in N s`](#rate-limited-retry-in-n-s).
+- `searchCodeInAWorkspace` pages with a cursor in its request body and is not bounded by `limit`.
+
 ## Workspace and repository inference
 
 When a tool requires `workspace` or `repo_slug` parameters, `bb-mcp` can infer them automatically from the server's working directory.
