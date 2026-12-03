@@ -68,14 +68,16 @@ type Def struct {
 const (
 	InputString  = "string"
 	InputInteger = "integer"
+	InputBoolean = "boolean"
 )
 
-// InputDef is an optional argument of a workflow besides its target, used
-// in steps as ${input.<name>}.
+// InputDef is an argument of a workflow besides its target, used in steps as
+// ${input.<name>}.
 type InputDef struct {
-	// Type is InputString or InputInteger.
+	// Type is InputString, InputInteger or InputBoolean.
 	Type        string `yaml:"type"`
 	Description string `yaml:"description"`
+	Required    bool   `yaml:"required"`
 }
 
 // BudgetDef bounds a workflow's output.

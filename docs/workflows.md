@@ -10,25 +10,29 @@ MCP prompt when it is exposed as a `prompt` (see [Workflow tools](./mcp.md#workf
 `bb-cli` runs workflows as `bb-cli wf <name>`:
 
 ```bash
-cd my-checkout                       # on the branch of an open pull request
-bb-cli wf triage-pr-comments         # open tasks + unresolved human comments
-bb-cli wf triage-pr-comments --trace # plus per-step requests, bytes, tokens, duration
-bb-cli wf pr-review-context          # review overview: summary, files, builds, blockers
+cd my-checkout                                            # inside a Bitbucket checkout
+bb-cli wf triage-pr-comments                              # open tasks + unresolved human comments
+bb-cli wf triage-pr-comments --trace                      # plus per-step requests, bytes, tokens, duration
+bb-cli wf pr-review-context                               # review overview: summary, files, builds, blockers
 bb-cli wf get-pr-diff-chunk --file internal/x.go --hunk 2
-bb-cli wf diagnose-pipeline-failure  # why the latest failed pipeline of the branch failed
+bb-cli wf diagnose-pipeline-failure                       # why the latest failed pipeline of the branch failed
 bb-cli wf diagnose-pipeline-failure --pipeline '{uuid}'
-bb-cli wf explain triage-pr-comments # the static plan, no requests
-bb-cli wf validate                   # check the workflow definitions (CI)
+bb-cli wf prepare-pr-context                              # branch, Jira key, diff stats, default reviewers
+bb-cli wf open-pr --title "Fix login" --description "..." # shows plan, asks y/N (--yes skips prompt)
+bb-cli wf explain open-pr                                 # the static plan, no requests
+bb-cli wf validate                                        # check the workflow definitions (CI)
 ```
 
 ## Built-in workflows
 
-| Workflow | Target | Inputs | What it returns |
-|----------|--------|--------|-----------------|
-| `triage_pr_comments` | pull request | — | Open tasks and unresolved comments by humans, blockers first: tasks, then inline comments, then general comments, each thread's replies after the comment they answer. Comments by `SonarQube*`, `Jenkins*` and `*[bot]`, resolved threads and deleted or pending comments are left out. |
-| `pr_review_context` | pull request | — | A review overview within 4,000 tokens, without the patch: the pull request's summary, the changed files as a CSV table (`path,status,added,removed,old_path`), build statuses and the open blockers of `triage_pr_comments`. Lockfiles and generated files (by glob) are counted and named in a `# note: excluded …` line instead. |
-| `get_pr_diff_chunk` | pull request | `file`, `hunk` | The diff one file at a time, hunk by hunk; hunks longer than 100 lines come in parts with their own `@@` line numbers. With `file`, that file from `hunk` (default 1) on; without, every file of the overview in turn, skipping files whose diff starts with a `Code generated … DO NOT EDIT` or `@generated` header. Follow the cursor for the next hunks and files. |
-| `diagnose_pipeline_failure` | repository | `pipeline` | Why a pipeline failed: the latest `FAILED`/`ERROR` pipeline among the branch's 10 newest (or the `pipeline` input), one summary per failed step (`pipeline`, `state`, `failed_step`, `step_uuid`, `image`, `source`, `toolchain`, `scanned_bytes`, `log_bytes`), then the step's failed tests from published test reports or, without reports, the error blocks of its log (`toolchain`, `command`, quoted `context`). Only the end of each log is read (see `log_extract`); a 3 MB log costs about 400 tokens. |
+| Workflow | Tier | Target | Inputs | What it does |
+|----------|------|--------|--------|--------------|
+| `triage_pr_comments` | read | pull request | — | Open tasks and unresolved comments by humans, blockers first: tasks, then inline comments, then general comments, each thread's replies after the comment they answer. Comments by `SonarQube*`, `Jenkins*` and `*[bot]`, resolved threads and deleted or pending comments are left out. |
+| `pr_review_context` | read | pull request | — | A review overview within 4,000 tokens, without the patch: the pull request's summary, the changed files as a CSV table (`path,status,added,removed,old_path`), build statuses and the open blockers of `triage_pr_comments`. Lockfiles and generated files (by glob) are counted and named in a `# note: excluded …` line instead. |
+| `get_pr_diff_chunk` | read | pull request | `file`, `hunk` | The diff one file at a time, hunk by hunk; hunks longer than 100 lines come in parts with their own `@@` line numbers. With `file`, that file from `hunk` (default 1) on; without, every file of the overview in turn, skipping files whose diff starts with a `Code generated … DO NOT EDIT` or `@generated` header. Follow the cursor for the next hunks and files. |
+| `diagnose_pipeline_failure` | read | repository | `pipeline` | Why a pipeline failed: the latest `FAILED`/`ERROR` pipeline among the branch's 10 newest (or the `pipeline` input), one summary per failed step (`pipeline`, `state`, `failed_step`, `step_uuid`, `image`, `source`, `toolchain`, `scanned_bytes`, `log_bytes`), then the step's failed tests from published test reports or, without reports, the error blocks of its log (`toolchain`, `command`, quoted `context`). Only the end of each log is read (see `log_extract`); a 3 MB log costs about 400 tokens. |
+| `prepare_pr_context` | read | repository | `target_branch` | Local git status and diff summary (paths and stats only — never raw uncommitted diffs), current branch, Jira key extracted from the branch name (`[A-Z]+-\d+`), target branch, commit subjects and effective default reviewers for drafting a pull request. |
+| `open_pr` | write | repository | `title` (required), `description`, `target_branch`, `close_source_branch`, `draft` | Pushes the current branch to `origin` (`git` step kind) and creates a pull request (`createAPullRequest`) with the caller's `title` and `description`. Requires confirmation before pushing or calling the API. |
 
 `pr_review_context` and `get_pr_diff_chunk` read the diff of the pull
 request's source commit against its destination commit (`compareTwoCommitDiffStats`
@@ -106,11 +110,13 @@ workflows:
 ```
 
 **Steps** run in order. Every step has an `id`, a `kind` (implied by `op`),
-optional `from` (earlier steps it reads) and optional `where`.
+optional `from` (earlier steps it reads) and optional `where`. All read steps
+must come before any write or destructive step.
 
 | Kind | Keys | Does |
 |------|------|------|
-| `op` | `op`, `params`, `max_items` (500) | Calls one read (`GET`) operation of the catalog by its stable id. Parameters the target provides (`workspace`, `repo_slug`, `pull_request_id`) are filled in; `params` sets others and may use `${target.…}`. Lists are read up to `max_items`. |
+| `op` | `op`, `params`, `body`, `max_items` (500) | Calls one operation of the catalog by its stable id. Parameters the target provides (`workspace`, `repo_slug`, `pull_request_id`) are filled in; `params` and `body` may use `${target.…}`, `${input.…}` and `${steps.<id>.<path>}`. Non-read operations resolve a confirmation plan before sending any request. Lists are read up to `max_items`. |
+| `git` | `action` (`status` \| `push`), `remote` (`origin`), `branch`, `target_branch`, `set_upstream` (`true`) | Fixed local git operations (never arbitrary shell commands). `status` (read) reports current branch, Jira key (`[A-Z]+-\d+`), target branch, ahead/behind counts, path+stat uncommitted and committed diff summaries (never raw diff content) and recent commit subjects. `push` (write) plans `git push` bound to the local HEAD commit SHA and pushes only after confirmation. |
 | `comment_filter` | `exclude_authors` | Drops comments whose `user.display_name` or `user.nickname` matches a glob, and replies whose parent is not in its input — so a resolved, deleted or bot thread disappears as a whole. |
 | `rank` | — | Merges tasks and comments into blockers with the fields `kind`, `id`, `parent`, `task_of`, `author`, `path`, `line`, `content`, `created_on`, ordered tasks → inline comments → general comments, oldest first, replies after their thread. |
 | `diff_filter` | `exclude`, `gitattributes` | Turns diffstat entries into file records `path`, `old_path` (renames), `status`, `added`, `removed`, and drops the files that match a glob of `exclude` (`{<category>: [globs]}`) or that `.gitattributes` at the revision `gitattributes` (e.g. `"${steps.pr.source.commit.hash}"`; omitted: not read) marks `linguist-generated`. A note names the excluded files per category. A glob without `/` matches the file name, one with `/` the path, and `dir/` the files under any directory `dir`. |
@@ -120,7 +126,7 @@ optional `from` (earlier steps it reads) and optional `where`.
 | `test_reports` | `max_tests` (10) | For each step it reads, the published test report's `FAILED`/`ERROR` test cases with their failure reasons, as `kind: test`, `step_uuid`, `failed_step`, `test` (fully qualified name), `context` (up to 12 lines). Steps without reports (404) give nothing. |
 | `log_extract` | `tail_bytes` (262144), `widen_bytes` (1048576), `context`, `max_matches`, `max_line_len`, `strip`, `toolchains` | For each step of its first `from`, fetches the last `tail_bytes` of the step log with a `Range` request (one byte more, to tell whether the first line was cut; Bitbucket redirects finished logs to storage, and the header survives the redirect while the credentials do not; a `416` is retried without `Range`), and again with `widen_bytes` when nothing matched. A log that is not found or too large becomes a note; a `401`/`403` or a rate limit fails the run. Returns a `kind: step` summary, then `kind: error` blocks — or, when no pattern matched, a `kind: log_tail` with the last lines. A step that has items in the optional second `from` (a `test_reports` step) is reported by those instead of its log. See [Log extraction](#log-extraction). |
 
-There is no step kind that runs local commands.
+There is no step kind that runs arbitrary shell commands.
 
 **`where`** keeps the items that match every condition `<dot path>: {<op>: <value>}`.
 The operators are a closed set: `eq`, `ne` (a missing field is not equal),
@@ -128,11 +134,12 @@ The operators are a closed set: `eq`, `ne` (a missing field is not equal),
 `not_glob` (a pattern or a list; `*` is any run of characters, `?` one
 character, everything else — brackets included — is literal).
 
-**`inputs`** declares optional arguments besides the target, each with a
-`type` (`string` or `integer`) and a `description`; `bb-mcp` exposes them as
-typed properties on the workflow tool's input schema and `bb-cli` turns them
-into flags (`file` → `--file`). They cannot be named like a target field,
-`cursor`, `trace` or `help`.
+**`inputs`** declares arguments besides the target, each with a `type`
+(`string`, `integer` or `boolean`), a `description` and optional
+`required: true`; `bb-mcp` exposes them as typed properties on the workflow
+tool's input schema and `bb-cli` turns them into flags (`target_branch` →
+`--target-branch`). They cannot be named like a target field, `cursor`,
+`confirm`, `trace`, `yes` or `help`.
 
 ```yaml
     inputs:
@@ -142,9 +149,9 @@ into flags (`file` → `--file`). They cannot be named like a target field,
 **`${…}`** inserts `vars.<name>` (resolved when the workflow is loaded),
 `target.<field>` (`workspace`, `repo_slug`, `pull_request_id`, `branch`),
 `input.<name>` (null, or empty inside a longer string, when not passed) or
-`steps.<id>.<dot path>` — a field of the first item of an earlier step, e.g.
-`"${steps.pr.source.commit.hash}"` — all resolved when it runs. A string that
-is a single reference takes the value as is, so `"${vars.bots}"` stays a
+`steps.<id>.<dot path>` — a field of the first item of an earlier read step,
+e.g. `"${steps.pr.source.commit.hash}"` — all resolved when it runs. A string
+that is a single reference takes the value as is, so `"${vars.bots}"` stays a
 list. A step field that is missing is an error.
 
 **`prompt`** is the text of the workflow's MCP prompt, after an instruction
@@ -171,16 +178,45 @@ prints a section as CSV rows under a header of its fields:
         - { title: Open blockers, from: [blockers], fields: [kind, id, content], quote: [content] }
 ```
 
-Output beyond the token budget is continued with a cursor (`# showing 1–5 of
-9 — pass cursor=…`, `--cursor` in the CLI). A cursor is bound to the
-workflow, target (including the branch) and inputs and works across `bb-cli`
-invocations; it holds only an offset, so the workflow runs again and returns
-the items after it. A step that returns its items in parts (`diff_split`)
-adds its part to the cursor, and `# more follows — pass cursor=…` continues
-with the next part. The cursor is not signed: it carries no URLs or
-credentials, and the step checks its part against the run (`diff_split`: the
-same commit range and file), so a forged cursor reaches nothing the inputs
-could not.
+Output beyond the token budget on read workflows is continued with a cursor
+(`# showing 1–5 of 9 — pass cursor=…`, `--cursor` in the CLI). A cursor is
+bound to the workflow, target (including the branch) and inputs and works
+across `bb-cli` invocations; it holds only an offset, so the workflow runs
+again and returns the items after it. A step that returns its items in parts
+(`diff_split`) adds its part to the cursor, and `# more follows — pass
+cursor=…` continues with the next part. The cursor is not signed: it carries
+no URLs or credentials, and the step checks its part against the run
+(`diff_split`: the same commit range and file), so a forged cursor reaches
+nothing the inputs could not. Write workflows never emit cursors so paging
+cannot replay side effects.
+
+## Write workflows and stateless confirmation
+
+Workflows with write or destructive steps run all read steps first and then
+plan every write step without performing side effects:
+
+1. **First call** (without a confirmation token) returns the resolved **plan**
+   (e.g. `git push -u origin feature/PROJ-1234-fix` with its HEAD commit SHA
+   and the resolved HTTP method, path and JSON body) plus an HMAC confirmation
+   token bound to the workflow name, canonical arguments and the SHA-256 hash
+   of the resolved writes.
+2. **Confirmation**:
+   - **MCP (`bb-mcp`)**: clients that support form elicitation receive an MCP
+     `input_required` response (`InputRequests` + `RequestState`); other
+     clients receive the plan and `# confirm: <token>` and retry with
+     `confirm: "<token>"`.
+   - **CLI (`bb-cli wf`)**: prints the plan and prompts `Proceed? [y/N]: `;
+     pass `--yes` to skip the prompt.
+3. **Retry** re-runs read steps and re-resolves the plan. Writes execute only
+   if the token is authentic, unexpired (10 minutes by default) and matches
+   the freshly resolved plan hash. A tampered, expired or plan-mismatched
+   token is rejected with a fresh plan and zero side effects.
+
+Set `BB_MCP_WORKFLOW_KEY` to share confirmation token verification across
+server restarts or replicas; when unset, a random per-process key is used.
+User-defined write workflows are allowed whenever policy exposes their
+operations. Destructive workflows require
+`server.allow_destructive_workflows: true` in `mcp_config.yaml`.
 
 ## Log extraction
 

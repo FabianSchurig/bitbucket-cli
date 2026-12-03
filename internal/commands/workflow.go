@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -70,8 +71,10 @@ func cliName(name string) string {
 func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra.Command {
 	var args workflow.Args
 	var trace bool
+	var yes bool
 	strInputs := map[string]*string{}
 	intInputs := map[string]*int{}
+	boolInputs := map[string]*bool{}
 	cmd := &cobra.Command{
 		Use:   cliName(spec.Name),
 		Short: firstSentence(spec.Description),
@@ -94,13 +97,36 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 				if !cmd.Flags().Changed(cliName(in.Name)) {
 					continue
 				}
-				if p, ok := strInputs[in.Name]; ok {
-					args.Inputs[in.Name] = *p
-				} else {
+				switch in.Type {
+				case workflow.InputInteger:
 					args.Inputs[in.Name] = *intInputs[in.Name]
+				case workflow.InputBoolean:
+					args.Inputs[in.Name] = *boolInputs[in.Name]
+				default:
+					args.Inputs[in.Name] = *strInputs[in.Name]
 				}
 			}
 			res, err := e.Run(cmd.Context(), spec.Name, args)
+			if err == nil && res.Plan != nil {
+				if !yes {
+					_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
+					_, _ = io.WriteString(cmd.ErrOrStderr(), "\nProceed? [y/N]: ")
+					ok, readErr := readYesNo(cmd.InOrStdin())
+					if readErr != nil {
+						return readErr
+					}
+					if !ok {
+						_, _ = io.WriteString(cmd.ErrOrStderr(), "Aborted.\n")
+						return errors.New("aborted")
+					}
+				}
+				args.Confirm = res.Plan.Token
+				res, err = e.Run(cmd.Context(), spec.Name, args)
+				if err == nil && res.Plan != nil {
+					_, _ = io.WriteString(cmd.ErrOrStderr(), res.Plan.Format(res.Target, false))
+					return fmt.Errorf("confirmation rejected: %s", res.Plan.Rejected)
+				}
+			}
 			if trace {
 				writeTrace(cmd.ErrOrStderr(), res)
 			}
@@ -121,21 +147,42 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 		f.IntVar(&args.PullRequestID, "pull-request-id", 0, "Pull request ID (default: the open pull request of --branch)")
 	}
 	for _, in := range spec.Inputs {
-		if in.Type == workflow.InputInteger {
-			intInputs[in.Name] = f.Int(cliName(in.Name), 0, in.Description)
-		} else {
-			strInputs[in.Name] = f.String(cliName(in.Name), "", in.Description)
+		flagName := cliName(in.Name)
+		switch in.Type {
+		case workflow.InputInteger:
+			intInputs[in.Name] = f.Int(flagName, 0, in.Description)
+		case workflow.InputBoolean:
+			boolInputs[in.Name] = f.Bool(flagName, false, in.Description)
+		default:
+			strInputs[in.Name] = f.String(flagName, "", in.Description)
 		}
 	}
-	f.StringVar(&args.Cursor, "cursor", "", "Continue a result from the cursor of its last line")
+	if spec.Tier != catalog.TierRead {
+		f.BoolVar(&yes, "yes", false, "Skip confirmation prompt and execute the planned actions")
+	} else {
+		f.StringVar(&args.Cursor, "cursor", "", "Continue a result from the cursor of its last line")
+	}
 	f.BoolVar(&trace, "trace", false, "Print each step's operation, requests, bytes, tokens and duration to stderr")
 	return cmd
+}
+
+func readYesNo(r io.Reader) (bool, error) {
+	line, err := bufio.NewReader(r).ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		return false, fmt.Errorf("reading confirmation: %w", err)
+	}
+	ans := strings.ToLower(strings.TrimSpace(line))
+	return ans == "y" || ans == "yes", nil
 }
 
 // runError marks errors the caller fixes by passing flags as usage errors.
 func runError(err error) error {
 	var amb *workflow.AmbiguousTargetError
-	if errors.As(err, &amb) || errors.Is(err, workflow.ErrNoTarget) || errors.Is(err, handlers.ErrInvalidCursor) {
+	if errors.As(err, &amb) ||
+		errors.Is(err, workflow.ErrNoTarget) ||
+		errors.Is(err, workflow.ErrMissingInput) ||
+		errors.Is(err, workflow.ErrInvalidInput) ||
+		errors.Is(err, handlers.ErrInvalidCursor) {
 		return &UsageError{Err: err}
 	}
 	return err
@@ -251,14 +298,18 @@ func explain(s workflow.Spec) string {
 	}
 	fmt.Fprintf(&b, "tier:    %s\n", s.Tier)
 	fmt.Fprintf(&b, "expose:  %s\n", strings.Join(s.Expose, ", "))
-	for i, in := range s.Inputs {
-		label := "inputs:"
-		if i > 0 {
-			label = ""
+	fmt.Fprintf(&b, "budget:  %d tokens\n", s.Tokens)
+	if len(s.Inputs) > 0 {
+		b.WriteString("\ninputs:\n")
+		for _, in := range s.Inputs {
+			req := ""
+			if in.Required {
+				req = ", required"
+			}
+			fmt.Fprintf(&b, "  --%s (%s%s): %s\n", cliName(in.Name), in.Type, req, in.Description)
 		}
-		fmt.Fprintf(&b, "%-8s %s (%s): %s\n", label, in.Name, in.Type, in.Description)
 	}
-	fmt.Fprintf(&b, "budget:  %d tokens\n\nsteps:\n", s.Tokens)
+	b.WriteString("\nsteps:\n")
 	for i, st := range s.Steps {
 		head := st.Kind
 		for _, op := range st.Ops {
@@ -275,25 +326,28 @@ func explain(s workflow.Spec) string {
 			fmt.Fprintf(&b, "     %s\n", st.Explain)
 		}
 	}
-	b.WriteString("\n")
-	for i, sec := range s.Output.AllSections() {
-		label := "output:"
-		if i > 0 {
-			label = ""
+	if len(s.Output.Sections) > 0 {
+		b.WriteString("\noutput:\n")
+		for _, sec := range s.Output.Sections {
+			fmt.Fprintf(&b, "  %s: %s — fields %s", sec.Title, strings.Join(sec.From, ", "), strings.Join(sec.Fields, ", "))
+			if sec.Table {
+				b.WriteString(" (table)")
+			}
+			if len(sec.Quote) > 0 {
+				fmt.Fprintf(&b, "; quoted %s", strings.Join(sec.Quote, ", "))
+			}
+			if len(sec.Verbatim) > 0 {
+				fmt.Fprintf(&b, "; verbatim %s", strings.Join(sec.Verbatim, ", "))
+			}
+			b.WriteString("\n")
 		}
-		title := ""
-		if sec.Title != "" {
-			title = sec.Title + ": "
+	} else {
+		fmt.Fprintf(&b, "\noutput:  %s — fields %s", strings.Join(s.Output.From, ", "), strings.Join(s.Output.Fields, ", "))
+		if len(s.Output.Quote) > 0 {
+			fmt.Fprintf(&b, "; quoted %s", strings.Join(s.Output.Quote, ", "))
 		}
-		fmt.Fprintf(&b, "%-8s %s%s — fields %s", label, title, strings.Join(sec.From, ", "), strings.Join(sec.Fields, ", "))
-		if sec.Table {
-			b.WriteString("; as a table")
-		}
-		if len(sec.Quote) > 0 {
-			fmt.Fprintf(&b, "; quoted %s", strings.Join(sec.Quote, ", "))
-		}
-		if len(sec.Verbatim) > 0 {
-			fmt.Fprintf(&b, "; verbatim %s", strings.Join(sec.Verbatim, ", "))
+		if len(s.Output.Verbatim) > 0 {
+			fmt.Fprintf(&b, "; verbatim %s", strings.Join(s.Output.Verbatim, ", "))
 		}
 		b.WriteString("\n")
 	}

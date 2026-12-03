@@ -612,3 +612,14 @@ A new workflow explains a failed pipeline without downloading its logs. The `dia
 - User workflow files can use the new step kinds `pipeline_select`, `pipeline_steps`, `test_reports` and `log_extract`, and `output.max_text`.
 
 See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).
+
+## `bb-mcp` & `bb-cli`: write workflows with stateless confirmation (`prepare_pr_context`, `open_pr`)
+
+Workflows now support write and destructive steps with stateless confirmation, plus a `git` step kind and two new built-in workflows: `prepare_pr_context` (`read`) and `open_pr` (`write`).
+
+- Calling a write workflow without a confirmation token performs no git push and no API write: it returns the resolved plan and an HMAC confirmation token (`BB_MCP_WORKFLOW_KEY`, falling back to a random per-process key; 10-minute expiry). Retries run writes only if the freshly resolved plan hashes to the same value.
+- `bb-mcp` maps confirmation-required results to MCP `input_required` (`InputRequests` + `RequestState`) for clients supporting form elicitation, or returns `# confirm: <token>` for `confirm` retries. `bb-cli wf open-pr` prints the plan and prompts `Proceed? [y/N]: ` (`--yes` skips the prompt).
+- User-defined write workflows are allowed by default whenever policy exposes their operations; destructive workflows require `server.allow_destructive_workflows: true` in `mcp_config.yaml`.
+- `createAPullRequest` and `updateAPullRequest` now expose `source.branch.name` and `destination.branch.name` in the catalog, CLI flags (`--source-branch-name`, `--destination-branch-name`) and Terraform provider.
+
+See [Write workflows and stateless confirmation](./docs/workflows.md#write-workflows-and-stateless-confirmation).

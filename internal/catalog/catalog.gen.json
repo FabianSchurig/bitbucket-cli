@@ -6723,6 +6723,18 @@
        "description": "destination",
        "fields": [
         {
+         "name": "branch",
+         "type": "object",
+         "description": "branch",
+         "fields": [
+          {
+           "name": "name",
+           "type": "string",
+           "description": "name"
+          }
+         ]
+        },
+        {
          "name": "commit",
          "type": "object",
          "description": "commit",
@@ -6773,6 +6785,18 @@
        "type": "object",
        "description": "source",
        "fields": [
+        {
+         "name": "branch",
+         "type": "object",
+         "description": "branch",
+         "fields": [
+          {
+           "name": "name",
+           "type": "string",
+           "description": "name"
+          }
+         ]
+        },
         {
          "name": "commit",
          "type": "object",
@@ -6995,6 +7019,18 @@
        "description": "destination",
        "fields": [
         {
+         "name": "branch",
+         "type": "object",
+         "description": "branch",
+         "fields": [
+          {
+           "name": "name",
+           "type": "string",
+           "description": "name"
+          }
+         ]
+        },
+        {
          "name": "commit",
          "type": "object",
          "description": "commit",
@@ -7045,6 +7081,18 @@
        "type": "object",
        "description": "source",
        "fields": [
+        {
+         "name": "branch",
+         "type": "object",
+         "description": "branch",
+         "fields": [
+          {
+           "name": "name",
+           "type": "string",
+           "description": "name"
+          }
+         ]
+        },
         {
          "name": "commit",
          "type": "object",

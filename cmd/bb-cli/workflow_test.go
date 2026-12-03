@@ -244,7 +244,7 @@ func TestWorkflow_DiagnosePipelineFailureWithPipelineFlag(t *testing.T) {
 		t.Fatalf("explain: exit %d: %s", code, stderr)
 	}
 	for _, line := range []string{
-		"inputs:  pipeline (string): Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)",
+		"  --pipeline (string): Pipeline UUID (default: the latest FAILED or ERROR pipeline of the branch)",
 		"  4. diagnosis (log_extract getPipelineStepLogForRepository: GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log, from failed_steps, tests)",
 	} {
 		if !strings.Contains(stdout, line+"\n") {
@@ -255,7 +255,7 @@ func TestWorkflow_DiagnosePipelineFailureWithPipelineFlag(t *testing.T) {
 
 func TestWorkflow_Validate(t *testing.T) {
 	code, stdout, stderr := runWorkflowCLI(t, "wf", "validate")
-	if code != 0 || stdout != "ok: 4 workflows: diagnose_pipeline_failure, get_pr_diff_chunk, pr_review_context, triage_pr_comments\n" {
+	if code != 0 || stdout != "ok: 6 workflows: diagnose_pipeline_failure, get_pr_diff_chunk, open_pr, pr_review_context, prepare_pr_context, triage_pr_comments\n" {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 
@@ -297,5 +297,158 @@ func TestWorkflow_InputsAreFlags(t *testing.T) {
 	code, _, stderr = runWorkflowCLIOn(t, reviewFixtures, "", "wf", "get-pr-diff-chunk", "--pull-request-id", "2", "--hunk", "3")
 	if code == 0 || !strings.Contains(stderr, "hunk needs file") {
 		t.Errorf("--hunk without --file: exit %d, stderr %q", code, stderr)
+	}
+}
+
+func setupTempGitForCLI(t *testing.T, branch string) (bare, work string) {
+	t.Helper()
+	bare = t.TempDir()
+	work = t.TempDir()
+	run := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	run(bare, "init", "--bare", "-b", "main", "-q")
+	run(work, "init", "-b", "main", "-q")
+	run(work, "config", "user.name", "Test")
+	run(work, "config", "user.email", "test@example.com")
+	run(work, "config", "url."+bare+".insteadOf", "https://bitbucket.org/acme/sample-repo.git")
+	run(work, "remote", "add", "origin", "https://bitbucket.org/acme/sample-repo.git")
+	if err := os.WriteFile(filepath.Join(work, "README.md"), []byte("init\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run(work, "add", "README.md")
+	run(work, "commit", "-q", "-m", "init")
+	run(work, "push", "-q", "-u", "origin", "main")
+	run(work, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+	run(work, "checkout", "-q", "-b", branch)
+	if err := os.WriteFile(filepath.Join(work, "app.go"), []byte("package app\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run(work, "add", "app.go")
+	run(work, "commit", "-q", "-m", "feat: add app")
+	return bare, work
+}
+
+func bareHasBranch(bare, branch string) bool {
+	cmd := exec.Command("git", "show-ref", "--verify", "--quiet", "refs/heads/"+branch)
+	cmd.Dir = bare
+	return cmd.Run() == nil
+}
+
+func TestWorkflow_OpenPR_ConfirmationPromptAndYes(t *testing.T) {
+	bare, work := setupTempGitForCLI(t, "feature/PROJ-1234-cli")
+
+	posts := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/repositories/acme/sample-repo/pullrequests" {
+			posts++
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":12,"title":"CLI PR","state":"OPEN","source":{"branch":{"name":"feature/PROJ-1234-cli"}},"destination":{"branch":{"name":"main"}},"links":{"html":{"href":"https://bitbucket.org/acme/sample-repo/pull-requests/12"}}}`))
+			return
+		}
+		http.Error(w, "unexpected "+r.Method+" "+r.URL.Path, http.StatusBadRequest)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("BITBUCKET_TOKEN", "test-token")
+	t.Setenv("BITBUCKET_USERNAME", "testuser")
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL)
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	t.Setenv(workflow.UserFileEnv, "")
+	t.Chdir(work)
+
+	execCLI := func(stdin string, args ...string) (int, string, string) {
+		root := newRootCmd()
+		var out, errOut bytes.Buffer
+		root.SetOut(&out)
+		root.SetErr(&errOut)
+		root.SetIn(strings.NewReader(stdin))
+		root.SetArgs(args)
+		err := root.Execute()
+		if err != nil {
+			errOut.WriteString(err.Error())
+		}
+		return commands.ExitCode(err), out.String(), errOut.String()
+	}
+
+	// Missing required --title is a usage error.
+	if code, _, _ := execCLI("", "wf", "open-pr"); code != commands.ExitUsage {
+		t.Errorf("missing --title: exit %d, want %d", code, commands.ExitUsage)
+	}
+
+	// Declining the prompt shows the plan, asks y/N, and performs no side effects.
+	code, stdout, stderr := execCLI("n\n", "wf", "open-pr", "--title", "CLI PR", "--description", "Body")
+	if code != commands.ExitError {
+		t.Fatalf("declined: exit %d, want %d (stderr: %s)", code, commands.ExitError, stderr)
+	}
+	if !strings.Contains(stderr, "git push -u origin feature/PROJ-1234-cli") ||
+		!strings.Contains(stderr, "POST /repositories/acme/sample-repo/pullrequests") ||
+		!strings.Contains(stderr, "Proceed? [y/N]: ") {
+		t.Errorf("prompt stderr missing plan or question:\n%s", stderr)
+	}
+	if stdout != "" || posts != 0 || bareHasBranch(bare, "feature/PROJ-1234-cli") {
+		t.Fatalf("declined performed side effects: stdout=%q posts=%d pushed=%v", stdout, posts, bareHasBranch(bare, "feature/PROJ-1234-cli"))
+	}
+
+	// Answering "y" proceeds with push and PR creation.
+	code, stdout, stderr = execCLI("y\n", "wf", "open-pr", "--title", "CLI PR", "--description", "Body")
+	if code != 0 {
+		t.Fatalf("confirmed y: exit %d, stderr: %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "pull-requests/12") || posts != 1 || !bareHasBranch(bare, "feature/PROJ-1234-cli") {
+		t.Errorf("confirmed y: stdout=%q posts=%d pushed=%v", stdout, posts, bareHasBranch(bare, "feature/PROJ-1234-cli"))
+	}
+
+	// --yes skips the prompt and executes directly.
+	code, stdout, stderr = execCLI("", "wf", "open-pr", "--title", "CLI PR", "--yes")
+	if code != 0 {
+		t.Fatalf("--yes: exit %d, stderr: %s", code, stderr)
+	}
+	if strings.Contains(stderr, "Proceed? [y/N]") || !strings.Contains(stdout, "pull-requests/12") || posts != 2 {
+		t.Errorf("--yes: stdout=%q stderr=%q posts=%d", stdout, stderr, posts)
+	}
+}
+
+func TestWorkflow_PreparePRContext_CLI(t *testing.T) {
+	_, work := setupTempGitForCLI(t, "feature/PROJ-1234-fix")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/repositories/acme/sample-repo":
+			_, _ = w.Write([]byte(`{"slug":"sample-repo","mainbranch":{"name":"main"}}`))
+		case "/repositories/acme/sample-repo/effective-default-reviewers":
+			_, _ = w.Write([]byte(`{"values":[{"reviewer_type":"repository","user":{"display_name":"Dana","uuid":"{00000000-0000-4000-8000-000000000003}"}}]}`))
+		default:
+			http.Error(w, "unexpected "+r.URL.Path, http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("BITBUCKET_TOKEN", "test-token")
+	t.Setenv("BITBUCKET_USERNAME", "testuser")
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL)
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	t.Setenv(workflow.UserFileEnv, "")
+	t.Chdir(work)
+
+	root := newRootCmd()
+	var out, errOut bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	root.SetArgs([]string{"wf", "prepare-pr-context"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("execute: %v (stderr: %s)", err, errOut.String())
+	}
+	got := out.String()
+	for _, want := range []string{"jira_key: PROJ-1234", "target_branch: main", "Dana"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("prepare-pr-context output lacks %q:\n%s", want, got)
+		}
 	}
 }

@@ -100,9 +100,16 @@ func (s *StepConfig) Operation(id string) (catalog.Operation, error) {
 // Step is a compiled step.
 type Step struct {
 	Run func(ctx context.Context, in *Input) (Output, error)
+	// Plan resolves the side effects of a write or destructive step without
+	// performing them. Every step whose tier is not catalog.TierRead must
+	// provide Plan.
+	Plan func(ctx context.Context, in *Input) ([]PlannedAction, error)
 	// Ops are the catalog operations the step may call. The engine checks
 	// their methods against the policy and derives the tier from them.
 	Ops []catalog.Operation
+	// Tier is the step's risk tier; empty defaults to the highest tier of
+	// Ops (or catalog.TierRead when Ops is empty).
+	Tier catalog.Tier
 	// Explain describes the step in the static plan, after its kind and op.
 	Explain string
 	// Pages marks a step that returns its items part by part: it reads
@@ -111,12 +118,14 @@ type Step struct {
 	Pages bool
 }
 
-// Input is what a step reads when it runs.
+// Input is what a step reads when it runs or plans.
 type Input struct {
 	Target Target
 	// From holds the items of StepConfig.From, in order.
 	From   [][]any
 	Client *client.BBClient
+	// Dir is the working directory of the git checkout ("" for cwd).
+	Dir string
 	// Inputs are the workflow inputs passed to the run, checked against
 	// their declared types; inputs not passed are absent.
 	Inputs map[string]any
@@ -124,51 +133,48 @@ type Input struct {
 	// earlier run, "" for the first part. Only a step with Pages receives
 	// it; it comes from the caller, so the step validates it.
 	Cursor string
+	// Planned holds the verified PlannedActions returned by this step's
+	// Plan during confirmation; write steps use them to execute the exact
+	// actions that were confirmed.
+	Planned []PlannedAction
 
 	// steps holds the items of every earlier step by id, for ${steps.…}.
 	steps map[string][]any
 }
 
 // Resolve replaces ${target.…}, ${input.…} and ${steps.<id>.<path>}
-// references in v. A reference to a target field that is not known (e.g.
-// no branch is checked out) or to a field an earlier step did not return
-// is an error; an input that was not passed is null (empty inside a longer
-// string).
+// references in v. Missing references in the original template are errors,
+// while reference-like text introduced by substituted inputs or step outputs
+// is preserved verbatim. An input that was not passed is nil (empty inside a
+// longer string).
 func (in *Input) Resolve(v any) (any, error) {
-	out, err := interpolate(v, in.ref)
-	if err != nil {
-		return nil, err
-	}
-	for _, ref := range refs(out) {
-		scope, name, _ := strings.Cut(ref, ".")
-		switch scope {
-		case "target":
-			return nil, fmt.Errorf("${%s} is not known for %s; pass it explicitly", ref, in.Target)
-		case "steps":
-			id, _, _ := strings.Cut(name, ".")
-			return nil, fmt.Errorf("${%s} is not known: step %s returned no such value", ref, id)
-		}
-	}
-	return out, nil
+	return interpolateErr(v, in.ref)
 }
 
-func (in *Input) ref(ref string) (any, bool) {
+func (in *Input) ref(ref string) (any, bool, error) {
 	scope, name, _ := strings.Cut(ref, ".")
 	switch scope {
 	case "target":
-		return in.Target.field(name)
+		v, ok := in.Target.field(name)
+		if !ok {
+			return nil, false, fmt.Errorf("${%s} is not known for %s; pass it explicitly", ref, in.Target)
+		}
+		return v, true, nil
 	case "input":
-		return in.Inputs[name], true
+		return in.Inputs[name], true, nil
 	case "steps":
 		id, path, _ := strings.Cut(name, ".")
 		items := in.steps[id]
 		if len(items) == 0 {
-			return nil, false
+			return nil, false, fmt.Errorf("${%s} is not known: step %s returned no such value", ref, id)
 		}
 		v, ok := lookup(items[0], path)
-		return v, ok && v != nil
+		if !ok {
+			return nil, false, fmt.Errorf("${%s} is not known: step %s returned no such value", ref, id)
+		}
+		return v, true, nil
 	}
-	return nil, false
+	return nil, false, nil
 }
 
 // Output is what a step produced.

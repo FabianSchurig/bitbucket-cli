@@ -138,7 +138,7 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "unknown kind",
 			old:     "kind: comment_filter",
 			new:     "kind: shell",
-			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, log_extract, op, pipeline_select, pipeline_steps, rank, test_reports)`,
+			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, git, log_extract, op, pipeline_select, pipeline_steps, rank, test_reports)`,
 		},
 		{
 			name:    "step disallowed by allowed_methods",
@@ -146,10 +146,16 @@ func TestNew_LoadErrors(t *testing.T) {
 			wantErr: `workflow open_comments (user.yaml): step comments: operation listCommentsOnAPullRequest uses GET, which is not allowed by server.allowed_methods`,
 		},
 		{
-			name:    "write operation",
+			name:    "from write step",
 			old:     "op: listCommentsOnAPullRequest",
 			new:     "op: createACommentOnAPullRequest",
-			wantErr: "step comments: operation createACommentOnAPullRequest is POST; op steps only read (GET)",
+			wantErr: `step human: from: "comments" is a write step; steps may only read from earlier read steps`,
+		},
+		{
+			name:    "read step after write step",
+			old:     "      - id: comments\n        op: listCommentsOnAPullRequest\n        where: { resolution: { exists: false } }\n      - id: human\n        kind: comment_filter\n        from: comments\n        exclude_authors: \"${vars.bots}\"",
+			new:     "      - id: write_step\n        op: createACommentOnAPullRequest\n      - id: human\n        op: listCommentsOnAPullRequest",
+			wantErr: "step human: read step cannot follow write step write_step (all read steps must run before any write step)",
 		},
 		{
 			name:    "unknown exposure",
@@ -185,13 +191,13 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "input of an unknown type",
 			old:     "vars:",
 			new:     "inputs: { author: { type: user, description: An author. } }\n    vars:",
-			wantErr: `inputs.author: type must be string or integer, got "user"`,
+			wantErr: `inputs.author: type must be string, integer or boolean, got "user"`,
 		},
 		{
 			name:    "input named like a target field",
 			old:     "vars:",
 			new:     "inputs: { branch: { type: string, description: A branch. } }\n    vars:",
-			wantErr: "inputs: branch is reserved (workspace, repo_slug, pull_request_id, branch, cursor, trace, help)",
+			wantErr: "inputs: branch is reserved (workspace, repo_slug, pull_request_id, branch, cursor, confirm, trace, yes, help)",
 		},
 		{
 			name:    "input named like a bb-cli flag",
@@ -292,17 +298,23 @@ func TestNew_EmbeddedWorkflowDisallowedByPolicyIsDisabled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	specs := e.List()
-	if len(specs) != 4 {
-		t.Fatalf("List() = %+v, want all 4 embedded workflows exposed nowhere", specs)
+	byName := map[string]workflow.Spec{}
+	for _, s := range e.List() {
+		byName[s.Name] = s
 	}
-	for _, s := range specs {
-		if len(s.Expose) != 0 {
-			t.Errorf("%s: Expose = %v, want empty", s.Name, s.Expose)
+	if len(byName) != 6 {
+		t.Fatalf("List() = %+v, want all 6 embedded workflows", byName)
+	}
+	for _, readWF := range []string{"diagnose_pipeline_failure", "get_pr_diff_chunk", "pr_review_context", "prepare_pr_context", "triage_pr_comments"} {
+		if s, ok := byName[readWF]; !ok || len(s.Expose) != 0 {
+			t.Fatalf("%s = %+v, want it exposed nowhere", readWF, s)
 		}
-		if _, err := e.Run(t.Context(), s.Name, workflow.Args{}); err == nil || !strings.Contains(err.Error(), "is disabled") {
-			t.Errorf("Run of disabled workflow %s: err = %v", s.Name, err)
+		if _, err := e.Run(t.Context(), readWF, workflow.Args{}); err == nil || !strings.Contains(err.Error(), "is disabled") {
+			t.Errorf("Run of disabled %s: err = %v", readWF, err)
 		}
+	}
+	if s, ok := byName["open_pr"]; !ok || len(s.Expose) == 0 {
+		t.Fatalf("open_pr = %+v, want it still enabled under POST-only policy", s)
 	}
 }
 
@@ -338,7 +350,7 @@ func TestLoad_UserReplacesByNameAndAdds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"diagnose_pipeline_failure:tool+cli", "get_pr_diff_chunk:tool+cli", "open_comments:cli", "pr_review_context:tool+prompt+cli", "triage_pr_comments:cli"}) {
+	if got := names(t, defs); !slices.Equal(got, []string{"diagnose_pipeline_failure:tool+cli", "get_pr_diff_chunk:tool+cli", "open_comments:cli", "open_pr:tool+cli", "pr_review_context:tool+prompt+cli", "prepare_pr_context:tool+cli", "triage_pr_comments:cli"}) {
 		t.Errorf("workflows = %v", got)
 	}
 	if defs["triage_pr_comments"].Source != user || len(defs["triage_pr_comments"].Steps) != 2 {

@@ -1,17 +1,21 @@
 // Package workflow runs Workflows: composite agent tools declared as data.
 //
 // A Workflow names a target (a pull request or repository, inferred from the
-// git checkout), a list of steps and an output. Steps call catalog operations
-// by their stable operation id (kind op) or transform the items of earlier
-// steps (kinds such as comment_filter and rank). Definitions come from the
-// embedded workflows.yaml, a user file that replaces workflows by name and a
-// repository file that may only disable or narrow them (see Load).
+// git checkout), optional typed inputs, a list of steps and an output. Steps
+// call catalog operations by their stable operation id (kind op), inspect or
+// push local git state (kind git), or transform the items of earlier steps
+// (kinds such as comment_filter, diff_filter, diff_split and rank).
+// Definitions come from the embedded workflows.yaml, a user file that
+// replaces workflows by name and a repository file that may only disable or
+// narrow them (see Load).
 //
 // The Engine validates every workflow when it is built (New) and fails
 // closed: unknown keys, unknown operation ids, dangling step or variable
-// references and operations the policy does not allow are errors there,
-// never during Run. Run is stateless: a long result carries a cursor that
-// resumes it.
+// references, read steps after write steps and operations the policy does not
+// allow are errors there, never during Run. Run is stateless: a long read
+// result carries a cursor that resumes it, and write/destructive workflows
+// return a resolved plan and HMAC confirmation token before performing any
+// side effect.
 //
 // New step kinds are added with registerKind (see Kind); the engine core does
 // not change.
@@ -38,15 +42,24 @@ import (
 // Deps are what the engine needs from its host.
 type Deps struct {
 	Catalog *catalog.Catalog
-	// Policy limits the HTTP methods steps may use (server.allowed_methods);
-	// nil allows every method.
+	// Policy limits the HTTP methods and tiers steps may use
+	// (server.allowed_methods, server.read_only,
+	// server.allow_destructive_workflows); nil allows every method and tier.
 	Policy *config.Config
-	// Client sends every request; Run fails with an authentication error
-	// when it is nil.
+	// Client sends every Bitbucket HTTP request; Run fails with an
+	// authentication error when a workflow calls catalog operations and
+	// Client is nil.
 	Client *client.BBClient
-	// Dir is the directory whose git checkout targets are inferred from;
+	// Dir is the directory whose git checkout targets and git steps work on;
 	// "" is the working directory.
 	Dir string
+	// ConfirmKey overrides BB_MCP_WORKFLOW_KEY for signing write-workflow
+	// confirmation tokens.
+	ConfirmKey []byte
+	// ConfirmTTL overrides DefaultConfirmTTL (10 minutes) when positive.
+	ConfirmTTL time.Duration
+	// Now overrides time.Now for token expiry checks (for tests).
+	Now func() time.Time
 }
 
 // Engine runs validated workflows.
@@ -67,14 +80,15 @@ type Spec struct {
 	// Expose lists where the workflow appears: ExposeTool, ExposePrompt,
 	// ExposeCLI.
 	Expose []string
-	// Tier is the highest tier of Ops.
+	// Tier is the highest tier of Ops and steps (including non-API steps
+	// such as git push).
 	Tier catalog.Tier
 	// Ops are the catalog operations the workflow may call, target
 	// inference included, sorted by id.
 	Ops    []catalog.Operation
 	Tokens int
 	Prompt string
-	// Inputs are the workflow's optional arguments besides the target,
+	// Inputs are the workflow's declared arguments besides the target,
 	// sorted by name.
 	Inputs []InputSpec
 	Steps  []StepSpec
@@ -82,12 +96,13 @@ type Spec struct {
 	Source string
 }
 
-// InputSpec is one input of a workflow.
+// InputSpec is one declared input of a workflow.
 type InputSpec struct {
 	Name string
-	// Type is InputString or InputInteger.
+	// Type is InputString, InputInteger or InputBoolean.
 	Type        string
 	Description string
+	Required    bool
 }
 
 // Exposes reports whether the workflow appears in exposure.
@@ -99,6 +114,7 @@ func (s Spec) Exposes(exposure string) bool {
 type StepSpec struct {
 	ID   string
 	Kind string
+	Tier catalog.Tier
 	From []string
 	// Ops are the catalog operations the step calls.
 	Ops []catalog.Operation
@@ -113,27 +129,35 @@ type Args struct {
 	RepoSlug      string
 	PullRequestID int
 	Branch        string
-	// Inputs are values of the workflow's declared inputs (Spec.Inputs);
-	// an empty string is the same as not passing the input.
+	// Inputs are values of the workflow's declared inputs (Spec.Inputs).
 	Inputs map[string]any
-	// Cursor continues an earlier result of the same workflow, target and
-	// inputs.
+	// Cursor continues an earlier read-workflow result of the same workflow,
+	// target and inputs.
 	Cursor string
+	// Confirm carries the signed confirmation token returned in Result.Plan
+	// to execute a write or destructive workflow after reviewing its plan.
+	Confirm string
 }
 
 // Result is the outcome of a run.
 type Result struct {
-	// Text is the rendered output within the workflow's token budget.
-	// Text written by users is quoted.
+	// Text is the rendered output within the workflow's token budget, or
+	// the formatted write plan when Plan is non-nil. Text written by users
+	// is quoted.
 	Text string
 	// Data holds the items shown in Text, shaped to the output fields.
 	Data []any
 	// Total is the number of output items before paging.
 	Total int
-	// Next continues the output; "" when it is complete.
+	// Next continues the output of a read workflow; "" when complete or for
+	// write/destructive workflows.
 	Next string
 	// Target is what the run worked on, including what was inferred.
 	Target Target
+	// Plan is non-nil when a write or destructive workflow requires
+	// confirmation (or a supplied confirmation token was rejected). No write
+	// steps ran when Plan is non-nil.
+	Plan *Plan
 	// Trace has one entry per request-sending phase and step, then the
 	// output.
 	Trace []StepTrace
@@ -156,23 +180,34 @@ type StepTrace struct {
 // ErrUnknownWorkflow is wrapped by Run errors for a name List does not have.
 var ErrUnknownWorkflow = errors.New("unknown workflow")
 
-// errDisallowed marks a step the policy does not allow.
-var errDisallowed = errors.New("not allowed by server.allowed_methods")
+// ErrMissingInput is wrapped by Run errors when a required workflow input is
+// not supplied.
+var ErrMissingInput = errors.New("missing required input")
+
+// ErrInvalidInput is wrapped by Run errors when a workflow input is unknown
+// or has the wrong type.
+var ErrInvalidInput = errors.New("invalid input")
+
+// errDisallowed marks a workflow or step the policy does not allow.
+var errDisallowed = errors.New("not allowed by server policy")
 
 type workflow struct {
-	spec     Spec
-	disabled bool
-	steps    []*compiledStep
-	output   OutputDef
-	inputs   map[string]InputDef
+	spec       Spec
+	disabled   bool
+	inputs     map[string]InputDef
+	steps      []*compiledStep
+	firstWrite int // index of first non-read step, or -1 for read-only workflows
+	output     OutputDef
 }
 
 type compiledStep struct {
-	spec  StepSpec
-	from  []int
+	spec StepSpec
+	from []int
+	tier catalog.Tier
+	// where holds statically compiled predicates.
 	where []predicate
-	// runWhere is the where clause when it has ${…} references; it is
-	// compiled again for each run.
+	// runWhere is the where clause when it references ${…}; it is compiled
+	// again for each run.
 	runWhere map[string]map[string]any
 	step     *Step
 }
@@ -211,8 +246,8 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 	return e.compileWith(d, e.deps.Policy)
 }
 
-// compileWith compiles d, checking its operations against policy (nil
-// allows every method).
+// compileWith compiles d, checking its operations and tier against policy
+// (nil allows every method and tier).
 func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 	if err := checkName(d.Name); err != nil {
 		return nil, err
@@ -262,6 +297,7 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 		return v, ok
 	}
 	index := map[string]int{}
+	stepTiers := map[string]catalog.Tier{}
 	checkRefs := func(v any) error {
 		for _, ref := range refs(v) {
 			scope, name, _ := strings.Cut(ref, ".")
@@ -278,6 +314,9 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 			case scope == "input":
 				return fmt.Errorf("${%s}: no such input in inputs", ref)
 			case scope == "steps" && earlier && path != "":
+				if t := stepTiers[step]; t != catalog.TierRead {
+					return fmt.Errorf("${%s}: step %s is a %s step; steps may only reference earlier read steps", ref, step, t)
+				}
 			case scope == "steps":
 				return fmt.Errorf("${%s}: expected ${steps.<earlier step id>.<dot path>}", ref)
 			default:
@@ -287,14 +326,16 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 		return nil
 	}
 
-	w := &workflow{output: d.Output, disabled: d.Disabled, inputs: d.Inputs}
+	w := &workflow{output: d.Output, disabled: d.Disabled, inputs: d.Inputs, firstWrite: -1}
 	ops := map[string]catalog.Operation{}
 	if d.Target == TargetPR {
 		ops[e.listPRs.ID] = e.listPRs
 	}
+	tier := catalog.TierRead
+	firstWriteID := ""
 	paged := ""
 	for i, sd := range d.Steps {
-		cs, err := e.compileStep(sd, d.Target, policy, index, resolveVar, checkRefs)
+		cs, err := e.compileStep(sd, d.Target, policy, index, stepTiers, resolveVar, checkRefs)
 		if err != nil {
 			if sd.ID == "" {
 				return nil, fmt.Errorf("step %d: %w", i+1, err)
@@ -307,29 +348,52 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 			}
 			paged = sd.ID
 		}
+		if cs.tier != catalog.TierRead {
+			if cs.step.Plan == nil {
+				return nil, fmt.Errorf("step %s: %s step kind %q does not support planning", sd.ID, cs.tier, sd.Kind)
+			}
+			if w.firstWrite < 0 {
+				w.firstWrite = i
+				firstWriteID = sd.ID
+			}
+		} else if w.firstWrite >= 0 {
+			return nil, fmt.Errorf("step %s: read step cannot follow write step %s (all read steps must run before any write step)", sd.ID, firstWriteID)
+		}
+		tier = higherTier(tier, cs.tier)
 		for _, op := range cs.step.Ops {
 			ops[op.ID] = op
 		}
 		index[sd.ID] = i
+		stepTiers[sd.ID] = cs.tier
 		w.steps = append(w.steps, cs)
+	}
+	if w.firstWrite >= 0 && paged != "" {
+		return nil, fmt.Errorf("step %s: write workflows cannot include a paging step", paged)
 	}
 	if err := checkOutput(d.Output, index); err != nil {
 		return nil, err
+	}
+
+	allOps := make([]catalog.Operation, 0, len(ops))
+	for _, op := range ops {
+		allOps = append(allOps, op)
+		tier = higherTier(tier, op.Tier)
+	}
+	sort.Slice(allOps, func(i, j int) bool { return allOps[i].ID < allOps[j].ID })
+
+	if policy != nil {
+		if policy.Server.ReadOnly && tier != catalog.TierRead {
+			return nil, fmt.Errorf("%s workflow is %w (server.read_only is true)", tier, errDisallowed)
+		}
+		if tier == catalog.TierDestructive && !policy.Server.AllowDestructiveWorkflows {
+			return nil, fmt.Errorf("destructive workflow requires server.allow_destructive_workflows: true (%w)", errDisallowed)
+		}
 	}
 
 	specs := make([]StepSpec, len(w.steps))
 	for i, s := range w.steps {
 		specs[i] = s.spec
 	}
-	tier := catalog.TierRead
-	allOps := make([]catalog.Operation, 0, len(ops))
-	for _, op := range ops {
-		allOps = append(allOps, op)
-		if slices.Index(catalog.Tiers, op.Tier) > slices.Index(catalog.Tiers, tier) {
-			tier = op.Tier
-		}
-	}
-	sort.Slice(allOps, func(i, j int) bool { return allOps[i].ID < allOps[j].ID })
 	w.spec = Spec{
 		Name: d.Name, Description: strings.TrimSpace(d.Description), Target: d.Target,
 		Expose: d.exposure(), Tier: tier, Ops: allOps, Tokens: d.tokens(), Prompt: d.Prompt,
@@ -339,12 +403,9 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 }
 
 // reservedInputs are the arguments and bb-cli flags every host has besides
-// the inputs.
-var reservedInputs = append(slices.Clone(targetFields[TargetPR]), "cursor", "trace", "help")
+// the declared workflow inputs.
+var reservedInputs = append(slices.Clone(targetFields[TargetPR]), "cursor", "confirm", "trace", "yes", "help")
 
-// compileInputs checks the declared inputs and returns them sorted by name.
-// An input may not be named like a target field, the cursor or a bb-cli
-// flag, so hosts can pass all of them as one set of arguments.
 func compileInputs(defs map[string]InputDef) ([]InputSpec, error) {
 	specs := make([]InputSpec, 0, len(defs))
 	for name, in := range defs {
@@ -354,20 +415,26 @@ func compileInputs(defs map[string]InputDef) ([]InputSpec, error) {
 		if slices.Contains(reservedInputs, name) {
 			return nil, fmt.Errorf("inputs: %s is reserved (%s)", name, strings.Join(reservedInputs, ", "))
 		}
-		if in.Type != InputString && in.Type != InputInteger {
-			return nil, fmt.Errorf("inputs.%s: type must be %s or %s, got %q", name, InputString, InputInteger, in.Type)
+		if in.Type != InputString && in.Type != InputInteger && in.Type != InputBoolean {
+			return nil, fmt.Errorf("inputs.%s: type must be %s, %s or %s, got %q", name, InputString, InputInteger, InputBoolean, in.Type)
 		}
 		if strings.TrimSpace(in.Description) == "" {
 			return nil, fmt.Errorf("inputs.%s: description is required", name)
 		}
-		specs = append(specs, InputSpec{Name: name, Type: in.Type, Description: strings.TrimSpace(in.Description)})
+		specs = append(specs, InputSpec{
+			Name:        name,
+			Type:        in.Type,
+			Description: strings.TrimSpace(in.Description),
+			Required:    in.Required,
+		})
 	}
 	sort.Slice(specs, func(i, j int) bool { return specs[i].Name < specs[j].Name })
 	return specs, nil
 }
 
-// checkInputs returns the inputs of a run converted to their declared
-// types, leaving out empty strings.
+// checkInputs validates given against defs, converts values to their declared
+// types, preserves explicit empty strings for optional string inputs and
+// rejects missing required inputs.
 func checkInputs(defs map[string]InputDef, given map[string]any) (map[string]any, error) {
 	out := map[string]any{}
 	names := make([]string, 0, len(given))
@@ -384,34 +451,78 @@ func checkInputs(defs map[string]InputDef, given map[string]any) (map[string]any
 			}
 			sort.Strings(valid)
 			if len(valid) == 0 {
-				return nil, fmt.Errorf("unknown input %q: the workflow takes no inputs", name)
+				return nil, fmt.Errorf("%w: unknown input %q: the workflow takes no inputs", ErrInvalidInput, name)
 			}
-			return nil, fmt.Errorf("unknown input %q (valid: %s)", name, strings.Join(valid, ", "))
+			return nil, fmt.Errorf("%w: unknown input %q (valid: %s)", ErrInvalidInput, name, strings.Join(valid, ", "))
 		}
 		v := given[name]
-		if s, isString := v.(string); v == nil || isString && s == "" {
+		if v == nil {
 			continue
 		}
 		switch def.Type {
 		case InputString:
 			s, ok := v.(string)
 			if !ok {
-				return nil, fmt.Errorf("input %s: expected a string, got %s", name, describe(v))
+				return nil, fmt.Errorf("%w: input %s: expected a string, got %s", ErrInvalidInput, name, describe(v))
+			}
+			if def.Required && s == "" {
+				continue
 			}
 			out[name] = s
 		case InputInteger:
+			if s, isString := v.(string); isString && s == "" {
+				continue
+			}
 			n, err := strconv.Atoi(fmt.Sprint(v))
 			if err != nil || !isScalar(v) {
-				return nil, fmt.Errorf("input %s: expected an integer, got %s", name, describe(v))
+				return nil, fmt.Errorf("%w: input %s: expected an integer, got %s", ErrInvalidInput, name, describe(v))
 			}
 			out[name] = n
+		case InputBoolean:
+			switch b := v.(type) {
+			case bool:
+				out[name] = b
+			case string:
+				if b == "" {
+					continue
+				}
+				parsed, err := strconv.ParseBool(b)
+				if err != nil {
+					return nil, fmt.Errorf("%w: input %s: expected a boolean, got %s", ErrInvalidInput, name, describe(v))
+				}
+				out[name] = parsed
+			default:
+				return nil, fmt.Errorf("%w: input %s: expected a boolean, got %s", ErrInvalidInput, name, describe(v))
+			}
+		}
+	}
+	reqNames := make([]string, 0, len(defs))
+	for name, def := range defs {
+		if def.Required {
+			reqNames = append(reqNames, name)
+		}
+	}
+	sort.Strings(reqNames)
+	for _, name := range reqNames {
+		if _, ok := out[name]; !ok {
+			return nil, fmt.Errorf("%w: %s", ErrMissingInput, name)
 		}
 	}
 	return out, nil
 }
 
+func higherTier(a, b catalog.Tier) catalog.Tier {
+	if slices.Index(catalog.Tiers, b) > slices.Index(catalog.Tiers, a) {
+		return b
+	}
+	if a == "" {
+		return catalog.TierRead
+	}
+	return a
+}
+
 func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, index map[string]int,
-	resolveVar func(string) (any, bool), checkRefs func(any) error) (*compiledStep, error) {
+	stepTiers map[string]catalog.Tier, resolveVar func(string) (any, bool), checkRefs func(any) error) (*compiledStep, error) {
 	if err := checkName(sd.ID); err != nil {
 		return nil, fmt.Errorf("id: %w", err)
 	}
@@ -430,6 +541,9 @@ func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, i
 		i, ok := index[from]
 		if !ok {
 			return nil, fmt.Errorf("from: %q is not an earlier step", from)
+		}
+		if t := stepTiers[from]; t != catalog.TierRead {
+			return nil, fmt.Errorf("from: %q is a %s step; steps may only read from earlier read steps", from, t)
 		}
 		cs.from = append(cs.from, i)
 	}
@@ -466,11 +580,14 @@ func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, i
 	if cs.step, err = kind.Compile(sc); err != nil {
 		return nil, err
 	}
+	cs.tier = higherTier(catalog.TierRead, cs.step.Tier)
 	for _, op := range cs.step.Ops {
+		cs.tier = higherTier(cs.tier, op.Tier)
 		if policy != nil && !policy.IsMethodAllowed(op.Method) {
-			return nil, fmt.Errorf("operation %s uses %s, which is %w", op.ID, op.Method, errDisallowed)
+			return nil, fmt.Errorf("operation %s uses %s, which is not allowed by server.allowed_methods (%w)", op.ID, op.Method, errDisallowed)
 		}
 	}
+	cs.spec.Tier = cs.tier
 	cs.spec.Ops = cs.step.Ops
 	cs.spec.Explain = cs.step.Explain
 	return cs, nil
@@ -547,7 +664,10 @@ func (e *Engine) List() []Spec {
 	return specs
 }
 
-// Run runs the workflow name.
+// Run runs the workflow name. For write and destructive workflows, all read
+// steps run first and the write steps are planned; without a valid, unexpired
+// confirmation token whose plan hash matches the freshly resolved plan, Run
+// returns Result.Plan without executing any write step.
 func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error) {
 	w, ok := e.workflows[name]
 	if !ok {
@@ -556,8 +676,10 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	if w.disabled {
 		return Result{}, fmt.Errorf("workflow %s is disabled", name)
 	}
-	if err := requireClient(e.deps.Client); err != nil {
-		return Result{}, err
+	if len(w.spec.Ops) > 0 {
+		if err := requireClient(e.deps.Client); err != nil {
+			return Result{}, err
+		}
 	}
 	inputs, err := checkInputs(w.inputs, args.Inputs)
 	if err != nil {
@@ -568,6 +690,9 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	res.Target = target
 	if err != nil {
 		return res, err
+	}
+	if w.firstWrite >= 0 && args.Cursor != "" {
+		return res, fmt.Errorf("%w: write workflows cannot be resumed with a cursor", handlers.ErrInvalidCursor)
 	}
 	pos, err := decodeCursor(args.Cursor, name, target, inputs)
 	if err != nil {
@@ -581,14 +706,27 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	byID := map[string][]any{}
 	var notes []string
 	var part, next string
-	for i, s := range w.steps {
-		in := &Input{Target: target, Client: e.deps.Client, Inputs: inputs, steps: byID}
+
+	stepInput := func(s *compiledStep, planned []PlannedAction) *Input {
+		in := &Input{
+			Target:  target,
+			Client:  e.deps.Client,
+			Dir:     e.deps.Dir,
+			Inputs:  inputs,
+			Planned: planned,
+			steps:   byID,
+		}
 		for _, from := range s.from {
 			in.From = append(in.From, outputs[from])
 		}
 		if s.step.Pages {
 			in.Cursor = pos.Step
 		}
+		return in
+	}
+
+	runStep := func(i int, s *compiledStep, planned []PlannedAction) error {
+		in := stepInput(s, planned)
 		var out Output
 		var opID string
 		if len(s.step.Ops) > 0 {
@@ -607,7 +745,7 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 		})
 		res.Trace = append(res.Trace, tr)
 		if err != nil {
-			return res, fmt.Errorf("step %s: %w", s.spec.ID, err)
+			return fmt.Errorf("step %s: %w", s.spec.ID, err)
 		}
 		outputs[i] = out.Items
 		byID[s.spec.ID] = out.Items
@@ -615,9 +753,76 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 		if s.step.Pages {
 			part, next = out.Part, out.Next
 		}
+		return nil
 	}
-	page := page{cursor: cursor{Workflow: name, Target: target.key(), Inputs: inputsKey(inputs), Step: part}, offset: pos.Offset, next: next}
-	if err := e.render(w, outputs, notes, page, &res); err != nil {
+
+	readEnd := len(w.steps)
+	if w.firstWrite >= 0 {
+		readEnd = w.firstWrite
+	}
+	for i := 0; i < readEnd; i++ {
+		if err := runStep(i, w.steps[i], nil); err != nil {
+			return res, err
+		}
+	}
+
+	if w.firstWrite >= 0 {
+		stepPlanned := make([][]PlannedAction, len(w.steps))
+		var actions []PlannedAction
+		for i := w.firstWrite; i < len(w.steps); i++ {
+			s := w.steps[i]
+			planned, err := s.step.Plan(ctx, stepInput(s, nil))
+			if err != nil {
+				return res, fmt.Errorf("step %s: %w", s.spec.ID, err)
+			}
+			stepPlanned[i] = planned
+			actions = append(actions, planned...)
+		}
+		planHash := hashActions(actions)
+		canonArgs := canonicalizeArgs(target, inputs)
+
+		if args.Confirm == "" {
+			tok, exp := e.issueConfirmToken(name, canonArgs, planHash)
+			res.Plan = &Plan{
+				Workflow:  name,
+				Tier:      w.spec.Tier,
+				Actions:   actions,
+				Hash:      planHash,
+				Token:     tok,
+				ExpiresAt: exp,
+			}
+			res.Text = res.Plan.Format(target, true)
+			return res, nil
+		}
+		if rejected := e.verifyConfirmToken(args.Confirm, name, canonArgs, planHash); rejected != "" {
+			tok, exp := e.issueConfirmToken(name, canonArgs, planHash)
+			res.Plan = &Plan{
+				Workflow:  name,
+				Tier:      w.spec.Tier,
+				Actions:   actions,
+				Hash:      planHash,
+				Token:     tok,
+				ExpiresAt: exp,
+				Rejected:  rejected,
+			}
+			res.Text = res.Plan.Format(target, true)
+			return res, nil
+		}
+
+		for i := w.firstWrite; i < len(w.steps); i++ {
+			if err := runStep(i, w.steps[i], stepPlanned[i]); err != nil {
+				return res, err
+			}
+		}
+	}
+
+	pg := page{
+		cursor:   cursor{Workflow: name, Target: target.key(), Inputs: inputsKey(inputs), Step: part},
+		offset:   pos.Offset,
+		next:     next,
+		noCursor: w.firstWrite >= 0,
+	}
+	if err := e.render(w, outputs, notes, pg, &res); err != nil {
 		return res, err
 	}
 	return res, nil

@@ -271,13 +271,23 @@ var refPattern = regexp.MustCompile(`\$\{([^}]*)\}`)
 // string is replaced by its text. References to scopes resolve does not
 // know (ok false) are left in place.
 func interpolate(v any, resolve func(ref string) (any, bool)) (any, error) {
+	return interpolateErr(v, func(ref string) (any, bool, error) {
+		val, ok := resolve(ref)
+		return val, ok, nil
+	})
+}
+
+// interpolateErr is interpolate where resolve may return an error for a
+// missing reference in the original template, without re-scanning text
+// introduced by substituted values.
+func interpolateErr(v any, resolve func(ref string) (any, bool, error)) (any, error) {
 	switch t := v.(type) {
 	case string:
 		return interpolateString(t, resolve)
 	case []any:
 		out := make([]any, len(t))
 		for i, e := range t {
-			r, err := interpolate(e, resolve)
+			r, err := interpolateErr(e, resolve)
 			if err != nil {
 				return nil, err
 			}
@@ -287,7 +297,7 @@ func interpolate(v any, resolve func(ref string) (any, bool)) (any, error) {
 	case map[string]any:
 		out := make(map[string]any, len(t))
 		for k, e := range t {
-			r, err := interpolate(e, resolve)
+			r, err := interpolateErr(e, resolve)
 			if err != nil {
 				return nil, err
 			}
@@ -298,16 +308,27 @@ func interpolate(v any, resolve func(ref string) (any, bool)) (any, error) {
 	return v, nil
 }
 
-func interpolateString(s string, resolve func(string) (any, bool)) (any, error) {
+func interpolateString(s string, resolve func(string) (any, bool, error)) (any, error) {
 	if m := refPattern.FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
-		if v, ok := resolve(s[m[2]:m[3]]); ok {
+		v, ok, err := resolve(s[m[2]:m[3]])
+		if err != nil {
+			return nil, err
+		}
+		if ok {
 			return v, nil
 		}
 		return s, nil
 	}
 	var err error
 	out := refPattern.ReplaceAllStringFunc(s, func(match string) string {
-		v, ok := resolve(match[2 : len(match)-1])
+		if err != nil {
+			return match
+		}
+		v, ok, rerr := resolve(match[2 : len(match)-1])
+		if rerr != nil {
+			err = rerr
+			return match
+		}
 		if !ok {
 			return match
 		}

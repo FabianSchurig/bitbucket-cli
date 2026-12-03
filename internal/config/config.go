@@ -66,6 +66,10 @@ type ServerConfig struct {
 	// PrimaryTools lists the operation ids that catalog mode also exposes
 	// as dedicated tools.
 	PrimaryTools []string
+	// AllowDestructiveWorkflows enables workflows whose tier is destructive
+	// (default false). User-defined write workflows are always allowed when
+	// policy exposes their operations.
+	AllowDestructiveWorkflows bool
 }
 
 // Overrides are command-line settings merged over the configuration files.
@@ -96,13 +100,14 @@ type fileConfig struct {
 }
 
 type fileServer struct {
-	Mode           *string   `yaml:"mode"`
-	ReadOnly       *bool     `yaml:"read_only"`
-	Toolsets       *[]string `yaml:"toolsets"`
-	ExcludeTools   *[]string `yaml:"exclude_tools"`
-	AllowedMethods *[]string `yaml:"allowed_methods"`
-	IgnoredTools   *[]string `yaml:"ignored_tools"`
-	PrimaryTools   *[]string `yaml:"primary_tools"`
+	Mode                      *string   `yaml:"mode"`
+	ReadOnly                  *bool     `yaml:"read_only"`
+	Toolsets                  *[]string `yaml:"toolsets"`
+	ExcludeTools              *[]string `yaml:"exclude_tools"`
+	AllowedMethods            *[]string `yaml:"allowed_methods"`
+	IgnoredTools              *[]string `yaml:"ignored_tools"`
+	PrimaryTools              *[]string `yaml:"primary_tools"`
+	AllowDestructiveWorkflows *bool     `yaml:"allow_destructive_workflows"`
 }
 
 type fileToolOverride struct {
@@ -188,6 +193,7 @@ func merge(base, overlay fileConfig) fileConfig {
 	replace(&out.Server.AllowedMethods, overlay.Server.AllowedMethods)
 	replace(&out.Server.IgnoredTools, overlay.Server.IgnoredTools)
 	replace(&out.Server.PrimaryTools, overlay.Server.PrimaryTools)
+	replace(&out.Server.AllowDestructiveWorkflows, overlay.Server.AllowDestructiveWorkflows)
 	for name, t := range base.ToolOverrides {
 		out.ToolOverrides[name] = t
 	}
@@ -256,6 +262,9 @@ func resolve(fc fileConfig) (*Config, error) {
 	}
 	if fc.Server.PrimaryTools != nil {
 		cfg.Server.PrimaryTools = *fc.Server.PrimaryTools
+	}
+	if fc.Server.AllowDestructiveWorkflows != nil {
+		cfg.Server.AllowDestructiveWorkflows = *fc.Server.AllowDestructiveWorkflows
 	}
 	for name, t := range fc.ToolOverrides {
 		item := ToolOverrideItem{Operations: map[string]OperationOverride{}}

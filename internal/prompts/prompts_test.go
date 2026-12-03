@@ -226,7 +226,7 @@ func TestRegisterWorkflows_InvalidPromptIsAnErrorEvenWhenHidden(t *testing.T) {
 	spec.Prompt = `Use {{tool "pipelines"}}.`
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
 	err := RegisterWorkflows(server, []workflow.Spec{spec}, nil, mcptools.ModeGrouped, nil)
-	if err == nil || !strings.Contains(err.Error(), `workflow triage_pr_comments: prompt`) || !strings.Contains(err.Error(), `unknown tool key "pipelines"`) {
+	if err == nil || !strings.Contains(err.Error(), "workflow "+spec.Name+": prompt") || !strings.Contains(err.Error(), `unknown tool key "pipelines"`) {
 		t.Errorf("err = %v", err)
 	}
 }

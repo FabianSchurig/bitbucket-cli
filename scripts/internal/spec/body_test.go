@@ -108,3 +108,36 @@ func TestScalarFieldCarriesEnum(t *testing.T) {
 		t.Errorf("raw has no enum, got %v", byPath["raw"].Enum)
 	}
 }
+
+func TestResolveRefPropertyResolvesPullRequestBranchName(t *testing.T) {
+	schemas := map[string]any{
+		"pullrequest": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"source": map[string]any{
+					"$ref": "#/components/schemas/pullrequest_endpoint",
+				},
+			},
+		},
+		"pullrequest_endpoint": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"branch": map[string]any{
+					"$ref": "#/components/schemas/pullrequest_endpoint_branch",
+				},
+			},
+		},
+		"pullrequest_endpoint_branch": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"name":                   map[string]any{"type": "string"},
+				"default_merge_strategy": map[string]any{"type": "string"},
+			},
+		},
+	}
+
+	flat := FlattenBodyFields(ResolveBodyFields(schemas, "#/components/schemas/pullrequest", "", map[string]bool{}))
+	if len(flat) != 1 || flat[0].Path != "source.branch.name" || flat[0].GoType != "string" {
+		t.Fatalf("flattened fields = %+v, want single source.branch.name string", flat)
+	}
+}

@@ -54,6 +54,8 @@ resource "bitbucket_pr" "example" {
 - `description` (String) Explains what the pull request does. (also computed from API response)
 - `destination` (Object) destination (also computed from API response)
   Nested schema:
+  - `branch` (Object) branch
+    - `name` (String) name
   - `commit` (Object) commit
     - `hash` (String) hash
 
@@ -67,6 +69,8 @@ resource "bitbucket_pr" "example" {
 
 - `source` (Object) source (also computed from API response)
   Nested schema:
+  - `branch` (Object) branch
+    - `name` (String) name
   - `commit` (Object) commit
     - `hash` (String) hash
 

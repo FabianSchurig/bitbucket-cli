@@ -86,6 +86,8 @@ output "pr_response" {
 - `description` (String) Explains what the pull request does.
 - `destination` (Object) destination
   Nested schema:
+  - `branch` (Object) branch
+    - `name` (String) name
   - `commit` (Object) commit
     - `hash` (String) hash
 
@@ -99,6 +101,8 @@ output "pr_response" {
 
 - `source` (Object) source
   Nested schema:
+  - `branch` (Object) branch
+    - `name` (String) name
   - `commit` (Object) commit
     - `hash` (String) hash
 

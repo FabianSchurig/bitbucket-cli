@@ -2,6 +2,7 @@ package mcptools_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -533,4 +534,432 @@ func TestWorkflowTool_DiagnosePipelineFailurePolicy(t *testing.T) {
 			}
 		})
 	}
+}
+
+func newWriteWorkflowRepo(t *testing.T, branch string) (bare, work string) {
+	t.Helper()
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	bare = t.TempDir()
+	work = t.TempDir()
+	run := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	run(bare, "init", "--bare", "-b", "main", "-q")
+	run(work, "init", "-b", "main", "-q")
+	run(work, "config", "user.name", "Test")
+	run(work, "config", "user.email", "test@example.com")
+	run(work, "config", "url."+bare+".insteadOf", "https://bitbucket.org/acme/sample-repo.git")
+	run(work, "remote", "add", "origin", "https://bitbucket.org/acme/sample-repo.git")
+	if err := os.WriteFile(work+"/README.md", []byte("init\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run(work, "add", "README.md")
+	run(work, "commit", "-q", "-m", "init")
+	run(work, "push", "-q", "-u", "origin", "main")
+	run(work, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+	run(work, "checkout", "-q", "-b", branch)
+	if err := os.WriteFile(work+"/fix.go", []byte("package fix\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run(work, "add", "fix.go")
+	run(work, "commit", "-q", "-m", "feat: fix")
+	return bare, work
+}
+
+func remoteHasBranch(bare, branch string) bool {
+	cmd := exec.Command("git", "show-ref", "--verify", "--quiet", "refs/heads/"+branch)
+	cmd.Dir = bare
+	return cmd.Run() == nil
+}
+
+func TestWorkflowTool_TierInDescriptionAndAnnotations(t *testing.T) {
+	session, _ := workflowServer(t, config.DefaultConfig(), mcptools.ModeGrouped)
+	res, err := session.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]*mcp.Tool{}
+	for _, tl := range res.Tools {
+		byName[tl.Name] = tl
+	}
+
+	readTool := byName["prepare_pr_context"]
+	if readTool == nil {
+		t.Fatal("prepare_pr_context not listed")
+	}
+	if !strings.Contains(readTool.Description, "Tier: read") {
+		t.Errorf("read workflow description lacks tier: %q", readTool.Description)
+	}
+	if a := readTool.Annotations; a == nil || !a.ReadOnlyHint || !a.IdempotentHint {
+		t.Errorf("prepare_pr_context annotations = %+v, want readOnly=true idempotent=true", a)
+	}
+
+	writeTool := byName["open_pr"]
+	if writeTool == nil {
+		t.Fatal("open_pr not listed")
+	}
+	if !strings.Contains(writeTool.Description, "Tier: write") {
+		t.Errorf("write workflow description lacks tier: %q", writeTool.Description)
+	}
+	if a := writeTool.Annotations; a == nil || a.ReadOnlyHint || a.IdempotentHint || a.DestructiveHint == nil || *a.DestructiveHint {
+		t.Errorf("open_pr annotations = %+v, want readOnly=false idempotent=false destructive=false", a)
+	}
+
+	// Destructive workflow requires allow_destructive_workflows: true and gets destructive annotations + description.
+	destrDefs, err := workflow.Parse([]byte(`
+workflows:
+  merge_it:
+    description: Merge the pull request.
+    target: pr
+    steps:
+      - id: merge
+        op: mergeAPullRequest
+    output: { from: [merge], fields: [id] }
+`), "user.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	noDestrPolicy := config.DefaultConfig()
+	noDestrEng, err := workflow.New(destrDefs, workflow.Deps{Catalog: catalog.Default()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if specs, err := mcptools.WorkflowTools(noDestrEng, catalog.Default(), noDestrPolicy, mcptools.ModeGrouped); err != nil {
+		t.Fatal(err)
+	} else if len(specs) != 0 {
+		t.Errorf("destructive workflow exposed without allow_destructive_workflows: %+v", specs)
+	}
+
+	allowPolicy := parsePolicy(t, "server: {allow_destructive_workflows: true}")
+	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+	if _, err := mcptools.Register(server, catalog.Default(), allowPolicy, mcptools.ModeGrouped, nil, mcptools.ResultOptions{}, noDestrEng); err != nil {
+		t.Fatal(err)
+	}
+	_, cs, ss := connectServer(t, server)
+	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+	listRes, err := cs.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var destrTool *mcp.Tool
+	for _, tl := range listRes.Tools {
+		if tl.Name == "merge_it" {
+			destrTool = tl
+		}
+	}
+	if destrTool == nil {
+		t.Fatal("merge_it not listed when allow_destructive_workflows=true")
+	}
+	if !strings.Contains(destrTool.Description, "Tier: destructive") {
+		t.Errorf("destructive workflow description lacks tier: %q", destrTool.Description)
+	}
+	if a := destrTool.Annotations; a == nil || a.ReadOnlyHint || a.DestructiveHint == nil || !*a.DestructiveHint {
+		t.Errorf("merge_it annotations = %+v, want destructiveHint=true", a)
+	}
+}
+
+func TestWorkflowTool_WriteConfirmation_ElicitationAndFallback(t *testing.T) {
+	t.Run("elicitation accept executes push and PR", func(t *testing.T) {
+		bare, work := newWriteWorkflowRepo(t, "feature/PROJ-1234-mcp")
+		posts := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			posts++
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":99,"title":"MCP PR","state":"OPEN","links":{"html":{"href":"https://bitbucket.org/acme/sample-repo/pull-requests/99"}}}`))
+		}))
+		t.Cleanup(srv.Close)
+
+		c, err := client.NewClientWithConfig("u", "t", srv.URL, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		engine, err := workflow.New(workflow.Embedded(), workflow.Deps{
+			Catalog: catalog.Default(), Policy: config.DefaultConfig(), Client: c, Dir: work,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+		if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, c, mcptools.ResultOptions{}, engine); err != nil {
+			t.Fatal(err)
+		}
+
+		var elicitedMsg string
+		mcpClient := mcp.NewClient(&mcp.Implementation{Name: "client", Version: testVersion}, &mcp.ClientOptions{
+			ElicitationHandler: func(_ context.Context, req *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
+				elicitedMsg = req.Params.Message
+				// No side effects may have occurred before user responds.
+				if posts != 0 || remoteHasBranch(bare, "feature/PROJ-1234-mcp") {
+					t.Error("write occurred before elicitation response")
+				}
+				return &mcp.ElicitResult{Action: "accept", Content: map[string]any{"confirm": true}}, nil
+			},
+		})
+		ct, st := mcp.NewInMemoryTransports()
+		ss, err := server.Connect(t.Context(), st, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cs, err := mcpClient.Connect(t.Context(), ct, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+
+		res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "MCP PR", "description": "Body"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := res.Content[0].(*mcp.TextContent).Text
+		if res.IsError || !strings.Contains(text, "pull-requests/99") {
+			t.Fatalf("IsError=%v text=%q", res.IsError, text)
+		}
+		if !strings.Contains(elicitedMsg, "git push -u origin feature/PROJ-1234-mcp") || !strings.Contains(elicitedMsg, "POST /repositories/acme/sample-repo/pullrequests") {
+			t.Errorf("elicitation message did not contain plan:\n%s", elicitedMsg)
+		}
+		if posts != 1 || !remoteHasBranch(bare, "feature/PROJ-1234-mcp") {
+			t.Errorf("posts=%d pushed=%v, want 1 and true", posts, remoteHasBranch(bare, "feature/PROJ-1234-mcp"))
+		}
+	})
+
+	t.Run("elicitation decline performs no side effects", func(t *testing.T) {
+		bare, work := newWriteWorkflowRepo(t, "feature/PROJ-1234-decline")
+		posts := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			posts++
+			w.WriteHeader(http.StatusCreated)
+		}))
+		t.Cleanup(srv.Close)
+
+		c, err := client.NewClientWithConfig("u", "t", srv.URL, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		engine, err := workflow.New(workflow.Embedded(), workflow.Deps{
+			Catalog: catalog.Default(), Policy: config.DefaultConfig(), Client: c, Dir: work,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+		if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, c, mcptools.ResultOptions{}, engine); err != nil {
+			t.Fatal(err)
+		}
+		mcpClient := mcp.NewClient(&mcp.Implementation{Name: "client", Version: testVersion}, &mcp.ClientOptions{
+			ElicitationHandler: func(_ context.Context, _ *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
+				return &mcp.ElicitResult{Action: "decline"}, nil
+			},
+		})
+		ct, st := mcp.NewInMemoryTransports()
+		ss, err := server.Connect(t.Context(), st, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cs, err := mcpClient.Connect(t.Context(), ct, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+
+		res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Declined PR"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := res.Content[0].(*mcp.TextContent).Text
+		if !strings.Contains(text, "Cancelled") {
+			t.Errorf("text = %q, want Cancelled", text)
+		}
+		if posts != 0 || remoteHasBranch(bare, "feature/PROJ-1234-decline") {
+			t.Errorf("side effects occurred on decline: posts=%d pushed=%v", posts, remoteHasBranch(bare, "feature/PROJ-1234-decline"))
+		}
+	})
+
+	t.Run("non-elicitation client uses confirm token argument", func(t *testing.T) {
+		bare, work := newWriteWorkflowRepo(t, "feature/PROJ-1234-tok")
+		posts := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			posts++
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":55,"title":"Token PR","state":"OPEN","links":{"html":{"href":"https://bitbucket.org/acme/sample-repo/pull-requests/55"}}}`))
+		}))
+		t.Cleanup(srv.Close)
+
+		c, err := client.NewClientWithConfig("u", "t", srv.URL, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		engine, err := workflow.New(workflow.Embedded(), workflow.Deps{
+			Catalog: catalog.Default(), Policy: config.DefaultConfig(), Client: c, Dir: work,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+		if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, c, mcptools.ResultOptions{}, engine); err != nil {
+			t.Fatal(err)
+		}
+		_, cs, ss := connectServer(t, server)
+		t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+
+		first, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Token PR"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		firstText := first.Content[0].(*mcp.TextContent).Text
+		if posts != 0 || remoteHasBranch(bare, "feature/PROJ-1234-tok") {
+			t.Fatal("first call performed side effects")
+		}
+		var token string
+		for _, line := range strings.Split(firstText, "\n") {
+			if tok, ok := strings.CutPrefix(line, "# confirm: "); ok {
+				token = strings.TrimSpace(tok)
+			}
+		}
+		if token == "" {
+			t.Fatalf("no # confirm: token in plan:\n%s", firstText)
+		}
+
+		second, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Token PR", "confirm": token},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		secondText := second.Content[0].(*mcp.TextContent).Text
+		if second.IsError || !strings.Contains(secondText, "pull-requests/55") {
+			t.Fatalf("confirmed call: IsError=%v text=%q", second.IsError, secondText)
+		}
+		if posts != 1 || !remoteHasBranch(bare, "feature/PROJ-1234-tok") {
+			t.Errorf("posts=%d pushed=%v, want 1 and true", posts, remoteHasBranch(bare, "feature/PROJ-1234-tok"))
+		}
+
+		// Undeclared typo argument is rejected instead of ignored.
+		typo, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Token PR", "drafft": true},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if text := typo.Content[0].(*mcp.TextContent).Text; !typo.IsError || !strings.Contains(text, `unknown argument "drafft"`) {
+			t.Errorf("typo arg: IsError=%v text=%q", typo.IsError, text)
+		}
+	})
+
+	t.Run("raw input_required wire flow verifies NeedsInput and RequestState", func(t *testing.T) {
+		bare, work := newWriteWorkflowRepo(t, "feature/PROJ-1234-raw")
+		posts := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			posts++
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":77,"title":"Raw PR","state":"OPEN","links":{"html":{"href":"https://bitbucket.org/acme/sample-repo/pull-requests/77"}}}`))
+		}))
+		t.Cleanup(srv.Close)
+
+		c, err := client.NewClientWithConfig("u", "t", srv.URL, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		engine, err := workflow.New(workflow.Embedded(), workflow.Deps{
+			Catalog: catalog.Default(), Policy: config.DefaultConfig(), Client: c, Dir: work,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+		if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, c, mcptools.ResultOptions{}, engine); err != nil {
+			t.Fatal(err)
+		}
+		mcpClient := mcp.NewClient(&mcp.Implementation{Name: "client", Version: testVersion}, &mcp.ClientOptions{
+			Capabilities: &mcp.ClientCapabilities{
+				Elicitation: &mcp.ElicitationCapabilities{Form: &mcp.FormElicitationCapabilities{}},
+			},
+			MultiRoundTrip: &mcp.MultiRoundTripOptions{Disabled: true},
+		})
+		ct, st := mcp.NewInMemoryTransports()
+		ss, err := server.Connect(t.Context(), st, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cs, err := mcpClient.Connect(t.Context(), ct, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+
+		first, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Raw PR"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !first.NeedsInput() || first.RequestState == "" {
+			t.Fatalf("expected NeedsInput=true and RequestState, got NeedsInput=%v state=%q", first.NeedsInput(), first.RequestState)
+		}
+		elicit, ok := first.InputRequests["confirm"].(*mcp.ElicitParams)
+		if !ok || !strings.Contains(elicit.Message, "git push -u origin feature/PROJ-1234-raw") {
+			t.Fatalf("InputRequests[confirm] = %#v", first.InputRequests["confirm"])
+		}
+		if posts != 0 || remoteHasBranch(bare, "feature/PROJ-1234-raw") {
+			t.Fatal("side effects before confirmation")
+		}
+
+		// Tampered RequestState is rejected with a fresh input_required plan.
+		bad, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Raw PR"},
+			InputResponses: mcp.InputResponseMap{
+				"confirm": &mcp.ElicitResult{Action: "accept", Content: map[string]any{"confirm": true}},
+			},
+			RequestState: "tampered.token",
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bad.NeedsInput() || bad.RequestState == "" || bad.RequestState == "tampered.token" {
+			t.Fatalf("expected fresh input_required after tampered RequestState, got NeedsInput=%v state=%q", bad.NeedsInput(), bad.RequestState)
+		}
+		if posts != 0 || remoteHasBranch(bare, "feature/PROJ-1234-raw") {
+			t.Fatal("side effects on tampered RequestState")
+		}
+
+		// Valid RequestState executes writes.
+		done, err := cs.CallTool(t.Context(), &mcp.CallToolParams{
+			Name:      "open_pr",
+			Arguments: map[string]any{"title": "Raw PR"},
+			InputResponses: mcp.InputResponseMap{
+				"confirm": &mcp.ElicitResult{Action: "accept", Content: map[string]any{"confirm": true}},
+			},
+			RequestState: bad.RequestState,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if done.NeedsInput() || done.IsError || !strings.Contains(done.Content[0].(*mcp.TextContent).Text, "pull-requests/77") {
+			t.Fatalf("done = NeedsInput:%v IsError:%v text:%q", done.NeedsInput(), done.IsError, done.Content[0].(*mcp.TextContent).Text)
+		}
+		if posts != 1 || !remoteHasBranch(bare, "feature/PROJ-1234-raw") {
+			t.Errorf("posts=%d pushed=%v, want 1 and true", posts, remoteHasBranch(bare, "feature/PROJ-1234-raw"))
+		}
+	})
 }
