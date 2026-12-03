@@ -42,6 +42,15 @@ make generate    # regenerate all code from schemas
 make clean       # remove build artifacts
 ```
 
+### Token budgets (bb-mcp)
+
+`go test` replays a scripted pull request review against `bb-mcp` from recorded,
+scrubbed Bitbucket fixtures and fails when a response costs more estimated tokens
+than its budget in `cmd/bb-mcp/testdata/token-budget/budgets.yaml`. When your
+change makes responses smaller, lower the budgets to the measured values in the
+same PR. See [docs/token-budget.md](docs/token-budget.md) for adjusting budgets
+and re-recording fixtures.
+
 ## Linting & Static Analysis
 
 This project uses [golangci-lint](https://golangci-lint.run/) with the following linters enabled:
@@ -89,6 +98,7 @@ internal/gitcontext/         # Workspace/repo inference from git remote (hand-wr
 internal/mcptools/handler.go # MCP tool handler (hand-written)
 internal/mcptools/surface.go # Tool surface: builds tools from the catalog + policy (hand-written)
 internal/catalog/catalog.go  # Operation catalog types and loader (hand-written)
+internal/tokenbudget/        # Token-budget harness: fixture record/replay, scrubbing, budgets (hand-written)
 internal/tfprovider/provider.go   # Terraform provider (hand-written)
 internal/tfprovider/resource.go   # Generic CRUD resource (hand-written)
 internal/tfprovider/datasource.go # Generic data source (hand-written)

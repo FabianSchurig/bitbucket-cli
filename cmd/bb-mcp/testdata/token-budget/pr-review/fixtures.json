@@ -1,0 +1,65 @@
+{
+  "params": {
+    "pull_request_id": "1",
+    "repo_slug": "sample-repo",
+    "workspace": "acme"
+  },
+  "interactions": [
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests?pagelen=30\u0026state=OPEN",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "01-pullrequests.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "02-pullrequests-1.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/comments?pagelen=30",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "03-pullrequests-1-comments.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/diffstat",
+      "status": 302,
+      "content_type": "text/html; charset=utf-8",
+      "location": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1\u0026topic=true"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1\u0026topic=true",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "05-diffstat-acme-sample-repo-d802933434b1-865e82d715f7.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/commits",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "06-pullrequests-1-commits.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/patch",
+      "status": 302,
+      "content_type": "text/html; charset=utf-8",
+      "location": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/patch/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/patch/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1",
+      "status": 200,
+      "content_type": "text/plain",
+      "body_file": "08-patch-acme-sample-repo-d802933434b1-865e82d715f7.txt"
+    }
+  ]
+}

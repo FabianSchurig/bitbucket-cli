@@ -1,0 +1,24 @@
+# Token budgets for the scripted PR review session (TestTokenBudget_PRReviewSession).
+#
+# Values are estimated tokens (response bytes / 3.5, rounded up) per MCP mode:
+# "tools/list" is the JSON of the listed tools, every other step the text of
+# the tool result, and "session" their sum. The fixtures are in pr-review/.
+#
+# The budgets started at the values measured on these fixtures. To tighten
+# them after a change that makes responses smaller, run
+#
+#   go test -run TestTokenBudget_PRReviewSession -v ./cmd/bb-mcp/
+#
+# and lower each budget (and the session total) to the new "actual" column.
+# Raise a budget only for a deliberate, reviewed trade-off and say why in the
+# pull request. See docs/token-budget.md.
+grouped:
+  session: 61805
+  steps:
+    tools/list: 35576
+    list_open_pull_requests: 6286
+    get_pull_request: 6158
+    list_comments: 4
+    diffstat: 759
+    commits: 1247
+    patch: 11775

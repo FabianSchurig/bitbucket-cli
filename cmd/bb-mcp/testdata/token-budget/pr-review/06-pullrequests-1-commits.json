@@ -1,0 +1,94 @@
+{
+  "page": 1,
+  "pagelen": 10,
+  "values": [
+    {
+      "author": {
+        "raw": "User A \u003cnoreply\u003e",
+        "type": "author",
+        "user": {
+          "account_id": "000000:00000000-0000-4000-9000-000000000001",
+          "display_name": "User A",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+            }
+          },
+          "nickname": "user-a",
+          "type": "user",
+          "uuid": "{00000000-0000-4000-8000-000000000001}"
+        }
+      },
+      "date": "2026-12-03T07:13:02+00:00",
+      "hash": "d802933434b1934893825463ecc756e48c4846e6",
+      "links": {
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/comments"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "patch": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/patch/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/statuses"
+        }
+      },
+      "message": "duis(cupidatat): sed consectetur, eiusmod, qui culpa-incididunt dolor at occaecat Voluptate PER e2\n\nAd-deserunt-et: Officia \u003cnoreply\u003e\n",
+      "parents": [
+        {
+          "hash": "865e82d715f7097cec276b350e695ed0e7e5ac10",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7097cec276b350e695ed0e7e5ac10"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7097cec276b350e695ed0e7e5ac10"
+            }
+          },
+          "type": "commit"
+        }
+      ],
+      "repository": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "summary": {
+        "html": "\u003cp\u003eesse(consequat): vel consectetur, aliquip, est nulla-adipiscing irure ad proident Excepteur QUI a2\u003c/p\u003e\n\u003cp\u003eUt-occaecat-at: Ullamco \u003ca href=\"/dolore/excepteur-vel/sed/865e82i715o7097per276e350i695at0a7e5in10/dolore:noreply\"\u003enoreply\u003c/a\u003e\u003c/p\u003e",
+        "markup": "markdown",
+        "raw": "nisi(voluptate): sed consectetur, commodo, qui dolor-incididunt lorem at pariatur Cupidatat PER o2\n\nAd-proident-et: Aliquip \u003cnoreply\u003e\n",
+        "type": "rendered"
+      },
+      "type": "commit"
+    }
+  ]
+}
