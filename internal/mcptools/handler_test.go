@@ -3,6 +3,7 @@ package mcptools_test
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -690,6 +691,41 @@ func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
 				t.Errorf("expected close_source_branch to be JSON boolean false, got %#v", body["close_source_branch"])
 			}
 		})
+	}
+}
+
+func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
+	setupEnv(t)
+
+	var path, body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		w.Header().Set(headerContentType, contentTypeJSON)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"id":1}`))
+	}))
+	defer srv.Close()
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+
+	const big = "9007199254740993"
+	res := callTool(t, mcptools.PRToolGroup, map[string]any{
+		"operation":        "createACommentOnAPullRequest",
+		"workspace":        "myws",
+		"repo_slug":        "myrepo",
+		"pull_request_id":  json.Number(big),
+		"body_content_raw": "reply",
+		"body_parent_id":   json.Number(big),
+	})
+	if res.IsError {
+		t.Fatalf(unexpectedErrorErrFmt, textContent(t, res))
+	}
+	if want := "/2.0/repositories/myws/myrepo/pullrequests/" + big + "/comments"; path != want {
+		t.Errorf("expected path %s, got %s", want, path)
+	}
+	if want := `"parent":{"id":` + big + `}`; !strings.Contains(body, want) {
+		t.Errorf("expected body to contain %s, got %s", want, body)
 	}
 }
 

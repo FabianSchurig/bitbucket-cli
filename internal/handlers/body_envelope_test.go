@@ -18,6 +18,8 @@ func TestApplyBodyEnvelope(t *testing.T) {
 		{"already wrapped", `{"change":{"name":"x"}}`, "change", `{"change":{"name":"x"}}`},
 		{"wraps when envelope key has siblings", `{"change":1,"name":"x"}`, "change", `{"change":{"change":1,"name":"x"}}`},
 		{"invalid JSON is passed through", `not json`, "change", `not json`},
+		{"trailing data is passed through", `{"name":"x"} {}`, "change", `{"name":"x"} {}`},
+		{"keeps integers above 2^53 exact", `{"id":9007199254740993}`, "change", `{"change":{"id":9007199254740993}}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

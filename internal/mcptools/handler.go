@@ -207,7 +207,7 @@ func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
 func parseToolArgs(req *mcp.CallToolRequest) (map[string]any, error) {
 	var args map[string]any
 	if len(req.Params.Arguments) > 0 {
-		if err := json.Unmarshal(req.Params.Arguments, &args); err != nil {
+		if err := handlers.UnmarshalUseNumber(req.Params.Arguments, &args); err != nil {
 			return nil, err
 		}
 	}
@@ -427,6 +427,12 @@ func extractStringParam(args map[string]any, name, oaType string) string {
 	switch v := val.(type) {
 	case string:
 		return v
+	case json.Number:
+		if _, err := v.Int64(); err == nil || oaType != "integer" {
+			return v.String()
+		}
+		f, _ := v.Float64()
+		return strconv.Itoa(int(f))
 	case float64:
 		if oaType == "integer" {
 			return strconv.Itoa(int(v))
