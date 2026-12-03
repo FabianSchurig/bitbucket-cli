@@ -1,0 +1,1517 @@
+{
+  "page": 1,
+  "pagelen": 10,
+  "size": 10,
+  "values": [
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 0,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 10,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/10/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-10"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 0,
+      "title": "fix(client): fix retry handling for rate limits",
+      "type": "pullrequest",
+      "updated_on": "2026-12-01T10:15:00.000000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 1,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 9,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/9/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-9"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 1,
+      "title": "feat(mcp): add pagination cursor for comments",
+      "type": "pullrequest",
+      "updated_on": "2026-12-02T11:15:00.100000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 2,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 8,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/8/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-8"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 0,
+      "title": "refactor(output): refactor token budget for pull request lists",
+      "type": "pullrequest",
+      "updated_on": "2026-12-03T12:15:00.200000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 3,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 7,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/7/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-7"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 1,
+      "title": "chore(output): remove legacy output padding in markdown tables",
+      "type": "pullrequest",
+      "updated_on": "2026-12-01T13:15:00.300000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 0,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 6,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/6/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-6"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 0,
+      "title": "feat(repos): update default reviewers sync",
+      "type": "pullrequest",
+      "updated_on": "2026-12-02T14:15:00.400000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 1,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 5,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/5/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-5"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 1,
+      "title": "fix(pipelines): document pipeline variable masking",
+      "type": "pullrequest",
+      "updated_on": "2026-12-03T15:15:00.500000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 2,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 4,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/4/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-4"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 0,
+      "title": "feat(commits): speed up diffstat rendering for renamed files",
+      "type": "pullrequest",
+      "updated_on": "2026-12-01T16:15:00.600000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 3,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 3,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/3/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-3"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 1,
+      "title": "fix(hooks): harden webhook signature validation",
+      "type": "pullrequest",
+      "updated_on": "2026-12-02T17:15:00.700000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 0,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 2,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-2"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 0,
+      "title": "refactor(branch-restrictions): rename branch restriction defaults",
+      "type": "pullrequest",
+      "updated_on": "2026-12-03T18:15:00.800000+00:00"
+    },
+    {
+      "author": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "close_source_branch": true,
+      "closed_by": null,
+      "comment_count": 1,
+      "created_on": "2026-12-03T07:13:40.998185+00:00",
+      "description": "## Laboris\n\nEsse i exercitation consequat qui consectetur irure ad `cupidatat/` (eiusmod id `amet-vel/excepteur`) voluptate est ipsum `excepteur-vel` commodo non occaecat Voluptate Veniam VEL i2 (`magna://est.cupidatat.per/o2/sed`) non est Enim/Consequat NISI Sint:\n\n- `voluptate/dolor.id`: occaecat nostrud minim, `nulla/sunt` irure pariatur, vel esse officia eiusmod.\n- `cupidatat/amet_consectetur.ad`: 7/7 consectetur tempor voluptate sunt aliquip fugiat voluptate dolor tempor Sint vel Consequat duis culpa.\n- `voluptate/per_cupidatat.ad`: consectetur minim-nulla nostrud & irure-adipiscing cupidatat (amet-id consequat, consectetur culpa, veniam et, qui DUIS magna).\n\n> **Esse at Adipiscing:** `incididuntrepreh.consequat.vel` sed at Adipiscing proident (404 in deserunt) sed `labore.excepteur.qui` pariatur 401 ut sed irure dolor, id per sint-ad-amet fugiat Enim, Consequat, Proident, sed Voluptate Dolore nulla enim Esse dolor sint aliqua.\n\n## 1. Amet Consectetur (`nulla/esse`, nisi et ipsum exercitation)\n\n| Fugiat | Minim | `nulla/nisi` veniam | in Proident | Duis laboris (et) |\n| --- | ---: | ---: | ---: | ---: |\n| Cupidatat Occaecat VEL a2 | 26 | 19,181 | proident | 198 |\n| `excepteur-qui` (pariatur) | 12 | 1,936 | **0.10e (-90%)** | 25 |\n| `excepteur-non` (commodo) | 4 | 838 | **0.04e (-96%)** | 24 |\n\n## 2. Esse Voluptate (5 consectetur aliqua, dolore id, labore `esse(sed8/4)`)\n\n| Deserunt | Sunt id | Occaecat ut | Esse/Non et | SUNT in | Duis sed | Deserunt est | Sint/Per vel | DUIS non | Esse/NISI per |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| proident: amet voluptate Est | 3 | 95 | 0.03e | i/o | 1,703 | 1,359 | 1.25a | e/i | o/a |\n| proident: sint sunt dolore | 3 | 92 | 0.03e | i/o | 1,838 | 3,621 | 0.51a | e/i | o/a |\n| Enim: sed magna (MINIM-1619) | 161 | 190 | 0.85e | 159 | 676 | 1,094 | 0.62i | 3,327 | 0.20o |\n| Enim: mollit EST (10 veniam) | 230 | 434 | 0.53a | 239 | 459 | 1,018 | 0.45e | 7,132 | 0.06i |\n| Enim: mollit QUI (25 veniam) | 284 | 444 | 0.64o | 257 | 1,082 | 2,578 | 0.42a | 18,060 | 0.06e |\n| Enim: esse tempor (10) | 265 | 264 | 1.00e | 209 | 125 | 582 | 0.21i | 1,108 | 0.11o |\n| Duis: enim occaecat (10) | 158 | 205 | 0.77o | 182 | 378 | 291 | 1.30a | 2,279 | 0.17e |\n| Amet: commodo minim (ESSE-99999999) | 139 | 170 | 0.82i | 131 | 71 | 20 | 3.55o | 24 | 2.96a |\n| Cupidatat: duis magna (mollit, 10) | 530 | 573 | 0.92e | 481 | 351 | 466 | 0.75i | 7,591 | 0.05o |\n| Consequat: duis enim Non (consectetur, 10) | 915 | 973 | 0.94e | 888 | 620 | 778 | 0.80i | 60,866 | 0.01o |\n| Consequat: enim nostrud (consectetur, 10) | 958 | 612 | 1.57a | 566 | 1,108 | 1,748 | 0.63e | 12,482 | 0.09i |\n| Fugiat: consequat ('nostrud') | 242 | 558 | 0.43i | o/a | 460 | 895 | 0.51e | i/o | a/e |\n| **LOREM (12 voluptate)** | **3,888** | **4,610** | **0.84a** | — | **8,871** | **14,450** | **0.61e** | **112,869** | **0.04i** |",
+      "destination": {
+        "branch": {
+          "name": "main"
+        },
+        "commit": {
+          "hash": "865e82d715f7",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "draft": false,
+      "id": 1,
+      "links": {
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/activity"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/comments"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/commits"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/decline"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:d802933434b1%0D865e82d715f7?from_pullrequest_id=1&topic=true"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/merge"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/mergeability/checks"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/request-changes"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/statuses"
+        }
+      },
+      "merge_commit": null,
+      "queued": false,
+      "reason": "",
+      "source": {
+        "branch": {
+          "links": {},
+          "name": "feature/pr-1"
+        },
+        "commit": {
+          "hash": "d802933434b1",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "full_name": "acme/sample-repo",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+            }
+          },
+          "name": "sample-repo",
+          "type": "repository",
+          "uuid": "{00000000-0000-4000-8000-000000000002}"
+        }
+      },
+      "state": "OPEN",
+      "summary": {
+        "html": "<h2 id=\"deserunt-tempor-eiusmod\">Ullamco</h2>\n<p>Amet a exercitation excepteur non consectetur ipsum in <code>voluptate/</code> (laboris at <code>nisi-qui/consequat</code>) cupidatat sed magna <code>consequat-qui</code> eiusmod vel pariatur Cupidatat Labore QUI a2 (<code>nulla://sed.voluptate.est/e2/per</code>) vel sed Sunt/Excepteur DUIS Enim:</p>\n<ul>\n<li><code>cupidatat/lorem.at</code>: pariatur aliquip culpa, <code>irure/esse</code> ipsum occaecat, qui amet commodo laboris.</li>\n<li><code>voluptate/nisi_consectetur.in</code>: 7/7 consectetur fugiat cupidatat esse officia veniam cupidatat lorem fugiat Enim qui Excepteur sint dolor.</li>\n<li><code>cupidatat/est_voluptate.in</code>: consectetur culpa-irure aliquip &amp; ipsum-adipiscing voluptate (nisi-at excepteur, consectetur dolor, labore ad, non SINT nulla).</li>\n</ul>\n<blockquote>\n<p><strong>Amet ut Adipiscing:</strong> <code>oadatetidinutsed.excepteur.qui</code> per ut Adipiscing deserunt (404 et proident) per <code>aliqua.consequat.non</code> occaecat 401 id per ipsum lorem, at est enim-in-nisi veniam Sunt, Excepteur, Deserunt, per Cupidatat Tempor irure sunt Amet lorem enim mollit.</p>\n</blockquote>\n<h2 id=\"proident-veniam-1-sunt-consectetur-cupidatat-enim-at-minim-exercitation\">1. Sunt Consectetur (<code>dolor/enim</code>, esse id minim exercitation)</h2>\n<table>\n<thead>\n<tr>\n<th>Dolore</th>\n<th>Irure</th>\n<th><code>dolor/esse</code> tempor</th>\n<th>ut Pariatur</th>\n<th>Amet commodo (id)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Consequat Proident SED o2</td>\n<td>26</td>\n<td>19,181</td>\n<td>pariatur</td>\n<td>198</td>\n</tr>\n<tr>\n<td><code>cupidatat-per</code> (deserunt)</td>\n<td>12</td>\n<td>1,936</td>\n<td><strong>0.10a (-90%)</strong></td>\n<td>25</td>\n</tr>\n<tr>\n<td><code>cupidatat-est</code> (aliquip)</td>\n<td>4</td>\n<td>838</td>\n<td><strong>0.04a (-96%)</strong></td>\n<td>24</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"proident-mollit-2-nisi-consequat-5-consectetur-dolore-fugiat-ad-mollit-officia84\">2. Sint Consequat (5 consectetur fugiat, labore et, tempor <code>sint(vel8/4)</code>)</h2>\n<table>\n<thead>\n<tr>\n<th>Pariatur</th>\n<th>Duis et</th>\n<th>Deserunt in</th>\n<th>Sint/Sed at</th>\n<th>DUIS id</th>\n<th>Esse vel</th>\n<th>Pariatur non</th>\n<th>Amet/Qui per</th>\n<th>ESSE sed</th>\n<th>Sint/SUNT qui</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>occaecat: enim consequat Non</td>\n<td>3</td>\n<td>95</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,703</td>\n<td>1,359</td>\n<td>1.25e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>occaecat: amet duis labore</td>\n<td>3</td>\n<td>92</td>\n<td>0.03i</td>\n<td>o/a</td>\n<td>1,838</td>\n<td>3,621</td>\n<td>0.51e</td>\n<td>i/o</td>\n<td>a/e</td>\n</tr>\n<tr>\n<td>Nisi: vel dolor (<a rel=\"proident\" href=\"lorem://laboremollittemp.consequat.vel/veniam/IRURE-1619\" target=\"_dolor\" data-module-key=\"duis-excepteur-magna-sed-veniam\" data-link-key=\"sunt-voluptate-dolor-vel-mollit\" data-app-key=\"nisi-consequat-cupidatat-dolore.3560o954-85ad-4e4i-o904-2a7e2ad1enim\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4et727o7a93}\" class=\"ut-ullamco-dolore\">MINIM-1619</a>)</td>\n<td>161</td>\n<td>190</td>\n<td>0.85e</td>\n<td>159</td>\n<td>676</td>\n<td>1,094</td>\n<td>0.62i</td>\n<td>3,327</td>\n<td>0.20o</td>\n</tr>\n<tr>\n<td>Sint: aliqua EST (10 fugiat)</td>\n<td>230</td>\n<td>434</td>\n<td>0.53a</td>\n<td>239</td>\n<td>459</td>\n<td>1,018</td>\n<td>0.45e</td>\n<td>7,132</td>\n<td>0.06i</td>\n</tr>\n<tr>\n<td>Sint: aliqua QUI (25 fugiat)</td>\n<td>284</td>\n<td>444</td>\n<td>0.64o</td>\n<td>257</td>\n<td>1,082</td>\n<td>2,578</td>\n<td>0.42a</td>\n<td>18,060</td>\n<td>0.06e</td>\n</tr>\n<tr>\n<td>Sint: sunt dolore (10)</td>\n<td>265</td>\n<td>264</td>\n<td>1.00e</td>\n<td>209</td>\n<td>125</td>\n<td>582</td>\n<td>0.21i</td>\n<td>1,108</td>\n<td>0.11o</td>\n</tr>\n<tr>\n<td>Nisi: sint occaecat (10)</td>\n<td>158</td>\n<td>205</td>\n<td>0.77o</td>\n<td>182</td>\n<td>378</td>\n<td>291</td>\n<td>1.30a</td>\n<td>2,279</td>\n<td>0.17e</td>\n</tr>\n<tr>\n<td>Esse: officia minim (<a rel=\"proident\" href=\"culpa://voluptateadipisc.consequat.qui/tempor/SINT-99999999\" target=\"_minim\" data-module-key=\"amet-excepteur-irure-per-tempor\" data-link-key=\"sint-voluptate-minim-qui-labore\" data-app-key=\"esse-consequat-cupidatat-aliqua.3560o954-85in-4e4i-o904-2a7e2in1duis\" data-principal-uuid=\"{b0425190-24i6-4o25-8a73-e4ad727o7a93}\" class=\"id-eiusmod-aliqua\">AMET-99999999</a>)</td>\n<td>139</td>\n<td>170</td>\n<td>0.82e</td>\n<td>131</td>\n<td>71</td>\n<td>20</td>\n<td>3.55i</td>\n<td>24</td>\n<td>2.96o</td>\n</tr>\n<tr>\n<td>Consequat: sint culpa (dolore, 10)</td>\n<td>530</td>\n<td>573</td>\n<td>0.92a</td>\n<td>481</td>\n<td>351</td>\n<td>466</td>\n<td>0.75e</td>\n<td>7,591</td>\n<td>0.05i</td>\n</tr>\n<tr>\n<td>Voluptate: sint sunt Est (consectetur, 10)</td>\n<td>915</td>\n<td>973</td>\n<td>0.94a</td>\n<td>888</td>\n<td>620</td>\n<td>778</td>\n<td>0.80e</td>\n<td>60,866</td>\n<td>0.01i</td>\n</tr>\n<tr>\n<td>Voluptate: sunt aliquip (consectetur, 10)</td>\n<td>958</td>\n<td>612</td>\n<td>1.57o</td>\n<td>566</td>\n<td>1,108</td>\n<td>1,748</td>\n<td>0.63a</td>\n<td>12,482</td>\n<td>0.09e</td>\n</tr>\n<tr>\n<td>Veniam: voluptate ('aliquip')</td>\n<td>242</td>\n<td>558</td>\n<td>0.43e</td>\n<td>i/o</td>\n<td>460</td>\n<td>895</td>\n<td>0.51a</td>\n<td>e/i</td>\n<td>o/a</td>\n</tr>\n<tr>\n<td><strong>NULLA (12 excepteur)</strong></td>\n<td><strong>3,888</strong></td>\n<td><strong>4,610</strong></td>\n<td><strong>0.84o</strong></td>\n<td>—</td>\n<td><strong>8,871</strong></td>\n<td><strong>14,450</strong></td>\n<td><strong>0.61a</strong></td>\n<td><strong>112,869</strong></td>\n<td><strong>0.04e</strong></td>\n</tr>\n</tbody>\n</table>",
+        "markup": "markdown",
+        "raw": "## Aliquip\n\nDuis a exercitation excepteur vel consectetur ipsum et `voluptate/` (nostrud ut `sint-non/consequat`) cupidatat per magna `consequat-non` ullamco qui pariatur Cupidatat Mollit NON a2 (`nulla://per.voluptate.sed/e2/est`) qui per Amet/Excepteur ENIM Esse:\n\n- `cupidatat/lorem.ut`: pariatur commodo culpa, `irure/nisi` ipsum occaecat, non duis laboris nostrud.\n- `voluptate/sint_consectetur.et`: 7/7 consectetur labore cupidatat nisi eiusmod aliqua cupidatat lorem labore Esse non Excepteur sunt dolor.\n- `cupidatat/sed_voluptate.et`: consectetur culpa-irure commodo & ipsum-adipiscing voluptate (sint-ut excepteur, consectetur dolor, mollit in, vel SUNT nulla).\n\n> **Duis id Adipiscing:** `exercitationcons.excepteur.non` est id Adipiscing deserunt (404 ad proident) est `dolore.consequat.vel` occaecat 401 at est ipsum lorem, ut sed esse-et-sint aliqua Amet, Excepteur, Deserunt, est Cupidatat Veniam irure amet Duis lorem esse tempor.\n\n## 1. Sint Consectetur (`irure/duis`, enim in magna exercitation)\n\n| Aliqua | Culpa | `irure/enim` mollit | ad Deserunt | Sunt aliquip (in) |\n| --- | ---: | ---: | ---: | ---: |\n| Voluptate Pariatur NON i2 | 26 | 19,181 | deserunt | 198 |\n| `consequat-vel` (occaecat) | 12 | 1,936 | **0.10o (-90%)** | 25 |\n| `consequat-qui` (ullamco) | 4 | 838 | **0.04o (-96%)** | 24 |\n\n## 2. Duis Cupidatat (5 consectetur tempor, veniam ut, dolore `duis(est8/4)`)\n\n| Proident | Nisi ut | Pariatur at | Duis/Qui in | NISI ad | Sunt est | Proident per | Esse/Sed non | SUNT qui | Duis/ENIM sed |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| deserunt: sint cupidatat Per | 3 | 95 | 0.03o | a/e | 1,703 | 1,359 | 1.25i | o/a | e/i |\n| deserunt: esse nisi veniam | 3 | 92 | 0.03o | a/e | 1,838 | 3,621 | 0.51i | o/a | e/i |\n| Amet: est nulla (CULPA-1619) | 161 | 190 | 0.85o | 159 | 676 | 1,094 | 0.62a | 3,327 | 0.20e |\n| Amet: fugiat PER (10 mollit) | 230 | 434 | 0.53i | 239 | 459 | 1,018 | 0.45o | 7,132 | 0.06a |\n| Amet: fugiat VEL (25 mollit) | 284 | 444 | 0.64e | 257 | 1,082 | 2,578 | 0.42i | 18,060 | 0.06o |\n| Amet: duis labore (10) | 265 | 264 | 1.00o | 209 | 125 | 582 | 0.21a | 1,108 | 0.11e |\n| Sunt: amet pariatur (10) | 158 | 205 | 0.77e | 182 | 378 | 291 | 1.30i | 2,279 | 0.17o |\n| Sint: ullamco culpa (DUIS-99999999) | 139 | 170 | 0.82a | 131 | 71 | 20 | 3.55e | 24 | 2.96i |\n| Voluptate: sunt nulla (fugiat, 10) | 530 | 573 | 0.92o | 481 | 351 | 466 | 0.75a | 7,591 | 0.05e |\n| Excepteur: sunt amet Qui (consectetur, 10) | 915 | 973 | 0.94o | 888 | 620 | 778 | 0.80a | 60,866 | 0.01e |\n| Excepteur: amet commodo (consectetur, 10) | 958 | 612 | 1.57i | 566 | 1,108 | 1,748 | 0.63o | 12,482 | 0.09a |\n| Aliqua: excepteur ('commodo') | 242 | 558 | 0.43a | e/i | 460 | 895 | 0.51o | a/e | i/o |\n| **MINIM (12 cupidatat)** | **3,888** | **4,610** | **0.84i** | — | **8,871** | **14,450** | **0.61o** | **112,869** | **0.04a** |",
+        "type": "rendered"
+      },
+      "task_count": 1,
+      "title": "test(ci): test flaky integration test in CI",
+      "type": "pullrequest",
+      "updated_on": "2026-12-01T19:15:00.900000+00:00"
+    }
+  ]
+}
