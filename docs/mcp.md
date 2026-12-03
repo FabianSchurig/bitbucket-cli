@@ -220,6 +220,8 @@ Your `mcp_config.yaml` is merged over the built-in default; it does not replace 
 | `tool_overrides.<tool>.description` | Replaces the default (`""` uses the generated description) | Default description |
 | `tool_overrides.<tool>.operations.<id>` | Merged per operation, same rules as `description` | Default operation overrides |
 
+An operation override replaces that operation's summary in the description of the tool's `operation` parameter, so clients see the curated guidance in `tools/list`.
+
 For example, this file only changes the search description. `DELETE` stays blocked, and `bitbucket_addon` and `bitbucket_properties` stay hidden:
 
 ```yaml

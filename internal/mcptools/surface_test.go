@@ -167,6 +167,26 @@ func TestRegister_Policy(t *testing.T) {
 			},
 		},
 		{
+			name: "operation override replaces the summary in the operation enum",
+			policy: `
+tool_overrides:
+  bitbucket_search:
+    operations:
+      searchWorkspace:
+        description: "  Curated search guidance.\n"
+`,
+			check: func(t *testing.T, tools map[string]*mcp.Tool) {
+				props := schemaProperties(t, tools["bitbucket_search"])
+				desc, _ := props["operation"].(map[string]any)["description"].(string)
+				if !strings.Contains(desc, "- searchWorkspace: Curated search guidance. [GET /workspaces/{workspace}/search/code]") {
+					t.Errorf("operation enum description lacks the override:\n%s", desc)
+				}
+				if !strings.Contains(desc, "- searchTeam: ") || strings.Count(desc, "Curated") != 1 {
+					t.Errorf("only searchWorkspace should be overridden:\n%s", desc)
+				}
+			},
+		},
+		{
 			name:   "description override replaces the tool description",
 			policy: "tool_overrides:\n  bitbucket_pr:\n    description: Custom PR description\n",
 			check: func(t *testing.T, tools map[string]*mcp.Tool) {

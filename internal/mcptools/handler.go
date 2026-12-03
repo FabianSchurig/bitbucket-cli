@@ -204,6 +204,9 @@ func operationProperty(operations []OperationDef) map[string]any {
 }
 
 func opDescription(op OperationDef) string {
+	if op.Guidance != "" {
+		return op.Guidance
+	}
 	if op.Summary != "" {
 		return op.Summary
 	}

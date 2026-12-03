@@ -520,3 +520,7 @@ If you relied on the old replace semantics:
 - `allowed_methods: []` used to allow every method and is now a startup error. List the methods you want explicitly.
 
 See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics).
+
+## `bb-mcp`: operation description overrides reach clients
+
+`tool_overrides.<tool>.operations.<id>.description` used to appear only in [tools-reference.md](docs/tools-reference.md). It now also replaces the operation's summary in the `operation` parameter description that clients receive in `tools/list`. With the default configuration this adds the curated guidance for 23 operations across 7 tools (about 4 KB). To keep the old text for an operation, set its override to `""` in your `mcp_config.yaml`.
