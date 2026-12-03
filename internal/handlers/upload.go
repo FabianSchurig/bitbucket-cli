@@ -6,11 +6,13 @@ import (
 	"strings"
 )
 
-// UploadFile is one file of a multipart upload: the local file sent as the
-// form field named after its path in the repository.
+// UploadFile is one file of a multipart upload, sent as the form field named
+// after its path in the repository. Its content is read from LocalPath, or is
+// Content when LocalPath is empty.
 type UploadFile struct {
 	RepoPath  string
 	LocalPath string
+	Content   []byte
 }
 
 // ParseUploadFiles parses --file values of the form <repository path>=<local file>.

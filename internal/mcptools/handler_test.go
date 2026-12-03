@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -743,6 +744,174 @@ func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
 	}
 	if text := textContent(t, res); !strings.Contains(text, "body_draft") {
 		t.Errorf(unexpectedErrorMsgErrFmt, text)
+	}
+}
+
+func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
+	setupEnv(t)
+
+	var query, body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.RawQuery
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+
+	group := mcptools.ToolGroup{
+		Name: "test_tool",
+		Operations: []mcptools.OperationDef{{
+			OperationID: "updateItem",
+			Method:      "PUT",
+			Path:        "/items",
+			Params: []mcptools.ParamDef{
+				{Name: "notify", In: "query", Type: "boolean"},
+				{Name: "retries", In: "query", Type: "integer"},
+				{Name: "comment", In: "query", Type: "string"},
+			},
+			BodyFields: []mcptools.BodyFieldDef{
+				{Path: "enabled", Type: "boolean"},
+				{Path: "limits.max", Type: "integer"},
+			},
+			HasBody: true,
+		}},
+	}
+	res := callTool(t, group, map[string]any{
+		"operation":       "updateItem",
+		"notify":          false,
+		"retries":         0,
+		"comment":         "",
+		"body_enabled":    false,
+		"body_limits_max": 0,
+	})
+	if res.IsError {
+		t.Fatalf(unexpectedErrorErrFmt, textContent(t, res))
+	}
+	if want := "notify=false&retries=0"; query != want {
+		t.Errorf("query = %q, want %q (empty strings count as unset)", query, want)
+	}
+	if want := `{"enabled":false,"limits":{"max":0}}`; body != want {
+		t.Errorf("body = %s, want %s", body, want)
+	}
+}
+
+func TestToolHandler_RawBodyRejectedForOperationWithoutBody(t *testing.T) {
+	setupEnv(t)
+
+	res := callTool(t, testToolGroup(), map[string]any{
+		"operation": "deleteItem",
+		"workspace": "myws",
+		"repo_slug": "myrepo",
+		"item_id":   1,
+		"body":      `{"ignored":true}`,
+	})
+	if !res.IsError {
+		t.Fatal("expected an error for a raw body on an operation without a request body")
+	}
+	if text := textContent(t, res); !strings.Contains(text, "does not accept body") {
+		t.Errorf(unexpectedErrorMsgErrFmt, text)
+	}
+}
+
+func TestReposTool_AdvertisesInlineUploads(t *testing.T) {
+	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.ReposToolGroup)
+	defer func() { _ = serverSession.Close() }()
+	defer func() { _ = clientSession.Close() }()
+
+	if got := advertisedType(schemaProperties(t, listTools(t, clientSession, ctx)[0]), "upload_files"); got != "object" {
+		t.Errorf("upload_files: expected type object, got %q", got)
+	}
+
+	ctx, clientSession, serverSession = newConnectedServerClient(t, mcptools.PRToolGroup)
+	defer func() { _ = serverSession.Close() }()
+	defer func() { _ = clientSession.Close() }()
+	if _, ok := schemaProperties(t, listTools(t, clientSession, ctx)[0])["upload_files"]; ok {
+		t.Error("upload_files must only be advertised by tools with an upload operation")
+	}
+}
+
+func TestToolHandler_UploadsInlineFiles(t *testing.T) {
+	setupEnv(t)
+
+	var (
+		path, rawQuery string
+		fields         = map[string]string{}
+		files          = map[string]string{}
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, rawQuery = r.URL.Path, r.URL.RawQuery
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Errorf("parsing multipart form: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		for name, values := range r.MultipartForm.Value {
+			fields[name] = strings.Join(values, ",")
+		}
+		for name, headers := range r.MultipartForm.File {
+			f, err := headers[0].Open()
+			if err != nil {
+				t.Errorf("opening %s: %v", name, err)
+				continue
+			}
+			b, _ := io.ReadAll(f)
+			_ = f.Close()
+			files[name] = string(b)
+		}
+		w.WriteHeader(http.StatusCreated)
+	}))
+	defer srv.Close()
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+
+	res := callTool(t, mcptools.ReposToolGroup, map[string]any{
+		"operation": "createACommitByUploadingAFile",
+		"workspace": "myws",
+		"repo_slug": "myrepo",
+		"message":   "Add docs",
+		"branch":    "docs",
+		"upload_files": map[string]any{
+			"docs/README.md": "# Title\n",
+			"/notes.txt":     "",
+		},
+	})
+	if res.IsError {
+		t.Fatalf(unexpectedErrorErrFmt, textContent(t, res))
+	}
+	if want := "/2.0/repositories/myws/myrepo/src"; path != want {
+		t.Errorf("path = %s, want %s", path, want)
+	}
+	if rawQuery != "" {
+		t.Errorf("query = %q, want the parameters in the form", rawQuery)
+	}
+	if want := map[string]string{"message": "Add docs", "branch": "docs"}; !reflect.DeepEqual(fields, want) {
+		t.Errorf("form fields = %#v, want %#v", fields, want)
+	}
+	if want := map[string]string{"docs/README.md": "# Title\n", "notes.txt": ""}; !reflect.DeepEqual(files, want) {
+		t.Errorf("files = %#v, want %#v", files, want)
+	}
+}
+
+func TestToolHandler_InvalidInlineUploads(t *testing.T) {
+	setupEnv(t)
+
+	for name, uploads := range map[string]any{
+		"not an object":      `{"a.md":"x"}`,
+		"non-string content": map[string]any{"a.md": 1},
+		"empty path":         map[string]any{"/": "x"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := callTool(t, mcptools.ReposToolGroup, map[string]any{
+				"operation":    "createACommitByUploadingAFile",
+				"workspace":    "myws",
+				"repo_slug":    "myrepo",
+				"upload_files": uploads,
+			})
+			if !res.IsError || !strings.Contains(textContent(t, res), "invalid upload_files") {
+				t.Errorf("expected an invalid upload_files error, got %#v", res.Content)
+			}
+		})
 	}
 }
 

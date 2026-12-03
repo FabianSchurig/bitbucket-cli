@@ -42,6 +42,7 @@ type MCPOpData struct {
 	HasBody      bool
 	BodyEnvelope string
 	Paginated    bool
+	Multipart    bool
 }
 
 type MCPParamData struct {
@@ -98,6 +99,9 @@ var {{.ToolVarName}} = ToolGroup{
 			BodyEnvelope: {{goStringLit .BodyEnvelope}},
 {{- end}}
 			Paginated: {{.Paginated}},
+{{- if .Multipart}}
+			Multipart: true,
+{{- end}}
 		},
 {{- end}}
 	},
@@ -144,6 +148,7 @@ func operationToMCPOp(op spec.OperationDef) MCPOpData {
 		HasBody:      op.HasBody,
 		BodyEnvelope: op.BodyEnvelope,
 		Paginated:    op.Paginated,
+		Multipart:    op.MultipartFiles,
 	}
 }
 

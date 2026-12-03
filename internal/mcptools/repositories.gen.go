@@ -666,6 +666,7 @@ To create new commits, [POST to this endpoint](#post)`,
 			BodyFields: []BodyFieldDef{},
 			HasBody:    false,
 			Paginated:  false,
+			Multipart:  true,
 		},
 		{
 			OperationID: `getFileOrDirectoryContents`,

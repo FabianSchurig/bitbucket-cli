@@ -86,6 +86,40 @@ func TestDispatch_GET_Paginated_SinglePage(t *testing.T) {
 	}
 }
 
+func TestDispatchRaw_ZeroQueryValues(t *testing.T) {
+	var rawQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rawQuery = r.URL.RawQuery
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	query := map[string]string{"q": "", "page": "0", "renames": "false"}
+	for _, tc := range []struct {
+		name     string
+		explicit bool
+		want     string
+	}{
+		{"dropped without ExplicitQuery", false, ""},
+		{"sent with ExplicitQuery", true, "page=0&q=&renames=false"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := handlers.DispatchRaw(context.Background(), newTestClient(t, srv.URL), handlers.Request{
+				Method:        "GET",
+				URLTemplate:   "/items",
+				QueryParams:   query,
+				ExplicitQuery: tc.explicit,
+			})
+			if err != nil {
+				t.Fatalf(dispatchErrFmt, err)
+			}
+			if rawQuery != tc.want {
+				t.Errorf("query = %q, want %q", rawQuery, tc.want)
+			}
+		})
+	}
+}
+
 func TestDispatch_GET_Paginated_AllPages(t *testing.T) {
 	output.Format = "json"
 

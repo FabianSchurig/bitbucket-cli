@@ -125,7 +125,10 @@ func TestDispatchRawSendsMultipartUpload(t *testing.T) {
 			"author":  "",
 		},
 		Multipart: true,
-		Files:     []UploadFile{{RepoPath: "suite x/tst_1/testdata/cover_page.docx", LocalPath: docx}},
+		Files: []UploadFile{
+			{RepoPath: "suite x/tst_1/testdata/cover_page.docx", LocalPath: docx},
+			{RepoPath: "docs/notes.md", Content: []byte("# Notes\n")},
+		},
 	})
 	if err != nil {
 		t.Fatalf("DispatchRaw: %v", err)
@@ -151,5 +154,11 @@ func TestDispatchRawSendsMultipartUpload(t *testing.T) {
 	}
 	if name := names["suite x/tst_1/testdata/cover_page.docx"]; name != "local.docx" {
 		t.Errorf("file part name = %q, want the local file name", name)
+	}
+	if got := string(files["docs/notes.md"]); got != "# Notes\n" {
+		t.Errorf("inline file content = %q, want the given content", got)
+	}
+	if name := names["docs/notes.md"]; name != "notes.md" {
+		t.Errorf("inline file part name = %q, want the repository file name", name)
 	}
 }
