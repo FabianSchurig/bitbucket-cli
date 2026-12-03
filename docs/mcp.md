@@ -241,13 +241,13 @@ Presets are declared next to the response schema (`x-bb-view`, added by `scripts
 
 ### Text responses
 
-Patches, diffs and logs pass through byte for byte; `fields` returns an error for them. In the `concise` view a text longer than 32,000 bytes (about 9,000 tokens) is cut at the end of the last line that fits, and a second text block says how much was kept:
+Patches, diffs and logs pass through byte for byte; `fields` returns an error for them. In the `concise` view a text longer than 32,000 bytes (about 9,000 tokens) is cut at the end of the last line that fits, and a second text block says how much was kept. For pull request diffs and patches (`listChangesInAPullRequest`, `getThePatchForAPullRequest`) it points at `get_pr_diff_chunk` when that workflow tool is available, so an agent reads file by file instead of pulling the whole patch:
 
 ```text
-# truncated: showing lines 1-824 of 1025 (31959 of 41209 bytes) — pass view=full for the whole text
+# truncated: showing lines 1-824 of 1025 (31959 of 41209 bytes) — use get_pr_diff_chunk per file
 ```
 
-`detailed` and `full` return the whole text.
+Other text responses (such as commit diffs or pipeline logs), and pull request diffs when `get_pr_diff_chunk` is hidden, say `pass view=full for the whole text`. `detailed` and `full` return the whole text.
 
 ### Token cost
 
@@ -378,15 +378,23 @@ The flags replace the matching `server.*` values from `mcp_config.yaml` when the
 
 ## Workflow tools
 
-Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workflows.md): a composite tool that runs several calls on the server and returns a compact answer. `triage_pr_comments` returns the open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens:
+Next to the Bitbucket API tools, `bb-mcp` lists one tool per [Workflow](./workflows.md): a composite tool that runs several calls on the server and returns a compact answer.
+
+| Tool | Purpose |
+|---|---|
+| `pr_review_context` | Review overview of a pull request (summary, changed files excluding lockfiles and generated files, build statuses and open blockers) within about 4,000 tokens, without the patch. Its prompt replaces the former `bitbucket_pr_reviewer` Playbook. |
+| `get_pr_diff_chunk` | Diff of a pull request one file and hunk at a time (`file`, `hunk`, `cursor`), splitting long hunks into parts and skipping generated-file headers when walking all files. |
+| `triage_pr_comments` | Open tasks and unresolved human review comments of a pull request, blockers first, in at most about 3,000 tokens. Its prompt replaces the former `bitbucket_comments_griller` Playbook. |
 
 ```json
+{"name": "pr_review_context", "arguments": {}}
+{"name": "get_pr_diff_chunk", "arguments": {"file": "internal/x.go", "hunk": 2}}
 {"name": "triage_pr_comments", "arguments": {}}
 ```
 
-With no arguments, the workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch. The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, and `cursor` to continue a long result. Comment text is returned quoted, as data.
+With no target arguments, each workflow infers the workspace and repository from the git checkout `bb-mcp` runs in and the pull request from the open pull request of the checked-out branch. The first line of the result echoes what was inferred. Several open pull requests for the branch are an error that lists them. Pass `workspace`, `repo_slug`, `pull_request_id` or `branch` to override, any declared workflow inputs (such as `file` and `hunk` on `get_pr_diff_chunk`), and `cursor` to continue a long result. Text written by users is returned quoted, as data.
 
-A workflow tool is listed only when the configuration exposes every operation it calls, so `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` apply to it too. Its annotations follow the highest tier of those operations. Hide it by name with `ignored_tools` or `exclude_tools`. Its prompt (`triage_pr_comments`, which replaces the former `bitbucket_comments_griller` Playbook) calls the tool and then guides the grilling session.
+A workflow tool is listed only when the configuration exposes every operation it calls, so `read_only`, `toolsets`, hidden groups or tiers and `allowed_methods` apply to it too. Its annotations follow the highest tier of those operations. Hide it by name with `ignored_tools` or `exclude_tools`.
 
 Workflows come from the embedded definitions, your user file (`$BB_WORKFLOWS` or `bb-cli/workflows.yaml` in the user configuration directory) and `.bb-cli/workflows.yaml` in the repository, which can only disable or narrow them. The server refuses to start when a user workflow is invalid; check one with `bb-cli wf validate <file>`.
 
@@ -480,7 +488,7 @@ The server validates the merged configuration at startup and exits with an error
 
 Command-line flags (`--mode`, `--read-only`, `--toolsets`, `--exclude-tools`) are merged over the result with the same rule: a flag you give replaces the value, a flag you omit keeps it.
 
-The `bitbucket_pr_reviewer` Playbook prompt needs `bitbucket_pr` and `bitbucket_repos` in grouped mode, `bitbucket_pr_read`, `bitbucket_pr_write` and `bitbucket_repos_read` in tiered mode, and `bitbucket_execute_read` and `bitbucket_execute_write` in catalog mode. In every mode it also needs the pull request read and write operations and the repository read operations. The `triage_pr_comments` prompt needs its workflow tool and the pull request write operations (through `bitbucket_pr`, `bitbucket_pr_write` or `bitbucket_execute_write`) to resolve threads and tasks. If your configuration hides any of them (for example `--read-only` in tiered mode), the server does not list those prompts.
+The `pr_review_context` prompt needs the `pr_review_context` and `get_pr_diff_chunk` workflow tools (which require pull request and commit read operations) and the pull request write operations (through `bitbucket_pr`, `bitbucket_pr_write` or `bitbucket_execute_write`) to post review comments. The `triage_pr_comments` prompt needs its workflow tool and the pull request write operations to resolve threads and tasks. If your configuration hides any of them (for example `--read-only` or excluding `bitbucket_commits`), the server does not list the affected prompts.
 
 ## Example VS Code configuration (direct `bb-mcp`)
 

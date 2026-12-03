@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -111,7 +112,10 @@ func registerAll(t *testing.T, server *mcp.Server, cfg *config.Config) {
 	}
 }
 
-var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
+var (
+	toolNamePattern         = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
+	workflowToolNamePattern = regexp.MustCompile("`(pr_review_context|get_pr_diff_chunk|triage_pr_comments)`")
+)
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 	for _, mode := range []string{"grouped", "tiered", "catalog"} {
@@ -132,7 +136,7 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 	tools := listedTools(t, session)
 
 	ctx := context.Background()
-	rendered := 0
+	var rendered []string
 	for prompt, err := range session.Prompts(ctx, nil) {
 		if err != nil {
 			t.Fatalf("listing prompts: %v", err)
@@ -144,7 +148,7 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 		if err != nil {
 			t.Fatalf("rendering %s: %v", prompt.Name, err)
 		}
-		rendered++
+		rendered = append(rendered, prompt.Name)
 		var refs []string
 		for _, msg := range result.Messages {
 			text, ok := msg.Content.(*mcp.TextContent)
@@ -152,6 +156,12 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 				t.Fatalf("%s: expected TextContent, got %T", prompt.Name, msg.Content)
 			}
 			refs = append(refs, toolNamePattern.FindAllString(text.Text, -1)...)
+			for _, m := range workflowToolNamePattern.FindAllStringSubmatch(text.Text, -1) {
+				refs = append(refs, m[1])
+			}
+			if prompt.Name == "pr_review_context" && strings.Contains(text.Text, "getThePatchForAPullRequest") {
+				t.Errorf("%s still references getThePatchForAPullRequest", prompt.Name)
+			}
 		}
 		if len(refs) == 0 {
 			t.Errorf("%s references no tools", prompt.Name)
@@ -162,11 +172,14 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 			}
 		}
 	}
-	if tools["triage_pr_comments"] == nil {
-		t.Error("triage_pr_comments is not in tools/list")
+	for _, wf := range []string{"get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"} {
+		if tools[wf] == nil {
+			t.Errorf("%s is not in tools/list", wf)
+		}
 	}
-	if rendered != 2 {
-		t.Errorf("expected bitbucket_pr_reviewer and triage_pr_comments to be listed, rendered %d", rendered)
+	slices.Sort(rendered)
+	if !slices.Equal(rendered, []string{"pr_review_context", "triage_pr_comments"}) {
+		t.Errorf("rendered prompts = %v, want [pr_review_context triage_pr_comments]", rendered)
 	}
 }
 
@@ -175,14 +188,17 @@ func TestPrompts_SkippedWhenToolHidden(t *testing.T) {
 		yaml string
 		want string
 	}{
-		// triage_pr_comments needs only pull request tools.
-		"grouped, repos ignored": {"server: {ignored_tools: [bitbucket_repos]}", "triage_pr_comments"},
-		// Resolving threads needs bitbucket_pr_write.
-		"tiered, read-only":      {"server: {mode: tiered, read_only: true}", ""},
-		"catalog, pr hidden":     {"server: {mode: catalog, toolsets: [refs]}", ""},
-		"catalog, read-only":     {"server: {mode: catalog, read_only: true}", ""},
-		"workflow tool excluded": {"server: {exclude_tools: [triage_pr_comments]}", "bitbucket_pr_reviewer"},
-		"pull requests ignored":  {"server: {ignored_tools: [bitbucket_pr]}", ""},
+		// Neither workflow prompt uses repos.
+		"grouped, repos ignored": {"server: {ignored_tools: [bitbucket_repos]}", "pr_review_context,triage_pr_comments"},
+		// pr_review_context and get_pr_diff_chunk use commits (compare endpoints); triage_pr_comments does not.
+		"grouped, commits ignored": {"server: {ignored_tools: [bitbucket_commits]}", "triage_pr_comments"},
+		// Posting and resolving comments need bitbucket_pr_write.
+		"tiered, read-only":        {"server: {mode: tiered, read_only: true}", ""},
+		"catalog, pr hidden":       {"server: {mode: catalog, toolsets: [refs]}", ""},
+		"catalog, read-only":       {"server: {mode: catalog, read_only: true}", ""},
+		"triage tool excluded":     {"server: {exclude_tools: [triage_pr_comments]}", "pr_review_context"},
+		"diff chunk tool excluded": {"server: {exclude_tools: [get_pr_diff_chunk]}", "triage_pr_comments"},
+		"pull requests ignored":    {"server: {ignored_tools: [bitbucket_pr]}", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			cfg, err := config.Parse([]byte(tt.yaml))
@@ -199,6 +215,7 @@ func TestPrompts_SkippedWhenToolHidden(t *testing.T) {
 				}
 				got = append(got, prompt.Name)
 			}
+			slices.Sort(got)
 			if strings.Join(got, ",") != tt.want {
 				t.Errorf("prompts = %v, want %q", got, tt.want)
 			}

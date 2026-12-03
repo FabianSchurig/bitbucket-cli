@@ -513,7 +513,7 @@ func runOperation(ctx context.Context, c *client.BBClient, results ResultOptions
 		return errResult(shapeErr.Error())
 	}
 	format := results.format()
-	out, _ := formatToolResult(shaped, format, elisionNote(shaped.Elided()), textCutNote(shaped.Cut()), paginationFooter(op, res, err, format))
+	out, _ := formatToolResult(shaped, format, elisionNote(shaped.Elided()), textCutNote(op, shaped.Cut(), results), paginationFooter(op, res, err, format))
 	return out
 }
 

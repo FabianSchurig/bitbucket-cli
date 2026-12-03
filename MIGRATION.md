@@ -590,3 +590,15 @@ The `bitbucket_comments_griller` Playbook prompt is replaced by the `triage_pr_c
 - Hide the tool and its prompt with `exclude_tools: [triage_pr_comments]`.
 
 See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).
+
+## `bb-mcp` and workflows: `bitbucket_pr_reviewer` is now `pr_review_context` and `get_pr_diff_chunk`
+
+Two new workflows (exposed as MCP tools, MCP prompt and `bb-cli wf` commands) let a review agent read a pull request in bounded pieces instead of fetching its whole patch (210,000 tokens for one real pull request):
+
+- `pr_review_context` (MCP tool, MCP prompt replacing the `bitbucket_pr_reviewer` Playbook, and `bb-cli wf pr-review-context`) returns the summary, the changed files as a CSV table (path, status, lines added and removed), build statuses and the open blockers within 4,000 tokens; on the 51-file test fixture it costs about 1,640. Lockfiles and generated files are not listed but counted and named in one `# note: excluded …` line.
+- `get_pr_diff_chunk` (MCP tool with `file`, `hunk`, `cursor`, and `bb-cli wf get-pr-diff-chunk [--file <path>] [--hunk <n>]`) returns the diff one file and hunk at a time; long hunks come in parts with their own `@@` line numbers. Without `file` it walks every listed file and skips files with a `Code generated … DO NOT EDIT` or `@generated` header. Its cursor fails once the pull request gets new commits; start again without it.
+- Clients that requested the `bitbucket_pr_reviewer` prompt need to use `pr_review_context`. Because the workflow infers the pull request from the checked-out branch, `pull_request_id` is now optional. Hide either tool with `exclude_tools` (hiding `get_pr_diff_chunk` also hides the `pr_review_context` prompt).
+- Truncated pull request diffs and patches (`getThePatchForAPullRequest`, `listChangesInAPullRequest`) now point at `get_pr_diff_chunk` instead of `view=full`.
+- The exclusion globs are the workflows' `vars.exclude`; to change them, copy both workflows into your user workflow file.
+
+User workflow files can use the new building blocks: `inputs` (typed MCP tool properties and CLI flags), `${input.<name>}`, `${steps.<id>.<path>}`, `output.sections` (with `table` and `verbatim`), `{{tool "<workflow>"}}` in prompts, and the step kinds `diff_filter` and `diff_split`. See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).

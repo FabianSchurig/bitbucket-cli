@@ -4,14 +4,14 @@ This document defines the domain model and glossary for the Model Context Protoc
 
 ## Glossary
 
-### Playbook
-A markdown-based template registered in `bb-mcp` that guides an LLM through a specific multi-step workflow using MCP tools.
-* A Playbook names tools through `{{tool "<key>"}}`, which resolves to the registered tool name, so a rendered Playbook never mentions a tool that is missing from `tools/list`.
-* A Playbook is only listed if the effective configuration exposes every tool it uses.
+### Playbook (Workflow prompt)
+An MCP prompt registered by `bb-mcp` from a Workflow's `prompt` template that calls the workflow tool and guides an LLM through follow-up steps using MCP tools.
+* A prompt names other tools through `{{tool "<key>"}}` (`pr`, `pr_write`, `repos`, or another workflow's name), which resolves to the registered tool name in the active tool mode, so a rendered prompt never mentions a tool that is missing from `tools/list`.
+* A prompt is only listed if the effective configuration exposes its workflow tool and every tool it references.
 
-### PR Reviewer Playbook (`bitbucket_pr_reviewer`)
-An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's `/review` skill) and helps the LLM reconcile, post, and manage them on the remote Bitbucket Pull Request. 
-* If no local review findings are present in the chat context, it runs a fallback code review along two axes: **Standards** and **Spec**.
+### PR Reviewer prompt (`pr_review_context`)
+The MCP prompt of the `pr_review_context` Workflow (formerly the `bitbucket_pr_reviewer` Playbook): it calls `pr_review_context` (summary, File Index, build statuses, open blockers), then helps the LLM reconcile, draft and post review findings on Bitbucket.
+* If no local review findings (e.g. from Matt Pocock's `/review` skill) are present in the chat context, it runs a fallback code review along two axes — **Standards** and **Spec** — reading the diff file by file and hunk by hunk with `get_pr_diff_chunk` instead of fetching the whole patch.
 
 ### PR Comments Griller prompt (`triage_pr_comments`)
 The MCP prompt of the `triage_pr_comments` Workflow (formerly the `bitbucket_comments_griller` Playbook): it calls the workflow tool, which returns the open blockers of the pull request, then guides the user through an interactive, step-by-step grilling session to address and resolve each one.
@@ -53,6 +53,13 @@ A composite agent tool declared as data (`internal/workflow`, `New(defs, deps)` 
 * New behaviour needs Go only for a new reusable step kind (one file calling `registerKind`); new workflows are YAML.
 * Exposure: one MCP tool per workflow (listed only when the configuration exposes every operation it calls; annotated with their highest tier), an MCP prompt, and `bb-cli wf <name>` (`wf explain` shows the plan, `--trace` the per-step cost).
 * `triage_pr_comments` (open tasks and unresolved human comments, blockers first) is the first.
+* `pr_review_context` (summary, **File Index**, build statuses, open blockers; no patch) and `get_pr_diff_chunk` (the diff one file and hunk at a time) let a review agent read a large pull request in bounded pieces. Steps refer to earlier steps' fields (`${steps.pr.source.commit.hash}`) and to workflow **inputs** (`${input.file}`); a step that returns its items in parts (`diff_split`) puts its part into the Cursor.
+
+### File Index
+The changed files of a pull request as `diff_filter` returns them: `path`, `old_path`, `status`, `added`, `removed`, from the diffstat of the source commit against the destination commit. Files matching the exclusion globs (lockfiles, generated code) or marked `linguist-generated` are left out and named in a note, so an agent sees what it does not need to review without paying for it.
+
+### Diff Chunk
+One hunk of one file's diff, or a part of a long hunk, as `diff_split` returns it: `path`, `hunk` of `hunks`, `part`, `range` (the `@@ -a,b +c,d @@` line numbers of the chunk itself) and the diff `text`. Its Cursor holds the commit range and the next file, so it is stateless and fails once the pull request gets new commits.
 
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
@@ -61,8 +68,8 @@ Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`)
 
 ### 1. PR Reviewer Flow
 1. **Analyze Local Context:** Check if local review findings (under `## Standards` and `## Spec`) are present in the chat context.
-2. **Fetch Patch (Fallback only):** If no local findings exist, fetch the unified patch/diff for the PR via `getThePatchForAPullRequest` and run a two-axis review (Standards vs. Spec).
-3. **Fetch Bitbucket Comments:** Retrieve existing comments via `listCommentsOnAPullRequest`.
+2. **Fetch the Overview:** Run `pr_review_context`: summary, File Index, build statuses and the open blockers (unresolved comments and tasks).
+3. **Read the Diff (Fallback only):** If no local findings exist, read the diff in Diff Chunks via `get_pr_diff_chunk` (by `file`, or every file in turn with the cursor) and run a two-axis review (Standards vs. Spec). The whole patch is never fetched.
 4. **Reconcile:** Match findings with remote comments to avoid duplication.
 5. **Post Comments:** Present draft comments to the user for approval, then post them using `createACommentOnAPullRequest`.
 

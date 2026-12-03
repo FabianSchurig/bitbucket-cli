@@ -302,6 +302,12 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 	if err != nil {
 		return nil, err
 	}
+	for _, s := range specs {
+		if s.Name == prDiffChunkWorkflow {
+			results.prDiffChunkTool = true
+			break
+		}
+	}
 	names := make([]string, 0, len(tools)+len(specs))
 	for _, t := range tools {
 		if t.handler != nil {
@@ -312,7 +318,7 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 		names = append(names, t.Def.Name)
 	}
 	for _, s := range specs {
-		server.AddTool(workflowTool(s), workflowHandler(wf, s.Name))
+		server.AddTool(workflowTool(s), workflowHandler(wf, s))
 		names = append(names, s.Name)
 	}
 	return names, nil

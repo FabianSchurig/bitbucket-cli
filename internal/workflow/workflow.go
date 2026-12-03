@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -30,6 +31,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
+	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
 )
 
@@ -72,9 +74,20 @@ type Spec struct {
 	Ops    []catalog.Operation
 	Tokens int
 	Prompt string
+	// Inputs are the workflow's optional arguments besides the target,
+	// sorted by name.
+	Inputs []InputSpec
 	Steps  []StepSpec
 	Output OutputDef
 	Source string
+}
+
+// InputSpec is one input of a workflow.
+type InputSpec struct {
+	Name string
+	// Type is InputString or InputInteger.
+	Type        string
+	Description string
 }
 
 // Exposes reports whether the workflow appears in exposure.
@@ -100,7 +113,11 @@ type Args struct {
 	RepoSlug      string
 	PullRequestID int
 	Branch        string
-	// Cursor continues an earlier result of the same workflow and target.
+	// Inputs are values of the workflow's declared inputs (Spec.Inputs);
+	// an empty string is the same as not passing the input.
+	Inputs map[string]any
+	// Cursor continues an earlier result of the same workflow, target and
+	// inputs.
 	Cursor string
 }
 
@@ -147,16 +164,17 @@ type workflow struct {
 	disabled bool
 	steps    []*compiledStep
 	output   OutputDef
+	inputs   map[string]InputDef
 }
 
 type compiledStep struct {
 	spec  StepSpec
 	from  []int
 	where []predicate
-	// targetWhere is the where clause when it references ${target.…}; it
-	// is compiled again for each run's target.
-	targetWhere map[string]map[string]any
-	step        *Step
+	// runWhere is the where clause when it has ${…} references; it is
+	// compiled again for each run.
+	runWhere map[string]map[string]any
+	step     *Step
 }
 
 // New validates and compiles defs. Every invalid workflow is an error,
@@ -230,6 +248,10 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 	if len(d.Steps) == 0 {
 		return nil, errors.New("no steps")
 	}
+	inputs, err := compileInputs(d.Inputs)
+	if err != nil {
+		return nil, err
+	}
 
 	resolveVar := func(ref string) (any, bool) {
 		name, ok := strings.CutPrefix(ref, "vars.")
@@ -239,9 +261,12 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 		v, ok := d.Vars[name]
 		return v, ok
 	}
+	index := map[string]int{}
 	checkRefs := func(v any) error {
 		for _, ref := range refs(v) {
 			scope, name, _ := strings.Cut(ref, ".")
+			step, path, _ := strings.Cut(name, ".")
+			_, earlier := index[step]
 			switch {
 			case scope == "vars" && d.Vars[name] != nil:
 			case scope == "vars":
@@ -249,19 +274,25 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 			case scope == "target" && slices.Contains(fields, name):
 			case scope == "target":
 				return fmt.Errorf("${%s}: the %q target provides only %s", ref, d.Target, strings.Join(fields, ", "))
+			case scope == "input" && d.Inputs[name] != (InputDef{}):
+			case scope == "input":
+				return fmt.Errorf("${%s}: no such input in inputs", ref)
+			case scope == "steps" && earlier && path != "":
+			case scope == "steps":
+				return fmt.Errorf("${%s}: expected ${steps.<earlier step id>.<dot path>}", ref)
 			default:
-				return fmt.Errorf("${%s}: unknown reference (valid: ${vars.<name>}, ${target.<field>})", ref)
+				return fmt.Errorf("${%s}: unknown reference (valid: ${vars.<name>}, ${target.<field>}, ${input.<name>}, ${steps.<id>.<path>})", ref)
 			}
 		}
 		return nil
 	}
 
-	w := &workflow{output: d.Output, disabled: d.Disabled}
-	index := map[string]int{}
+	w := &workflow{output: d.Output, disabled: d.Disabled, inputs: d.Inputs}
 	ops := map[string]catalog.Operation{}
 	if d.Target == TargetPR {
 		ops[e.listPRs.ID] = e.listPRs
 	}
+	paged := ""
 	for i, sd := range d.Steps {
 		cs, err := e.compileStep(sd, d.Target, policy, index, resolveVar, checkRefs)
 		if err != nil {
@@ -269,6 +300,12 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 				return nil, fmt.Errorf("step %d: %w", i+1, err)
 			}
 			return nil, fmt.Errorf("step %s: %w", sd.ID, err)
+		}
+		if cs.step.Pages {
+			if paged != "" {
+				return nil, fmt.Errorf("step %s: only one step may return its items in parts, and %s does", sd.ID, paged)
+			}
+			paged = sd.ID
 		}
 		for _, op := range cs.step.Ops {
 			ops[op.ID] = op
@@ -296,9 +333,81 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 	w.spec = Spec{
 		Name: d.Name, Description: strings.TrimSpace(d.Description), Target: d.Target,
 		Expose: d.exposure(), Tier: tier, Ops: allOps, Tokens: d.tokens(), Prompt: d.Prompt,
-		Steps: specs, Output: d.Output, Source: d.Source,
+		Inputs: inputs, Steps: specs, Output: d.Output, Source: d.Source,
 	}
 	return w, nil
+}
+
+// reservedInputs are the arguments and bb-cli flags every host has besides
+// the inputs.
+var reservedInputs = append(slices.Clone(targetFields[TargetPR]), "cursor", "trace", "help")
+
+// compileInputs checks the declared inputs and returns them sorted by name.
+// An input may not be named like a target field, the cursor or a bb-cli
+// flag, so hosts can pass all of them as one set of arguments.
+func compileInputs(defs map[string]InputDef) ([]InputSpec, error) {
+	specs := make([]InputSpec, 0, len(defs))
+	for name, in := range defs {
+		if err := checkName(name); err != nil {
+			return nil, fmt.Errorf("inputs: %w", err)
+		}
+		if slices.Contains(reservedInputs, name) {
+			return nil, fmt.Errorf("inputs: %s is reserved (%s)", name, strings.Join(reservedInputs, ", "))
+		}
+		if in.Type != InputString && in.Type != InputInteger {
+			return nil, fmt.Errorf("inputs.%s: type must be %s or %s, got %q", name, InputString, InputInteger, in.Type)
+		}
+		if strings.TrimSpace(in.Description) == "" {
+			return nil, fmt.Errorf("inputs.%s: description is required", name)
+		}
+		specs = append(specs, InputSpec{Name: name, Type: in.Type, Description: strings.TrimSpace(in.Description)})
+	}
+	sort.Slice(specs, func(i, j int) bool { return specs[i].Name < specs[j].Name })
+	return specs, nil
+}
+
+// checkInputs returns the inputs of a run converted to their declared
+// types, leaving out empty strings.
+func checkInputs(defs map[string]InputDef, given map[string]any) (map[string]any, error) {
+	out := map[string]any{}
+	names := make([]string, 0, len(given))
+	for name := range given {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		def, ok := defs[name]
+		if !ok {
+			valid := make([]string, 0, len(defs))
+			for n := range defs {
+				valid = append(valid, n)
+			}
+			sort.Strings(valid)
+			if len(valid) == 0 {
+				return nil, fmt.Errorf("unknown input %q: the workflow takes no inputs", name)
+			}
+			return nil, fmt.Errorf("unknown input %q (valid: %s)", name, strings.Join(valid, ", "))
+		}
+		v := given[name]
+		if s, isString := v.(string); v == nil || isString && s == "" {
+			continue
+		}
+		switch def.Type {
+		case InputString:
+			s, ok := v.(string)
+			if !ok {
+				return nil, fmt.Errorf("input %s: expected a string, got %s", name, describe(v))
+			}
+			out[name] = s
+		case InputInteger:
+			n, err := strconv.Atoi(fmt.Sprint(v))
+			if err != nil || !isScalar(v) {
+				return nil, fmt.Errorf("input %s: expected an integer, got %s", name, describe(v))
+			}
+			out[name] = n
+		}
+	}
+	return out, nil
 }
 
 func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, index map[string]int,
@@ -347,7 +456,7 @@ func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, i
 		return nil, err
 	}
 	if len(refs(toAny(where))) > 0 {
-		cs.targetWhere = where
+		cs.runWhere = where
 	}
 	for _, p := range cs.where {
 		cs.spec.Where = append(cs.spec.Where, p.String())
@@ -368,20 +477,49 @@ func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, i
 }
 
 func checkOutput(o OutputDef, index map[string]int) error {
-	if len(o.From) == 0 {
-		return errors.New("output.from: name at least one step")
+	if len(o.Sections) == 0 {
+		return checkSection("output", o.AllSections()[0], index)
 	}
-	for _, from := range o.From {
-		if _, ok := index[from]; !ok {
-			return fmt.Errorf("output.from: %q is not a step", from)
+	if len(o.From)+len(o.Fields)+len(o.Quote)+len(o.Verbatim) > 0 {
+		return errors.New("output: set either sections or from, fields, quote and verbatim")
+	}
+	for i, s := range o.Sections {
+		where := fmt.Sprintf("output.sections[%d]", i)
+		if strings.TrimSpace(s.Title) == "" {
+			return fmt.Errorf("%s.title is required", where)
+		}
+		if err := checkSection(where, s, index); err != nil {
+			return err
 		}
 	}
-	if len(o.Fields) == 0 {
-		return errors.New("output.fields: name at least one field")
+	return nil
+}
+
+func checkSection(where string, s SectionDef, index map[string]int) error {
+	if len(s.From) == 0 {
+		return fmt.Errorf("%s.from: name at least one step", where)
 	}
-	for _, q := range o.Quote {
-		if !slices.Contains(o.Fields, q) {
-			return fmt.Errorf("output.quote: %q is not one of output.fields", q)
+	for _, from := range s.From {
+		if _, ok := index[from]; !ok {
+			return fmt.Errorf("%s.from: %q is not a step", where, from)
+		}
+	}
+	if len(s.Fields) == 0 {
+		return fmt.Errorf("%s.fields: name at least one field", where)
+	}
+	for key, list := range map[string][]string{"quote": s.Quote, "verbatim": s.Verbatim} {
+		for _, f := range list {
+			if !slices.Contains(s.Fields, f) {
+				return fmt.Errorf("%s.%s: %q is not one of the fields", where, key, f)
+			}
+			if s.Table {
+				return fmt.Errorf("%s.%s: a table cannot %s fields", where, key, key)
+			}
+		}
+	}
+	for _, f := range s.Verbatim {
+		if strings.Contains(f, ".") {
+			return fmt.Errorf("%s.verbatim: %q must be a top-level field", where, f)
 		}
 	}
 	return nil
@@ -418,23 +556,35 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	if err := requireClient(e.deps.Client); err != nil {
 		return Result{}, err
 	}
+	inputs, err := checkInputs(w.inputs, args.Inputs)
+	if err != nil {
+		return Result{}, err
+	}
 	var res Result
 	target, err := e.resolveTarget(ctx, w.spec.Target, args, &res.Trace)
 	res.Target = target
 	if err != nil {
 		return res, err
 	}
-	offset, err := decodeCursor(args.Cursor, name, target)
+	pos, err := decodeCursor(args.Cursor, name, target, inputs)
 	if err != nil {
 		return res, err
 	}
+	if pos.Step != "" && !w.pages() {
+		return res, fmt.Errorf("%w: carries a part, but no step of %s returns parts", handlers.ErrInvalidCursor, name)
+	}
 
 	outputs := make([][]any, len(w.steps))
+	byID := map[string][]any{}
 	var notes []string
+	var part, next string
 	for i, s := range w.steps {
-		in := &Input{Target: target, Client: e.deps.Client}
+		in := &Input{Target: target, Client: e.deps.Client, Inputs: inputs, steps: byID}
 		for _, from := range s.from {
 			in.From = append(in.From, outputs[from])
+		}
+		if s.step.Pages {
+			in.Cursor = pos.Step
 		}
 		var out Output
 		var opID string
@@ -442,7 +592,7 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 			opID = s.step.Ops[0].ID
 		}
 		tr, err := traced(ctx, s.spec.ID, s.spec.Kind, opID, func(ctx context.Context) (int, error) {
-			where, err := s.whereFor(target)
+			where, err := s.whereFor(in)
 			if err != nil {
 				return 0, err
 			}
@@ -457,20 +607,34 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 			return res, fmt.Errorf("step %s: %w", s.spec.ID, err)
 		}
 		outputs[i] = out.Items
+		byID[s.spec.ID] = out.Items
 		notes = append(notes, out.Notes...)
+		if s.step.Pages {
+			part, next = out.Part, out.Next
+		}
 	}
-	if err := e.render(w, outputs, notes, offset, &res); err != nil {
+	page := page{cursor: cursor{Workflow: name, Target: target.key(), Inputs: inputsKey(inputs), Step: part}, offset: pos.Offset, next: next}
+	if err := e.render(w, outputs, notes, page, &res); err != nil {
 		return res, err
 	}
 	return res, nil
 }
 
-// whereFor returns the step's predicates with ${target.…} resolved.
-func (s *compiledStep) whereFor(t Target) ([]predicate, error) {
-	if s.targetWhere == nil {
+func (w *workflow) pages() bool {
+	for _, s := range w.steps {
+		if s.step.Pages {
+			return true
+		}
+	}
+	return false
+}
+
+// whereFor returns the step's predicates with ${…} references resolved.
+func (s *compiledStep) whereFor(in *Input) ([]predicate, error) {
+	if s.runWhere == nil {
 		return s.where, nil
 	}
-	resolved, err := resolveTarget(toAny(s.targetWhere), t)
+	resolved, err := in.Resolve(toAny(s.runWhere))
 	if err != nil {
 		return nil, fmt.Errorf("where: %w", err)
 	}

@@ -137,7 +137,6 @@ func register(server *mcp.Server, cfg *config.Config, c *client.BBClient, result
 	if err != nil {
 		return err
 	}
-	prompts.Register(server, registered, mode, exposure)
 	return prompts.RegisterWorkflows(server, engine.List(), registered, mode, exposure)
 }
 

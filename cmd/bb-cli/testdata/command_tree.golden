@@ -12730,6 +12730,8 @@ Usage:
 
 Available Commands:
   explain            Show the static plan of a workflow
+  get-pr-diff-chunk  The diff of the pull request of the current branch, one file and hunk at a time
+  pr-review-context  Review overview of the pull request of the current branch, without the patch
   triage-pr-comments Open tasks and unresolved human review comments on the pull request of the current branch, blockers first
   validate           Check the workflow definitions
 
@@ -12749,6 +12751,62 @@ Usage:
 
 Flags:
   -h, --help   help for explain
+
+=== bb-cli wf get-pr-diff-chunk
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --file shorthand="" type=string default="" hidden=false deprecated="" usage="Path of the file to read, as listed by pr_review_context (default every file in turn)."
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for get-pr-diff-chunk"
+local --hunk shorthand="" type=int default="0" hidden=false deprecated="" usage="First hunk of file to return, from 1 (needs file)."
+local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="Pull request ID (default: the open pull request of --branch)"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+The diff of the pull request of the current branch, one file and hunk at a time. Pass file (a path listed by pr_review_context) to read that file hunk by hunk from hunk (default 1), or no file to walk every file except lockfiles and generated files. Long hunks come in parts; follow the cursor for the next hunks and files.
+
+Target: a pull request. --workspace and --repo-slug default to the git remote; --pull-request-id defaults to the open pull request of --branch (the checked-out branch). Several open pull requests for the branch are an error.
+
+Usage:
+  bb-cli wf get-pr-diff-chunk [flags]
+
+Flags:
+      --branch string         Branch (default: the checked-out branch)
+      --cursor string         Continue a result from the cursor of its last line
+      --file string           Path of the file to read, as listed by pr_review_context (default every file in turn).
+  -h, --help                  help for get-pr-diff-chunk
+      --hunk int              First hunk of file to return, from 1 (needs file).
+      --pull-request-id int   Pull request ID (default: the open pull request of --branch)
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+
+=== bb-cli wf pr-review-context
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Branch (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for pr-review-context"
+local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="Pull request ID (default: the open pull request of --branch)"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+Review overview of the pull request of the current branch, without the patch. A short summary, the changed files (path, status, lines added and removed; lockfiles and generated files are listed separately), build statuses and open blockers (open tasks and unresolved human comments). Read the diff file by file and hunk by hunk with get_pr_diff_chunk.
+
+Target: a pull request. --workspace and --repo-slug default to the git remote; --pull-request-id defaults to the open pull request of --branch (the checked-out branch). Several open pull requests for the branch are an error.
+
+Usage:
+  bb-cli wf pr-review-context [flags]
+
+Flags:
+      --branch string         Branch (default: the checked-out branch)
+      --cursor string         Continue a result from the cursor of its last line
+  -h, --help                  help for pr-review-context
+      --pull-request-id int   Pull request ID (default: the open pull request of --branch)
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
 
 === bb-cli wf triage-pr-comments
 aliases: [] deprecated: "" hidden: false runnable: true

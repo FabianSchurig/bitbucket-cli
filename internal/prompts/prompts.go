@@ -1,17 +1,16 @@
-// Package prompts provides MCP prompt handlers (playbooks) for the Bitbucket
-// MCP server. Playbooks are embedded markdown files that give LLMs step-by-step
-// instructions for common workflows.
+// Package prompts provides MCP prompt handlers for the Bitbucket MCP server.
 //
-// Playbooks reference MCP tools through the "tool" template function, which
-// resolves a key declared in the playbook's Tools map to the tool that holds
-// that group and tier in the server's tool mode, so rendered prompts never
-// name a tool that does not exist.
+// Prompts come from workflows (internal/workflow). Each workflow prompt calls
+// its workflow tool and then guides the model through follow-up steps. Prompt
+// bodies reference other tools through the "tool" template function, which
+// resolves a group/tier key (pr, pr_write, repos) to the tool that holds those
+// operations in the server's tool mode, or another workflow's name to that
+// workflow tool, so rendered prompts never name a tool that does not exist.
 package prompts
 
 import (
 	"bytes"
 	"context"
-	"embed"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -26,18 +25,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
-//go:embed playbooks/*.md
-var playbooks embed.FS
-
-// playbook defines a single MCP prompt backed by an embedded markdown file.
-type playbook struct {
-	Name        string
-	Description string
-	File        string             // path within the embedded FS
-	Tools       map[string]toolRef // template key → tool
-}
-
-// toolRef names the operations a playbook calls through one template key.
+// toolRef names the operations a prompt calls through one template key.
 type toolRef struct {
 	Group string
 	Tier  catalog.Tier
@@ -47,105 +35,6 @@ var prTools = map[string]toolRef{
 	"pr":       {"pr", catalog.TierRead},
 	"pr_write": {"pr", catalog.TierWrite},
 	"repos":    {"repos", catalog.TierRead},
-}
-
-var allPlaybooks = []playbook{
-	{
-		Name:        "bitbucket_pr_reviewer",
-		Description: "A step-by-step guide to reviewing a pull request on Bitbucket (integrates with /review skill).",
-		File:        "playbooks/pr_reviewer.md",
-		Tools:       prTools,
-	},
-}
-
-var promptArgs = []*mcp.PromptArgument{
-	{
-		Name:        "pull_request_id",
-		Description: "The ID of the pull request on Bitbucket.",
-		Required:    true,
-	},
-	{
-		Name:        "workspace",
-		Description: "The Bitbucket workspace name. If omitted, it will be derived from git remote or local context.",
-		Required:    false,
-	},
-	{
-		Name:        "repo_slug",
-		Description: "The repository slug. If omitted, it will be derived from git remote or local context.",
-		Required:    false,
-	},
-}
-
-// Register adds the playbook prompts to the MCP server. A playbook is skipped
-// unless every tool it references in mode is in registeredTools and exposure
-// has operations of every group and tier it uses.
-func Register(server *mcp.Server, registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) {
-	for _, pb := range allPlaybooks {
-		if !pb.toolsAvailable(registeredTools, mode, exposure) {
-			continue
-		}
-		server.AddPrompt(&mcp.Prompt{
-			Name:        pb.Name,
-			Description: pb.Description,
-			Arguments:   promptArgs,
-		}, promptHandler(pb, mode))
-	}
-}
-
-func (pb playbook) toolsAvailable(registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) bool {
-	for _, ref := range pb.Tools {
-		if !exposure.Has(ref.Group, ref.Tier) || !slices.Contains(registeredTools, mcptools.ModeToolName(mode, ref.Group, ref.Tier)) {
-			return false
-		}
-	}
-	return true
-}
-
-func (pb playbook) toolName(mode mcptools.Mode) func(key string) (string, error) {
-	return func(key string) (string, error) {
-		ref, ok := pb.Tools[key]
-		if !ok {
-			return "", fmt.Errorf("playbook %s references undeclared tool %q", pb.Name, key)
-		}
-		return mcptools.ModeToolName(mode, ref.Group, ref.Tier), nil
-	}
-}
-
-func promptHandler(pb playbook, mode mcptools.Mode) mcp.PromptHandler {
-	return func(_ context.Context, req *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
-		data, err := playbooks.ReadFile(pb.File)
-		if err != nil {
-			return nil, err
-		}
-
-		tmpl, err := template.New(pb.Name).
-			Funcs(template.FuncMap{"tool": pb.toolName(mode)}).
-			Parse(string(data))
-		if err != nil {
-			return nil, err
-		}
-
-		var args map[string]string
-		if req.Params != nil {
-			args = req.Params.Arguments
-		}
-
-		var buf bytes.Buffer
-		err = tmpl.Execute(&buf, args)
-		if err != nil {
-			return nil, err
-		}
-
-		return &mcp.GetPromptResult{
-			Description: pb.Description,
-			Messages: []*mcp.PromptMessage{
-				{
-					Role:    "user",
-					Content: &mcp.TextContent{Text: buf.String()},
-				},
-			},
-		}, nil
-	}
 }
 
 // workflowPromptArgs are the arguments of a workflow prompt per target type.
@@ -165,23 +54,27 @@ var workflowPromptArgs = map[string][]*mcp.PromptArgument{
 // exposed as a prompt and whose tool is in registeredTools. A workflow's
 // prompt calls its tool, then continues with the workflow's prompt text,
 // which names other tools with {{tool "<key>"}} (keys: pr, pr_write,
-// repos); the prompt is skipped unless those tools are registered and
-// exposure has operations of their groups and tiers. Every prompt text is
-// checked, listed or not: one that does not render is an error.
+// repos, or the name of a workflow in specs); the prompt is skipped unless
+// those tools are registered and exposure has operations of their groups and
+// tiers. Every prompt text is checked, listed or not: one that does not
+// render is an error.
 func RegisterWorkflows(server *mcp.Server, specs []workflow.Spec, registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) error {
+	knownWorkflows := make(map[string]bool, len(specs))
+	for _, s := range specs {
+		knownWorkflows[s.Name] = true
+	}
 	for _, s := range specs {
 		if s.Prompt == "" {
 			continue
 		}
-		body, used, err := renderWorkflowPrompt(s, mode)
+		body, refs, wfRefs, err := renderWorkflowPrompt(s, mode, knownWorkflows)
 		if err != nil {
 			return err
 		}
 		if !s.Exposes(workflow.ExposePrompt) || !slices.Contains(registeredTools, s.Name) {
 			continue
 		}
-		pb := playbook{Tools: used}
-		if !pb.toolsAvailable(registeredTools, mode, exposure) {
+		if !toolsAvailable(refs, wfRefs, registeredTools, mode, exposure) {
 			continue
 		}
 		server.AddPrompt(&mcp.Prompt{
@@ -193,27 +86,45 @@ func RegisterWorkflows(server *mcp.Server, specs []workflow.Spec, registeredTool
 	return nil
 }
 
-// renderWorkflowPrompt renders the prompt text of s and returns it with the
-// tools it names, by template key.
-func renderWorkflowPrompt(s workflow.Spec, mode mcptools.Mode) (string, map[string]toolRef, error) {
-	used := map[string]toolRef{}
-	tool := func(key string) (string, error) {
-		ref, ok := prTools[key]
-		if !ok {
-			return "", fmt.Errorf("unknown tool key %q (valid: pr, pr_write, repos)", key)
+func toolsAvailable(refs map[string]toolRef, wfRefs map[string]bool, registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) bool {
+	for _, ref := range refs {
+		if !exposure.Has(ref.Group, ref.Tier) || !slices.Contains(registeredTools, mcptools.ModeToolName(mode, ref.Group, ref.Tier)) {
+			return false
 		}
-		used[key] = ref
-		return mcptools.ModeToolName(mode, ref.Group, ref.Tier), nil
+	}
+	for wf := range wfRefs {
+		if !slices.Contains(registeredTools, wf) {
+			return false
+		}
+	}
+	return true
+}
+
+// renderWorkflowPrompt renders the prompt text of s and returns it with the
+// group/tier tools and workflow tools it names.
+func renderWorkflowPrompt(s workflow.Spec, mode mcptools.Mode, knownWorkflows map[string]bool) (string, map[string]toolRef, map[string]bool, error) {
+	usedRefs := map[string]toolRef{}
+	usedWFs := map[string]bool{}
+	tool := func(key string) (string, error) {
+		if ref, ok := prTools[key]; ok {
+			usedRefs[key] = ref
+			return mcptools.ModeToolName(mode, ref.Group, ref.Tier), nil
+		}
+		if knownWorkflows[key] {
+			usedWFs[key] = true
+			return key, nil
+		}
+		return "", fmt.Errorf("unknown tool key %q (valid: pr, pr_write, repos, or a workflow name)", key)
 	}
 	tmpl, err := template.New(s.Name).Funcs(template.FuncMap{"tool": tool}).Parse(s.Prompt)
 	if err != nil {
-		return "", nil, fmt.Errorf("workflow %s: prompt: %w", s.Name, err)
+		return "", nil, nil, fmt.Errorf("workflow %s: prompt: %w", s.Name, err)
 	}
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, nil); err != nil {
-		return "", nil, fmt.Errorf("workflow %s: prompt: %w", s.Name, err)
+		return "", nil, nil, fmt.Errorf("workflow %s: prompt: %w", s.Name, err)
 	}
-	return buf.String(), used, nil
+	return buf.String(), usedRefs, usedWFs, nil
 }
 
 func workflowPromptHandler(s workflow.Spec, body string) mcp.PromptHandler {

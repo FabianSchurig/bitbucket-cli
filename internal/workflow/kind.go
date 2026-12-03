@@ -105,6 +105,10 @@ type Step struct {
 	Ops []catalog.Operation
 	// Explain describes the step in the static plan, after its kind and op.
 	Explain string
+	// Pages marks a step that returns its items part by part: it reads
+	// Input.Cursor and sets Output.Part and Output.Next. A workflow has at
+	// most one.
+	Pages bool
 }
 
 // Input is what a step reads when it runs.
@@ -113,31 +117,58 @@ type Input struct {
 	// From holds the items of StepConfig.From, in order.
 	From   [][]any
 	Client *client.BBClient
+	// Inputs are the workflow inputs passed to the run, checked against
+	// their declared types; inputs not passed are absent.
+	Inputs map[string]any
+	// Cursor is the part to return: an Output.Part or Output.Next of an
+	// earlier run, "" for the first part. Only a step with Pages receives
+	// it; it comes from the caller, so the step validates it.
+	Cursor string
+
+	// steps holds the items of every earlier step by id, for ${steps.…}.
+	steps map[string][]any
 }
 
-// Resolve replaces ${target.…} references in v. A reference to a target
-// field that is not known (e.g. no branch is checked out) is an error.
+// Resolve replaces ${target.…}, ${input.…} and ${steps.<id>.<path>}
+// references in v. A reference to a target field that is not known (e.g.
+// no branch is checked out) or to a field an earlier step did not return
+// is an error; an input that was not passed is null (empty inside a longer
+// string).
 func (in *Input) Resolve(v any) (any, error) {
-	return resolveTarget(v, in.Target)
-}
-
-func resolveTarget(v any, t Target) (any, error) {
-	out, err := interpolate(v, func(ref string) (any, bool) {
-		name, ok := strings.CutPrefix(ref, "target.")
-		if !ok {
-			return nil, false
-		}
-		return t.field(name)
-	})
+	out, err := interpolate(v, in.ref)
 	if err != nil {
 		return nil, err
 	}
 	for _, ref := range refs(out) {
-		if strings.HasPrefix(ref, "target.") {
-			return nil, fmt.Errorf("${%s} is not known for %s; pass it explicitly", ref, t)
+		scope, name, _ := strings.Cut(ref, ".")
+		switch scope {
+		case "target":
+			return nil, fmt.Errorf("${%s} is not known for %s; pass it explicitly", ref, in.Target)
+		case "steps":
+			id, _, _ := strings.Cut(name, ".")
+			return nil, fmt.Errorf("${%s} is not known: step %s returned no such value", ref, id)
 		}
 	}
 	return out, nil
+}
+
+func (in *Input) ref(ref string) (any, bool) {
+	scope, name, _ := strings.Cut(ref, ".")
+	switch scope {
+	case "target":
+		return in.Target.field(name)
+	case "input":
+		return in.Inputs[name], true
+	case "steps":
+		id, path, _ := strings.Cut(name, ".")
+		items := in.steps[id]
+		if len(items) == 0 {
+			return nil, false
+		}
+		v, ok := lookup(items[0], path)
+		return v, ok && v != nil
+	}
+	return nil, false
 }
 
 // Output is what a step produced.
@@ -145,6 +176,12 @@ type Output struct {
 	Items []any
 	// Notes are shown with the result, e.g. that a list was cut short.
 	Notes []string
+	// Part identifies the part a step with Pages returned. A cursor into
+	// its items carries it, so the run that resumes them receives it as
+	// Input.Cursor and can check it still describes the same data.
+	Part string
+	// Next is the part after this one, "" when this was the last.
+	Next string
 }
 
 func jsonKeys(t reflect.Type) []string {

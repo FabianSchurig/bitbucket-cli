@@ -19,6 +19,7 @@ import (
 // Absolute, because runWorkflowCLI changes the working directory.
 var (
 	workflowFixtures, _ = filepath.Abs("../../internal/workflow/testdata/triage-pr-comments")
+	reviewFixtures, _   = filepath.Abs("../../internal/workflow/testdata/pr-review-context")
 	workflowGolden, _   = filepath.Abs("../../internal/workflow/testdata/triage_pr_comments.golden")
 )
 
@@ -33,7 +34,14 @@ func runWorkflowCLI(t *testing.T, args ...string) (code int, stdout, stderr stri
 // checkout's .bb-cli/workflows.yaml.
 func runWorkflowCLIWithRepoFile(t *testing.T, repoFile string, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
-	fixtures, err := tokenbudget.LoadFixtures(workflowFixtures)
+	return runWorkflowCLIOn(t, workflowFixtures, repoFile, args...)
+}
+
+// runWorkflowCLIOn is runWorkflowCLIWithRepoFile answering from the
+// fixtures in dir.
+func runWorkflowCLIOn(t *testing.T, dir, repoFile string, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	fixtures, err := tokenbudget.LoadFixtures(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,27 +71,27 @@ func runWorkflowCLIWithRepoFile(t *testing.T, repoFile string, args ...string) (
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
 	t.Setenv(workflow.UserFileEnv, "")
 
-	dir := t.TempDir()
+	checkout := t.TempDir()
 	for _, a := range [][]string{
 		{"init", "-q"},
 		{"remote", "add", "origin", "https://bitbucket.org/acme/sample-repo.git"},
 		{"symbolic-ref", "HEAD", "refs/heads/feature/login-fix"},
 	} {
 		cmd := exec.Command("git", a...)
-		cmd.Dir = dir
+		cmd.Dir = checkout
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", a, err, out)
 		}
 	}
 	if repoFile != "" {
-		if err := os.MkdirAll(filepath.Join(dir, ".bb-cli"), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(checkout, ".bb-cli"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, workflow.RepoFileName), []byte(repoFile), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(checkout, workflow.RepoFileName), []byte(repoFile), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	t.Chdir(dir)
+	t.Chdir(checkout)
 
 	root := newRootCmd()
 	var out, errOut bytes.Buffer
@@ -179,7 +187,7 @@ func TestWorkflow_Explain(t *testing.T) {
 
 func TestWorkflow_Validate(t *testing.T) {
 	code, stdout, stderr := runWorkflowCLI(t, "wf", "validate")
-	if code != 0 || stdout != "ok: 1 workflows: triage_pr_comments\n" {
+	if code != 0 || stdout != "ok: 3 workflows: get_pr_diff_chunk, pr_review_context, triage_pr_comments\n" {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 
@@ -205,5 +213,21 @@ func TestWorkflow_Validate(t *testing.T) {
 	root.SetArgs([]string{"wf", "triage-pr-comments"})
 	if err := root.Execute(); err == nil || !strings.Contains(err.Error(), "unknown operation id") {
 		t.Errorf("running a workflow with an invalid user file: err = %v", err)
+	}
+}
+
+func TestWorkflow_InputsAreFlags(t *testing.T) {
+	code, stdout, stderr := runWorkflowCLIOn(t, reviewFixtures, "", "wf", "get-pr-diff-chunk",
+		"--pull-request-id", "2", "--file", "internal/occaecat/culpa_minim.go", "--hunk", "3")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	if !strings.Contains(stdout, "1. path: internal/occaecat/culpa_minim.go · status: modified · hunk: 3 · hunks: 3 · range: @@ -210,6 +237,5 @@") ||
+		strings.Contains(stdout, "hunk: 2") {
+		t.Errorf("stdout is not hunk 3 only:\n%s", stdout)
+	}
+	code, _, stderr = runWorkflowCLIOn(t, reviewFixtures, "", "wf", "get-pr-diff-chunk", "--pull-request-id", "2", "--hunk", "3")
+	if code == 0 || !strings.Contains(stderr, "hunk needs file") {
+		t.Errorf("--hunk without --file: exit %d, stderr %q", code, stderr)
 	}
 }
