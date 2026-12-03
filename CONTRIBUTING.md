@@ -82,7 +82,8 @@ cmd/bb-mcp/main.go          # Entry point, MCP server (hand-written)
 cmd/bb-tf/main.go            # Entry point, Terraform provider (hand-written)
 internal/client/             # HTTP client + auth (hand-written)
 internal/handlers/           # Generic HTTP dispatcher (hand-written)
-internal/operation/          # Request assembly from operation arguments, used by MCP (hand-written)
+internal/operation/          # Request assembly from operation arguments, used by CLI, MCP and Terraform (hand-written)
+internal/commands/builder.go # Builds Cobra commands and flags from the generated operation tables (hand-written)
 internal/output/             # Table/JSON/ID rendering (hand-written)
 internal/gitcontext/         # Workspace/repo inference from git remote (hand-written)
 internal/mcptools/handler.go # MCP tool handler (hand-written)
@@ -116,7 +117,7 @@ Changes will be overwritten by the next CI run. Instead, fix the source:
 
 | Problem | Fix in |
 |---------|--------|
-| Wrong command flags/descriptions | `scripts/gen_commands/main.go` |
+| Wrong command flags/descriptions | `scripts/gen_commands/main.go` (table data) or `internal/commands/builder.go` (flag naming, request mapping) |
 | Wrong MCP tool definitions | `scripts/gen_mcptools/main.go` |
 | Wrong Terraform resource definitions | `scripts/gen_terraform/main.go` |
 | Wrong model types | `oapi-codegen.yaml` or `scripts/partition_spec.py` |

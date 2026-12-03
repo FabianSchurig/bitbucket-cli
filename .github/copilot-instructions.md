@@ -24,7 +24,8 @@ Hand-written code lives in:
 - `cmd/bb-mcp/main.go` — MCP server entry point (stdio + SSE transports)
 - `internal/client/auth.go` — Resty client + auth (Basic or Bearer)
 - `internal/handlers/dispatch.go` — generic HTTP dispatcher with pagination
-- `internal/operation/operation.go` — `operation.Build`: arguments with explicit presence → dispatch request (MCP today; CLI and Terraform still assemble requests themselves)
+- `internal/operation/operation.go` — `operation.Build`: arguments with explicit presence → dispatch request, shared by CLI, MCP and Terraform
+- `internal/commands/builder.go` — builds the Cobra commands, flags and help from the generated operation tables (`internal/commands/*.gen.go` hold data only)
 - `internal/output/format.go` — table / json / id rendering
 - `internal/mcptools/handler.go` — generic MCP tool handler (CRUD-combined dispatch)
 
