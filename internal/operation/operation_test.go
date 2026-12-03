@@ -121,7 +121,7 @@ func TestBuild(t *testing.T) {
 			def:  listItems,
 			args: operation.Args{Values: with(repo(), "q", "state=\"OPEN\"")},
 			want: handlers.Request{
-				Method: "GET", URLTemplate: listItems.Path, All: true, ExplicitQuery: true,
+				Method: "GET", URLTemplate: listItems.Path, ExplicitQuery: true, Paginated: true,
 				PathParams: wsRepo, QueryParams: map[string]string{"q": `state="OPEN"`},
 			},
 		},
@@ -130,7 +130,7 @@ func TestBuild(t *testing.T) {
 			def:  listItems,
 			args: operation.Args{Values: with(repo(), "q", "", "page", json.Number("0"), "include_archived", false)},
 			want: handlers.Request{
-				Method: "GET", URLTemplate: listItems.Path, All: true, ExplicitQuery: true,
+				Method: "GET", URLTemplate: listItems.Path, ExplicitQuery: true, Paginated: true,
 				PathParams:  wsRepo,
 				QueryParams: map[string]string{"q": "", "page": "0", "include_archived": "false"},
 			},
@@ -294,7 +294,7 @@ func TestBuild(t *testing.T) {
 			env:  map[string]string{"BITBUCKET_WORKSPACE": "envws", "BITBUCKET_REPO_SLUG": "envrepo"},
 			opts: inferFromEnv,
 			want: handlers.Request{
-				Method: "GET", URLTemplate: listItems.Path, All: true, ExplicitQuery: true,
+				Method: "GET", URLTemplate: listItems.Path, ExplicitQuery: true, Paginated: true,
 				PathParams:  map[string]string{"workspace": "envws", "repo_slug": "envrepo"},
 				QueryParams: map[string]string{},
 			},
@@ -306,7 +306,7 @@ func TestBuild(t *testing.T) {
 			env:  map[string]string{"BITBUCKET_WORKSPACE": "envws", "BITBUCKET_REPO_SLUG": "envrepo"},
 			opts: inferFromEnv,
 			want: handlers.Request{
-				Method: "GET", URLTemplate: listItems.Path, All: true, ExplicitQuery: true,
+				Method: "GET", URLTemplate: listItems.Path, ExplicitQuery: true, Paginated: true,
 				PathParams:  map[string]string{"workspace": "ws", "repo_slug": "envrepo"},
 				QueryParams: map[string]string{},
 			},

@@ -153,7 +153,7 @@ func Build(def Def, args Args, opts Options) (handlers.Request, error) {
 		Body:          handlers.ApplyBodyEnvelope(body, def.BodyEnvelope),
 		Multipart:     def.Multipart,
 		Files:         args.Files,
-		All:           def.Paginated,
+		Paginated:     def.Paginated,
 	}, nil
 }
 

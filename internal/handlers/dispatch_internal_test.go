@@ -72,50 +72,6 @@ func TestDispatchRaw_InvalidJSON(t *testing.T) {
 	}
 }
 
-func TestFetchResultAndPaginationHelpers(t *testing.T) {
-	if !shouldFetchNextPage(true, &pageResult{nextURL: "https://example.test/next"}) {
-		t.Fatal("expected pagination helper to request the next page")
-	}
-	if shouldFetchNextPage(false, &pageResult{nextURL: "https://example.test/next"}) {
-		t.Fatal("expected pagination helper to stop when all=false")
-	}
-
-	_, _, err := fetchResult(context.Background(), newInternalTestClient("http://127.0.0.1:1"), Request{
-		Method:      http.MethodGet,
-		URLTemplate: "/test",
-	}, "http://127.0.0.1:1/test", "http://127.0.0.1:1/test")
-	if err == nil {
-		t.Fatal("expected fetchResult request error")
-	}
-}
-
-func TestExtractPage(t *testing.T) {
-	t.Run("non page payloads", func(t *testing.T) {
-		for _, payload := range []any{
-			"not-a-map",
-			map[string]any{"values": "wrong-shape"},
-			map[string]any{"id": 1},
-		} {
-			if page := extractPage(payload); page != nil {
-				t.Fatalf("expected nil page for %#v, got %#v", payload, page)
-			}
-		}
-	})
-
-	t.Run("page with next", func(t *testing.T) {
-		page := extractPage(map[string]any{
-			"values": []any{map[string]any{"id": 1}},
-			"next":   "https://example.com/page2",
-		})
-		if page == nil {
-			t.Fatal("expected page result")
-		}
-		if len(page.values) != 1 || page.nextURL != "https://example.com/page2" {
-			t.Fatalf("unexpected page result: %#v", page)
-		}
-	})
-}
-
 func TestSetNestedAndGetNested(t *testing.T) {
 	body := map[string]any{}
 

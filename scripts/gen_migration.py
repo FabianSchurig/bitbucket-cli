@@ -627,6 +627,31 @@ def render(repo_root: Path) -> str:
         "See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics)."
     )
     lines.append("")
+    lines.append("## `bb-mcp`: list results are bounded")
+    lines.append("")
+    lines.append(
+        "Earlier `bb-mcp` releases followed every page of a list, so listing pull "
+        "requests or repositories could return hundreds of items. List operations now "
+        "return at most `limit` items (default 30, max 100) and end with a "
+        "`# showing 30 of 76 — pass cursor=…` line when more items exist."
+    )
+    lines.append("")
+    lines.append(
+        "- To get more items, pass the `cursor` from that line with the same "
+        "operation and parameters, or raise `limit`."
+    )
+    lines.append(
+        "- Prefer narrowing with Bitbucket's `q` filter over paging through long lists."
+    )
+    lines.append(
+        "- `bb-cli` still returns every page by default (`--all=true`) and gains "
+        "`--limit`. The Terraform provider always reads complete lists."
+    )
+    lines.append("")
+    lines.append(
+        "See [List results are bounded](./docs/mcp.md#list-results-are-bounded)."
+    )
+    lines.append("")
     return "\n".join(lines) + "\n"
 
 

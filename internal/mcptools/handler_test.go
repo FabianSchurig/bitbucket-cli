@@ -448,52 +448,6 @@ func TestToolHandler_GET_Success(t *testing.T) {
 	}
 }
 
-func TestToolHandler_GET_PaginatedList(t *testing.T) {
-	setupEnv(t)
-
-	callCount := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		callCount++
-		w.Header().Set(headerContentType, contentTypeJSON)
-		switch {
-		case r.URL.Path == "/2.0/repositories/myws/myrepo/items" && callCount == 1:
-			nextURL := "http://" + r.Host + "/page2"
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"values": []any{map[string]any{"id": 1, "title": "Item 1"}},
-				"next":   nextURL,
-			})
-		case r.URL.Path == "/page2":
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"values": []any{map[string]any{"id": 2, "title": "Item 2"}},
-			})
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	defer srv.Close()
-
-	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
-		"operation": "listItems",
-		"workspace": "myws",
-		"repo_slug": "myrepo",
-	})
-	if res.IsError {
-		t.Fatalf(unexpectedErrorErrFmt, textContent(t, res))
-	}
-
-	text := textContent(t, res)
-	var items []any
-	if err := json.Unmarshal([]byte(text), &items); err != nil {
-		t.Fatalf(invalidJSONResponseErrFmt, err)
-	}
-	if len(items) != 2 {
-		t.Errorf("expected 2 items, got %d", len(items))
-	}
-	if callCount != 2 {
-		t.Errorf("expected 2 HTTP calls (pagination), got %d", callCount)
-	}
-}
-
 func TestToolHandler_POST_WithBodyFields(t *testing.T) {
 	setupEnv(t)
 

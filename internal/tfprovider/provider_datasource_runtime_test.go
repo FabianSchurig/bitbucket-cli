@@ -406,3 +406,47 @@ func TestProviderConfigUsesEnvironmentFallback(t *testing.T) {
 		t.Fatalf("expected env-based provider configure to succeed: %#v", resp.Diagnostics)
 	}
 }
+
+// Terraform state must hold complete lists: data sources follow every page
+// and never send a pagelen budget.
+func TestDataSourceListRetrievesEveryPage(t *testing.T) {
+	group := testResourceGroup()
+	d := &GenericDataSource{group: group}
+	var schemaResp datasource.SchemaResponse
+	d.Schema(context.Background(), datasource.SchemaRequest{}, &schemaResp)
+
+	const pages = 4
+	var requests []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.URL.RawQuery)
+		page := len(requests)
+		body := map[string]any{"values": []any{map[string]any{"id": page}}, "size": pages}
+		if page < pages {
+			body["next"] = fmt.Sprintf("http://%s/items/ws?page=%d", r.Host, page+1)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(body)
+	}))
+	defer srv.Close()
+	d.client = &client.BBClient{Client: resty.New().SetBaseURL(srv.URL)}
+
+	dsType := datasourceObjectType(schemaResp.Schema.Attributes)
+	resp := datasource.ReadResponse{State: tfsdk.State{Raw: tftypes.NewValue(dsType, nil), Schema: schemaResp.Schema}}
+	d.Read(context.Background(), datasource.ReadRequest{Config: tfsdk.Config{
+		Raw:    objectValue(dsType, map[string]string{"workspace": "ws"}),
+		Schema: schemaResp.Schema,
+	}}, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected diagnostics: %#v", resp.Diagnostics)
+	}
+
+	var apiResponse types.String
+	resp.State.GetAttribute(context.Background(), attrPath("api_response"), &apiResponse)
+	var items []any
+	if err := json.Unmarshal([]byte(apiResponse.ValueString()), &items); err != nil || len(items) != pages {
+		t.Fatalf("api_response = %s (%v), want all %d items", apiResponse.ValueString(), err, pages)
+	}
+	if len(requests) != pages || requests[0] != "" {
+		t.Errorf("requests = %q, want %d pages and no pagelen on the first", requests, pages)
+	}
+}

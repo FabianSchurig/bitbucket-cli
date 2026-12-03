@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -98,19 +99,28 @@ func ExitCode(err error) int {
 	return ExitError
 }
 
-// dispatchWithExitStatus behaves like handlers.Dispatch and, when exitStatus
-// is set, returns an ErrNotSuccessful-wrapping error unless the response
-// reports a successful outcome.
-func dispatchWithExitStatus(ctx context.Context, c *client.BBClient, r handlers.Request, exitStatus bool) error {
-	if !exitStatus {
-		return handlers.Dispatch(ctx, c, r)
-	}
-	result, err := handlers.DispatchRaw(ctx, c, r)
+// dispatchWithExitStatus behaves like handlers.Dispatch within budget, notes
+// a truncated list on stderr and, when exitStatus is set, returns an
+// ErrNotSuccessful-wrapping error unless the response reports a successful
+// outcome.
+func dispatchWithExitStatus(ctx context.Context, c *client.BBClient, r handlers.Request, budget handlers.Budget, exitStatus bool) error {
+	res, err := handlers.Retrieve(ctx, c, r, budget, "")
 	if err != nil {
 		return err
 	}
+	result := res.Value
+	if result == nil && !exitStatus {
+		fmt.Println("OK")
+		return nil
+	}
 	if err := output.Render(result); err != nil {
 		return err
+	}
+	if res.Truncated {
+		fmt.Fprintf(os.Stderr, "# showing %s; more items available (raise --limit or drop --all=false)\n", res.Shown())
+	}
+	if !exitStatus {
+		return nil
 	}
 	if outcome, ok := successOutcome(result); !ok {
 		return fmt.Errorf("%w: %s", ErrNotSuccessful, outcome)

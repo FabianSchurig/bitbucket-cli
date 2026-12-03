@@ -168,6 +168,7 @@ func buildToolProperties(group ToolGroup) map[string]any {
 	addParamProperties(properties, group.Operations)
 	addBodyFieldProperties(properties, group.Operations)
 	addUploadsProperty(properties, group.Operations)
+	addPaginationProperties(properties, group.Operations)
 	return properties
 }
 
@@ -266,16 +267,21 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolH
 			return errResult(err.Error()), nil
 		}
 
+		budget, cursor, err := retrievalArgs(args, op)
+		if err != nil {
+			return errResult(err.Error()), nil
+		}
+
 		if c == nil {
 			return errResult(fmt.Sprintf("authentication error: %v", client.ErrNoCredentials)), nil
 		}
 
-		result, err := handlers.DispatchRaw(ctx, c, request)
-		if err != nil {
+		res, err := handlers.Retrieve(ctx, c, request, budget, cursor)
+		if err != nil && !isPartialResult(res) {
 			return errResult(fmt.Sprintf("API error: %v", err)), nil
 		}
 
-		return formatToolResult(result)
+		return formatToolResult(res.Value, paginationFooter(op, res, err))
 	}
 }
 
@@ -378,7 +384,9 @@ func bodyFieldDescription(bf BodyFieldDef) string {
 	return fmt.Sprintf("%s (use parameter name: body_%s)", desc, strings.ReplaceAll(bf.Path, ".", "_"))
 }
 
-func formatToolResult(result any) (*mcp.CallToolResult, error) {
+// formatToolResult renders result; a non-empty footer is appended as a
+// separate text block so that json output stays parseable.
+func formatToolResult(result any, footer string) (*mcp.CallToolResult, error) {
 	if result == nil {
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{&mcp.TextContent{Text: "OK"}},
@@ -390,9 +398,11 @@ func formatToolResult(result any) (*mcp.CallToolResult, error) {
 		return errResult(fmt.Sprintf("failed to format response: %v", err)), nil
 	}
 
-	return &mcp.CallToolResult{
-		Content: []mcp.Content{&mcp.TextContent{Text: buf.String()}},
-	}, nil
+	content := []mcp.Content{&mcp.TextContent{Text: buf.String()}}
+	if footer != "" {
+		content = append(content, &mcp.TextContent{Text: footer})
+	}
+	return &mcp.CallToolResult{Content: content}, nil
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

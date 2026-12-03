@@ -37,6 +37,7 @@ type commandOperation struct {
 const (
 	bodyFlag       = "body"
 	allFlag        = "all"
+	limitFlag      = "limit"
 	fileFlag       = "file"
 	exitStatusFlag = "exit-status"
 )
@@ -69,7 +70,7 @@ func flagsFor(op commandOperation) operationFlags {
 		params: make(map[string]string, len(op.Params)),
 		body:   make(map[string]string, len(op.BodyFields)),
 	}
-	taken := map[string]bool{bodyFlag: true, allFlag: true}
+	taken := map[string]bool{bodyFlag: true, allFlag: true, limitFlag: true}
 	if op.ExitStatus {
 		taken[exitStatusFlag] = true
 	}
@@ -114,6 +115,7 @@ func newOperationCommand(op commandOperation) *cobra.Command {
 	}
 	if op.Paginated {
 		flags.Bool(allFlag, true, "Traverse all pages (follows 'next' cursor)")
+		flags.Int(limitFlag, 0, "Return at most this many items (0: no limit)")
 	}
 	if op.Multipart {
 		flags.StringArray(fileFlag, nil, "File to upload, as <repository path>=<local file>; repeat for more files")
@@ -172,8 +174,9 @@ func runOperation(cmd *cobra.Command, op commandOperation, names operationFlags)
 		}
 		return &UsageError{Err: err}
 	}
-	if op.Paginated {
-		req.All, _ = flags.GetBool(allFlag)
+	budget, err := budgetFor(flags, op)
+	if err != nil {
+		return err
 	}
 	exitStatus := false
 	if op.ExitStatus {
@@ -184,7 +187,24 @@ func runOperation(cmd *cobra.Command, op commandOperation, names operationFlags)
 	if err != nil {
 		return err
 	}
-	return dispatchWithExitStatus(context.Background(), c, req, exitStatus)
+	return dispatchWithExitStatus(context.Background(), c, req, budget, exitStatus)
+}
+
+// budgetFor maps --all and --limit to a retrieval budget: every page by
+// default, the first page with --all=false, at most --limit items with
+// --limit.
+func budgetFor(flags *pflag.FlagSet, op commandOperation) (handlers.Budget, error) {
+	if !op.Paginated {
+		return handlers.Unlimited, nil
+	}
+	limit, _ := flags.GetInt(limitFlag)
+	if limit < 0 {
+		return handlers.Budget{}, usageErrorf("--%s must not be negative", limitFlag)
+	}
+	if all, _ := flags.GetBool(allFlag); !all {
+		return handlers.Budget{MaxItems: limit, MaxPages: 1}, nil
+	}
+	return handlers.Budget{MaxItems: limit}, nil
 }
 
 // setFlagArg records the value of flag name in args when the user set it.

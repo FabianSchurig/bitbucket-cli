@@ -104,7 +104,7 @@ export BITBUCKET_TOKEN="your-access-token"
 - Commands are grouped by Bitbucket API area such as `pr`, `repos`, or `pipelines`.
 - Generated command names stay close to the Bitbucket API operation names.
 - `--output table|json|id` controls rendering. `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds (commits print their hash). It fails with an error, and prints nothing, for text responses such as patches and for objects without any of those fields.
-- Pagination follows Bitbucket `next` links automatically unless you pass `--all=false`.
+- Pagination follows Bitbucket `next` links automatically unless you pass `--all=false` (first page only). `--limit N` returns at most `N` items and requests pages that add up to `N` (at most 50 per page). When items remain, a `# showing N of M; more items available` note is printed on stderr, so stdout stays parseable.
 - Transient failures (`429`, `502`, `503`, `504`) are retried for idempotent methods. A `429` with `Retry-After` up to 30 s is waited out; longer waits fail with `bitbucket API error 429: rate limited, retry in N s`.
 - Nested request body fields become flattened flags such as `source.branch.name` → `--source-branch-name`. A body field whose flag name is taken by a parameter gets a `body-` prefix (e.g. `--body-key`).
 - Only the flags you pass are sent, including explicit zero values: `--value 0`, `--is-private=false` and `--topic=false` reach the request; omitted flags are left out. `--body` replaces all body field flags.

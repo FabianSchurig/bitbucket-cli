@@ -50,20 +50,26 @@ type Request struct {
 	// field named after its repository path, as Bitbucket's /src endpoint expects.
 	Multipart bool
 	Files     []UploadFile
-	All       bool
+	// Paginated marks a list operation: Retrieve follows its "next" links
+	// and applies the budget. Other page-shaped responses are returned as
+	// their first page.
+	Paginated bool
 }
 
 // pageResult holds extracted pagination data from a response.
 type pageResult struct {
+	url     string // the URL fetched, with its query
 	values  []any
 	nextURL string
+	total   *int
 }
 
-// Dispatch performs a generic Bitbucket API request.
+// Dispatch performs a generic Bitbucket API request and renders the
+// response.
 //
 // It substitutes {param} placeholders in the URL template with path params,
-// sets query parameters, sends body for POST/PUT/PATCH, and handles
-// Bitbucket's cursor-based pagination when Request.All is true.
+// sets query parameters, sends body for POST/PUT/PATCH, and follows every
+// page of Bitbucket's cursor-based pagination.
 func Dispatch(ctx context.Context, c *client.BBClient, r Request) error {
 	result, err := DispatchRaw(ctx, c, r)
 	if err != nil {
@@ -77,33 +83,15 @@ func Dispatch(ctx context.Context, c *client.BBClient, r Request) error {
 }
 
 // DispatchRaw performs a generic Bitbucket API request and returns the raw
-// parsed response (either a single object or a collected []any for paginated
-// responses). Returns nil for empty/non-JSON responses. This is used by both
-// the CLI (via Dispatch) and the MCP server.
+// parsed response: a single object, the raw text of a non-JSON response, nil
+// for an empty response, or the items of every page ([]any) of a paginated
+// list. It is Retrieve with an Unlimited budget.
 func DispatchRaw(ctx context.Context, c *client.BBClient, r Request) (any, error) {
-	r.Body = ApplyBodyEnvelope(r.Body, r.BodyEnvelope)
-	baseURL := buildURL(r.URLTemplate, r.PathParams)
-	var allValues []any
-	fetchURL := baseURL
-
-	for {
-		result, page, err := fetchResult(ctx, c, r, fetchURL, baseURL)
-		if err != nil {
-			return nil, err
-		}
-		if result == nil {
-			return nil, nil
-		}
-		if page == nil {
-			return result, nil
-		}
-		allValues = append(allValues, page.values...)
-		if shouldFetchNextPage(r.All, page) {
-			fetchURL = page.nextURL
-			continue
-		}
-		return allValues, nil
+	res, err := Retrieve(ctx, c, r, Unlimited, "")
+	if err != nil {
+		return nil, err
 	}
+	return res.Value, nil
 }
 
 func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, baseURL string) (any, *pageResult, error) {
@@ -124,7 +112,11 @@ func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, b
 		return result, nil, nil
 	}
 
-	return result, extractPage(result), nil
+	page := extractPage(result)
+	if page != nil && resp.RawResponse != nil && resp.RawResponse.Request != nil {
+		page.url = resp.RawResponse.Request.URL.String()
+	}
+	return result, page, nil
 }
 
 // ApplyBodyEnvelope wraps a JSON body under the envelope key. Bodies that are
@@ -162,10 +154,6 @@ func UnmarshalUseNumber(data []byte, v any) error {
 		return errors.New("invalid character after top-level value")
 	}
 	return nil
-}
-
-func shouldFetchNextPage(all bool, page *pageResult) bool {
-	return all && page != nil && page.nextURL != ""
 }
 
 // buildURL substitutes {param} placeholders in a URL template.
@@ -336,6 +324,10 @@ func extractPage(result any) *pageResult {
 	page := &pageResult{values: arr}
 	if next, ok := m["next"].(string); ok && next != "" {
 		page.nextURL = next
+	}
+	if size, ok := m["size"].(float64); ok {
+		total := int(size)
+		page.total = &total
 	}
 	return page
 }

@@ -611,8 +611,6 @@ func (r *GenericResource) Delete(ctx context.Context, req resource.DeleteRequest
 	if !ok || resp.Diagnostics.HasError() {
 		return
 	}
-	request.All = false
-
 	_, err := handlers.DispatchRaw(ctx, r.client, request)
 	if err != nil {
 		resp.Diagnostics.AddError("API Error", fmt.Sprintf("Delete failed: %v", err))

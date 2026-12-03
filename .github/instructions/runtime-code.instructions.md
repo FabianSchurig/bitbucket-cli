@@ -21,7 +21,7 @@ applyTo: ["internal/client/**", "internal/handlers/**", "internal/output/**"]
 
 ## Pagination
 
-Bitbucket uses cursor-based pagination (`values` array + `next` URL). The `--all` flag (default: `true`) triggers automatic page-following in `Dispatch()`. Pass `--all=false` to fetch only the first page.
+Bitbucket uses cursor-based pagination (`values` array + `next` URL). `handlers.Retrieve(ctx, client, request, Budget, cursor)` owns the page loop: callers state a `Budget` (`Unlimited`, `MaxItems`, `MaxPages`) and get the items, an opaque cursor (`Next`: the resume URL and offset, HMAC-signed per process and bound to the method and path, so it only resumes the request that issued it), Bitbucket's `size` (`Total`) and `Truncated`. Only requests with `Request.Paginated` (set by `operation.Build` from the operation) follow `next`, and only to the request's scheme and host. `DispatchRaw`/`Dispatch` are `Retrieve` with `Unlimited` (Terraform relies on complete lists). The CLI maps `--all` (default `true`) and `--limit` to a budget; MCP list tools use `limit` (default 30, max 100) and `cursor`.
 
 ## Auth priority
 

@@ -25,6 +25,9 @@ The runtime module (`internal/mcptools`, `Register(server, catalog, policy, mode
 ### Tool Mode
 How the Tool Surface shapes operations into tools. `grouped` (the only mode today) exposes one `bitbucket_<group>` tool per catalog group with an `operation` enum.
 
+### Cursor
+An opaque token in a truncated list result's footer (`# showing 30 of 76 — pass cursor=…`). MCP list operations return at most `limit` items (default 30, max 100); passing the cursor with the same operation and parameters returns the next items. Playbooks that need every item (e.g. all PR comments) follow cursors until no footer remains.
+
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
 
