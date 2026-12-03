@@ -114,7 +114,7 @@ func registerAll(t *testing.T, server *mcp.Server, cfg *config.Config) {
 
 var (
 	toolNamePattern         = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
-	workflowToolNamePattern = regexp.MustCompile("`(pr_review_context|get_pr_diff_chunk|triage_pr_comments)`")
+	workflowToolNamePattern = regexp.MustCompile("`(apply_pr_feedback|pr_review_context|get_pr_diff_chunk|triage_pr_comments)`")
 )
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
@@ -172,14 +172,14 @@ func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 			}
 		}
 	}
-	for _, wf := range []string{"get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"} {
+	for _, wf := range []string{"apply_pr_feedback", "get_pr_diff_chunk", "pr_review_context", "triage_pr_comments"} {
 		if tools[wf] == nil {
 			t.Errorf("%s is not in tools/list", wf)
 		}
 	}
 	slices.Sort(rendered)
-	if !slices.Equal(rendered, []string{"pr_review_context", "triage_pr_comments"}) {
-		t.Errorf("rendered prompts = %v, want [pr_review_context triage_pr_comments]", rendered)
+	if !slices.Equal(rendered, []string{"apply_pr_feedback", "pr_review_context", "triage_pr_comments"}) {
+		t.Errorf("rendered prompts = %v, want [apply_pr_feedback pr_review_context triage_pr_comments]", rendered)
 	}
 }
 
@@ -188,16 +188,17 @@ func TestPrompts_SkippedWhenToolHidden(t *testing.T) {
 		yaml string
 		want string
 	}{
-		// Neither workflow prompt uses repos.
-		"grouped, repos ignored": {"server: {ignored_tools: [bitbucket_repos]}", "pr_review_context,triage_pr_comments"},
-		// pr_review_context and get_pr_diff_chunk use commits (compare endpoints); triage_pr_comments does not.
-		"grouped, commits ignored": {"server: {ignored_tools: [bitbucket_commits]}", "triage_pr_comments"},
+		// None of the workflow prompts use repos.
+		"grouped, repos ignored": {"server: {ignored_tools: [bitbucket_repos]}", "apply_pr_feedback,pr_review_context,triage_pr_comments"},
+		// pr_review_context and get_pr_diff_chunk use commits (compare endpoints); triage_pr_comments and apply_pr_feedback do not.
+		"grouped, commits ignored": {"server: {ignored_tools: [bitbucket_commits]}", "apply_pr_feedback,triage_pr_comments"},
 		// Posting and resolving comments need bitbucket_pr_write.
 		"tiered, read-only":        {"server: {mode: tiered, read_only: true}", ""},
 		"catalog, pr hidden":       {"server: {mode: catalog, toolsets: [refs]}", ""},
 		"catalog, read-only":       {"server: {mode: catalog, read_only: true}", ""},
-		"triage tool excluded":     {"server: {exclude_tools: [triage_pr_comments]}", "pr_review_context"},
-		"diff chunk tool excluded": {"server: {exclude_tools: [get_pr_diff_chunk]}", "triage_pr_comments"},
+		"triage tool excluded":     {"server: {exclude_tools: [triage_pr_comments]}", "apply_pr_feedback,pr_review_context"},
+		"apply feedback excluded":  {"server: {exclude_tools: [apply_pr_feedback]}", "pr_review_context,triage_pr_comments"},
+		"diff chunk tool excluded": {"server: {exclude_tools: [get_pr_diff_chunk]}", "apply_pr_feedback,triage_pr_comments"},
 		"pull requests ignored":    {"server: {ignored_tools: [bitbucket_pr]}", ""},
 	} {
 		t.Run(name, func(t *testing.T) {

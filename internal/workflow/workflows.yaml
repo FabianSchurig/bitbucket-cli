@@ -337,3 +337,69 @@ workflows:
     output:
       from: [create_pr]
       fields: [id, title, state, source.branch.name, destination.branch.name, links.html.href]
+
+  apply_pr_feedback:
+    description: >
+      Unresolved human review comments on the pull request of the current
+      branch, mapped onto current local file paths and line numbers (following
+      commits, renames and uncommitted edits) and grouped by local file.
+      Returns a stateless PR/commit handle for resolving threads.
+    target: pr
+    expose: [tool, prompt, cli]
+    budget: { tokens: 3000 }
+    vars:
+      bots: ["SonarQube*", "Jenkins*", "*[bot]"]
+    steps:
+      - id: pr
+        op: getAPullRequest
+      - id: comments
+        op: listCommentsOnAPullRequest
+        where:
+          deleted: { ne: true }
+          pending: { ne: true }
+          resolution: { exists: false }
+      - id: human
+        kind: comment_filter
+        from: comments
+        exclude_authors: "${vars.bots}"
+      - id: anchored
+        kind: map_anchors
+        from: human
+        commit: "${steps.pr.source.commit.hash}"
+        base_commit: "${steps.pr.destination.commit.hash}"
+    output:
+      from: [anchored]
+      group_by: path
+      fields: [path, line, confidence, shift, old_path, original_line, reason, id, parent, author, link, content]
+      quote: [content]
+    prompt: |
+      Guide me through applying and resolving the pull request feedback, file by file, using the locally mapped line anchors.
+
+      ## Interactive Feedback Loop (Comments Griller with Local Anchors)
+      Work through each review thread one-by-one, grouped by local file (a thread's replies belong to the comment they answer):
+
+      1. **Inspect the Mapped Local Anchor:**
+         - Use the mapped local file heading (`## <path>`) and `line`, taking `confidence` into account:
+           - `exact` or `shifted`: open the local file directly at `line` (`old_path` notes any rename; `shift` notes the line delta).
+           - `fuzzy`: the surrounding code changed since `original_line`; read a wider context around `line` to check whether the feedback still applies or was already addressed.
+           - `lost`: the original line or file was deleted, changed as binary, or the comment's commit is missing locally (`reason`, `original_line`); check if the file still exists locally and verify with the user.
+           - `(general)`: pull-request-level feedback without a file anchor.
+
+      2. **Propose Fixes / Options:**
+         - Analyze the reviewer's feedback against the current local code.
+         - Propose 2-3 concrete, actionable options (e.g., Code Fix A, Refactoring Option B, or a justification for skipping/replying).
+         - *Provide your recommended answer first.*
+
+      3. **Get User Decision:**
+         - Present the thread (local location, confidence, and `link`) along with your proposed options.
+         - **Ask the user for their decision on this thread before moving to the next one.** Wait for user feedback.
+
+      4. **Apply Edits & Resolve on Bitbucket:**
+         - If the user agrees to a fix, edit the local working tree and run relevant tests to confirm the change.
+         - Keep the stateless PR/commit handle from the `# note: handle: …` line when following up on threads.
+         - To resolve an addressed thread on Bitbucket, invoke `{{tool "pr_write"}}` with operation `resolveACommentThread` (`comment_id` = the thread root's `id`).
+         - If the user decides to skip or explain instead of editing, leave the thread open or reply via `{{tool "pr_write"}}` with operation `createACommentOnAPullRequest` (`parent.id` = the thread root's `id`).
+
+      ## Loop and Finalize
+      * Repeat until every review thread has been processed.
+      * Summarize the local edits made, tests run, and Bitbucket threads resolved or replied to.

@@ -138,7 +138,7 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "unknown kind",
 			old:     "kind: comment_filter",
 			new:     "kind: shell",
-			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, git, log_extract, op, pipeline_select, pipeline_steps, rank, test_reports)`,
+			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, git, log_extract, map_anchors, op, pipeline_select, pipeline_steps, rank, test_reports)`,
 		},
 		{
 			name:    "step disallowed by allowed_methods",
@@ -302,10 +302,10 @@ func TestNew_EmbeddedWorkflowDisallowedByPolicyIsDisabled(t *testing.T) {
 	for _, s := range e.List() {
 		byName[s.Name] = s
 	}
-	if len(byName) != 6 {
-		t.Fatalf("List() = %+v, want all 6 embedded workflows", byName)
+	if len(byName) != 7 {
+		t.Fatalf("List() = %+v, want all 7 embedded workflows", byName)
 	}
-	for _, readWF := range []string{"diagnose_pipeline_failure", "get_pr_diff_chunk", "pr_review_context", "prepare_pr_context", "triage_pr_comments"} {
+	for _, readWF := range []string{"apply_pr_feedback", "diagnose_pipeline_failure", "get_pr_diff_chunk", "pr_review_context", "prepare_pr_context", "triage_pr_comments"} {
 		if s, ok := byName[readWF]; !ok || len(s.Expose) != 0 {
 			t.Fatalf("%s = %+v, want it exposed nowhere", readWF, s)
 		}
@@ -350,7 +350,7 @@ func TestLoad_UserReplacesByNameAndAdds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"diagnose_pipeline_failure:tool+cli", "get_pr_diff_chunk:tool+cli", "open_comments:cli", "open_pr:tool+cli", "pr_review_context:tool+prompt+cli", "prepare_pr_context:tool+cli", "triage_pr_comments:cli"}) {
+	if got := names(t, defs); !slices.Equal(got, []string{"apply_pr_feedback:tool+prompt+cli", "diagnose_pipeline_failure:tool+cli", "get_pr_diff_chunk:tool+cli", "open_comments:cli", "open_pr:tool+cli", "pr_review_context:tool+prompt+cli", "prepare_pr_context:tool+cli", "triage_pr_comments:cli"}) {
 		t.Errorf("workflows = %v", got)
 	}
 	if defs["triage_pr_comments"].Source != user || len(defs["triage_pr_comments"].Steps) != 2 {

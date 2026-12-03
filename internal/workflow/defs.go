@@ -150,8 +150,11 @@ type OutputDef struct {
 	// them, neither normalised nor cut (e.g. diff text, which the step
 	// bounds itself).
 	Verbatim []string `yaml:"verbatim"`
-	// Sections replace From, Fields, Quote and Verbatim with one titled
-	// group of items per entry, in order.
+	// GroupBy groups consecutive items by a dot-path field under a heading
+	// per group value and omits that field from each item's line.
+	GroupBy string `yaml:"group_by"`
+	// Sections replace From, Fields, Quote, Verbatim and GroupBy with one
+	// titled group of items per entry, in order.
 	Sections []SectionDef `yaml:"sections"`
 	// MaxText caps each text value, in characters (default
 	// DefaultMaxText); verbatim fields are never cut.
@@ -165,6 +168,7 @@ type SectionDef struct {
 	Fields   []string `yaml:"fields"`
 	Quote    []string `yaml:"quote"`
 	Verbatim []string `yaml:"verbatim"`
+	GroupBy  string   `yaml:"group_by"`
 	// Table renders the items as CSV rows under a header of the fields
 	// instead of one "field: value" line each.
 	Table bool `yaml:"table"`
@@ -176,7 +180,7 @@ func (o OutputDef) AllSections() []SectionDef {
 	if len(o.Sections) > 0 {
 		return o.Sections
 	}
-	return []SectionDef{{From: o.From, Fields: o.Fields, Quote: o.Quote, Verbatim: o.Verbatim}}
+	return []SectionDef{{From: o.From, Fields: o.Fields, Quote: o.Quote, Verbatim: o.Verbatim, GroupBy: o.GroupBy}}
 }
 
 type fileDefs struct {

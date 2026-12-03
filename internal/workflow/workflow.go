@@ -60,6 +60,10 @@ type Deps struct {
 	ConfirmTTL time.Duration
 	// Now overrides time.Now for token expiry checks (for tests).
 	Now func() time.Time
+	// AnchorMapper maps review comment locations onto the local checkout.
+	// When nil, each Run creates a GitAnchorMapper for Dir so diffs reflect
+	// the latest local commits and working-tree edits.
+	AnchorMapper AnchorMapper
 }
 
 // Engine runs validated workflows.
@@ -600,7 +604,7 @@ func checkOutput(o OutputDef, index map[string]int) error {
 	if len(o.Sections) == 0 {
 		return checkSection("output", o.AllSections()[0], index)
 	}
-	if len(o.From)+len(o.Fields)+len(o.Quote)+len(o.Verbatim) > 0 {
+	if len(o.From)+len(o.Fields)+len(o.Quote)+len(o.Verbatim) > 0 || o.GroupBy != "" {
 		return errors.New("output: set either sections or from, fields, quote and verbatim")
 	}
 	for i, s := range o.Sections {
@@ -640,6 +644,17 @@ func checkSection(where string, s SectionDef, index map[string]int) error {
 	for _, f := range s.Verbatim {
 		if strings.Contains(f, ".") {
 			return fmt.Errorf("%s.verbatim: %q must be a top-level field", where, f)
+		}
+	}
+	if s.GroupBy != "" {
+		if !slices.Contains(s.Fields, s.GroupBy) {
+			return fmt.Errorf("%s.group_by: %q is not one of the fields", where, s.GroupBy)
+		}
+		if s.Table {
+			return fmt.Errorf("%s.group_by: a table cannot group items", where)
+		}
+		if slices.Contains(s.Quote, s.GroupBy) || slices.Contains(s.Verbatim, s.GroupBy) {
+			return fmt.Errorf("%s.group_by: %q cannot also be quoted or verbatim", where, s.GroupBy)
 		}
 	}
 	return nil
@@ -706,12 +721,17 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	byID := map[string][]any{}
 	var notes []string
 	var part, next string
+	anchors := e.deps.AnchorMapper
+	if anchors == nil {
+		anchors = NewGitAnchorMapper(e.deps.Dir)
+	}
 
 	stepInput := func(s *compiledStep, planned []PlannedAction) *Input {
 		in := &Input{
 			Target:  target,
 			Client:  e.deps.Client,
 			Dir:     e.deps.Dir,
+			Anchors: anchors,
 			Inputs:  inputs,
 			Planned: planned,
 			steps:   byID,

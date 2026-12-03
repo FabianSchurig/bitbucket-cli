@@ -122,6 +122,8 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 
 	var body strings.Builder
 	shown := -1
+	currentGroup := ""
+	hasGroup := false
 	// emptyUpTo writes the titles of empty sections before section si, on
 	// the first page only.
 	emptyUpTo := func(si int) string {
@@ -136,18 +138,33 @@ func (e *Engine) render(w *workflow, outputs [][]any, notes []string, p page, re
 	end := p.offset
 	for end < len(entries) {
 		en := entries[end]
+		sec := sections[en.section]
 		var block strings.Builder
+		nextGroup, nextHasGroup := currentGroup, hasGroup
 		if en.section != shown {
 			block.WriteString(emptyUpTo(en.section))
-			block.WriteString(sectionHead(sections[en.section], counts[en.section]))
+			block.WriteString(sectionHead(sec, counts[en.section]))
+			nextGroup, nextHasGroup = "", false
 		}
-		block.WriteString(renderEntry(en, sections[en.section], maxText))
+		if sec.GroupBy != "" {
+			g := groupLabel(en.record, sec.GroupBy, maxText)
+			if !nextHasGroup || g != nextGroup {
+				prefix := "## "
+				if sec.Title != "" {
+					prefix = "### "
+				}
+				fmt.Fprintf(&block, "%s%s\n", prefix, g)
+				nextGroup, nextHasGroup = g, true
+			}
+		}
+		block.WriteString(renderEntry(en, sec, maxText))
 		size := head.Len() + body.Len() + block.Len() + len(footer(end+1))
 		if end > p.offset && tokenbudget.TokensForBytes(size) > w.spec.Tokens {
 			break
 		}
 		body.WriteString(block.String())
 		shown = en.section
+		currentGroup, hasGroup = nextGroup, nextHasGroup
 		end++
 	}
 	if end >= len(entries) {
@@ -227,12 +244,22 @@ func csvRow(cells []string) string {
 	return b.String()
 }
 
+// groupLabel returns the heading label for record's group_by field.
+func groupLabel(record any, field string, maxText int) string {
+	if v, ok := lookup(record, field); ok && v != nil {
+		if s := strings.TrimSpace(scalarText(v)); s != "" {
+			return capText(s, maxText)
+		}
+	}
+	return "(general)"
+}
+
 // renderItem writes one item as "n. field: value · …" followed by its
 // quoted fields, every line prefixed with "> ".
 func renderItem(n int, record any, sec SectionDef, maxText int) string {
 	var line []string
 	for _, f := range sec.Fields {
-		if slices.Contains(sec.Quote, f) {
+		if slices.Contains(sec.Quote, f) || (sec.GroupBy != "" && f == sec.GroupBy) {
 			continue
 		}
 		if v, ok := lookup(record, f); ok && v != nil {
