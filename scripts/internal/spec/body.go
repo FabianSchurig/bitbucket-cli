@@ -16,6 +16,7 @@ type BodyField struct {
 	Desc       string      // human-readable description
 	Required   bool        // true when listed in the parent schema's "required" array
 	IsArray    bool        // true when the field is an array
+	JSONArray  bool        // true when an array is exposed as a string holding a JSON array
 	IsObject   bool        // true when the field is a nested object ($ref or inline)
 	ItemFields []BodyField // nested fields for array item objects or object properties
 }
@@ -446,7 +447,9 @@ func flattenProperty(schemas map[string]any, name, path string, prop map[string]
 		if desc == "" {
 			desc = name
 		}
-		return []BodyField{MakeBodyField(path, "string", desc+" (JSON array)")}
+		field := MakeBodyField(path, "string", desc+" (JSON array)")
+		field.JSONArray = true
+		return []BodyField{field}
 	}
 	return nil
 }

@@ -103,7 +103,7 @@ func bodyFields(fields []spec.BodyField) []catalog.BodyField {
 		switch {
 		case f.IsObject:
 			typ = "object"
-		case f.IsArray:
+		case f.IsArray, f.JSONArray:
 			typ = "array"
 		}
 		out = append(out, catalog.BodyField{

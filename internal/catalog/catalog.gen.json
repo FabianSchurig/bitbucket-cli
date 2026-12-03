@@ -1190,7 +1190,7 @@
         },
         {
          "name": "parents",
-         "type": "string",
+         "type": "array",
          "description": "parents (JSON array)"
         }
        ]
@@ -1355,7 +1355,7 @@
         },
         {
          "name": "parents",
-         "type": "string",
+         "type": "array",
          "description": "parents (JSON array)"
         }
        ]
@@ -9396,7 +9396,7 @@
         },
         {
          "name": "parents",
-         "type": "string",
+         "type": "array",
          "description": "parents (JSON array)"
         }
        ]
@@ -12759,7 +12759,7 @@
       },
       {
        "name": "subkeys",
-       "type": "string",
+       "type": "array",
        "description": "subkeys (JSON array)"
       }
      ],
