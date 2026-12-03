@@ -270,7 +270,7 @@ func TestPRView_LongPatchIsCutWithHint(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, newTestClient(t, srv.URL+"/2.0"), mcptools.ResultOptions{}); err != nil {
+	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, newTestClient(t, srv.URL+"/2.0"), mcptools.ResultOptions{}, nil); err != nil {
 		t.Fatal(err)
 	}
 	ctx := context.Background()

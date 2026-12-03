@@ -143,6 +143,8 @@ func TestWorkflowTool_Policy(t *testing.T) {
 	}{
 		{"default", "", mcptools.ModeGrouped, true},
 		{"tiered, read-only", "server: {mode: tiered, read_only: true}", mcptools.ModeTiered, true},
+		{"catalog", "server: {mode: catalog}", mcptools.ModeCatalog, true},
+		{"catalog, reads excluded", "server: {mode: catalog, exclude_tools: [bitbucket_execute_read]}", mcptools.ModeCatalog, false},
 		{"excluded by name", "server: {exclude_tools: [triage_pr_comments]}", mcptools.ModeGrouped, false},
 		{"ignored by name", "server: {ignored_tools: [triage_pr_comments]}", mcptools.ModeGrouped, false},
 		{"its group excluded", "server: {exclude_tools: [bitbucket_pr]}", mcptools.ModeGrouped, false},
