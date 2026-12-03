@@ -13,9 +13,9 @@
 # Raise a budget only for a deliberate, reviewed trade-off and say why in the
 # pull request. See docs/token-budget.md.
 grouped:
-  session: 60301
+  session: 61805
   steps:
-    tools/list: 34072
+    tools/list: 35576
     list_open_pull_requests: 6286
     get_pull_request: 6158
     list_comments: 4

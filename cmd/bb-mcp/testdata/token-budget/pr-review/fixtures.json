@@ -7,7 +7,7 @@
   "interactions": [
     {
       "method": "GET",
-      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests?state=OPEN",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests?pagelen=30\u0026state=OPEN",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "body_file": "01-pullrequests.json"
@@ -21,7 +21,7 @@
     },
     {
       "method": "GET",
-      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/comments",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/comments?pagelen=30",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "body_file": "03-pullrequests-1-comments.json"
