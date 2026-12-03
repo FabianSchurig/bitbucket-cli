@@ -149,6 +149,7 @@ func TestWorkflowTool_Policy(t *testing.T) {
 		{"its tier excluded", "server: {mode: tiered, exclude_tools: [bitbucket_pr_read]}", mcptools.ModeTiered, false},
 		{"other toolsets", "server: {toolsets: [repos]}", mcptools.ModeGrouped, false},
 		{"GET not allowed", `server: {allowed_methods: ["POST"]}`, mcptools.ModeGrouped, false},
+		{"GET not allowed and excluded", `server: {allowed_methods: ["POST"], exclude_tools: [triage_pr_comments]}`, mcptools.ModeGrouped, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

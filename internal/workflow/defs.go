@@ -48,8 +48,11 @@ type Defs map[string]Def
 // Def is one workflow as written in YAML.
 type Def struct {
 	// Name and Source (SourceEmbedded or a file path) are set by Parse.
-	Name        string         `yaml:"-"`
-	Source      string         `yaml:"-"`
+	Name   string `yaml:"-"`
+	Source string `yaml:"-"`
+	// Disabled workflows (by the repository file, or by the policy for
+	// embedded ones) are listed with no exposure and do not run.
+	Disabled    bool           `yaml:"-"`
 	Description string         `yaml:"description"`
 	Target      string         `yaml:"target"`
 	Expose      []string       `yaml:"expose"`
@@ -170,7 +173,8 @@ type Sources struct {
 	// User workflows replace embedded ones of the same name and add new ones.
 	User string
 	// Repo may only disable or narrow workflows, never add or change steps,
-	// because it comes with the (possibly untrusted) checkout.
+	// because it comes with the (possibly untrusted) checkout. A disabled
+	// workflow stays defined, exposed nowhere.
 	Repo string
 }
 
@@ -264,7 +268,8 @@ func narrow(defs Defs, data []byte, source string) error {
 			return fmt.Errorf("%s: unknown workflow %q (a repository file cannot add workflows)", source, name)
 		}
 		if o.Enabled != nil && !*o.Enabled {
-			delete(defs, name)
+			d.Disabled = true
+			defs[name] = d
 			continue
 		}
 		if o.Expose != nil {
@@ -285,6 +290,20 @@ func narrow(defs Defs, data []byte, source string) error {
 		defs[name] = d
 	}
 	return nil
+}
+
+// exposure is Expose, defaulting to tool and cli, plus prompt when the
+// workflow has one; nothing when it is disabled.
+func (d Def) exposure() []string {
+	switch {
+	case d.Disabled:
+		return nil
+	case d.Expose != nil:
+		return slices.Clone(d.Expose)
+	case strings.TrimSpace(d.Prompt) != "":
+		return []string{ExposeTool, ExposePrompt, ExposeCLI}
+	}
+	return []string{ExposeTool, ExposeCLI}
 }
 
 func (d Def) tokens() int {

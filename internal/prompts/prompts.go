@@ -165,16 +165,20 @@ var workflowPromptArgs = map[string][]*mcp.PromptArgument{
 // exposed as a prompt and whose tool is in registeredTools. A workflow's
 // prompt calls its tool, then continues with the workflow's prompt text,
 // which names other tools with {{tool "<key>"}} (keys: pr, pr_write,
-// repos); the prompt is skipped unless those tools are registered too. A
-// prompt text that is not a valid template is an error.
+// repos); the prompt is skipped unless those tools are registered too.
+// Every prompt text is checked, listed or not: one that does not render is
+// an error.
 func RegisterWorkflows(server *mcp.Server, specs []workflow.Spec, registeredTools []string, mode mcptools.Mode) error {
 	for _, s := range specs {
-		if !s.Exposes(workflow.ExposePrompt) || !slices.Contains(registeredTools, s.Name) {
+		if s.Prompt == "" {
 			continue
 		}
 		body, used, err := renderWorkflowPrompt(s, mode)
 		if err != nil {
 			return err
+		}
+		if !s.Exposes(workflow.ExposePrompt) || !slices.Contains(registeredTools, s.Name) {
+			continue
 		}
 		pb := playbook{Tools: used}
 		if !pb.toolsAvailable(registeredTools, mode, exposure) {

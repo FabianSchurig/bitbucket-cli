@@ -47,7 +47,8 @@ A workflow's `target` is `pr`, `repo` or omitted.
 3. The repository file `.bb-cli/workflows.yaml` at the root of the checkout.
    It comes with the code, which may be untrusted, so it may only **disable or
    narrow** workflows: `enabled: false`, `expose` (a subset) and a lower
-   `budget.tokens`. Anything else is an error.
+   `budget.tokens`. Anything else is an error. A disabled workflow stays
+   known by name (e.g. for `exclude_tools`) but is exposed nowhere.
 
    ```yaml
    workflows:
@@ -70,7 +71,7 @@ workflows:
   open_comments:
     description: Unresolved human comments on the pull request of the current branch.
     target: pr                 # pr | repo | omitted
-    expose: [cli]              # tool | prompt | cli
+    expose: [cli]              # tool | prompt | cli; default: tool, cli (+ prompt when set)
     budget: { tokens: 2000 }   # default 3000
     vars: { bots: ["SonarQube*", "*[bot]"] }
     steps:
