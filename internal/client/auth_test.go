@@ -1,6 +1,7 @@
 package client_test
 
 import (
+	"errors"
 	"os"
 	"testing"
 
@@ -46,8 +47,8 @@ func TestNewClient_NoAuth(t *testing.T) {
 	}
 
 	_, err := client.NewClient()
-	if err == nil {
-		t.Error("expected error when no auth is configured, got nil")
+	if !errors.Is(err, client.ErrAuthRequired) {
+		t.Errorf("expected ErrAuthRequired when no auth is configured, got %v", err)
 	}
 }
 

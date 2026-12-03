@@ -10,10 +10,14 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -34,11 +38,9 @@ const (
 
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
-// setupEnv configures Bitbucket auth env vars and sets Format to json for test output.
+// setupEnv sets Format to json for test output.
 func setupEnv(t *testing.T) {
 	t.Helper()
-	t.Setenv("BITBUCKET_USERNAME", "testuser")
-	t.Setenv("BITBUCKET_TOKEN", "testtoken")
 	prev := mcptools.Format
 	mcptools.Format = "json"
 	t.Cleanup(func() { mcptools.Format = prev })
@@ -104,28 +106,24 @@ func testToolGroup() mcptools.ToolGroup {
 	}
 }
 
-// callTool creates an MCP server, registers a tool group, connects a client,
+// newTestClient returns a Bitbucket client authenticated with test
+// credentials and pointed at baseURL (typically an httptest server).
+func newTestClient(t *testing.T, baseURL string) *client.BBClient {
+	t.Helper()
+	c, err := client.NewClientWithConfig("testuser", "testtoken", baseURL, "", "")
+	if err != nil {
+		t.Fatalf("NewClientWithConfig: %v", err)
+	}
+	return c
+}
+
+// callTool creates an MCP server whose tool group uses c, connects a client,
 // and calls the tool with the given arguments.
-func callTool(t *testing.T, group mcptools.ToolGroup, args map[string]any) *mcp.CallToolResult {
+func callTool(t *testing.T, group mcptools.ToolGroup, c *client.BBClient, args map[string]any) *mcp.CallToolResult {
 	t.Helper()
 
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	mcptools.RegisterToolGroup(server, group)
-
-	ctx := context.Background()
-	ct, st := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, st, nil)
-	if err != nil {
-		t.Fatalf(serverConnectErrFmt, err)
-	}
+	ctx, clientSession, serverSession := newConnectedServerClientWith(t, group, c)
 	defer func() { _ = serverSession.Close() }()
-
-	client := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatalf(clientConnectErrFmt, err)
-	}
 	defer func() { _ = clientSession.Close() }()
 
 	res, err := clientSession.CallTool(ctx, &mcp.CallToolParams{
@@ -140,9 +138,14 @@ func callTool(t *testing.T, group mcptools.ToolGroup, args map[string]any) *mcp.
 
 func newConnectedServerClient(t *testing.T, group mcptools.ToolGroup) (context.Context, *mcp.ClientSession, *mcp.ServerSession) {
 	t.Helper()
+	return newConnectedServerClientWith(t, group, nil)
+}
+
+func newConnectedServerClientWith(t *testing.T, group mcptools.ToolGroup, c *client.BBClient) (context.Context, *mcp.ClientSession, *mcp.ServerSession) {
+	t.Helper()
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	mcptools.RegisterToolGroup(server, group)
+	mcptools.RegisterToolGroup(server, group, c)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -152,8 +155,8 @@ func newConnectedServerClient(t *testing.T, group mcptools.ToolGroup) (context.C
 		t.Fatalf(serverConnectErrFmt, err)
 	}
 
-	client := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
+	mcpClient := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
+	clientSession, err := mcpClient.Connect(ctx, ct, nil)
 	if err != nil {
 		t.Fatalf(clientConnectErrFmt, err)
 	}
@@ -246,7 +249,7 @@ func TestRegisterToolGroup_ToolListedByClient(t *testing.T) {
 }
 
 func TestToolHandler_MissingOperation(t *testing.T) {
-	res := callTool(t, testToolGroup(), map[string]any{})
+	res := callTool(t, testToolGroup(), nil, map[string]any{})
 	if !res.IsError {
 		t.Error("expected error for missing operation")
 	}
@@ -257,7 +260,7 @@ func TestToolHandler_MissingOperation(t *testing.T) {
 }
 
 func TestToolHandler_UnknownOperation(t *testing.T) {
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "doesNotExist",
 	})
 	if !res.IsError {
@@ -270,7 +273,7 @@ func TestToolHandler_UnknownOperation(t *testing.T) {
 }
 
 func TestToolHandler_MissingRequiredParam(t *testing.T) {
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "listItems",
 		"workspace": "myws",
 		// missing repo_slug
@@ -285,14 +288,8 @@ func TestToolHandler_MissingRequiredParam(t *testing.T) {
 }
 
 func TestToolHandler_NoAuth(t *testing.T) {
-	// Clear all auth env vars.
-	for _, k := range []string{"BITBUCKET_USERNAME", "BITBUCKET_TOKEN"} {
-		if err := os.Unsetenv(k); err != nil {
-			t.Fatalf("unsetenv %s: %v", k, err)
-		}
-	}
-
-	res := callTool(t, testToolGroup(), map[string]any{
+	// bb-mcp registers its tools with a nil client when no credentials are set.
+	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "listItems",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -301,8 +298,108 @@ func TestToolHandler_NoAuth(t *testing.T) {
 		t.Error("expected error for missing auth")
 	}
 	text := textContent(t, res)
-	if text == "" {
-		t.Error("expected non-empty error message")
+	if !strings.HasPrefix(text, "authentication error: auth required") {
+		t.Errorf(unexpectedErrorMsgErrFmt, text)
+	}
+}
+
+func TestToolHandler_ConcurrentCallsShare429Cooldown(t *testing.T) {
+	setupEnv(t)
+
+	const retryAfter = time.Second
+	var (
+		mu         sync.Mutex
+		limitedAt  time.Time
+		earlyCalls int
+	)
+	limited := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		switch {
+		case limitedAt.IsZero():
+			limitedAt = time.Now()
+			mu.Unlock()
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+			close(limited)
+			return
+		case time.Since(limitedAt) < retryAfter:
+			earlyCalls++
+		}
+		mu.Unlock()
+		w.Header().Set(headerContentType, contentTypeJSON)
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "title": "Item"})
+	}))
+	defer srv.Close()
+
+	ctx, clientSession, serverSession := newConnectedServerClientWith(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"))
+	defer func() { _ = serverSession.Close() }()
+	defer func() { _ = clientSession.Close() }()
+
+	call := func() (*mcp.CallToolResult, error) {
+		return clientSession.CallTool(ctx, &mcp.CallToolParams{
+			Name:      "test_tool",
+			Arguments: map[string]any{"operation": "getItem", "workspace": "ws", "repo_slug": "repo", "item_id": 1},
+		})
+	}
+
+	var wg sync.WaitGroup
+	results := make([]*mcp.CallToolResult, 2)
+	errs := make([]error, 2)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		results[0], errs[0] = call()
+	}()
+	<-limited
+	// Give call A's client time to record the cooldown before call B starts.
+	time.Sleep(100 * time.Millisecond)
+	go func() {
+		defer wg.Done()
+		results[1], errs[1] = call()
+	}()
+	wg.Wait()
+
+	for i, res := range results {
+		if errs[i] != nil {
+			t.Fatalf("call %d: %v", i, errs[i])
+		}
+		if res.IsError {
+			t.Fatalf("call %d: %s", i, textContent(t, res))
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if earlyCalls != 0 {
+		t.Errorf("expected no request during the Retry-After cooldown, got %d", earlyCalls)
+	}
+}
+
+func TestToolHandler_RetryAfterBeyondCap_ReturnsRateLimitError(t *testing.T) {
+	setupEnv(t)
+
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		w.Header().Set("Retry-After", "3600")
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer srv.Close()
+
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
+		"operation": "getItem",
+		"workspace": "ws",
+		"repo_slug": "repo",
+		"item_id":   1,
+	})
+	if !res.IsError {
+		t.Fatal("expected rate-limit error")
+	}
+	if text := textContent(t, res); !strings.Contains(text, "retry in 3600 s") {
+		t.Errorf(unexpectedErrorMsgErrFmt, text)
+	}
+	if got := calls.Load(); got != 1 {
+		t.Errorf("expected 1 request (no retry past the cap), got %d", got)
 	}
 }
 
@@ -321,9 +418,8 @@ func TestToolHandler_GET_Success(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 42, "title": "Test Item"})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "getItem",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -366,9 +462,8 @@ func TestToolHandler_GET_PaginatedList(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "listItems",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -413,9 +508,8 @@ func TestToolHandler_POST_WithBodyFields(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 99, "title": newItemTitle})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation":        "createItem",
 		"workspace":        "myws",
 		"repo_slug":        "myrepo",
@@ -446,9 +540,8 @@ func TestToolHandler_DELETE_Success(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "deleteItem",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -480,9 +573,8 @@ func TestToolHandler_POST_WithRawBody(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "createItem",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -556,7 +648,7 @@ func TestToolHandler_AllGeneratedToolGroups(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
 
 	for _, g := range mcptools.AllToolGroups {
-		mcptools.RegisterToolGroup(server, g)
+		mcptools.RegisterToolGroup(server, g, nil)
 	}
 
 	ctx := context.Background()
@@ -568,8 +660,8 @@ func TestToolHandler_AllGeneratedToolGroups(t *testing.T) {
 	}
 	defer func() { _ = serverSession.Close() }()
 
-	client := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
+	mcpClient := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil)
+	clientSession, err := mcpClient.Connect(ctx, ct, nil)
 	if err != nil {
 		t.Fatalf(clientConnectErrFmt, err)
 	}
@@ -955,10 +1047,9 @@ func TestToolHandler_InferWorkspaceRepoFromGit(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 42, "title": "Test Item"})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
 	// Call without workspace or repo_slug — should infer from git remote.
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "getItem",
 		"item_id":   42,
 	})
@@ -984,9 +1075,8 @@ func TestToolHandler_InferWorkspaceRepoFromHTTPS(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "title": "Item"})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "getItem",
 		"item_id":   1,
 	})
@@ -1012,10 +1102,9 @@ func TestToolHandler_ExplicitParamsOverrideGit(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 42, "title": "Test Item"})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
 	// Provide explicit workspace/repo_slug — should override git remote.
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "getItem",
 		"workspace": "explicit-ws",
 		"repo_slug": "explicit-repo",
@@ -1043,10 +1132,9 @@ func TestToolHandler_EnvVarOverridesGit(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 42, "title": "Test Item"})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
 	// No workspace/repo_slug in args — env vars should win over git.
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "getItem",
 		"item_id":   42,
 	})
@@ -1073,7 +1161,7 @@ func TestToolHandler_NoGitRepo_StillRequiresParams(t *testing.T) {
 	t.Setenv("BITBUCKET_WORKSPACE", "")
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "getItem",
 		"item_id":   42,
 	})

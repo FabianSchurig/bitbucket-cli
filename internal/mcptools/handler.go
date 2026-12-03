@@ -99,7 +99,11 @@ type ToolGroup struct {
 // RegisterToolGroup registers a ToolGroup as a single MCP tool on the server.
 // The tool accepts an "operation" parameter to select which API operation to
 // execute, plus all parameters from all operations (validated at runtime).
-func RegisterToolGroup(server *mcp.Server, group ToolGroup) {
+//
+// Every call is sent through c, which the server shares across all tool
+// groups so that connections and rate-limit state are reused. A nil c
+// registers the tool anyway; calls then fail with an authentication error.
+func RegisterToolGroup(server *mcp.Server, group ToolGroup, c *client.BBClient) {
 	properties := buildToolProperties(group)
 
 	tool := mcp.Tool{
@@ -118,7 +122,7 @@ func RegisterToolGroup(server *mcp.Server, group ToolGroup) {
 		opMap[op.OperationID] = op
 	}
 
-	server.AddTool(&tool, recoverToolPanics(newToolHandler(opMap)))
+	server.AddTool(&tool, recoverToolPanics(newToolHandler(opMap, c)))
 }
 
 // recoverToolPanics turns a panic in h into an error result. The SDK does not
@@ -238,7 +242,7 @@ func addTypedProperty(properties map[string]any, key, oaType, desc string) {
 
 // newToolHandler returns an MCP tool handler that dispatches to the Bitbucket API
 // based on the "operation" parameter.
-func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
+func newToolHandler(opMap map[string]OperationDef, c *client.BBClient) mcp.ToolHandler {
 	return func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		args, err := parseToolArgs(req)
 		if err != nil {
@@ -255,9 +259,8 @@ func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
 			return errResult(err.Error()), nil
 		}
 
-		c, err := client.NewClient()
-		if err != nil {
-			return errResult(fmt.Sprintf("authentication error: %v", err)), nil
+		if c == nil {
+			return errResult(fmt.Sprintf("authentication error: %v", client.ErrNoCredentials)), nil
 		}
 
 		result, err := handlers.DispatchRaw(ctx, c, request)

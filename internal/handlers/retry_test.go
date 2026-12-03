@@ -2,8 +2,10 @@ package handlers_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -216,5 +218,90 @@ func TestRetry_ExhaustedRetries_ReturnsError(t *testing.T) {
 	// Initial attempt + 3 retries = 4 total attempts
 	if got := atomic.LoadInt32(&attempts); got != 4 {
 		t.Errorf("expected 4 attempts (1 + 3 retries), got %d", got)
+	}
+}
+
+func TestRetry_429_RetryAfterBeyondDeadline_ReturnsRateLimitError(t *testing.T) {
+	output.Format = "json"
+	var attempts int32
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&attempts, 1)
+		w.Header().Set("Retry-After", "10")
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer srv.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	c := newRetryTestClient(t, srv.URL)
+	start := time.Now()
+	_, err := handlers.DispatchRaw(ctx, c, handlers.Request{Method: "GET", URLTemplate: "/test"})
+
+	var rle *client.RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *client.RateLimitError, got %v", err)
+	}
+	if rle.RetryAfter != 10*time.Second {
+		t.Errorf("expected RetryAfter 10s, got %v", rle.RetryAfter)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Errorf("expected an immediate failure, waited %v", elapsed)
+	}
+	if got := atomic.LoadInt32(&attempts); got != 1 {
+		t.Errorf("expected 1 attempt, got %d", got)
+	}
+
+	// The cooldown is shared: the next request fails fast without being sent.
+	_, err = handlers.DispatchRaw(ctx, c, handlers.Request{Method: "GET", URLTemplate: "/other"})
+	if !errors.As(err, &rle) || !strings.Contains(err.Error(), "retry in") {
+		t.Fatalf("expected cooldown rate-limit error, got %v", err)
+	}
+	if got := atomic.LoadInt32(&attempts); got != 1 {
+		t.Errorf("expected no request during the cooldown, got %d attempts", got)
+	}
+}
+
+func TestRetry_429_HonoursRetryAfter(t *testing.T) {
+	output.Format = "json"
+	var attempts int32
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if atomic.AddInt32(&attempts, 1) == 1 {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		w.Header().Set(headerContentType, contentTypeJSON)
+		_, _ = w.Write([]byte(`{"id":1}`))
+	}))
+	defer srv.Close()
+
+	c := newRetryTestClient(t, srv.URL)
+	start := time.Now()
+	if _, err := handlers.DispatchRaw(context.Background(), c, handlers.Request{Method: "GET", URLTemplate: "/test"}); err != nil {
+		t.Fatalf("expected success after Retry-After, got: %v", err)
+	}
+	if elapsed := time.Since(start); elapsed < 900*time.Millisecond {
+		t.Errorf("expected to wait ~1s for Retry-After, waited %v", elapsed)
+	}
+}
+
+func TestRetry_429_ExhaustedRetries_ReturnsRateLimitError(t *testing.T) {
+	output.Format = "json"
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer srv.Close()
+
+	c := newRetryTestClient(t, srv.URL)
+	_, err := handlers.DispatchRaw(context.Background(), c, handlers.Request{Method: "GET", URLTemplate: "/test"})
+	var rle *client.RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *client.RateLimitError, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "bitbucket API error 429") {
+		t.Errorf("expected status code in error, got %v", err)
 	}
 }
