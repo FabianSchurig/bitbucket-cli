@@ -3,7 +3,9 @@ package tfprovider
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -30,6 +32,59 @@ const (
 	readAfterWriteInitialWait = 500 * time.Millisecond
 	readAfterWriteMaxWait     = 8 * time.Second
 )
+
+// Tunables for idempotent write/delete 403 retries. Bitbucket Cloud can
+// transiently return a bare 403 {"type":"error","error":{"message":"Forbidden"}}
+// on PUT/DELETE of a freshly created project while project-level admin ACLs
+// propagate across its backend, even after GET already returns 200. Only bare
+// "Forbidden" responses on idempotent PUT/DELETE requests are retried; scoped
+// auth errors (e.g. missing OAuth/API-token privilege scopes) fail immediately.
+var (
+	writeForbiddenMaxAttempts = 5
+	writeForbiddenInitialWait = 500 * time.Millisecond
+	writeForbiddenMaxWait     = 8 * time.Second
+)
+
+// isTransientForbidden reports whether err is a Bitbucket API 403 carrying
+// only the bare {"error": {"message": "Forbidden"}} payload. Real privilege
+// scope or credential errors carry a descriptive message or detail field and
+// are not retried.
+func isTransientForbidden(err error) bool {
+	var apiErr *client.APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+		return false
+	}
+	var env struct {
+		Error struct {
+			Message string `json:"message"`
+			Detail  string `json:"detail"`
+		} `json:"error"`
+	}
+	if json.Unmarshal([]byte(apiErr.Body), &env) != nil {
+		return false
+	}
+	return env.Error.Message == "Forbidden" && env.Error.Detail == ""
+}
+
+// dispatchRawWithForbiddenRetry executes request via handlers.DispatchRaw and
+// retries bare 403 Forbidden responses on idempotent PUT/DELETE operations
+// with bounded exponential backoff.
+func (r *GenericResource) dispatchRawWithForbiddenRetry(ctx context.Context, request handlers.Request) (any, error) {
+	if request.Method != http.MethodPut && request.Method != http.MethodDelete {
+		return handlers.DispatchRaw(ctx, r.client, request)
+	}
+	wait := writeForbiddenInitialWait
+	for attempt := 0; ; attempt++ {
+		result, err := handlers.DispatchRaw(ctx, r.client, request)
+		if !isTransientForbidden(err) || attempt >= writeForbiddenMaxAttempts-1 {
+			return result, err
+		}
+		if sleepErr := sleepWithContext(ctx, wait); sleepErr != nil {
+			return nil, err
+		}
+		wait = min(wait*2, writeForbiddenMaxWait)
+	}
+}
 
 // diagsContainAPIStatus reports whether any error in diags is an API error
 // for the given HTTP status. The dispatch layer wraps API errors as
@@ -611,7 +666,7 @@ func (r *GenericResource) Delete(ctx context.Context, req resource.DeleteRequest
 	if !ok || resp.Diagnostics.HasError() {
 		return
 	}
-	_, err := handlers.DispatchRaw(ctx, r.client, request)
+	_, err := r.dispatchRawWithForbiddenRetry(ctx, request)
 	if err != nil {
 		resp.Diagnostics.AddError("API Error", fmt.Sprintf("Delete failed: %v", err))
 		return
@@ -637,7 +692,7 @@ func (r *GenericResource) dispatchWithParamFallback(ctx context.Context, op *Ope
 	}
 	pathParams := request.PathParams
 
-	result, err := handlers.DispatchRaw(ctx, r.client, request)
+	result, err := r.dispatchRawWithForbiddenRetry(ctx, request)
 	if err != nil {
 		diags.AddError("API Error", fmt.Sprintf("Operation %s failed: %v", op.OperationID, err))
 		return
