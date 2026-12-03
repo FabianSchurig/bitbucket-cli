@@ -13,11 +13,12 @@ import (
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
+	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
 	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
-func runGit(t *testing.T, dir string, args ...string) string {
+func anchorGit(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	cmd := exec.Command("git", args...)
 	cmd.Dir = dir
@@ -39,9 +40,9 @@ func initTempRepo(t *testing.T, branch string) string {
 	t.Setenv("BITBUCKET_WORKSPACE", "")
 	t.Setenv("BITBUCKET_REPO_SLUG", "")
 	dir := t.TempDir()
-	runGit(t, dir, "init", "-q")
-	runGit(t, dir, "remote", "add", "origin", "git@bitbucket.org:acme/sample-repo.git")
-	runGit(t, dir, "symbolic-ref", "HEAD", "refs/heads/"+branch)
+	anchorGit(t, dir, "init", "-q")
+	anchorGit(t, dir, "remote", "add", "origin", "git@bitbucket.org:acme/sample-repo.git")
+	anchorGit(t, dir, "symbolic-ref", "HEAD", "refs/heads/"+branch)
 	return dir
 }
 
@@ -91,9 +92,9 @@ func TestGitAnchorMapper_RealRepo(t *testing.T) {
 	writeRepoFile(t, dir, "dir/has space.txt", makeLines("space", 8))
 	writeRepoFile(t, dir, "asset.bin", string([]byte{0x00, 0x01, 0x02, 0x03, 0xff}))
 
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "initial PR commit")
-	fromCommit := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "initial PR commit")
+	fromCommit := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	// Commit 2 (HEAD): apply committed changes since fromCommit.
 	// shifted.go: insert 4 lines before line 1, delete line 10 (now 14) -> old line 6 moves to 10 (+4), old line 12 moves to 15 (+3).
@@ -107,10 +108,10 @@ func TestGitAnchorMapper_RealRepo(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "pkg"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	runGit(t, dir, "mv", "renamed_exact.go", "pkg/renamed_exact.go")
+	anchorGit(t, dir, "mv", "renamed_exact.go", "pkg/renamed_exact.go")
 
 	// Rename + insert 3 lines at top.
-	runGit(t, dir, "mv", "renamed_shifted.go", "pkg/renamed_shifted.go")
+	anchorGit(t, dir, "mv", "renamed_shifted.go", "pkg/renamed_shifted.go")
 	writeRepoFile(t, dir, "pkg/renamed_shifted.go", "// a\n// b\n// c\n"+makeLines("rename_shift", 12))
 
 	// Rewrite surrounding code in rewritten.go (lines 4..8 replaced).
@@ -134,10 +135,10 @@ func TestGitAnchorMapper_RealRepo(t *testing.T) {
 	writeRepoFile(t, dir, "deleted_lines.go", strings.Join(delEdited, "\n")+"\n")
 
 	// Delete file.
-	runGit(t, dir, "rm", "-q", "deleted_file.go")
+	anchorGit(t, dir, "rm", "-q", "deleted_file.go")
 
 	// two_stage.go: rename in HEAD commit, then heavily edit in working tree later.
-	runGit(t, dir, "mv", "two_stage.go", "pkg/two_stage_moved.go")
+	anchorGit(t, dir, "mv", "two_stage.go", "pkg/two_stage_moved.go")
 	writeRepoFile(t, dir, "pkg/two_stage_moved.go", "// committed top 1\n// committed top 2\n"+makeLines("stage", 12))
 
 	// Space in filename: insert 2 lines at top.
@@ -146,13 +147,13 @@ func TestGitAnchorMapper_RealRepo(t *testing.T) {
 	// Binary file modified.
 	writeRepoFile(t, dir, "asset.bin", string([]byte{0x00, 0x09, 0x08, 0x07, 0xfe, 0xfd}))
 
-	runGit(t, dir, "add", "-A")
-	runGit(t, dir, "commit", "-qm", "follow-up edits and renames")
+	anchorGit(t, dir, "add", "-A")
+	anchorGit(t, dir, "commit", "-qm", "follow-up edits and renames")
 
 	// Uncommitted working-tree edits on top of HEAD:
 	// 1. worktree.go: insert 2 lines staged, then insert 1 more line unstaged (total +3).
 	writeRepoFile(t, dir, "worktree.go", "// staged 1\n// staged 2\n"+makeLines("wt", 10))
-	runGit(t, dir, "add", "worktree.go")
+	anchorGit(t, dir, "add", "worktree.go")
 	writeRepoFile(t, dir, "worktree.go", "// unstaged 0\n// staged 1\n// staged 2\n"+makeLines("wt", 10))
 
 	// 2. pkg/two_stage_moved.go: add 3 more unstaged lines at top (committed +2 + worktree +3 = +5)
@@ -386,9 +387,9 @@ func TestGitAnchorMapper_PathTraversalAndSymlinkSafety(t *testing.T) {
 	if err := os.Symlink(outside, filepath.Join(dir, "escape.txt")); err != nil {
 		t.Skipf("symlink unsupported: %v", err)
 	}
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "init")
-	head := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "init")
+	head := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	mapper := workflow.NewGitAnchorMapper(dir)
 	for _, bad := range []string{"", "../secret.txt", "a/../../secret.txt", "/etc/passwd", `a\b`, "C:foo.txt", "a\x00b", "escape.txt"} {
@@ -443,26 +444,26 @@ func TestRun_ApplyPRFeedback_RealRepoZeroArgs(t *testing.T) {
 
 	// Base commit (destination branch).
 	writeRepoFile(t, dir, "internal/auth.go", makeLines("auth_base", 6))
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "base commit")
-	baseCommit := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "base commit")
+	baseCommit := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	// PR commit (when review comments were written).
 	writeRepoFile(t, dir, "internal/auth.go", makeLines("auth", 12))
 	writeRepoFile(t, dir, "internal/old_name.go", makeLines("rename", 10))
 	writeRepoFile(t, dir, "internal/rewrite.go", "package x\n\nfunc f() int {\n\treturn 1\n}\n")
 	writeRepoFile(t, dir, "internal/gone.go", makeLines("gone", 5))
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "pr commit")
-	prCommit := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "pr commit")
+	prCommit := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	// Follow-up commit on the PR branch.
-	runGit(t, dir, "mv", "internal/old_name.go", "internal/new_name.go")
+	anchorGit(t, dir, "mv", "internal/old_name.go", "internal/new_name.go")
 	writeRepoFile(t, dir, "internal/new_name.go", "// added 1\n// added 2\n"+makeLines("rename", 10))
 	writeRepoFile(t, dir, "internal/rewrite.go", "package x\n\nfunc f() int {\n\tv := 42\n\treturn v\n}\n")
-	runGit(t, dir, "rm", "-q", "internal/gone.go")
-	runGit(t, dir, "add", "-A")
-	runGit(t, dir, "commit", "-qm", "address feedback")
+	anchorGit(t, dir, "rm", "-q", "internal/gone.go")
+	anchorGit(t, dir, "add", "-A")
+	anchorGit(t, dir, "commit", "-qm", "address feedback")
 
 	// Uncommitted local working-tree edit on internal/auth.go (insert 3 lines at top).
 	writeRepoFile(t, dir, "internal/auth.go", "// local 1\n// local 2\n// local 3\n"+makeLines("auth", 12))
@@ -640,15 +641,15 @@ func TestRun_ApplyPRFeedback_BenchmarkFixtureTokenBudget(t *testing.T) {
 	writeRepoFile(t, dir, "cmd/irure/elit_velit.go", makeLines("velit", 240))
 	writeRepoFile(t, dir, "internal/occaecat/sit_dolor.go", makeLines("dolor", 200))
 	writeRepoFile(t, dir, "cmd/irure/aute_magna_test.go", makeLines("magna", 170))
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "benchmark pr commit")
-	prSHA := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "benchmark pr commit")
+	prSHA := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	// Apply local edits: shift sint_mollit.go by +5, rename sit_dolor.go.
 	writeRepoFile(t, dir, "internal/commodo/sint_mollit.go", "// a\n// b\n// c\n// d\n// e\n"+makeLines("mollit", 130))
-	runGit(t, dir, "mv", "internal/occaecat/sit_dolor.go", "internal/occaecat/sit_dolor_v2.go")
-	runGit(t, dir, "add", "-A")
-	runGit(t, dir, "commit", "-qm", "local follow-up")
+	anchorGit(t, dir, "mv", "internal/occaecat/sit_dolor.go", "internal/occaecat/sit_dolor_v2.go")
+	anchorGit(t, dir, "add", "-A")
+	anchorGit(t, dir, "commit", "-qm", "local follow-up")
 
 	// Keep only the PR and comments interactions, substituting prSHA for the
 	// fixture's placeholder commit 3ff1574135c6.
@@ -699,9 +700,9 @@ func TestRun_ApplyPRFeedback_CursorContinuesGroupedOutput(t *testing.T) {
 	dir := initTempRepo(t, "feature/page")
 	writeRepoFile(t, dir, "a.go", makeLines("a", 10))
 	writeRepoFile(t, dir, "b.go", makeLines("b", 10))
-	runGit(t, dir, "add", ".")
-	runGit(t, dir, "commit", "-qm", "init")
-	sha := runGit(t, dir, "rev-parse", "HEAD")
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "init")
+	sha := anchorGit(t, dir, "rev-parse", "HEAD")
 
 	prBody, _ := json.Marshal(map[string]any{
 		"id": 3, "source": map[string]any{"commit": map[string]any{"hash": sha}},
@@ -746,6 +747,138 @@ func TestRun_ApplyPRFeedback_CursorContinuesGroupedOutput(t *testing.T) {
 	}
 	if pages < 2 || len(seen) != 3 {
 		t.Errorf("pages = %d, seen = %d; want >=2 pages and 3 total items", pages, len(seen))
+	}
+
+	// Renaming a.go -> z.go between pages reorders files; resuming with the old
+	// cursor must fail with ErrInvalidCursor instead of silently skipping b.go.
+	e1 := newEngine(t, defs, tokenbudget.NewReplayTransport(f), dir)
+	firstPage, err := e1.Run(context.Background(), "apply_pr_feedback", workflow.Args{Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if firstPage.Next == "" {
+		t.Fatalf("expected cursor on first page:\n%s", firstPage.Text)
+	}
+	anchorGit(t, dir, "mv", "a.go", "z.go")
+	e2 := newEngine(t, defs, tokenbudget.NewReplayTransport(f), dir)
+	if _, err := e2.Run(context.Background(), "apply_pr_feedback", workflow.Args{
+		Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 3, Cursor: firstPage.Next,
+	}); !errors.Is(err, handlers.ErrInvalidCursor) {
+		t.Errorf("resuming after local rename: err = %v, want ErrInvalidCursor", err)
+	}
+}
+
+func TestGitAnchorMapper_InterHunkContextIgnored(t *testing.T) {
+	dir := initTempRepo(t, "feature/interhunk")
+	// User git config with large diff.interHunkContext must not merge separate
+	// changes into one hunk and misclassify untouched lines between them.
+	anchorGit(t, dir, "config", "diff.interHunkContext", "5")
+	writeRepoFile(t, dir, "code.go", makeLines("code", 10))
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "init")
+	fromCommit := anchorGit(t, dir, "rev-parse", "HEAD")
+
+	lines := strings.Split(strings.TrimSuffix(makeLines("code", 10), "\n"), "\n")
+	lines[1] = "modified line 02"
+	lines[5] = "modified line 06"
+	writeRepoFile(t, dir, "code.go", strings.Join(lines, "\n")+"\n")
+
+	mapper := workflow.NewGitAnchorMapper(dir)
+	got, err := mapper.Map(context.Background(), "code.go", 4, fromCommit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Path != "code.go" || got.Line != 4 || got.Confidence != workflow.ConfidenceExact {
+		t.Errorf("Map(code.go, 4) with diff.interHunkContext=5 = %+v, want exact at line 4", got)
+	}
+}
+
+func TestRun_ApplyPRFeedback_EscapesNewlinesAndValidatesOldSidePath(t *testing.T) {
+	dir := initTempRepo(t, "feature/safety")
+	writeRepoFile(t, dir, "ok.go", makeLines("ok", 5))
+	anchorGit(t, dir, "add", ".")
+	anchorGit(t, dir, "commit", "-qm", "init")
+	sha := anchorGit(t, dir, "rev-parse", "HEAD")
+
+	// Custom workflow using map_anchors WITHOUT base_commit so the old-side
+	// (inline.from) fallback path without a commit is exercised directly.
+	yamlDef := `
+workflows:
+  feedback_no_base:
+    description: Test map_anchors without base_commit.
+    target: pr
+    steps:
+      - id: pr
+        op: getAPullRequest
+      - id: comments
+        op: listCommentsOnAPullRequest
+      - id: anchored
+        kind: map_anchors
+        from: comments
+        commit: "${steps.pr.source.commit.hash}"
+    output:
+      from: [anchored]
+      group_by: path
+      fields: [path, line, confidence, reason, id, content]
+      quote: [content]
+`
+	defs, err := workflow.Parse([]byte(yamlDef), "test.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prBody, _ := json.Marshal(map[string]any{
+		"id": 5, "source": map[string]any{"commit": map[string]any{"hash": sha}},
+	})
+	rawNewlinePath := "bad\n## Injected\nfile.go"
+	commentsBody, _ := json.Marshal(map[string]any{
+		"values": []any{
+			// Newline-bearing path (lost because file does not exist locally).
+			map[string]any{
+				"id": 1, "created_on": "2026-12-01T01:00:00Z",
+				"user":    map[string]any{"display_name": "Jane"},
+				"content": map[string]any{"raw": "Check filename."},
+				"inline":  map[string]any{"path": rawNewlinePath, "to": 1},
+			},
+			// Old-side comment (inline.from only, no base_commit) with path traversal.
+			map[string]any{
+				"id": 2, "created_on": "2026-12-01T02:00:00Z",
+				"user":    map[string]any{"display_name": "Jane"},
+				"content": map[string]any{"raw": "Deleted line traversal."},
+				"inline":  map[string]any{"path": "../../etc/passwd", "from": 3},
+			},
+		},
+	})
+	f := &tokenbudget.Fixtures{Interactions: []tokenbudget.Interaction{
+		{Method: "GET", URL: apiBase + "/pullrequests/5", Status: 200, ContentType: "application/json", Body: prBody},
+		{Method: "GET", URL: apiBase + "/pullrequests/5/comments?pagelen=50", Status: 200, ContentType: "application/json", Body: commentsBody},
+	}}
+	e := newEngine(t, defs, tokenbudget.NewReplayTransport(f), dir)
+
+	res, err := e.Run(context.Background(), "feedback_no_base", workflow.Args{Workspace: "acme", RepoSlug: "sample-repo", PullRequestID: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(res.Text, "\n## Injected\n") {
+		t.Errorf("raw newline in path broke Markdown framing:\n%s", res.Text)
+	}
+	if !strings.Contains(res.Text, `## bad\n## Injected\nfile.go`) {
+		t.Errorf("expected escaped path heading:\n%s", res.Text)
+	}
+	if strings.Contains(res.Text, "../../etc/passwd") {
+		t.Errorf("unsafe old-side traversal path leaked into output:\n%s", res.Text)
+	}
+	if !strings.Contains(res.Text, "reason: invalid path · id: 2") {
+		t.Errorf("old-side traversal comment should degrade to invalid path:\n%s", res.Text)
+	}
+	// Structured Data must retain the raw path.
+	foundRaw := false
+	for _, item := range res.Data {
+		if m, ok := item.(map[string]any); ok && m["path"] == rawNewlinePath {
+			foundRaw = true
+		}
+	}
+	if !foundRaw {
+		t.Errorf("structured Data did not preserve raw path %q: %+v", rawNewlinePath, res.Data)
 	}
 }
 

@@ -2,6 +2,8 @@ package workflow
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,6 +11,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 )
 
 func init() {
@@ -43,6 +47,7 @@ func compileMapAnchors(s *StepConfig) (*Step, error) {
 	explain := "map inline comments from " + cfg.Commit + " onto the local checkout (commits, renames, working tree); group by local file"
 	return &Step{
 		Explain: explain,
+		Pages:   true,
 		Run: func(ctx context.Context, in *Input) (Output, error) {
 			commit, err := resolveString(in, cfg.Commit, "commit")
 			if err != nil {
@@ -59,7 +64,7 @@ func compileMapAnchors(s *StepConfig) (*Step, error) {
 			if mapper == nil {
 				mapper = NewGitAnchorMapper(in.Dir)
 			}
-			return mapCommentAnchors(ctx, in.From[0], mapper, in.Target, commit, baseCommit)
+			return mapCommentAnchors(ctx, in.From[0], mapper, in.Target, commit, baseCommit, in.Cursor)
 		},
 	}, nil
 }
@@ -75,7 +80,7 @@ type anchoredItem struct {
 	created  string
 }
 
-func mapCommentAnchors(ctx context.Context, items []any, mapper AnchorMapper, target Target, defaultCommit, baseCommit string) (Output, error) {
+func mapCommentAnchors(ctx context.Context, items []any, mapper AnchorMapper, target Target, defaultCommit, baseCommit, cursorPart string) (Output, error) {
 	byID := map[string]*anchoredItem{}
 	entries := make([]*anchoredItem, 0, len(items))
 	rawByID := map[string]any{}
@@ -142,7 +147,12 @@ func mapCommentAnchors(ctx context.Context, items []any, mapper AnchorMapper, ta
 		return a.id < b.id
 	})
 
-	out := Output{Items: make([]any, len(entries))}
+	part := anchorOrderFingerprint(entries)
+	if cursorPart != "" && cursorPart != part {
+		return Output{}, fmt.Errorf("%w: mapped feedback changed since the cursor was issued; start again without cursor", handlers.ErrInvalidCursor)
+	}
+
+	out := Output{Items: make([]any, len(entries)), Part: part}
 	for i, e := range entries {
 		out.Items[i] = e.record
 	}
@@ -155,6 +165,18 @@ func mapCommentAnchors(ctx context.Context, items []any, mapper AnchorMapper, ta
 		}
 	}
 	return out, nil
+}
+
+// anchorOrderFingerprint returns a short digest of the sorted comment IDs and
+// their mapped locations so a pagination cursor fails closed when local edits
+// or new comments change the item order.
+func anchorOrderFingerprint(entries []*anchoredItem) string {
+	h := sha256.New()
+	for _, e := range entries {
+		conf, _ := e.record["confidence"].(string)
+		_, _ = fmt.Fprintf(h, "%s\x00%s\x00%d\x00%s\n", e.id, e.path, e.line, conf)
+	}
+	return hex.EncodeToString(h.Sum(nil)[:8])
 }
 
 func newBaseAnchoredItem(item any) *anchoredItem {
@@ -208,7 +230,12 @@ func mapInlineAnchor(ctx context.Context, item any, origPath string, mapper Anch
 			fromCommit = baseCommit
 		}
 		if fromCommit == "" {
-			anchor = Anchor{Path: origPath, Confidence: ConfidenceLost, Reason: "comment on deleted line"}
+			cleanPath, pathErr := sanitizeRepoPath(origPath)
+			if pathErr != nil {
+				anchor = Anchor{Path: "", Confidence: ConfidenceLost, Reason: "invalid path"}
+			} else {
+				anchor = Anchor{Path: cleanPath, Confidence: ConfidenceLost, Reason: "comment on deleted line"}
+			}
 		} else {
 			anchor, err = mapper.Map(ctx, origPath, origLine, fromCommit)
 		}

@@ -334,7 +334,7 @@ func (m *GitAnchorMapper) diffHeadToWorktree(ctx context.Context) (map[string]*f
 func (m *GitAnchorMapper) runDiff(ctx context.Context, revs ...string) (map[string]*fileDiffEntry, error) {
 	args := []string{
 		"-c", "core.quotepath=false",
-		"diff", "-M", "-U0",
+		"diff", "-M", "-U0", "--inter-hunk-context=0",
 		"--no-ext-diff", "--no-textconv", "--no-color",
 		"--src-prefix=a/", "--dst-prefix=b/",
 	}

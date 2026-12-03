@@ -244,10 +244,18 @@ func csvRow(cells []string) string {
 	return b.String()
 }
 
-// groupLabel returns the heading label for record's group_by field.
+var singleLineReplacer = strings.NewReplacer("\r", `\r`, "\n", `\n`)
+
+func escapeSingleLine(s string) string {
+	return singleLineReplacer.Replace(s)
+}
+
+// groupLabel returns the heading label for record's group_by field, escaping
+// embedded line breaks so repository-controlled paths cannot inject unquoted
+// lines into the Markdown output.
 func groupLabel(record any, field string, maxText int) string {
 	if v, ok := lookup(record, field); ok && v != nil {
-		if s := strings.TrimSpace(scalarText(v)); s != "" {
+		if s := strings.TrimSpace(escapeSingleLine(scalarText(v))); s != "" {
 			return capText(s, maxText)
 		}
 	}
@@ -263,7 +271,11 @@ func renderItem(n int, record any, sec SectionDef, maxText int) string {
 			continue
 		}
 		if v, ok := lookup(record, f); ok && v != nil {
-			line = append(line, f+": "+capField(sec, f, scalarText(v), maxText))
+			val := capField(sec, f, scalarText(v), maxText)
+			if !slices.Contains(sec.Verbatim, f) {
+				val = escapeSingleLine(val)
+			}
+			line = append(line, f+": "+val)
 		}
 	}
 	var b strings.Builder
