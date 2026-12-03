@@ -23,6 +23,7 @@ flowchart LR
 | Step | MCP request |
 | --- | --- |
 | `tools/list` | `tools/list` (JSON of all listed tools) |
+| `discover` | catalog mode only: `bitbucket_discover`, `query="diffstat of pull request"` |
 | `list_open_pull_requests` | `bitbucket_pr` `listPullRequests`, `state=OPEN` |
 | `get_pull_request` | `bitbucket_pr` `getAPullRequest` |
 | `list_comments` | `bitbucket_pr` `listCommentsOnAPullRequest` |
@@ -56,8 +57,9 @@ the message names every step over budget, its budget and the actual value.
 ## Budgets
 
 `cmd/bb-mcp/testdata/token-budget/budgets.yaml` holds one budget per MCP mode (`grouped`, the
-default, and `tiered`; the session runs the default configuration in each mode and calls the
-mode's pull request read tool): a limit per step, including
+default, `tiered` and `catalog`; the session runs the default configuration in each mode and calls the
+mode's pull request read tool, in catalog mode `bitbucket_execute_read` with the parameters in
+`inputs`): a limit per step, including
 `tools/list`, and one for the session. Every measured step needs a budget, and every budgeted
 step must be measured.
 

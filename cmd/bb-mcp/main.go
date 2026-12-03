@@ -32,6 +32,7 @@
 //	bb-mcp                  # stdio transport (default, for MCP clients)
 //	bb-mcp --transport sse  # SSE transport (for HTTP-based MCP clients)
 //	bb-mcp --mode tiered --read-only --toolsets pr,repos
+//	bb-mcp --mode catalog   # discover/describe/execute tools, ~1.6k tokens
 //
 // --mode, --read-only, --toolsets and --exclude-tools replace the matching
 // server.* values of the configuration when they are given.
@@ -66,7 +67,7 @@ func main() {
 	addr := flag.String("addr", ":8080", "Address to listen on (SSE transport only)")
 	configFile := flag.String("config", config.DefaultConfigFile, "Path to MCP configuration file")
 	outputFmt := flag.String("output", mcptools.DefaultFormat, "Response format for tool results: "+strings.Join(view.Encodings, ", "))
-	mode := flag.String("mode", "", "Tool mode: grouped or tiered (default from config: grouped)")
+	mode := flag.String("mode", "", "Tool mode: grouped, tiered or catalog (default from config: grouped)")
 	readOnly := flag.Bool("read-only", false, "Expose only read operations")
 	toolsets := flag.String("toolsets", "", "Comma-separated groups to expose, e.g. pr,repos")
 	excludeTools := flag.String("exclude-tools", "", "Comma-separated tool names to hide, e.g. bitbucket_pr_destructive")
@@ -100,7 +101,11 @@ func main() {
 	}
 
 	// Register MCP prompts (playbooks) whose tools are available.
-	prompts.Register(server, registered, toolMode)
+	exposure, err := mcptools.Exposed(catalog.Default(), cfg)
+	if err != nil {
+		log.Fatalf("registering prompts: %v", err)
+	}
+	prompts.Register(server, registered, toolMode, exposure)
 
 	ctx := context.Background()
 	switch *transport {

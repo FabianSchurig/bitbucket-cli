@@ -1,0 +1,390 @@
+{
+  "resultType": "complete",
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "test",
+      "version": "v0.0.1"
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "public",
+  "tools": [
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Show an operation's inputs, request body schema, guidance and API description.",
+      "inputSchema": {
+        "properties": {
+          "operation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_describe"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find Bitbucket API operations (pull requests, repositories, pipelines, branches, commits, …) by what you want to do, e.g. \"list pull request comments\". Returns the 5 best operation ids with their inputs and the tool that runs each.",
+      "inputSchema": {
+        "properties": {
+          "group": {
+            "description": "Only search this area.",
+            "enum": [
+              "branch-restrictions",
+              "branching-model",
+              "commit-statuses",
+              "commits",
+              "deployments",
+              "downloads",
+              "hooks",
+              "pipelines",
+              "pr",
+              "project-branch-restrictions",
+              "projects",
+              "refs",
+              "reports",
+              "repos",
+              "search",
+              "snippets",
+              "users",
+              "workspaces"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_discover"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run a destructive operation by id (find ids with bitbucket_discover). Deletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "inputs": {
+            "description": "Parameters by name; the request body as \"body\" (an object).",
+            "type": "object"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_execute_destructive"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Run a read operation by id (find ids with bitbucket_discover).",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "inputs": {
+            "description": "Parameters by name; the request body as \"body\" (an object).",
+            "type": "object"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_execute_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run a write operation by id (find ids with bitbucket_discover).",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "inputs": {
+            "description": "Parameters by name; the request body as \"body\" (an object).",
+            "type": "object"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_execute_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Returns full details of a single pull request: title, description, source/destination branches, reviewers, state, and task count. Requires pull_request_id from listPullRequests.",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bitbucket_getAPullRequest"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Lists recent pipeline runs sorted by creation time (newest first). Each entry includes the UUID, state (PENDING/IN_PROGRESS/COMPLETED), result (SUCCESSFUL/FAILED/ERROR/STOPPED), trigger type, and branch. Use UUID in subsequent step and log calls.",
+      "inputSchema": {
+        "properties": {
+          "created_on": {
+            "type": "string"
+          },
+          "creator.uuid": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "target.branch": {
+            "type": "string"
+          },
+          "target.commit.hash": {
+            "type": "string"
+          },
+          "target.ref_name": {
+            "type": "string"
+          },
+          "target.ref_type": {
+            "type": "string"
+          },
+          "target.selector.pattern": {
+            "type": "string"
+          },
+          "target.selector.type": {
+            "type": "string"
+          },
+          "trigger_type": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bitbucket_getPipelinesForRepository"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List comments on a pull request",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bitbucket_listCommentsOnAPullRequest"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Returns open (or filtered) pull requests for the repository. Always call this first to get the pull_request_id before reading PR details or posting comments. Filter by state with ?q=state=\"OPEN\" or ?q=state=\"MERGED\".",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bitbucket_listPullRequests"
+    }
+  ]
+}

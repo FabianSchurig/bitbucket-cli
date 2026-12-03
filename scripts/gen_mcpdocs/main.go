@@ -77,7 +77,8 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 Inputs not listed under a type are advertised as ` + "`" + `string` + "`" + `.
 
 The tier of an operation decides its tool in tiered mode:
-` + "`" + `bitbucket_<group>_read` + "`" + `, ` + "`" + `_write` + "`" + ` or ` + "`" + `_destructive` + "`" + ` (see [mcp.md](mcp.md#tool-modes)).
+` + "`" + `bitbucket_<group>_read` + "`" + `, ` + "`" + `_write` + "`" + ` or ` + "`" + `_destructive` + "`" + `, and in catalog mode:
+` + "`" + `bitbucket_execute_read` + "`" + `, ` + "`" + `_write` + "`" + ` or ` + "`" + `_destructive` + "`" + ` (see [mcp.md](mcp.md#tool-modes)).
 
 ---
 {{range .}}

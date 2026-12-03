@@ -2,6 +2,9 @@ server:
   # grouped: one bitbucket_<group> tool per group with an operation enum.
   # tiered:  bitbucket_<group>_read, _write and _destructive per group, each
   #          annotated for its tier, with a typed nested body object.
+  # catalog: bitbucket_discover, bitbucket_describe and
+  #          bitbucket_execute_read, _write and _destructive, plus the
+  #          primary_tools below.
   mode: grouped
 
   # Expose only read operations. Wins over every other setting below.
@@ -13,6 +16,15 @@ server:
   # Tool names to hide. bitbucket_<group> hides every tier of the group,
   # bitbucket_<group>_<tier> hides one tier (also in grouped mode).
   exclude_tools: []
+
+  # Catalog mode only: operation ids that also get a dedicated
+  # bitbucket_<operation id> tool, so the most frequent calls skip discover.
+  # Policy still applies; an operation it removes gets no tool.
+  primary_tools:
+    - listPullRequests
+    - getAPullRequest
+    - listCommentsOnAPullRequest
+    - getPipelinesForRepository
 
   # Only allow safe read/write operations by default. No destructive deletions.
   allowed_methods: ["GET", "POST", "PUT", "PATCH"]

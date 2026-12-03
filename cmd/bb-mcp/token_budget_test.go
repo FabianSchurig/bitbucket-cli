@@ -106,7 +106,12 @@ func largePRSteps(params map[string]string) ([]sessionStep, error) {
 }
 
 // budgetModes are the MCP modes the PR review session is measured in.
-var budgetModes = []mcptools.Mode{mcptools.ModeGrouped, mcptools.ModeTiered}
+var budgetModes = []mcptools.Mode{mcptools.ModeGrouped, mcptools.ModeTiered, mcptools.ModeCatalog}
+
+// catalogDiscoverQuery is the bitbucket_discover call that catalog mode adds
+// before the PR review steps: an agent looks up an operation it has no
+// primary tool for.
+const catalogDiscoverQuery = "diffstat of pull request"
 
 // runPRReviewSession serves the default configuration in mode over the
 // in-memory MCP transport with all Bitbucket traffic going through transport,
@@ -135,8 +140,15 @@ func runPRReviewSession(t *testing.T, mode mcptools.Mode, transport http.RoundTr
 	dump(t, len(measured), "tools/list", toolsJSON)
 
 	prTool := mcptools.ModeToolName(mode, "pr", catalog.TierRead)
+	if mode == mcptools.ModeCatalog {
+		steps = append([]sessionStep{{"discover", map[string]any{"query": catalogDiscoverQuery}}}, steps...)
+	}
 	for _, step := range steps {
-		res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: prTool, Arguments: step.args})
+		name, args := prTool, step.args
+		if mode == mcptools.ModeCatalog {
+			name, args = catalogCall(prTool, step.args)
+		}
+		res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: name, Arguments: args})
 		if err != nil {
 			t.Fatalf("%s: %v", step.name, err)
 		}
@@ -153,6 +165,22 @@ func runPRReviewSession(t *testing.T, mode mcptools.Mode, transport http.RoundTr
 		dump(t, len(measured), step.name, []byte(text.String()))
 	}
 	return measured
+}
+
+// catalogCall turns a session step into its catalog-mode call: discover as
+// is, an operation through the execute tool with its parameters in inputs.
+func catalogCall(executeTool string, args map[string]any) (string, map[string]any) {
+	op, ok := args["operation"]
+	if !ok {
+		return mcptools.DiscoverToolName, args
+	}
+	inputs := map[string]any{}
+	for k, v := range args {
+		if k != "operation" {
+			inputs[k] = v
+		}
+	}
+	return executeTool, map[string]any{"operation": op, "inputs": inputs}
 }
 
 func dump(t *testing.T, n int, step string, payload []byte) {

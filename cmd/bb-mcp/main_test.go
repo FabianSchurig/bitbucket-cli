@@ -108,10 +108,22 @@ func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []strin
 	return names
 }
 
+// registerPrompts registers the Tool surface and the Playbooks for cfg, as
+// main does.
+func registerPrompts(t *testing.T, server *mcp.Server, cfg *config.Config) {
+	t.Helper()
+	names := registerTools(t, server, cfg)
+	exposure, err := mcptools.Exposed(catalog.Default(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompts.Register(server, names, mcptools.Mode(cfg.Server.Mode), exposure)
+}
+
 var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
-	for _, mode := range []string{"grouped", "tiered"} {
+	for _, mode := range []string{"grouped", "tiered", "catalog"} {
 		t.Run(mode, func(t *testing.T) {
 			cfg, err := config.Parse([]byte("server: {mode: " + mode + "}"))
 			if err != nil {
@@ -124,7 +136,7 @@ func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 
 func checkPlaybookReferences(t *testing.T, cfg *config.Config) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerTools(t, server, cfg), mcptools.Mode(cfg.Server.Mode))
+	registerPrompts(t, server, cfg)
 	session := connect(t, server)
 	tools := listedTools(t, session)
 
@@ -168,6 +180,8 @@ func TestPlaybooks_SkippedWhenToolHidden(t *testing.T) {
 	for name, yaml := range map[string]string{
 		"grouped, repos ignored": "server: {ignored_tools: [bitbucket_repos]}",
 		"tiered, read-only":      "server: {mode: tiered, read_only: true}",
+		"catalog, pr hidden":     "server: {mode: catalog, toolsets: [refs]}",
+		"catalog, read-only":     "server: {mode: catalog, read_only: true}",
 	} {
 		t.Run(name, func(t *testing.T) {
 			cfg, err := config.Parse([]byte(yaml))
@@ -175,7 +189,7 @@ func TestPlaybooks_SkippedWhenToolHidden(t *testing.T) {
 				t.Fatal(err)
 			}
 			server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-			prompts.Register(server, registerTools(t, server, cfg), mcptools.Mode(cfg.Server.Mode))
+			registerPrompts(t, server, cfg)
 
 			for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
 				if err != nil {

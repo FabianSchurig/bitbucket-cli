@@ -27,6 +27,10 @@ What an operation does to Bitbucket state: `read`, `write` or `destructive`. It 
 
 ### Tool Mode
 How the Tool Surface shapes operations into tools. `grouped` (the default) exposes one `bitbucket_<group>` tool per catalog group with an `operation` enum. `tiered` exposes `bitbucket_<group>_<tier>` tools, annotated for their Tier, with a typed `body` object.
+`catalog` exposes `bitbucket_discover` (local ranking of operations for a free-text query), `bitbucket_describe` and `bitbucket_execute_<tier>`, which run any operation the Tool Policy exposes by id, plus the **Primary Tools**.
+
+### Primary Tool
+A catalog-mode tool for one operation (`bitbucket_<operation id>`), chosen by id in `server.primary_tools`, so frequent calls skip discovery. It takes the operation's parameters directly and is subject to the Tool Policy like every other tool.
 
 ### Tool Policy
 The configuration rules that remove operations from the Tool Surface, in order of precedence: `read_only`, `ignored_tools`/`exclude_tools`, `toolsets`, `allowed_methods`. They apply in every Tool Mode.

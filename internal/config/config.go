@@ -8,7 +8,8 @@
 // with the optional user mcp_config.yaml merged over it:
 //
 //   - A key the user sets replaces the default value, including lists
-//     (allowed_methods, ignored_tools, toolsets, exclude_tools) and
+//     (allowed_methods, ignored_tools, toolsets, exclude_tools,
+//     primary_tools) and
 //     descriptions.
 //   - A key the user omits (or sets to null) keeps the default value.
 //   - Maps (tool_overrides and their operations) merge key by key.
@@ -41,7 +42,7 @@ const DefaultConfigFile = "mcp_config.yaml"
 
 var knownMethods = []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 
-var knownModes = []string{"grouped", "tiered"}
+var knownModes = []string{"grouped", "tiered", "catalog"}
 
 // Config holds the effective (merged and validated) MCP server configuration.
 type Config struct {
@@ -51,7 +52,7 @@ type Config struct {
 
 // ServerConfig controls which tools are exposed.
 type ServerConfig struct {
-	// Mode is the tool mode: "grouped" or "tiered".
+	// Mode is the tool mode: "grouped", "tiered" or "catalog".
 	Mode string
 	// ReadOnly exposes only read operations, whatever the other settings say.
 	ReadOnly bool
@@ -62,6 +63,9 @@ type ServerConfig struct {
 	ExcludeTools   []string
 	AllowedMethods []string
 	IgnoredTools   []string
+	// PrimaryTools lists the operation ids that catalog mode also exposes
+	// as dedicated tools.
+	PrimaryTools []string
 }
 
 // Overrides are command-line settings merged over the configuration files.
@@ -98,6 +102,7 @@ type fileServer struct {
 	ExcludeTools   *[]string `yaml:"exclude_tools"`
 	AllowedMethods *[]string `yaml:"allowed_methods"`
 	IgnoredTools   *[]string `yaml:"ignored_tools"`
+	PrimaryTools   *[]string `yaml:"primary_tools"`
 }
 
 type fileToolOverride struct {
@@ -182,6 +187,7 @@ func merge(base, overlay fileConfig) fileConfig {
 	replace(&out.Server.ExcludeTools, overlay.Server.ExcludeTools)
 	replace(&out.Server.AllowedMethods, overlay.Server.AllowedMethods)
 	replace(&out.Server.IgnoredTools, overlay.Server.IgnoredTools)
+	replace(&out.Server.PrimaryTools, overlay.Server.PrimaryTools)
 	for name, t := range base.ToolOverrides {
 		out.ToolOverrides[name] = t
 	}
@@ -247,6 +253,9 @@ func resolve(fc fileConfig) (*Config, error) {
 	}
 	if fc.Server.ExcludeTools != nil {
 		cfg.Server.ExcludeTools = *fc.Server.ExcludeTools
+	}
+	if fc.Server.PrimaryTools != nil {
+		cfg.Server.PrimaryTools = *fc.Server.PrimaryTools
 	}
 	for name, t := range fc.ToolOverrides {
 		item := ToolOverrideItem{Operations: map[string]OperationOverride{}}

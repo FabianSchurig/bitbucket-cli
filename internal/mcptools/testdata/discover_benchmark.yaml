@@ -1,0 +1,68 @@
+# Benchmark for bitbucket_discover (TestCatalog_DiscoverBenchmark): realistic
+# agent queries and the operation that must rank first with the default
+# configuration. The test fails below 90% top-1. Add a query when discover
+# ranks a real request badly; do not delete one to make the test pass.
+- query: list pull requests
+  want: listPullRequests
+- query: get pull request
+  want: getAPullRequest
+- query: list pull request comments
+  want: listCommentsOnAPullRequest
+- query: pipeline step log
+  want: getPipelineStepLogForRepository
+- query: merge pull request
+  want: mergeAPullRequest
+- query: list repositories in workspace
+  want: listRepositoriesInAWorkspace
+- query: create branch
+  want: createABranch
+- query: list commits on pr
+  want: listCommitsOnAPullRequest
+- query: diffstat of pull request
+  want: getTheDiffStatForAPullRequest
+- query: add default reviewer
+  want: addAUserToTheDefaultReviewers
+- query: open a new PR
+  want: createAPullRequest
+- query: add a comment to a pull request
+  want: createACommentOnAPullRequest
+- query: approve PR
+  want: approveAPullRequest
+- query: decline pull request
+  want: declineAPullRequest
+- query: resolve comment thread
+  want: resolveACommentThread
+- query: get the patch of a pull request
+  want: getThePatchForAPullRequest
+- query: list builds
+  want: getPipelinesForRepository
+- query: trigger a pipeline
+  want: createPipelineForRepository
+- query: list steps of a pipeline
+  want: getPipelineStepsForRepository
+- query: read file contents
+  want: getFileOrDirectoryContents
+- query: list branches
+  want: listOpenBranches
+- query: list tags
+  want: listTags
+- query: get repo
+  want: getARepository
+- query: list commit statuses
+  want: listCommitStatusesForACommit
+- query: search code in workspace
+  want: searchWorkspace
+- query: list deployments
+  want: getDeploymentsForRepository
+- query: list repository webhooks
+  want: listWebhooksForARepository
+- query: list tasks on a pull request
+  want: listTasksOnAPullRequest
+- query: request changes on PR
+  want: requestChangesForAPullRequest
+- query: compare two branches diff
+  want: compareTwoCommits
+- query: list repository variables
+  want: getRepositoryPipelineVariables
+- query: who am I current user
+  want: getCurrentUser
