@@ -1,0 +1,3 @@
+uuid,name,run_number,state.name,state.result.name,image.name,setup_commands.name,script_commands.name,started_on,completed_on,duration_in_seconds
+{00000000-0000-4000-8000-000000000101},Build and test,1,COMPLETED,SUCCESSFUL,golang:1.26,Clone,go build ./...;go test ./...,2026-12-02T09:14Z,2026-12-02T09:19Z,271
+{00000000-0000-4000-8000-000000000102},Lint,1,COMPLETED,FAILED,golang:1.26,Clone,go build ./...;go test ./...,2026-12-02T09:19Z,2026-12-02T09:21Z,157

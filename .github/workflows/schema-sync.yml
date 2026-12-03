@@ -74,6 +74,12 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: make generate-docs
 
+      # tools/list grows and shrinks with Bitbucket's API, so its token budget
+      # follows the schema; the response budgets stay fixed (docs/token-budget.md).
+      - name: Re-baseline the tools/list token budget
+        if: steps.diff.outputs.changed == 'true'
+        run: BB_TOKEN_BUDGET_REBASELINE=1 go test -run '^TestTokenBudget_PRReviewSession$' -count=1 -v ./cmd/bb-mcp/
+
       - name: Format, build, vet & test
         if: steps.diff.outputs.changed == 'true'
         run: |
@@ -87,7 +93,7 @@ jobs:
         run: |
           git config user.name "bb-cli-bot"
           git config user.email "bot@github.com"
-          git add schema/ internal/generated/ internal/commands/ internal/catalog/ internal/mcptools/ internal/tfprovider/ docs/ examples/ tests/ cmd/bb-cli/testdata/
+          git add schema/ internal/generated/ internal/commands/ internal/catalog/ internal/mcptools/ internal/tfprovider/ docs/ examples/ tests/ cmd/bb-cli/testdata/ cmd/bb-mcp/testdata/token-budget/budgets.yaml
 
           # Determine next semver patch based on latest tag
           LATEST=$(git tag --list 'v*' --sort=-v:refname | head -n1)

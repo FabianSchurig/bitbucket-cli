@@ -53,6 +53,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 	"github.com/FabianSchurig/bitbucket-cli/internal/prompts"
+	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
 // Set via ldflags at build time (see goreleaser.yaml).
@@ -64,7 +65,7 @@ func main() {
 	transport := flag.String("transport", "stdio", "MCP transport: stdio or sse")
 	addr := flag.String("addr", ":8080", "Address to listen on (SSE transport only)")
 	configFile := flag.String("config", config.DefaultConfigFile, "Path to MCP configuration file")
-	outputFmt := flag.String("output", "markdown", "Response format for tool results: markdown, table, json, id")
+	outputFmt := flag.String("output", mcptools.DefaultFormat, "Response format for tool results: "+strings.Join(view.Encodings, ", "))
 	mode := flag.String("mode", "", "Tool mode: grouped or tiered (default from config: grouped)")
 	readOnly := flag.Bool("read-only", false, "Expose only read operations")
 	toolsets := flag.String("toolsets", "", "Comma-separated groups to expose, e.g. pr,repos")

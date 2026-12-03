@@ -57,6 +57,9 @@ type Op struct {
 	// Risk overrides the tier implied by the HTTP method: "read", "write"
 	// or "destructive" (x-bb-risk, injected by enrich_spec.py).
 	Risk string `yaml:"x-bb-risk"`
+	// View holds the operation's own view presets (x-bb-view, injected by
+	// enrich_spec.py), decoded by OperationView.
+	View any `yaml:"x-bb-view"`
 }
 
 // OAuth2ScopeEntry represents an x-atlassian-oauth2-scopes entry.

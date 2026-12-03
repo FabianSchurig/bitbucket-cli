@@ -29,8 +29,15 @@ flowchart LR
 | `diffstat` | `bitbucket_pr` `getTheDiffStatForAPullRequest` |
 | `commits` | `bitbucket_pr` `listCommitsOnAPullRequest` |
 | `patch` | `bitbucket_pr` `getThePatchForAPullRequest` |
+| `large_pr/comments` | `bitbucket_pr` `listCommentsOnAPullRequest` (8 comments) |
+| `large_pr/diffstat` | `bitbucket_pr` `getTheDiffStatForAPullRequest` (51 files) |
+| `large_pr/commits` | `bitbucket_pr` `listCommitsOnAPullRequest` (9 commits) |
 
-A step costs the estimated tokens of the tool result text (the default `markdown` format);
+The `large_pr/` steps read a second, synthetic pull request (see [Fixtures](#fixtures)), because
+the recorded one has no comments, one commit and six files.
+
+A step costs the estimated tokens of the tool result text (the default `csv` format and
+`concise` view);
 `session` is the sum. The estimate is `bytes / 3.5`, rounded up (`tokenbudget.EstimateTokens`):
 cheap, deterministic and free of tokenizer dependencies. It only has to move in the same
 direction as real token counts.
@@ -59,8 +66,28 @@ step must be measured.
   formats, tool surface modes) are expected to do this.
 - **Raise** a budget only for a deliberate trade-off, and explain it in the pull request.
 - A new MCP mode gets its own top-level entry once the session can run in it.
-- The daily schema sync can grow `tools/list` when Bitbucket adds operations; the failing
-  `go test` then shows by how much, and the budget is raised in a follow-up after review.
+
+### Headroom policy
+
+Budgets have no headroom: each is the value measured when it was last set, so any growth fails
+`go test` in the pull request that causes it.
+
+- **Response budgets** (every step except `tools/list`) depend only on this repository's code,
+  presets and fixtures. They stay exact and are only changed by a reviewed pull request.
+- **`tools/list`** also grows and shrinks with Bitbucket's published API. The daily
+  [schema sync](../.github/workflows/schema-sync.yml) therefore re-baselines it whenever the
+  schema changed, before it runs the tests:
+
+  ```bash
+  BB_TOKEN_BUDGET_REBASELINE=1 go test -run '^TestTokenBudget_PRReviewSession$' -count=1 -v ./cmd/bb-mcp/
+  ```
+
+  This sets the `tools/list` budget of every mode to the measured value, moves its `session` by the
+  same amount (`tokenbudget.Rebaseline` keeps the file's comments) and then checks every budget
+  as usual, so a response that grew still fails the sync. The new budget is committed with the
+  regenerated `tools/list` golden; the old and new value are in the job log
+  (`re-baselined grouped tools/list budget: …`, likewise for `tiered`). A pull request that changes `tools/list`
+  itself still updates the budget by hand.
 
 ## Fixtures
 
@@ -85,6 +112,14 @@ Atlassian token, an `Authorization` value, an avatar service or `*.atlassian.net
 string `werfen`, the configured `BITBUCKET_USERNAME`/`BITBUCKET_TOKEN`, or a UUID or account id
 that is not a scrubbed placeholder. Review the diff of re-recorded fixtures anyway: free text
 in fields the scrubber does not know is only covered by these patterns.
+
+`cmd/bb-mcp/testdata/token-budget/pr-large/` is a synthetic pull request 2 in the same
+repository: 8 comments (6 inline, one reply, one resolved, two with suggestion blocks), a
+diffstat of 51 files (modified, added, removed, renamed) and 9 commits. Its bodies follow the
+shape of Bitbucket's responses and the scrubbed placeholders (users `User A`…, fake UUIDs and
+account ids, filler words), and the same leak test covers it. It is not re-recorded; edit it by
+hand when a step needs other data, and update the budgets from the table. The Response view
+goldens in `internal/view/testdata/golden/` use it too.
 
 ### Re-recording
 

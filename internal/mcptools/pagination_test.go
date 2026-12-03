@@ -2,6 +2,7 @@ package mcptools_test
 
 import (
 	"encoding/base64"
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -22,11 +24,13 @@ const itemsPath = "/2.0/repositories/myws/myrepo/items"
 
 // itemServer serves items {"id": 1..total} at itemsPath with Bitbucket's
 // page shape, honouring page and pagelen (default 10). Page rateLimitPage
-// answers with a 429 whose Retry-After exceeds client.MaxRetryAfter.
+// answers with a 429 whose Retry-After exceeds client.MaxRetryAfter, page
+// errorPage with a 500 and an HTML body.
 type itemServer struct {
 	*httptest.Server
 	total         int
 	rateLimitPage int
+	errorPage     int
 
 	mu       sync.Mutex
 	requests []url.Values
@@ -43,7 +47,7 @@ func newItemServer(t *testing.T, total int) *itemServer {
 		q := r.URL.Query()
 		s.mu.Lock()
 		s.requests = append(s.requests, q)
-		rateLimitPage := s.rateLimitPage
+		rateLimitPage, errorPage := s.rateLimitPage, s.errorPage
 		s.mu.Unlock()
 		page, pagelen := 1, 10
 		if v, err := strconv.Atoi(q.Get("page")); err == nil {
@@ -55,6 +59,12 @@ func newItemServer(t *testing.T, total int) *itemServer {
 		if page == rateLimitPage {
 			w.Header().Set("Retry-After", "3600")
 			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		if page == errorPage {
+			w.Header().Set(headerContentType, "text/html")
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte("<html>\n<body>Internal, error</body>\n</html>\n"))
 			return
 		}
 		values := []any{}
@@ -257,5 +267,71 @@ func TestToolHandler_ListRateLimitedWithNothingCollectedIsError(t *testing.T) {
 	res := callTool(t, testToolGroup(), newTestClient(t, srv.URL+"/2.0"), listItemsArgs())
 	if !res.IsError || !strings.Contains(textContent(t, res), "429") {
 		t.Fatalf("result = %q (isError %v), want a rate-limit error", textContent(t, res), res.IsError)
+	}
+}
+
+// csvPage calls listItems with csv results and returns the parsed rows (the
+// header first) and the "# key: value" metadata lines of the result.
+func csvPage(t *testing.T, c *client.BBClient, args map[string]any) ([][]string, map[string]string) {
+	t.Helper()
+	ctx, cs, ss := newConnectedServerClientOpts(t, testToolGroup(), c, mcptools.ResultOptions{Format: "csv"})
+	defer func() { _ = ss.Close(); _ = cs.Close() }()
+	res, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: testToolGroup().Name, Arguments: args})
+	if err != nil || res.IsError {
+		t.Fatalf("CallTool: %v %v", err, res)
+	}
+	var text strings.Builder
+	for _, c := range res.Content {
+		text.WriteString(c.(*mcp.TextContent).Text + "\n")
+	}
+	r := csv.NewReader(strings.NewReader(text.String()))
+	r.Comment = '#'
+	rows, err := r.ReadAll()
+	if err != nil {
+		t.Fatalf("result is not csv: %v\n%s", err, text.String())
+	}
+	meta := map[string]string{}
+	for _, line := range strings.Split(text.String(), "\n") {
+		if k, v, ok := strings.Cut(strings.TrimPrefix(line, "# "), ": "); ok && strings.HasPrefix(line, "# ") {
+			meta[k] = v
+		}
+	}
+	return rows, meta
+}
+
+func TestToolHandler_CSVListCarriesPagingMetadata(t *testing.T) {
+	srv := newItemServer(t, 76)
+	c := newTestClient(t, srv.URL+"/2.0")
+
+	rows, meta := csvPage(t, c, listItemsArgs("limit", 10))
+	if len(rows) != 11 || rows[0][0] != "id" || rows[1][0] != "1" || rows[10][0] != "10" {
+		t.Fatalf("rows = %v", rows)
+	}
+	if meta["total"] != "76" || meta["next"] == "" {
+		t.Fatalf("metadata = %v, want total and next", meta)
+	}
+
+	rows, meta = csvPage(t, c, listItemsArgs("limit", 10, "cursor", meta["next"]))
+	if len(rows) != 11 || rows[1][0] != "11" || rows[10][0] != "20" || meta["next"] == "" {
+		t.Errorf("second page rows = %v, metadata %v", rows, meta)
+	}
+
+	if _, meta := csvPage(t, newTestClient(t, newItemServer(t, 5).URL+"/2.0"), listItemsArgs()); len(meta) != 0 {
+		t.Errorf("complete list has metadata %v", meta)
+	}
+}
+
+func TestToolHandler_CSVStoppedEarlyStaysOneMetadataLine(t *testing.T) {
+	srv := newItemServer(t, 100)
+	srv.mu.Lock()
+	srv.errorPage = 2
+	srv.mu.Unlock()
+
+	rows, meta := csvPage(t, newTestClient(t, srv.URL+"/2.0"), listItemsArgs("limit", 100))
+	if len(rows) != 51 {
+		t.Fatalf("got %d rows, want the header and the 50 items of page 1", len(rows))
+	}
+	if !strings.Contains(meta["stopped"], "500") || !strings.Contains(meta["stopped"], "<html> <body>") || meta["next"] == "" {
+		t.Errorf("metadata = %v, want a one-line stopped note and next", meta)
 	}
 }

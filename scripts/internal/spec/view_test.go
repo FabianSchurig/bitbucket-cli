@@ -59,3 +59,54 @@ func TestSchemaView_Invalid(t *testing.T) {
 		})
 	}
 }
+
+func TestOperationView(t *testing.T) {
+	var s Schema
+	if err := yaml.Unmarshal([]byte(`
+paths:
+  /commits:
+    get:
+      operationId: listCommits
+      x-bb-view:
+        concise: [hash, message]
+        id: [hash]
+        full_text: [message]
+  /pullrequest:
+    get:
+      operationId: getPullRequest
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pullrequest'
+components:
+  schemas:
+    pullrequest:
+      type: object
+      x-bb-view:
+        concise: [id]
+`), &s); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]*View{}
+	for _, op := range BuildOperations(&s) {
+		v, err := OperationView(s.Components.Schemas, op)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got[op.OperationID] = v
+	}
+	want := map[string]*View{
+		"listCommits":    {Concise: []string{"hash", "message"}, ID: []string{"hash"}, FullText: []string{"message"}},
+		"getPullRequest": {Concise: []string{"id"}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("OperationView = %+v, want %+v", got, want)
+	}
+
+	bad := OperationDef{OperationID: "x", View: map[string]any{"id": []any{"a..b"}}}
+	if _, err := OperationView(nil, bad); err == nil || !strings.Contains(err.Error(), "x-bb-view") {
+		t.Errorf("err = %v, want an x-bb-view error", err)
+	}
+}

@@ -783,3 +783,21 @@ components:
             type: string
             format: date-time
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - slug
+        - name
+        - is_private
+        detailed:
+        - slug
+        - name
+        - uuid
+        - is_private
+        - is_personal
+        - forking_mode
+        - created_on
+        - updated_on
+        - links.html.href
+        id:
+        - slug
+        - uuid

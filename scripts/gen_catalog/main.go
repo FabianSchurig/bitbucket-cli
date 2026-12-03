@@ -73,12 +73,12 @@ func buildGroup(schema *spec.Schema) (catalog.Group, error) {
 		if err != nil {
 			return catalog.Group{}, err
 		}
-		view, err := spec.SchemaView(schema.Components.Schemas, op.ResponseSchema)
+		view, err := spec.OperationView(schema.Components.Schemas, op)
 		if err != nil {
 			return catalog.Group{}, fmt.Errorf("operation %s: %w", op.OperationID, err)
 		}
 		if view != nil {
-			o.View = &catalog.View{Concise: view.Concise, Detailed: view.Detailed}
+			o.View = &catalog.View{Concise: view.Concise, Detailed: view.Detailed, ID: view.ID, FullText: view.FullText}
 		}
 		group.Operations = append(group.Operations, o)
 	}

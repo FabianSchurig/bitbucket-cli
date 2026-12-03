@@ -153,7 +153,7 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 - The raw `body` argument (a JSON string; a JSON object is accepted too) replaces the `body_<path>` fields, and is only accepted by operations that take a request body; other operations return an error instead of dropping it.
 - `bitbucket_repos` with `createACommitByUploadingAFile` commits files given inline in `upload_files`, an object mapping each repository path to the file's text content, for example `{"docs/README.md": "# Title\n"}`. `message`, `branch`, `author`, `parents` and `files` (paths to delete) are sent as form fields. The server never reads local files for uploads.
 - The grouped design keeps the MCP surface smaller while still exposing broad API coverage.
-- `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format. What a result contains is chosen per call with `view` and `fields`; see [Concise results](#concise-results).
+- `--output csv|markdown|table|json|id` sets the result format (default `csv`); see [Encodings](#encodings). What a result contains is chosen per call with `view` and `fields`; see [Concise results](#concise-results).
 - Every call returns a tool result. If a handler fails unexpectedly, the call returns `isError: true` naming the operation, and the server keeps running.
 
 ## List results are bounded
@@ -165,16 +165,23 @@ List operations return at most `limit` items (default **30**, max **100**), not 
 | `limit` | Maximum number of items, 1–100 (default 30). The server asks Bitbucket for pages that add up to `limit` (`pagelen`, at most 50 per page), so one call with `limit: 10` sends one request. A larger page, e.g. from an explicit `pagelen`, is cut at `limit` and the cursor resumes inside it. |
 | `cursor` | Continues a truncated list. Repeat the operation and its parameters and add the cursor. |
 
-When more items exist, the result ends with a separate footer line:
+When more items exist, the result ends with a separate footer. With the default `csv` format it is metadata lines:
+
+```text
+# total: 76
+# next: aHR0cHM6Ly9hcGkuYml0YnVja2V0Lm9yZy8yLjAv…
+```
+
+With the other formats it is one line:
 
 ```text
 # showing 30 of 76 — pass cursor=aHR0cHM6Ly9hcGkuYml0YnVja2V0Lm9yZy8yLjAv… for more, or narrow with q=…
 ```
 
-`of 76` appears only when Bitbucket reports a total (`size`); the server never sends extra requests to count. `or narrow with q=…` appears for operations that support Bitbucket's `q` filter, which is usually cheaper than paging.
+The total (`of 76`) appears only when Bitbucket reports one (`size`); the server never sends extra requests to count. `or narrow with q=…` appears for operations that support Bitbucket's `q` filter, which is usually cheaper than paging.
 
 - A cursor only resumes the operation and path parameters that returned it, and only while the same server process runs (it is signed with a per-process key). Any other cursor is rejected before a request is sent, because credentials are sent with the request. Bitbucket `next` links that point to another host than the configured API are not followed either.
-- If Bitbucket rate-limits a later page, the call still succeeds with the items collected so far and a footer `# showing 50 of 120 — stopped early: … 429 … — pass cursor=… to continue`. If the first page is rate-limited, the call fails as described in [`rate limited, retry in N s`](#rate-limited-retry-in-n-s).
+- If Bitbucket rate-limits a later page, the call still succeeds with the items collected so far and a footer `# showing 50 of 120 — stopped early: … 429 … — pass cursor=… to continue` (with `csv`: a `# stopped: …` line before `# next:`). If the first page is rate-limited, the call fails as described in [`rate limited, retry in N s`](#rate-limited-retry-in-n-s).
 - `searchCodeInAWorkspace` pages with a cursor in its request body and is not bounded by `limit`.
 
 ## Concise results
@@ -186,20 +193,76 @@ Every tool accepts two arguments that choose what a result contains:
 | `view` | `concise` (default), `detailed` or `full`. |
 | `fields` | Dot paths to return instead of the view, e.g. `["id","title","author.display_name"]`. A path through a list applies to every element (`reviewers.display_name`). A comma-separated string is accepted too. |
 
-- **`concise`** shows the resource's key fields when it has a view preset (pull requests do: id, title, state, author, branches, comment and task counts, last update, web link and description). Other responses keep every field except noise: links other than the web page (`links.html`), avatars, server-rendered HTML (`rendered`, and `html`/`markup` next to `raw`), `summary` when a `description` exists, and null or empty values. Text is normalised (line endings, trailing spaces, repeated blank lines; indentation is kept) and timestamps are shortened to the minute in UTC (`2026-12-03T07:19Z`). Long text is cut — at 2,000 characters, or at 80 characters per item in a list shown with a preset — and a footer names what was cut. Identifiers, names (such as branch names) and URLs are never changed or cut:
+- **`concise`** shows the resource's key fields when it has a [view preset](#view-presets). Other responses keep every field except noise: links other than the web page (`links.html`), avatars, server-rendered HTML (`rendered`, and `html`/`markup` next to `raw`), `summary` when a `description` exists, and null or empty values. Text is normalised (line endings, trailing spaces, repeated blank lines; indentation is kept) and timestamps are shortened to the minute in UTC (`2026-12-03T07:19Z`). Long text is cut — at 2,000 characters, or at 80 characters per item in a list shown with a preset — and a footer names what was cut. Identifiers, names (such as branch names), file paths and URLs are never changed or cut, and neither is the text of pull request comments:
 
   ```text
   # truncated: description — pass fields=["description"] or view=full for the full text
   ```
 
-- **`detailed`** shows the preset's detailed fields (for pull requests also reviewers, participants, commits, merge commit and close details), or every field minus the noise above, without cutting text.
+- **`detailed`** shows the preset's detailed fields, or every field minus the noise above, without cutting text.
 - **`full`** is the response exactly as Bitbucket returned it, as before this option existed.
 - With `fields`, exactly those fields are returned and nothing is cut. A path the response does not have returns an error result listing the valid keys, e.g. `unknown field "author.nick" (valid under author: account_id, display_name, links, nickname, type, uuid)`.
-- A single object is shown as `field: value` lines (multi-line text indented below `field: |`); a list as a markdown table without padding, one row per item, leaving out columns that are empty in every row. With `--output json`, shaped results are compact JSON with the same nesting as the response.
-- Text responses such as patches and diffs are never changed; `fields` returns an error for them.
-- View presets are declared next to the response schema (`x-bb-view`, added by `scripts/enrich_spec.py`) and carried into the operation catalog.
 
-On the synthetic pull request used by the tests, `getAPullRequest` drops from about 6,200 tokens (markdown) to about 720, and a list of 10 pull requests from about 25,000 to about 860 (estimate: bytes / 3.5).
+### View presets
+
+| Resource (operations) | `concise` | `detailed` adds | `id` |
+|---|---|---|---|
+| Pull request (`getAPullRequest`, `listPullRequests`, …) | id, title, state, author, branches, comment and task counts, last update, web link, description | draft, commits, reviewers, participants, close and merge details, created | `id` |
+| Pull request comment (`listCommentsOnAPullRequest`, `getACommentOnAPullRequest`, …) | id, parent, author, inline path and lines, resolved by, deleted, created, full text | multi-line start, resolve time, pending, updated, web link | `id` |
+| Commit (`listCommitsOnAPullRequest`, `listCommits`, `getACommit`, …) | hash, author, date, message | author as committed, parents, web link | `hash` |
+| Diffstat (`getTheDiffStatForAPullRequest`, `compareTwoCommitDiffStats`) | status, old and new path, lines added and removed | file attributes | new path, else old path |
+| Pipeline (`getPipelinesForRepository`, `getPipelineForRepository`) | uuid, build number, state, result, stage, branch, commit, trigger, creator, created, completed, build seconds | target type, selector, pull request source and destination, variable names | `uuid` |
+| Pipeline step (`getPipelineStepsForRepository`, `getPipelineStepForRepository`) | uuid, name, state, result, started, completed, duration | run number, image, setup and script command names | `uuid` |
+| Repository (`listRepositoriesInAWorkspace`, `getARepository`, …) | full name, private, main branch, project, language, updated, description | uuid, name, SCM, project name, owner, fork parent, size, fork policy, issues and wiki, created, web link | `full_name`, else `uuid` |
+| Workspace (`listWorkspacesForUser`, `getAWorkspace`) | slug, name, private | uuid, personal, forking mode, created, updated, web link | `slug`, else `uuid` |
+
+Presets are declared next to the response schema (`x-bb-view`, added by `scripts/enrich_spec.py`), or on the operation when Bitbucket publishes no response schema for it (pull request commits and diffstat), and carried into the operation catalog. Every other resource gets the strip rules above.
+
+### Encodings
+
+`--output` sets how results are encoded (default `csv`):
+
+| `--output` | Lists | Single objects | Text (diff, patch, log) |
+|---|---|---|---|
+| `csv` (default) | CSV: a header row of dot paths, one row per item | `field: value` lines | as returned |
+| `markdown` | markdown table without padding | `field: value` lines | as returned |
+| `json` | compact JSON with the response's nesting | compact JSON | a JSON string |
+| `table` | `field: value` blocks | `field: value` lines | as returned |
+| `id` | one identifier per line | one identifier | error |
+
+- CSV follows RFC 4180, so any CSV reader parses it: cells with a comma, quote or line break are quoted (multi-line text keeps its line breaks), arrays are joined with `;`, and columns that are empty in every row are left out. Lines starting with `#` are metadata, never data: an empty list is `# no results`, and a truncated list ends with
+  ```text
+  # total: 76
+  # next: aHR0cHM6Ly9hcGkuYml0YnVja2V0Lm9yZy8yLjAv…
+  ```
+  `total` appears only when Bitbucket reports a size; pass `next` as `cursor` to continue. With the other formats the footer is `# showing 30 of 76 — pass cursor=… for more`.
+- `id` uses the preset's identifier keys (first present wins), and otherwise the first of `id`, `hash`, `uuid` or `name`. Objects without one, and text responses, return an error result that tells you to use another format.
+- `view: "full"` returns the response unchanged; with `csv` it is shown as markdown, with the other formats as before.
+
+### Text responses
+
+Patches, diffs and logs pass through byte for byte; `fields` returns an error for them. In the `concise` view a text longer than 32,000 bytes (about 9,000 tokens) is cut at the end of the last line that fits, and a second text block says how much was kept:
+
+```text
+# truncated: showing lines 1-824 of 1025 (31959 of 41209 bytes) — pass view=full for the whole text
+```
+
+`detailed` and `full` return the whole text.
+
+### Token cost
+
+Estimated tokens (bytes / 3.5) of the test fixtures (`cmd/bb-mcp/testdata/token-budget/`):
+
+| Step | `full`, markdown | `concise`, markdown | `concise`, json | `concise`, csv (default) |
+|---|---:|---:|---:|---:|
+| `getAPullRequest` | 6,154 | 720 | 731 | 720 |
+| `listPullRequests` (1 open) | 2,281 | 184 | 172 | 152 |
+| `listCommentsOnAPullRequest` (8 comments) | 1,891 | 717 | 859 | 657 |
+| `getTheDiffStatForAPullRequest` (51 files) | 7,904 | 1,245 | 2,120 | 1,058 |
+| `listCommitsOnAPullRequest` (9 commits) | 3,692 | 428 | 560 | 394 |
+| `getThePatchForAPullRequest` (41 KB) | 11,775 | 9,161 | 9,825 | 9,160 |
+
+The budgets in [token-budget.md](./token-budget.md) keep these numbers from growing.
 
 ## Tool modes
 

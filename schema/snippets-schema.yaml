@@ -1898,6 +1898,22 @@ components:
               $ref: '#/components/schemas/base_commit'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     committer:
       allOf:
       - $ref: '#/components/schemas/object'

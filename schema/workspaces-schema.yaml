@@ -2141,6 +2141,22 @@ components:
               $ref: '#/components/schemas/base_commit'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     branch:
       allOf:
       - $ref: '#/components/schemas/ref'
@@ -2181,6 +2197,22 @@ components:
               $ref: '#/components/schemas/participant'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     committer:
       allOf:
       - $ref: '#/components/schemas/object'
@@ -3203,6 +3235,38 @@ components:
           mainbranch:
             $ref: '#/components/schemas/branch'
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - full_name
+        - is_private
+        - mainbranch.name
+        - project.key
+        - language
+        - updated_on
+        - description
+        detailed:
+        - full_name
+        - uuid
+        - name
+        - is_private
+        - scm
+        - mainbranch.name
+        - project.key
+        - project.name
+        - owner.display_name
+        - parent.full_name
+        - language
+        - size
+        - fork_policy
+        - has_issues
+        - has_wiki
+        - created_on
+        - updated_on
+        - links.html.href
+        - description
+        id:
+        - full_name
+        - uuid
     repository_permission:
       type: object
       title: Repository Permission
@@ -3552,6 +3616,24 @@ components:
             type: string
             format: date-time
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - slug
+        - name
+        - is_private
+        detailed:
+        - slug
+        - name
+        - uuid
+        - is_private
+        - is_personal
+        - forking_mode
+        - created_on
+        - updated_on
+        - links.html.href
+        id:
+        - slug
+        - uuid
     workspace_access:
       allOf:
       - $ref: '#/components/schemas/object'

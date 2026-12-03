@@ -212,6 +212,7 @@ type OperationDef struct {
 	BodyEnvelope   string // wire-level wrapper key for the request body (x-bb-body-envelope)
 	MultipartFiles bool   // upload files as multipart/form-data (x-bb-multipart-files)
 	Risk           string // tier override (x-bb-risk); empty means the method decides
+	View           any    // the operation's own x-bb-view; see OperationView
 	Paginated      bool
 	Scopes         []string // OAuth2 scopes from x-atlassian-oauth2-scopes (Current state)
 	DocURL         string   // Atlassian REST API documentation URL
@@ -267,6 +268,7 @@ func BuildOperation(pe PathEntry, entry MethodOp, schema *Schema) OperationDef {
 		BodyEnvelope:   op.BodyEnvelope,
 		MultipartFiles: op.MultipartFiles,
 		Risk:           op.Risk,
+		View:           op.View,
 		Paginated:      paginated,
 		Scopes:         ExtractScopes(op),
 		DocURL:         BuildDocURL(op.Tags, pe.Path, entry.Method),

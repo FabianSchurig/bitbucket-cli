@@ -138,7 +138,7 @@ Changes will be overwritten by the next CI run. Instead, fix the source:
 | Wrong model types | `oapi-codegen.yaml` or `scripts/partition_spec.py` |
 | Missing/wrong endpoints | `scripts/enrich_spec.py` or `scripts/partition_spec.py` |
 | Missing request bodies, schema properties or wire quirks (e.g. a `{"change": ...}` body envelope) | `REQUEST_BODY_PATCHES`, `SCHEMA_PROPERTY_PATCHES`, `OPERATION_EXTENSION_PATCHES` in `scripts/enrich_spec.py` |
-| Fields shown by the MCP `concise`/`detailed` views of a resource | `SCHEMA_EXTENSION_PATCHES` (`x-bb-view`) in `scripts/enrich_spec.py`, also applied to the committed `schema/*-schema.yaml` (the schema sync re-applies it) |
+| Fields shown by the MCP `concise`/`detailed` views of a resource, its `id` keys and uncut text | View presets in `scripts/enrich_spec.py`: `SCHEMA_EXTENSION_PATCHES` (`x-bb-view` on the response schema) or, for operations without a published response schema, `OPERATION_EXTENSION_PATCHES`; also applied to the committed `schema/*-schema.yaml` (the schema sync re-applies it). Add the resource to `presetCases` in `internal/view/presets_test.go` and refresh the goldens with `go test ./internal/view -update` |
 | Wrong MCP tier (e.g. a `POST` that cannot be undone, which must be destructive) | `RISK_PATCHES` (`x-bb-risk`) in `scripts/enrich_spec.py`, then apply it to `schema/*-schema.yaml` and run `make generate` |
 | Shared schema logic | `scripts/internal/spec/` |
 

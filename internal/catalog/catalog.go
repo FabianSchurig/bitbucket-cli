@@ -56,10 +56,14 @@ type Operation struct {
 }
 
 // View lists the dot-path response fields shown by the concise and detailed
-// views, in display order (x-bb-view of the response schema).
+// views, in display order, the identifier keys of the id format and the text
+// fields concise never cuts (x-bb-view of the operation or its response
+// schema).
 type View struct {
 	Concise  []string `json:"concise,omitempty"`
 	Detailed []string `json:"detailed,omitempty"`
+	ID       []string `json:"id,omitempty"`
+	FullText []string `json:"full_text,omitempty"`
 }
 
 // Tier classifies what an operation does to Bitbucket state.

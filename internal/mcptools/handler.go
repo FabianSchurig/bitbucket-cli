@@ -507,7 +507,8 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient, results R
 		if shapeErr != nil {
 			return errResult(shapeErr.Error()), nil
 		}
-		return formatToolResult(shaped, results.format(), elisionNote(shaped.Elided()), paginationFooter(op, res, err))
+		format := results.format()
+		return formatToolResult(shaped, format, elisionNote(shaped.Elided()), textCutNote(shaped.Cut()), paginationFooter(op, res, err, format))
 	}
 }
 

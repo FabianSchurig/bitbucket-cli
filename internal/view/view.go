@@ -2,9 +2,10 @@
 //
 // Shape applies a preset (concise, detailed, full) or an explicit list of
 // dot-path fields to a decoded JSON response; Encode writes the result as
-// markdown, table, json or ids. The full preset leaves the response untouched,
-// so its encodings are exactly those of the output package. Raw text
-// responses (diffs, patches) always pass through unchanged.
+// csv, markdown, table, json or ids. The full preset leaves the response
+// untouched, so its encodings other than csv are exactly those of the output
+// package. Raw text responses (diffs, patches, logs) pass through byte for
+// byte; the concise preset keeps only the lines that fit the budget.
 package view
 
 import (
@@ -55,6 +56,12 @@ func ParsePreset(s string) (Preset, error) {
 type Spec struct {
 	Concise  []string `json:"concise,omitempty"`
 	Detailed []string `json:"detailed,omitempty"`
+	// ID are the identifier keys of the id encoding, in priority order:
+	// each item is identified by the first that has a value.
+	ID []string `json:"id,omitempty"`
+	// FullText are text fields that the concise preset never cuts (e.g.
+	// the body of a comment).
+	FullText []string `json:"full_text,omitempty"`
 }
 
 func (s Spec) fields(p Preset) []string {
@@ -67,19 +74,38 @@ func (s Spec) fields(p Preset) []string {
 	return nil
 }
 
-// Budget caps the length, in characters, of each text value in the concise
-// preset.
+// Budget caps the length of text in the concise preset.
 type Budget struct {
-	// Text applies to a single object.
+	// Text caps each text value of a single object, in characters.
 	Text int
-	// ListText applies to each item of a list shaped by preset fields; a
-	// list without preset fields keeps the full text it needs (e.g.
-	// comments) up to Text.
+	// ListText caps each text value of the items of a list shaped by
+	// preset fields, in characters; a list without preset fields keeps the
+	// full text it needs up to Text.
 	ListText int
+	// Raw caps a text response (diff, patch, log), in bytes. The text is
+	// cut at the end of the last line that fits.
+	Raw int
 }
 
 // DefaultBudget is used when Options.Budget is zero.
-var DefaultBudget = Budget{Text: 2000, ListText: 80}
+var DefaultBudget = Budget{Text: 2000, ListText: 80, Raw: 32000}
+
+// Encodings lists the valid encodings of Encode.
+var Encodings = []string{"csv", "markdown", "table", "json", "id"}
+
+// CheckEncoding returns an error when encoding is not one of Encodings.
+func CheckEncoding(encoding string) error {
+	if slices.Contains(Encodings, encoding) {
+		return nil
+	}
+	return fmt.Errorf("unknown output format: %s (valid: %s)", encoding, strings.Join(Encodings, ", "))
+}
+
+// TextCut describes how much of a text response is kept.
+type TextCut struct {
+	Bytes, TotalBytes int
+	Lines, TotalLines int
+}
 
 // Options select what Shape keeps.
 type Options struct {
@@ -124,6 +150,8 @@ type Response struct {
 	// whole (stripped) response is kept.
 	columns []string
 	elided  []string
+	ids     []string
+	cut     *TextCut
 }
 
 // Shape applies opts to raw, a decoded JSON response (map, list of items,
@@ -136,14 +164,22 @@ func Shape(raw any, spec Spec, opts Options) (*Response, error) {
 	if _, err := ParsePreset(string(preset)); err != nil {
 		return nil, err
 	}
+	budget := opts.Budget
+	if budget == (Budget{}) {
+		budget = DefaultBudget
+	}
 	r := &Response{raw: raw, value: raw}
 	items, isList := raw.([]any)
 	if _, isObject := raw.(map[string]any); !isObject && !isList {
 		if len(opts.Fields) > 0 && raw != nil {
 			return nil, ErrTextFields
 		}
+		if s, ok := raw.(string); ok && preset == Concise {
+			r.value, r.cut = cutText(s, budget.Raw)
+		}
 		return r, nil
 	}
+	r.ids = spec.ID
 	explicit := len(opts.Fields) > 0
 	if preset == Full && !explicit {
 		return r, nil
@@ -160,10 +196,7 @@ func Shape(raw any, spec Spec, opts Options) (*Response, error) {
 
 	s := shaper{keepEmpty: explicit}
 	if preset == Concise && !explicit {
-		budget := opts.Budget
-		if budget == (Budget{}) {
-			budget = DefaultBudget
-		}
+		s.full = spec.FullText
 		s.limit = budget.Text
 		if isList && len(paths) > 0 {
 			s.limit = budget.ListText
@@ -189,30 +222,55 @@ func Shape(raw any, spec Spec, opts Options) (*Response, error) {
 		r.value = shapeItem(raw)
 	}
 	r.shaped = true
+	r.elided = s.elided
 	if len(paths) > 0 {
 		r.columns = paths
+		sort.SliceStable(r.elided, func(i, j int) bool {
+			return columnIndex(paths, r.elided[i]) < columnIndex(paths, r.elided[j])
+		})
 	}
-	r.elided = s.elided
 	return r, nil
+}
+
+// columnIndex returns the position of path in columns, or len(columns).
+func columnIndex(columns []string, path string) int {
+	if i := slices.Index(columns, path); i >= 0 {
+		return i
+	}
+	return len(columns)
 }
 
 // Value returns the shaped response.
 func (r *Response) Value() any { return r.value }
 
-// Elided returns the dot paths of text values that were truncated, in the
-// order they were first truncated.
+// Elided returns the dot paths of text values that were truncated, in
+// column order (key order without preset fields).
 func (r *Response) Elided() []string { return r.elided }
 
-// Encode writes the response to w in encoding (markdown, table, json or id).
+// Cut reports how much of a text response is kept, or nil when it is whole.
+func (r *Response) Cut() *TextCut { return r.cut }
+
+// Encode writes the response to w in encoding (see Encodings).
+//
 // Shaped responses are encoded compactly: json without indentation, and a
 // projection as "field: value" lines, or as an unpadded markdown table for a
-// list. Identifiers (id) always come from the response as returned.
+// list. csv writes a list as CSV with dot-path column headers and any other
+// shaped object as "field: value" lines, joining array values with ";"; a
+// text response is written byte for byte and a full response as markdown.
+// Identifiers (id) always come from the response as returned, using the
+// spec's identifier keys when it declares them.
 func (r *Response) Encode(w io.Writer, encoding string) error {
-	if err := output.CheckFormat(encoding); err != nil {
+	if err := CheckEncoding(encoding); err != nil {
 		return err
 	}
+	if encoding == "id" && len(r.ids) > 0 {
+		return writeIDs(w, r.raw, r.ids)
+	}
+	if encoding == "csv" {
+		return r.encodeCSV(w)
+	}
 	if !r.shaped {
-		return output.RenderToFormat(w, r.raw, encoding)
+		return output.RenderToFormat(w, r.value, encoding)
 	}
 	switch {
 	case encoding == "id":
@@ -226,11 +284,63 @@ func (r *Response) Encode(w io.Writer, encoding string) error {
 	}
 	if items, ok := r.value.([]any); ok {
 		if encoding == "markdown" {
-			return writeRecordTable(w, items, r.columns)
+			return writeRecordTable(w, items, pathColumns(r.columns))
 		}
-		return writeRecordBlocks(w, items, r.columns)
+		return writeRecordBlocks(w, items, pathColumns(r.columns))
 	}
-	return writeRecord(w, r.value, r.columns)
+	return writeRecord(w, r.value, pathColumns(r.columns), ", ")
+}
+
+func (r *Response) encodeCSV(w io.Writer) error {
+	if s, ok := r.value.(string); ok {
+		_, err := io.WriteString(w, s)
+		return err
+	}
+	if !r.shaped {
+		return output.RenderToFormat(w, r.value, "markdown")
+	}
+	value := r.value
+	if items, ok := value.([]any); ok && r.columns == nil && !allObjects(items) {
+		value = scalarItems(items)
+	}
+	columns := pathColumns(r.columns)
+	if r.columns == nil {
+		columns = leafColumns(value)
+	}
+	if items, ok := value.([]any); ok {
+		return writeCSV(w, items, columns)
+	}
+	return writeRecord(w, value, columns, csvArraySep)
+}
+
+// cutText keeps the lines of s that fit into limit bytes (0: no limit); a
+// first line longer than limit is cut at a character boundary.
+func cutText(s string, limit int) (string, *TextCut) {
+	if limit <= 0 || len(s) <= limit {
+		return s, nil
+	}
+	end := strings.LastIndexByte(s[:limit], '\n') + 1
+	if end == 0 {
+		end = limit
+		for end > 0 && !utf8.RuneStart(s[end]) {
+			end--
+		}
+	}
+	shown := s[:end]
+	return shown, &TextCut{
+		Bytes:      len(shown),
+		TotalBytes: len(s),
+		Lines:      lineCount(shown),
+		TotalLines: lineCount(s),
+	}
+}
+
+func lineCount(s string) int {
+	n := strings.Count(s, "\n")
+	if s != "" && !strings.HasSuffix(s, "\n") {
+		n++
+	}
+	return n
 }
 
 // ─── Projection and strip rules ──────────────────────────────────────────────
@@ -334,9 +444,11 @@ func strip(v any) any {
 }
 
 // shaper normalises text, shortens timestamps, truncates text longer than
-// limit (0: no limit) and, unless keepEmpty, drops null and empty values.
+// limit (0: no limit) except at the paths in full and, unless keepEmpty,
+// drops null and empty values.
 type shaper struct {
 	limit     int
+	full      []string
 	keepEmpty bool
 	elided    []string
 }
@@ -345,7 +457,8 @@ func (s *shaper) clean(v any, path string) any {
 	switch t := v.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(t))
-		for k, e := range t {
+		for _, k := range sortedKeys(t) {
+			e := t[k]
 			c := s.clean(e, joinPath(path, k))
 			if s.keepEmpty || !isEmpty(c) {
 				out[k] = c
@@ -372,7 +485,7 @@ func (s *shaper) text(str, path string) string {
 		return ts
 	}
 	str = normalizeText(str)
-	if s.limit <= 0 || utf8.RuneCountInString(str) <= s.limit {
+	if s.limit <= 0 || utf8.RuneCountInString(str) <= s.limit || slices.Contains(s.full, path) {
 		return str
 	}
 	if !slices.Contains(s.elided, path) {
@@ -383,11 +496,11 @@ func (s *shaper) text(str, path string) string {
 }
 
 // isVerbatim reports whether str, the value at path, must stay usable as
-// is: identifiers, names (e.g. branches) and URLs are never normalised,
-// reformatted or truncated.
+// is: identifiers, names (e.g. branches and refs), file paths and URLs are never
+// normalised, reformatted or truncated.
 func isVerbatim(path, str string) bool {
 	switch path[strings.LastIndex(path, ".")+1:] {
-	case "id", "hash", "uuid", "name", "href":
+	case "id", "hash", "uuid", "name", "slug", "full_name", "path", "ref_name", "href":
 		return true
 	}
 	return strings.HasPrefix(str, "https://") || strings.HasPrefix(str, "http://")
@@ -511,26 +624,41 @@ func firstObject(v any) map[string]any {
 
 // ─── Record encoding ─────────────────────────────────────────────────────────
 
-// writeRecord writes one "field: value" line per column; multi-line text
-// follows "field: |" indented by two spaces.
-func writeRecord(w io.Writer, v any, columns []string) error {
+// column is a dot path and the keys it looks up, which may themselves
+// contain dots.
+type column struct {
+	name string
+	segs []string
+}
+
+func pathColumns(paths []string) []column {
+	columns := make([]column, len(paths))
+	for i, p := range paths {
+		columns[i] = column{name: p, segs: strings.Split(p, ".")}
+	}
+	return columns
+}
+
+// writeRecord writes one "field: value" line per column, joining array
+// values with sep; multi-line text follows "field: |" indented by two spaces.
+func writeRecord(w io.Writer, v any, columns []column, sep string) error {
 	m, ok := v.(map[string]any)
 	if !ok {
-		_, err := fmt.Fprintln(w, text(v))
+		_, err := fmt.Fprintln(w, joinText(v, sep))
 		return err
 	}
 	var sb strings.Builder
 	for _, c := range columns {
-		val, ok := lookup(m, strings.Split(c, "."))
+		val, ok := lookup(m, c.segs)
 		if !ok {
 			continue
 		}
-		s := text(val)
+		s := joinText(val, sep)
 		if !strings.Contains(s, "\n") {
-			fmt.Fprintf(&sb, "%s: %s\n", c, s)
+			fmt.Fprintf(&sb, "%s: %s\n", c.name, s)
 			continue
 		}
-		fmt.Fprintf(&sb, "%s: |\n", c)
+		fmt.Fprintf(&sb, "%s: |\n", c.name)
 		for _, line := range strings.Split(s, "\n") {
 			if line == "" {
 				sb.WriteString("\n")
@@ -543,7 +671,7 @@ func writeRecord(w io.Writer, v any, columns []string) error {
 	return err
 }
 
-func writeRecordBlocks(w io.Writer, items []any, columns []string) error {
+func writeRecordBlocks(w io.Writer, items []any, columns []column) error {
 	if len(items) == 0 {
 		_, err := fmt.Fprintln(w, "(no results)")
 		return err
@@ -554,7 +682,7 @@ func writeRecordBlocks(w io.Writer, items []any, columns []string) error {
 				return err
 			}
 		}
-		if err := writeRecord(w, item, columns); err != nil {
+		if err := writeRecord(w, item, columns, ", "); err != nil {
 			return err
 		}
 	}
@@ -563,26 +691,12 @@ func writeRecordBlocks(w io.Writer, items []any, columns []string) error {
 
 // writeRecordTable writes items as a markdown table without padding. Columns
 // that are empty in every item are left out.
-func writeRecordTable(w io.Writer, items []any, columns []string) error {
+func writeRecordTable(w io.Writer, items []any, columns []column) error {
 	if len(items) == 0 {
 		_, err := fmt.Fprintln(w, "(no results)")
 		return err
 	}
-	rows := make([][]string, len(items))
-	used := make([]bool, len(columns))
-	for i, item := range items {
-		m, _ := item.(map[string]any)
-		rows[i] = make([]string, len(columns))
-		for j, c := range columns {
-			if m == nil {
-				continue
-			}
-			if val, ok := lookup(m, strings.Split(c, ".")); ok {
-				rows[i][j] = cell(text(val))
-				used[j] = used[j] || rows[i][j] != ""
-			}
-		}
-	}
+	rows, used := tableCells(items, columns, func(v any) string { return cell(text(v)) })
 	var sb strings.Builder
 	writeRow := func(cells []string) {
 		sb.WriteString("|")
@@ -596,7 +710,7 @@ func writeRecordTable(w io.Writer, items []any, columns []string) error {
 	header := make([]string, len(columns))
 	sep := make([]string, len(columns))
 	for j, c := range columns {
-		header[j], sep[j] = c, "---"
+		header[j], sep[j] = c.name, "---"
 	}
 	writeRow(header)
 	writeRow(sep)
@@ -605,6 +719,188 @@ func writeRecordTable(w io.Writer, items []any, columns []string) error {
 	}
 	_, err := io.WriteString(w, sb.String())
 	return err
+}
+
+// tableCells formats the value of every column of every item, and reports
+// which columns have a value in any item.
+func tableCells(items []any, columns []column, format func(any) string) (rows [][]string, used []bool) {
+	rows = make([][]string, len(items))
+	used = make([]bool, len(columns))
+	for i, item := range items {
+		m, _ := item.(map[string]any)
+		rows[i] = make([]string, len(columns))
+		for j, c := range columns {
+			if m == nil {
+				continue
+			}
+			if val, ok := lookup(m, c.segs); ok {
+				rows[i][j] = format(val)
+				used[j] = used[j] || rows[i][j] != ""
+			}
+		}
+	}
+	return rows, used
+}
+
+// csvArraySep joins the values of an array in one CSV cell.
+const csvArraySep = ";"
+
+// writeCSV writes items as RFC 4180 CSV: a header row of dot paths, then
+// one row per item. Columns that are empty in every item are left out. An
+// empty list is a "#" comment line, so the output always parses.
+func writeCSV(w io.Writer, items []any, columns []column) error {
+	if len(items) == 0 {
+		_, err := io.WriteString(w, "# no results\n")
+		return err
+	}
+	rows, used := tableCells(items, columns, func(v any) string { return joinText(v, csvArraySep) })
+	var sb strings.Builder
+	writeRow := func(cells []string) {
+		first, empty := true, true
+		for j, c := range cells {
+			if !used[j] {
+				continue
+			}
+			if !first {
+				sb.WriteByte(',')
+			}
+			sb.WriteString(csvField(c, first))
+			first, empty = false, empty && c == ""
+		}
+		if empty {
+			// A blank line is skipped by CSV readers.
+			sb.WriteString(`""`)
+		}
+		sb.WriteByte('\n')
+	}
+	header := make([]string, len(columns))
+	for j, c := range columns {
+		header[j] = c.name
+	}
+	writeRow(header)
+	for _, row := range rows {
+		writeRow(row)
+	}
+	_, err := io.WriteString(w, sb.String())
+	return err
+}
+
+// csvField quotes s when it holds a separator, quote or line break, or, in
+// the first column, starts with "#" (which readers take for a comment).
+func csvField(s string, first bool) string {
+	if strings.ContainsAny(s, ",\"\r\n") || first && strings.HasPrefix(s, "#") {
+		return `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
+	}
+	return s
+}
+
+// leafColumns returns the columns of the scalar values in v (an object or a
+// list of objects): keys in order within an object, columns in the order
+// they first appear across items. A column through an array of objects
+// applies to every element.
+func leafColumns(v any) []column {
+	var out []column
+	seen := map[string]bool{}
+	var walk func(v any, segs []string)
+	walk = func(v any, segs []string) {
+		switch t := v.(type) {
+		case map[string]any:
+			for _, k := range sortedKeys(t) {
+				walk(t[k], append(slices.Clip(segs), k))
+			}
+			return
+		case []any:
+			if len(t) > 0 && allObjects(t) {
+				for _, e := range t {
+					walk(e, segs)
+				}
+				return
+			}
+		}
+		if key := strings.Join(segs, "\x00"); len(segs) > 0 && !seen[key] {
+			seen[key] = true
+			out = append(out, column{name: strings.Join(segs, "."), segs: segs})
+		}
+	}
+	if items, ok := v.([]any); ok {
+		for _, item := range items {
+			walk(item, nil)
+		}
+	} else {
+		walk(v, nil)
+	}
+	return out
+}
+
+// scalarItems puts every item that is not an object under a "value" key,
+// so that lists of strings or numbers get a column.
+func scalarItems(items []any) []any {
+	out := make([]any, len(items))
+	for i, item := range items {
+		if _, ok := item.(map[string]any); ok {
+			out[i] = item
+		} else {
+			out[i] = map[string]any{"value": item}
+		}
+	}
+	return out
+}
+
+func allObjects(items []any) bool {
+	for _, e := range items {
+		if _, ok := e.(map[string]any); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// writeIDs prints one identifier per object: the first of keys (dot paths)
+// with a scalar value. Identifiers are collected before anything is written
+// so a failure never leaves partial output.
+func writeIDs(w io.Writer, raw any, keys []string) error {
+	var objects []any
+	switch t := raw.(type) {
+	case nil:
+		return nil
+	case []any:
+		objects = t
+	case map[string]any:
+		objects = []any{t}
+	default:
+		return output.ErrTextResponse
+	}
+	ids := make([]string, 0, len(objects))
+	for i, o := range objects {
+		id := ""
+		if m, ok := o.(map[string]any); ok {
+			for _, k := range keys {
+				if v, ok := lookup(m, strings.Split(k, ".")); ok && isScalar(v) {
+					if id = text(v); id != "" {
+						break
+					}
+				}
+			}
+		}
+		if id == "" {
+			return fmt.Errorf("item %d has none of %s: %w", i+1, strings.Join(keys, ", "), output.ErrNoIdentifier)
+		}
+		ids = append(ids, id)
+	}
+	for _, id := range ids {
+		if _, err := fmt.Fprintln(w, id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func isScalar(v any) bool {
+	switch v.(type) {
+	case string, float64, json.Number:
+		return true
+	}
+	return false
 }
 
 // lookup returns the value at segs; through an array it returns the values
@@ -632,7 +928,10 @@ func lookup(v any, segs []string) (any, bool) {
 	return nil, v == nil
 }
 
-func text(v any) string {
+func text(v any) string { return joinText(v, ", ") }
+
+// joinText formats v as text, joining array values with sep.
+func joinText(v any, sep string) string {
 	switch t := v.(type) {
 	case nil:
 		return ""
@@ -647,11 +946,11 @@ func text(v any) string {
 	case []any:
 		parts := make([]string, 0, len(t))
 		for _, e := range t {
-			if s := text(e); s != "" {
+			if s := joinText(e, sep); s != "" {
 				parts = append(parts, s)
 			}
 		}
-		return strings.Join(parts, ", ")
+		return strings.Join(parts, sep)
 	}
 	b, err := json.Marshal(v)
 	if err != nil {

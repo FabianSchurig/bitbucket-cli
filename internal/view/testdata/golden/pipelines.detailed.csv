@@ -1,0 +1,4 @@
+uuid,build_number,state.name,state.result.name,state.stage.name,target.type,target.ref_type,target.ref_name,target.commit.hash,target.selector.type,target.selector.pattern,target.source,target.destination,target.pullrequest.id,trigger.name,creator.display_name,variables.key,created_on,completed_on,build_seconds_used
+{00000000-0000-4000-8000-000000000041},41,COMPLETED,SUCCESSFUL,,pipeline_ref_target,branch,main,1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5,branches,main,,,,PUSH,User A,,2026-12-02T09:14Z,2026-12-02T09:21Z,457
+{00000000-0000-4000-8000-000000000040},40,IN_PROGRESS,,RUNNING,pipeline_ref_target,branch,feature/retry,9b4bc6f86d653b4c70068cd5b3ecdea025f3d435,branches,feature/retry,,,,MANUAL,User A,,2026-12-02T09:14Z,,95
+{00000000-0000-4000-8000-000000000039},39,COMPLETED,FAILED,,pipeline_pullrequest_target,,,1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5,pull-requests,**,feature/retry,main,2,PUSH,User A,DEPLOY_ENV,2026-12-02T09:14Z,2026-12-02T09:21Z,457
