@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -15,13 +16,18 @@ import (
 )
 
 const (
-	kindGit        = "git"
-	gitActionStat  = "status"
-	gitActionPush  = "push"
-	defaultRemote  = "origin"
-	maxSummaryFile = 30
-	maxLogCommits  = 20
+	kindGit           = "git"
+	gitActionStat     = "status"
+	gitActionPush     = "push"
+	gitActionCheckout = "checkout"
+	defaultRemote     = "origin"
+	maxSummaryFile    = 30
+	maxLogCommits     = 20
 )
+
+// ErrDirtyWorktree is wrapped when an in-place git checkout is refused because
+// the working tree has uncommitted changes.
+var ErrDirtyWorktree = errors.New("working tree has uncommitted changes")
 
 var jiraKeyPattern = regexp.MustCompile(`[A-Z]+-\d+`)
 
@@ -35,11 +41,41 @@ type gitConfig struct {
 	Branch       string `json:"branch"`
 	TargetBranch string `json:"target_branch"`
 	SetUpstream  *bool  `json:"set_upstream"`
+	Worktree     *bool  `json:"worktree"`
+	WorktreeDir  string `json:"worktree_dir"`
+}
+
+// GitCheckoutOptions configures GitCheckout.
+type GitCheckoutOptions struct {
+	// Dir is the git working directory ("" for the current directory).
+	Dir string
+	// Remote is the git remote to fetch from (default "origin").
+	Remote string
+	// Branch is the source branch name to fetch and check out.
+	Branch string
+	// Worktree creates a linked git worktree instead of switching the
+	// current working tree.
+	Worktree bool
+	// WorktreeDir overrides the directory created when Worktree is true.
+	// When empty, a sibling directory of the repository root is chosen.
+	WorktreeDir string
+	// Label is an optional suffix used when deriving WorktreeDir (e.g. "pr-42").
+	Label string
+}
+
+// GitCheckoutResult describes the branch and location checked out by GitCheckout.
+type GitCheckoutResult struct {
+	Remote      string `json:"remote"`
+	Branch      string `json:"branch"`
+	Commit      string `json:"commit"`
+	WorktreeDir string `json:"worktree_dir,omitempty"`
 }
 
 // compileGit compiles a local git step. Only a closed set of actions is
 // allowed: "status" (read: branch, Jira key, ahead/behind, target branch,
-// path+stat diff summaries) and "push" (write: push branch to remote).
+// path+stat diff summaries), "push" (write: push branch to remote) and
+// "checkout" (write: fetch branch from remote and check it out locally or
+// into a worktree).
 func compileGit(s *StepConfig) (*Step, error) {
 	var cfg gitConfig
 	if err := s.Decode(&cfg); err != nil {
@@ -63,11 +99,19 @@ func compileGit(s *StepConfig) (*Step, error) {
 			return nil, err
 		}
 	}
+	if cfg.WorktreeDir != "" && len(refs(cfg.WorktreeDir)) == 0 {
+		if strings.HasPrefix(strings.TrimSpace(cfg.WorktreeDir), "-") {
+			return nil, fmt.Errorf("worktree_dir %q must not start with '-'", cfg.WorktreeDir)
+		}
+	}
 
 	switch cfg.Action {
 	case gitActionStat:
 		if cfg.SetUpstream != nil {
 			return nil, errors.New("git status does not accept set_upstream")
+		}
+		if cfg.Worktree != nil || cfg.WorktreeDir != "" {
+			return nil, errors.New("git status does not accept worktree or worktree_dir")
 		}
 		return &Step{
 			Tier:    catalog.TierRead,
@@ -80,6 +124,9 @@ func compileGit(s *StepConfig) (*Step, error) {
 	case gitActionPush:
 		if cfg.TargetBranch != "" {
 			return nil, errors.New("git push does not accept target_branch")
+		}
+		if cfg.Worktree != nil || cfg.WorktreeDir != "" {
+			return nil, errors.New("git push does not accept worktree or worktree_dir")
 		}
 		setUpstream := true
 		if cfg.SetUpstream != nil {
@@ -100,8 +147,34 @@ func compileGit(s *StepConfig) (*Step, error) {
 			},
 		}, nil
 
+	case gitActionCheckout:
+		if cfg.TargetBranch != "" {
+			return nil, errors.New("git checkout does not accept target_branch")
+		}
+		if cfg.SetUpstream != nil {
+			return nil, errors.New("git checkout does not accept set_upstream")
+		}
+		if cfg.Branch == "" {
+			return nil, errors.New("git checkout requires branch")
+		}
+		worktree := cfg.Worktree != nil && *cfg.Worktree
+		explain := fmt.Sprintf("fetch branch from %s and check it out locally", cfg.Remote)
+		if worktree {
+			explain = fmt.Sprintf("fetch branch from %s and check it out in a new worktree", cfg.Remote)
+		}
+		return &Step{
+			Tier:    catalog.TierWrite,
+			Explain: explain,
+			Plan: func(ctx context.Context, in *Input) ([]PlannedAction, error) {
+				return planGitCheckout(ctx, s.ID, cfg, worktree, in)
+			},
+			Run: func(ctx context.Context, in *Input) (Output, error) {
+				return runGitCheckout(ctx, cfg, worktree, in)
+			},
+		}, nil
+
 	default:
-		return nil, fmt.Errorf("action must be %q or %q, got %q", gitActionStat, gitActionPush, cfg.Action)
+		return nil, fmt.Errorf("action must be %q, %q or %q, got %q", gitActionStat, gitActionPush, gitActionCheckout, cfg.Action)
 	}
 }
 
@@ -352,6 +425,247 @@ func resolveGitPush(ctx context.Context, cfg gitConfig, in *Input) (remote strin
 		return "", nil, "", "", fmt.Errorf("branch %q does not exist locally: %w", branch, err)
 	}
 	return remote, pushURLs, branch, strings.TrimSpace(out), nil
+}
+
+// GitCheckout fetches opts.Branch from opts.Remote (default "origin") and
+// checks it out locally, or into a new linked worktree when opts.Worktree is
+// true. In-place checkouts refuse when the working tree has uncommitted
+// changes (wrapping ErrDirtyWorktree).
+func GitCheckout(ctx context.Context, opts GitCheckoutOptions) (GitCheckoutResult, error) {
+	resolved, err := resolveGitCheckout(ctx, opts)
+	if err != nil {
+		return GitCheckoutResult{}, err
+	}
+
+	remoteRef := "refs/remotes/" + resolved.remote + "/" + resolved.branch
+	refspec := "refs/heads/" + resolved.branch + ":" + remoteRef
+	if _, err := gitOutput(ctx, resolved.topLevel, "fetch", "--", resolved.remote, refspec); err != nil {
+		return GitCheckoutResult{}, fmt.Errorf("fetching branch %q from %s: %w", resolved.branch, resolved.remote, err)
+	}
+	commitOut, err := gitOutput(ctx, resolved.topLevel, "rev-parse", "--verify", remoteRef)
+	if err != nil {
+		return GitCheckoutResult{}, fmt.Errorf("resolving fetched ref %s: %w", remoteRef, err)
+	}
+	commit := strings.TrimSpace(commitOut)
+
+	localRef := "refs/heads/" + resolved.branch
+	localExists := gitSucceeds(ctx, resolved.topLevel, "show-ref", "--verify", "--quiet", localRef)
+	if localExists {
+		behindOrSame := gitSucceeds(ctx, resolved.topLevel, "merge-base", "--is-ancestor", localRef, remoteRef)
+		aheadOrSame := gitSucceeds(ctx, resolved.topLevel, "merge-base", "--is-ancestor", remoteRef, localRef)
+		if !behindOrSame && !aheadOrSame {
+			return GitCheckoutResult{}, fmt.Errorf("local branch %q has diverged from %s/%s; reconcile it before checking out",
+				resolved.branch, resolved.remote, resolved.branch)
+		}
+	}
+
+	if opts.Worktree {
+		if !localExists {
+			if _, err := gitOutput(ctx, resolved.topLevel, "worktree", "add", "--track", "-b", resolved.branch, "--", resolved.worktreeDir, remoteRef); err != nil {
+				return GitCheckoutResult{}, err
+			}
+		} else {
+			if _, err := gitOutput(ctx, resolved.topLevel, "worktree", "add", "--", resolved.worktreeDir, resolved.branch); err != nil {
+				return GitCheckoutResult{}, err
+			}
+			if _, err := gitOutput(ctx, resolved.worktreeDir, "merge", "--ff-only", remoteRef); err != nil {
+				return GitCheckoutResult{}, fmt.Errorf("fast-forwarding %q to %s/%s: %w", resolved.branch, resolved.remote, resolved.branch, err)
+			}
+		}
+		if headOut, err := gitOutput(ctx, resolved.worktreeDir, "rev-parse", "--verify", "HEAD"); err == nil {
+			commit = strings.TrimSpace(headOut)
+		}
+		return GitCheckoutResult{
+			Remote:      resolved.remote,
+			Branch:      resolved.branch,
+			Commit:      commit,
+			WorktreeDir: resolved.worktreeDir,
+		}, nil
+	}
+
+	if !localExists {
+		if _, err := gitOutput(ctx, resolved.topLevel, "checkout", "--track", "-b", resolved.branch, remoteRef); err != nil {
+			return GitCheckoutResult{}, err
+		}
+	} else {
+		if _, err := gitOutput(ctx, resolved.topLevel, "checkout", resolved.branch); err != nil {
+			return GitCheckoutResult{}, err
+		}
+		if _, err := gitOutput(ctx, resolved.topLevel, "merge", "--ff-only", remoteRef); err != nil {
+			return GitCheckoutResult{}, fmt.Errorf("fast-forwarding %q to %s/%s: %w", resolved.branch, resolved.remote, resolved.branch, err)
+		}
+	}
+	if headOut, err := gitOutput(ctx, resolved.topLevel, "rev-parse", "--verify", "HEAD"); err == nil {
+		commit = strings.TrimSpace(headOut)
+	}
+	return GitCheckoutResult{
+		Remote: resolved.remote,
+		Branch: resolved.branch,
+		Commit: commit,
+	}, nil
+}
+
+type resolvedCheckout struct {
+	topLevel    string
+	remote      string
+	branch      string
+	worktreeDir string
+}
+
+func resolveGitCheckout(ctx context.Context, opts GitCheckoutOptions) (resolvedCheckout, error) {
+	remote := strings.TrimSpace(opts.Remote)
+	if remote == "" {
+		remote = defaultRemote
+	}
+	if err := checkGitArg("remote", remote); err != nil {
+		return resolvedCheckout{}, err
+	}
+	branch := strings.TrimSpace(opts.Branch)
+	if err := checkGitArg("branch", branch); err != nil {
+		return resolvedCheckout{}, err
+	}
+	if _, err := gitOutput(ctx, opts.Dir, "check-ref-format", "refs/heads/"+branch); err != nil {
+		return resolvedCheckout{}, fmt.Errorf("invalid branch name %q: %w", branch, err)
+	}
+
+	topOut, err := gitOutput(ctx, opts.Dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return resolvedCheckout{}, fmt.Errorf("not inside a git repository: %w", err)
+	}
+	topLevel := strings.TrimSpace(topOut)
+
+	if _, err := gitOutput(ctx, topLevel, "remote", "get-url", "--", remote); err != nil {
+		return resolvedCheckout{}, fmt.Errorf("remote %q not found: %w", remote, err)
+	}
+
+	if !opts.Worktree {
+		hasHead := gitSucceeds(ctx, topLevel, "rev-parse", "--verify", "HEAD")
+		dirty, summary, err := summarizeUncommitted(ctx, topLevel, hasHead)
+		if err != nil {
+			return resolvedCheckout{}, err
+		}
+		if dirty {
+			return resolvedCheckout{}, fmt.Errorf("cannot checkout %q: %w (%s); commit or stash your changes, or pass --worktree",
+				branch, ErrDirtyWorktree, summary)
+		}
+		return resolvedCheckout{topLevel: topLevel, remote: remote, branch: branch}, nil
+	}
+
+	wtDir := strings.TrimSpace(opts.WorktreeDir)
+	if wtDir != "" {
+		if strings.HasPrefix(wtDir, "-") {
+			return resolvedCheckout{}, fmt.Errorf("worktree directory %q must not start with '-'", wtDir)
+		}
+		if !filepath.IsAbs(wtDir) {
+			base := opts.Dir
+			if base == "" {
+				var wdErr error
+				base, wdErr = os.Getwd()
+				if wdErr != nil {
+					return resolvedCheckout{}, wdErr
+				}
+			}
+			wtDir = filepath.Join(base, wtDir)
+		}
+		wtDir = filepath.Clean(wtDir)
+	} else {
+		suffix := sanitizeWorktreeSuffix(opts.Label)
+		if suffix == "" {
+			suffix = sanitizeWorktreeSuffix(branch)
+		}
+		wtDir = filepath.Join(filepath.Dir(topLevel), filepath.Base(topLevel)+"-"+suffix)
+	}
+	if _, err := os.Stat(wtDir); err == nil {
+		return resolvedCheckout{}, fmt.Errorf("worktree directory %q already exists; remove it or pass --worktree-dir", wtDir)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return resolvedCheckout{}, fmt.Errorf("checking worktree directory %q: %w", wtDir, err)
+	}
+	return resolvedCheckout{topLevel: topLevel, remote: remote, branch: branch, worktreeDir: wtDir}, nil
+}
+
+func sanitizeWorktreeSuffix(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return ""
+	}
+	var b strings.Builder
+	prevDash := false
+	for _, r := range s {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' || r == '-' {
+			b.WriteRune(r)
+			prevDash = r == '-'
+		} else if !prevDash {
+			b.WriteByte('-')
+			prevDash = true
+		}
+	}
+	out := strings.Trim(b.String(), "-")
+	if out == "" {
+		return "branch"
+	}
+	return out
+}
+
+func resolveGitCheckoutStep(ctx context.Context, cfg gitConfig, worktree bool, in *Input) (GitCheckoutOptions, resolvedCheckout, error) {
+	remote, err := resolveOptionalString(in, cfg.Remote)
+	if err != nil {
+		return GitCheckoutOptions{}, resolvedCheckout{}, err
+	}
+	branch, err := resolveOptionalString(in, cfg.Branch)
+	if err != nil {
+		return GitCheckoutOptions{}, resolvedCheckout{}, err
+	}
+	wtDir, err := resolveOptionalString(in, cfg.WorktreeDir)
+	if err != nil {
+		return GitCheckoutOptions{}, resolvedCheckout{}, err
+	}
+	opts := GitCheckoutOptions{
+		Dir:         in.Dir,
+		Remote:      remote,
+		Branch:      branch,
+		Worktree:    worktree,
+		WorktreeDir: wtDir,
+	}
+	resolved, err := resolveGitCheckout(ctx, opts)
+	return opts, resolved, err
+}
+
+func planGitCheckout(ctx context.Context, stepID string, cfg gitConfig, worktree bool, in *Input) ([]PlannedAction, error) {
+	_, resolved, err := resolveGitCheckoutStep(ctx, cfg, worktree, in)
+	if err != nil {
+		return nil, err
+	}
+	cmdStr := fmt.Sprintf("git fetch %s %s && git checkout %s", resolved.remote, resolved.branch, resolved.branch)
+	if worktree {
+		cmdStr = fmt.Sprintf("git fetch %s %s && git worktree add %s %s", resolved.remote, resolved.branch, resolved.worktreeDir, resolved.branch)
+	}
+	return []PlannedAction{{
+		Step:    stepID,
+		Kind:    kindGit,
+		Command: cmdStr,
+		Remote:  resolved.remote,
+		Branch:  resolved.branch,
+	}}, nil
+}
+
+func runGitCheckout(ctx context.Context, cfg gitConfig, worktree bool, in *Input) (Output, error) {
+	opts, _, err := resolveGitCheckoutStep(ctx, cfg, worktree, in)
+	if err != nil {
+		return Output{}, err
+	}
+	res, err := GitCheckout(ctx, opts)
+	if err != nil {
+		return Output{}, err
+	}
+	item := map[string]any{
+		"remote": res.Remote,
+		"branch": res.Branch,
+		"commit": res.Commit,
+	}
+	if res.WorktreeDir != "" {
+		item["worktree_dir"] = res.WorktreeDir
+	}
+	return Output{Items: []any{item}}, nil
 }
 
 func fallbackTargetBranchFromSteps(from [][]any) string {
