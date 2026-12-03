@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
@@ -30,8 +31,9 @@ const (
 // Defaults of diff_split.
 const (
 	defaultContext  = 3
-	defaultMaxLines = 120
-	// headerLines is how many lines at the start of a file's diff are
+	defaultMaxLines = 100
+	defaultMaxBytes = 10000
+	// headerLines is how many lines at the start of the new file are
 	// searched for a generated-file header.
 	headerLines = 10
 	// maxSkips bounds how many generated files diff_split skips in one run
@@ -344,10 +346,13 @@ type diffSplitConfig struct {
 	File any `json:"file"`
 	Hunk any `json:"hunk"`
 	// Context is the number of context lines around each change.
-	Context  int `json:"context"`
+	Context int `json:"context"`
+	// MaxLines and MaxBytes bound the text of one item; a line longer than
+	// MaxBytes is cut.
 	MaxLines int `json:"max_lines"`
-	// GeneratedHeaders are globs matched against the first lines of each
-	// file's diff; matching files are skipped when reading every file.
+	MaxBytes int `json:"max_bytes"`
+	// GeneratedHeaders are globs matched against the first lines of the
+	// new file; matching files are skipped when reading every file.
 	GeneratedHeaders any `json:"generated_headers"`
 }
 
@@ -363,10 +368,11 @@ type splitState struct {
 
 // compileDiffSplit: a diff_split step reads the diff of one file at a time
 // (compare diff with path= and context=), splits it into hunks, and hunks
-// longer than max_lines into parts, each one item:
-// {path, status, hunk, hunks, part, range, text}. Without file it walks
-// the files of its input in order, one file per part, and its cursor
-// continues with the next file.
+// longer than max_lines or max_bytes into parts, each one item:
+// {path, status, hunk, hunks, part, range, text}. File metadata such as
+// mode changes and renames is item hunk 0. Without file it walks the files
+// of its input in order, one file per part, and its cursor continues with
+// the next file.
 func compileDiffSplit(s *StepConfig) (*Step, error) {
 	var cfg diffSplitConfig
 	if err := s.Decode(&cfg); err != nil {
@@ -378,14 +384,17 @@ func compileDiffSplit(s *StepConfig) (*Step, error) {
 	if cfg.Spec == "" {
 		return nil, errors.New(`spec: the commit range "<source>..<destination>" is required`)
 	}
-	if cfg.Context < 0 || cfg.MaxLines < 0 {
-		return nil, errors.New("context and max_lines must not be negative")
+	if cfg.Context < 0 || cfg.MaxLines < 0 || cfg.MaxBytes < 0 {
+		return nil, errors.New("context, max_lines and max_bytes must not be negative")
 	}
 	if cfg.Context == 0 {
 		cfg.Context = defaultContext
 	}
 	if cfg.MaxLines == 0 {
 		cfg.MaxLines = defaultMaxLines
+	}
+	if cfg.MaxBytes == 0 {
+		cfg.MaxBytes = defaultMaxBytes
 	}
 	var headers []string
 	if cfg.GeneratedHeaders != nil {
@@ -399,9 +408,9 @@ func compileDiffSplit(s *StepConfig) (*Step, error) {
 		return nil, err
 	}
 	sp := &splitter{cfg: cfg, headers: headers, def: operationDef(op)}
-	explain := fmt.Sprintf("one file per part, hunks of at most %d lines, %d context lines", cfg.MaxLines, cfg.Context)
+	explain := fmt.Sprintf("one file per part, hunks of at most %d lines and %d bytes, %d context lines", cfg.MaxLines, cfg.MaxBytes, cfg.Context)
 	if len(headers) > 0 {
-		explain += "; skip files whose diff starts with " + strings.Join(headers, ", ")
+		explain += fmt.Sprintf("; skip files whose first %d lines contain %s", headerLines, strings.Join(headers, ", "))
 	}
 	return &Step{Ops: []catalog.Operation{op}, Explain: explain, Pages: true, Run: sp.run}, nil
 }
@@ -454,8 +463,10 @@ func (sp *splitter) run(ctx context.Context, in *Input) (Output, error) {
 		if err != nil {
 			return Output{}, err
 		}
-		chunks := splitDiff(text, sp.cfg.MaxLines)
-		header, generated := generatedHeader(chunks, sp.headers)
+		d := parseDiff(text)
+		header, generated := d.generatedHeader(sp.headers)
+		chunks := d.chunks(sp.cfg.MaxLines, sp.cfg.MaxBytes)
+		out.Part = encodeSplit(st)
 		if file != "" {
 			if len(chunks) == 0 {
 				return Output{}, fmt.Errorf("%s has no changes between %s", file, spec)
@@ -463,11 +474,10 @@ func (sp *splitter) run(ctx context.Context, in *Input) (Output, error) {
 			if generated {
 				out.Notes = append(out.Notes, fmt.Sprintf("%s looks generated (%q)", file, header))
 			}
-			out.Items, err = fileItems(chunks, st, statusOf(files, file))
-			if err != nil {
+			if out.Items, err = fileItems(chunks, st, statusOf(files, file)); err != nil {
 				return Output{}, err
 			}
-			out.Notes = append(out.Notes, fmt.Sprintf("%s: %d hunks, %d context lines", file, hunkCount(chunks), sp.cfg.Context))
+			out.Notes = append(out.Notes, fmt.Sprintf("%s: %d hunks, %d context lines", file, len(d.hunks), sp.cfg.Context))
 			return out, nil
 		}
 		i := indexOf(files, st.File)
@@ -479,19 +489,18 @@ func (sp *splitter) run(ctx context.Context, in *Input) (Output, error) {
 		if nextFile != "" {
 			out.Next = encodeSplit(splitState{Spec: spec, File: nextFile})
 		}
-		if generated && skips < maxSkips && nextFile != "" {
-			out.Notes = append(out.Notes, fmt.Sprintf("skipped %s: generated (%q)", st.File, header))
-			st = splitState{Spec: spec, File: nextFile}
-			continue
-		}
 		if generated {
 			out.Notes = append(out.Notes, fmt.Sprintf("skipped %s: generated (%q)", st.File, header))
+			if skips < maxSkips && nextFile != "" {
+				st = splitState{Spec: spec, File: nextFile}
+				continue
+			}
 			return out, nil
 		}
 		if out.Items, err = fileItems(chunks, st, statusOf(files, st.File)); err != nil {
 			return Output{}, err
 		}
-		out.Notes = append(out.Notes, fmt.Sprintf("file %d of %d: %s, %d hunks (pass file=<path> to read one file)", i+1, len(files), st.File, hunkCount(chunks)))
+		out.Notes = append(out.Notes, fmt.Sprintf("file %d of %d: %s, %d hunks (pass file=<path> to read one file)", i+1, len(files), st.File, len(d.hunks)))
 		return out, nil
 	}
 }
@@ -565,45 +574,12 @@ func statusOf(files []any, path string) any {
 	return nil
 }
 
-// chunk is one hunk, or one part of a long hunk, of a file's diff.
-type chunk struct {
-	hunk, part, parts int
-	// rng is the hunk header with line numbers for this part.
-	rng   string
-	lines []string
-}
-
-// splitDiff splits the diff of one file into hunks of at most maxLines
-// lines. A diff without hunks (binary file, rename, mode change) is one
-// chunk with hunk 0 holding its header lines.
-func splitDiff(text string, maxLines int) []chunk {
-	if strings.TrimSpace(text) == "" {
-		return nil
-	}
-	var head []string
-	var hunks []hunkLines
-	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
-		if strings.HasPrefix(line, "@@") {
-			hunks = append(hunks, hunkLines{header: line})
-			continue
-		}
-		if len(hunks) == 0 {
-			if !strings.HasPrefix(line, "diff --git") && !strings.HasPrefix(line, "index ") {
-				head = append(head, line)
-			}
-			continue
-		}
-		h := &hunks[len(hunks)-1]
-		h.lines = append(h.lines, line)
-	}
-	if len(hunks) == 0 {
-		return []chunk{{rng: "no hunks", lines: head}}
-	}
-	var out []chunk
-	for i, h := range hunks {
-		out = append(out, h.parts(i+1, maxLines)...)
-	}
-	return out
+// fileDiff is the diff of one file.
+type fileDiff struct {
+	// meta are the extended header lines (mode changes, renames, binary
+	// notices), without the diff --git, index, --- and +++ lines.
+	meta  []string
+	hunks []hunkLines
 }
 
 type hunkLines struct {
@@ -611,36 +587,118 @@ type hunkLines struct {
 	lines  []string
 }
 
-// parts cuts the hunk into parts of at most maxLines lines, each with a
-// header whose line numbers and counts describe the part.
-func (h hunkLines) parts(n, maxLines int) []chunk {
-	if len(h.lines) <= maxLines {
-		return []chunk{{hunk: n, part: 1, parts: 1, rng: h.header, lines: h.lines}}
+// chunk is one hunk, or one part of a long hunk, of a file's diff; hunk 0
+// is the file metadata.
+type chunk struct {
+	hunk, part, parts int
+	// rng is the hunk header with line numbers for this part.
+	rng   string
+	lines []string
+}
+
+func parseDiff(text string) fileDiff {
+	var d fileDiff
+	if strings.TrimSpace(text) == "" {
+		return d
+	}
+	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
+		if strings.HasPrefix(line, "@@") {
+			d.hunks = append(d.hunks, hunkLines{header: line})
+			continue
+		}
+		if len(d.hunks) > 0 {
+			h := &d.hunks[len(d.hunks)-1]
+			h.lines = append(h.lines, line)
+			continue
+		}
+		switch {
+		case strings.HasPrefix(line, "diff --git"), strings.HasPrefix(line, "index "),
+			strings.HasPrefix(line, "--- "), strings.HasPrefix(line, "+++ "):
+		default:
+			d.meta = append(d.meta, line)
+		}
+	}
+	return d
+}
+
+// chunks returns the metadata (if any) and the hunks, cut into parts of at
+// most maxLines lines and maxBytes bytes.
+func (d fileDiff) chunks(maxLines, maxBytes int) []chunk {
+	var out []chunk
+	if len(d.meta) > 0 {
+		out = append(out, chunk{rng: "file header", lines: d.meta})
+	} else if len(d.hunks) == 0 {
+		return nil
+	}
+	for i, h := range d.hunks {
+		out = append(out, h.parts(i+1, maxLines, maxBytes)...)
+	}
+	return out
+}
+
+// parts cuts the hunk into parts of at most maxLines lines and maxBytes
+// bytes, each with a header whose line numbers and counts describe the
+// part. A line longer than maxBytes is cut and marked, so it still counts
+// as one line.
+func (h hunkLines) parts(n, maxLines, maxBytes int) []chunk {
+	lines := make([]string, len(h.lines))
+	for i, l := range h.lines {
+		lines[i] = cutLine(l, maxBytes)
+	}
+	var groups [][]string
+	start, size := 0, 0
+	for i, l := range lines {
+		if i > start && (i-start == maxLines || size+len(l)+1 > maxBytes) {
+			groups = append(groups, lines[start:i])
+			start, size = i, 0
+		}
+		size += len(l) + 1
+	}
+	groups = append(groups, lines[start:])
+	if len(groups) == 1 {
+		return []chunk{{hunk: n, part: 1, parts: 1, rng: h.header, lines: lines}}
 	}
 	oldLine, newLine, heading := parseHunkHeader(h.header)
-	count := (len(h.lines) + maxLines - 1) / maxLines
-	out := make([]chunk, 0, count)
-	for p := 0; p < count; p++ {
-		lines := h.lines[p*maxLines : min((p+1)*maxLines, len(h.lines))]
-		oldCount, newCount := 0, 0
-		for _, l := range lines {
-			switch {
-			case strings.HasPrefix(l, "-"):
-				oldCount++
-			case strings.HasPrefix(l, "+"):
-				newCount++
-			case strings.HasPrefix(l, `\`):
-			default:
-				oldCount++
-				newCount++
-			}
-		}
+	out := make([]chunk, 0, len(groups))
+	for p, g := range groups {
+		oldCount, newCount := countLines(g)
 		rng := fmt.Sprintf("@@ -%d,%d +%d,%d @@%s", oldLine, oldCount, newLine, newCount, heading)
-		out = append(out, chunk{hunk: n, part: p + 1, parts: count, rng: rng, lines: lines})
+		out = append(out, chunk{hunk: n, part: p + 1, parts: len(groups), rng: rng, lines: g})
 		oldLine += oldCount
 		newLine += newCount
 	}
 	return out
+}
+
+// cutLine cuts l to at most max bytes at a character boundary.
+func cutLine(l string, max int) string {
+	if len(l) <= max {
+		return l
+	}
+	marker := fmt.Sprintf("…[%d bytes cut]", len(l)-max)
+	end := max
+	for end > 0 && !utf8.RuneStart(l[end]) {
+		end--
+	}
+	return l[:end] + marker
+}
+
+// countLines returns how many lines of the old and the new file a part of
+// a hunk covers.
+func countLines(lines []string) (oldCount, newCount int) {
+	for _, l := range lines {
+		switch {
+		case strings.HasPrefix(l, "-"):
+			oldCount++
+		case strings.HasPrefix(l, "+"):
+			newCount++
+		case strings.HasPrefix(l, `\`):
+		default:
+			oldCount++
+			newCount++
+		}
+	}
+	return oldCount, newCount
 }
 
 // parseHunkHeader reads "@@ -a,b +c,d @@ heading" into a, c and " heading".
@@ -660,22 +718,16 @@ func parseHunkHeader(h string) (oldLine, newLine int, heading string) {
 	return oldLine, newLine, heading
 }
 
-func hunkCount(chunks []chunk) int {
-	if len(chunks) == 0 {
-		return 0
-	}
-	return chunks[len(chunks)-1].hunk
-}
-
-// fileItems returns the items of the chunks from st.Hunk on.
+// fileItems returns the items of the chunks from st.Hunk on; the metadata
+// comes with the first hunk only.
 func fileItems(chunks []chunk, st splitState, status any) ([]any, error) {
-	hunks := hunkCount(chunks)
+	hunks := chunks[len(chunks)-1].hunk
 	if st.Hunk > 0 && st.Hunk >= hunks {
 		return nil, fmt.Errorf("%s has %d hunks, not %d", st.File, hunks, st.Hunk+1)
 	}
 	var items []any
 	for _, c := range chunks {
-		if c.hunk > 0 && c.hunk <= st.Hunk {
+		if st.Hunk > 0 && c.hunk <= st.Hunk {
 			continue
 		}
 		item := map[string]any{
@@ -696,25 +748,29 @@ func fileItems(chunks []chunk, st splitState, status any) ([]any, error) {
 	return items, nil
 }
 
-// generatedHeader reports whether one of the first lines of the diff
-// contains a header glob, and returns that line.
-func generatedHeader(chunks []chunk, globs []string) (string, bool) {
-	if len(globs) == 0 || len(chunks) == 0 {
+// generatedHeader reports whether one of the first headerLines lines of the
+// new file, as far as the diff shows them, contains a header glob, and
+// returns that line. Deleted lines do not count.
+func (d fileDiff) generatedHeader(globs []string) (string, bool) {
+	if len(globs) == 0 || len(d.hunks) == 0 {
 		return "", false
 	}
-	seen := 0
-	for _, c := range chunks {
-		for _, l := range c.lines {
-			if seen++; seen > headerLines {
-				return "", false
-			}
-			text := strings.TrimSpace(strings.TrimLeft(l, "+- "))
-			for _, g := range globs {
-				if glob("*"+g+"*", text) {
-					return text, true
-				}
+	h := d.hunks[0]
+	_, line, _ := parseHunkHeader(h.header)
+	for _, l := range h.lines {
+		if line > headerLines {
+			break
+		}
+		if strings.HasPrefix(l, "-") || strings.HasPrefix(l, `\`) {
+			continue
+		}
+		text := strings.TrimSpace(l[min(1, len(l)):])
+		for _, g := range globs {
+			if glob("*"+g+"*", text) {
+				return text, true
 			}
 		}
+		line++
 	}
 	return "", false
 }

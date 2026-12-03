@@ -111,7 +111,7 @@ optional `from` (earlier steps it reads) and optional `where`.
 | `comment_filter` | `exclude_authors` | Drops comments whose `user.display_name` or `user.nickname` matches a glob, and replies whose parent is not in its input — so a resolved, deleted or bot thread disappears as a whole. |
 | `rank` | — | Merges tasks and comments into blockers with the fields `kind`, `id`, `parent`, `task_of`, `author`, `path`, `line`, `content`, `created_on`, ordered tasks → inline comments → general comments, oldest first, replies after their thread. |
 | `diff_filter` | `exclude`, `gitattributes` | Turns diffstat entries into file records `path`, `old_path` (renames), `status`, `added`, `removed`, and drops the files that match a glob of `exclude` (`{<category>: [globs]}`) or that `.gitattributes` at the revision `gitattributes` (e.g. `"${steps.pr.source.commit.hash}"`; omitted: not read) marks `linguist-generated`. A note names the excluded files per category. A glob without `/` matches the file name, one with `/` the path, and `dir/` the files under any directory `dir`. |
-| `diff_split` | `spec`, `file`, `hunk`, `context` (3), `max_lines` (100), `generated_headers` | Reads the diff of one file at a time (`compareTwoCommits` with `path=` and `context=`) and returns one item per hunk — `path`, `status`, `hunk`, `hunks`, `part` (`2/3` for long hunks), `range` (the `@@` line), `text` — cut into parts of at most `max_lines` lines. With `file`, that file from `hunk` on; without, the files of its `from` step in order, one file per part, skipping files whose first lines match a `generated_headers` glob. It returns its items in parts (see cursors below). |
+| `diff_split` | `spec`, `file`, `hunk`, `context` (3), `max_lines` (100), `max_bytes` (10000), `generated_headers` | Reads the diff of one file at a time (`compareTwoCommits` with `path=` and `context=`) and returns one item per hunk — `path`, `status`, `hunk`, `hunks`, `part` (`2/3` for long hunks), `range` (the `@@` line numbers of the item itself), `text` — cut into parts of at most `max_lines` lines and `max_bytes` bytes; a longer line is cut and ends with `…[N bytes cut]`. File metadata (mode changes, renames, binary notices) is item `hunk: 0`, `range: file header`. With `file`, that file from `hunk` on; without, the files of its `from` step in order, one file per part, skipping files whose first 10 lines of the new file, as far as the diff shows them, match a `generated_headers` glob (a header deep in the file or a deleted one does not count). It returns its items in parts (see cursors below). |
 
 There is no step kind that runs local commands.
 
@@ -123,8 +123,8 @@ character, everything else — brackets included — is literal).
 
 **`inputs`** declares optional arguments besides the target, each with a
 `type` (`string` or `integer`) and a `description`; `bb-cli` turns them into
-flags (`file` → `--file`). They cannot be named like a target field or
-`cursor`.
+flags (`file` → `--file`). They cannot be named like a target field,
+`cursor`, `trace` or `help`.
 
 ```yaml
     inputs:
@@ -209,6 +209,7 @@ func compileCommitFilter(s *StepConfig) (*Step, error) {
 load. The engine handles `id`, `from` and `where`, checks `Ops` against the
 policy, derives the workflow's tier, traces every request a step sends
 (through `client.ObserveResponses`) and renders the output. A step that
-returns its items in parts sets `Step.Pages`, reads `Input.Cursor` (its own
-`Output.Next` of the previous call, from the caller: validate it) and sets
-`Output.Next`; a workflow has at most one such step.
+returns its items in parts sets `Step.Pages`, returns `Output.Part` (the part
+it returned) and `Output.Next` (the part after it), and reads `Input.Cursor`:
+the part to return, one of its own earlier `Part`s or `Next`s. It comes from
+the caller, so validate it. A workflow has at most one such step.

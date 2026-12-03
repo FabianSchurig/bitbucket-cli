@@ -235,8 +235,16 @@ func renderItem(n int, record any, sec SectionDef) string {
 		if len(sec.Quote) > 1 {
 			fmt.Fprintf(&b, "   %s:\n", f)
 		}
+		verbatim := slices.Contains(sec.Verbatim, f)
 		for _, l := range strings.Split(strings.TrimSuffix(capField(sec, f, scalarText(v)), "\n"), "\n") {
-			b.WriteString(strings.TrimRight("   > "+l, " ") + "\n")
+			switch {
+			case l == "":
+				b.WriteString("   >\n")
+			case verbatim:
+				b.WriteString("   > " + l + "\n")
+			default:
+				b.WriteString(strings.TrimRight("   > "+l, " ") + "\n")
+			}
 		}
 	}
 	return b.String()

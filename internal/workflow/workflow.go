@@ -338,12 +338,13 @@ func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 	return w, nil
 }
 
-// reservedInputs are the arguments every host passes besides the inputs.
-var reservedInputs = append(slices.Clone(targetFields[TargetPR]), "cursor")
+// reservedInputs are the arguments and bb-cli flags every host has besides
+// the inputs.
+var reservedInputs = append(slices.Clone(targetFields[TargetPR]), "cursor", "trace", "help")
 
 // compileInputs checks the declared inputs and returns them sorted by name.
-// An input may not be named like a target field or the cursor, so hosts can
-// pass all of them as one set of arguments.
+// An input may not be named like a target field, the cursor or a bb-cli
+// flag, so hosts can pass all of them as one set of arguments.
 func compileInputs(defs map[string]InputDef) ([]InputSpec, error) {
 	specs := make([]InputSpec, 0, len(defs))
 	for name, in := range defs {
@@ -399,11 +400,11 @@ func checkInputs(defs map[string]InputDef, given map[string]any) (map[string]any
 			}
 			out[name] = s
 		case InputInteger:
-			n, err := strconv.ParseInt(fmt.Sprint(v), 10, 64)
+			n, err := strconv.Atoi(fmt.Sprint(v))
 			if err != nil || !isScalar(v) {
 				return nil, fmt.Errorf("input %s: expected an integer, got %s", name, describe(v))
 			}
-			out[name] = int(n)
+			out[name] = n
 		}
 	}
 	return out, nil
@@ -576,7 +577,7 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	outputs := make([][]any, len(w.steps))
 	byID := map[string][]any{}
 	var notes []string
-	next := ""
+	var part, next string
 	for i, s := range w.steps {
 		in := &Input{Target: target, Client: e.deps.Client, Inputs: inputs, steps: byID}
 		for _, from := range s.from {
@@ -609,10 +610,10 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 		byID[s.spec.ID] = out.Items
 		notes = append(notes, out.Notes...)
 		if s.step.Pages {
-			next = out.Next
+			part, next = out.Part, out.Next
 		}
 	}
-	page := page{cursor: cursor{Workflow: name, Target: target.key(), Inputs: inputsKey(inputs), Step: pos.Step}, offset: pos.Offset, next: next}
+	page := page{cursor: cursor{Workflow: name, Target: target.key(), Inputs: inputsKey(inputs), Step: part}, offset: pos.Offset, next: next}
 	if err := e.render(w, outputs, notes, page, &res); err != nil {
 		return res, err
 	}

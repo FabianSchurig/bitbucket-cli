@@ -106,7 +106,8 @@ type Step struct {
 	// Explain describes the step in the static plan, after its kind and op.
 	Explain string
 	// Pages marks a step that returns its items part by part: it reads
-	// Input.Cursor and sets Output.Next. A workflow has at most one.
+	// Input.Cursor and sets Output.Part and Output.Next. A workflow has at
+	// most one.
 	Pages bool
 }
 
@@ -119,9 +120,9 @@ type Input struct {
 	// Inputs are the workflow inputs passed to the run, checked against
 	// their declared types; inputs not passed are absent.
 	Inputs map[string]any
-	// Cursor is the Output.Next of the previous part, "" for the first
-	// part. Only a step with Pages receives it; it comes from the caller,
-	// so the step validates it.
+	// Cursor is the part to return: an Output.Part or Output.Next of an
+	// earlier run, "" for the first part. Only a step with Pages receives
+	// it; it comes from the caller, so the step validates it.
 	Cursor string
 
 	// steps holds the items of every earlier step by id, for ${steps.…}.
@@ -175,8 +176,11 @@ type Output struct {
 	Items []any
 	// Notes are shown with the result, e.g. that a list was cut short.
 	Notes []string
-	// Next continues a step with Pages: the next run receives it as
-	// Input.Cursor. "" when this was the last part.
+	// Part identifies the part a step with Pages returned. A cursor into
+	// its items carries it, so the run that resumes them receives it as
+	// Input.Cursor and can check it still describes the same data.
+	Part string
+	// Next is the part after this one, "" when this was the last.
 	Next string
 }
 

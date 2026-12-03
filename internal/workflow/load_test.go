@@ -191,7 +191,13 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "input named like a target field",
 			old:     "vars:",
 			new:     "inputs: { branch: { type: string, description: A branch. } }\n    vars:",
-			wantErr: "inputs: branch is reserved (workspace, repo_slug, pull_request_id, branch, cursor)",
+			wantErr: "inputs: branch is reserved (workspace, repo_slug, pull_request_id, branch, cursor, trace, help)",
+		},
+		{
+			name:    "input named like a bb-cli flag",
+			old:     "vars:",
+			new:     "inputs: { trace: { type: string, description: A trace. } }\n    vars:",
+			wantErr: "inputs: trace is reserved",
 		},
 		{
 			name:    "reference to a later step",
