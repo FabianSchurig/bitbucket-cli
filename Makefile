@@ -61,9 +61,10 @@ clean:
 	rm -f bb-cli bb-mcp bb-tf gen_commands gen_mcptools gen_terraform main
 	rm -rf dist/
 
-# Generate Terraform provider docs, examples, and test files
-# and the MCP tool reference page.
+# Generate Terraform provider docs, examples, and test files,
+# the MCP tool reference page and the CLI command tree golden file.
 generate-docs:
 	go run scripts/gen_tfdocs/main.go
 	go run scripts/gen_mcpdocs/main.go
 	go run scripts/gen_e2e_coverage/main.go
+	go test ./cmd/bb-cli -run '^TestCommandTree$$' -update
