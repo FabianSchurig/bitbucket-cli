@@ -32,7 +32,7 @@ Manage Bitbucket branch restrictions
 | `updateABranchRestrictionRule` | `PUT` | Updates an existing branch restriction rule. |
 | `deleteABranchRestrictionRule` | `DELETE` | Deletes an existing branch restriction rule. |
 
-**Inputs of type `integer`:** `body_value`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_value`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -66,7 +66,7 @@ Read or post CI/CD build statuses tied to individual commits.
 | `updateABuildStatusForACommit` | `PUT` | Used to update the current status of a build status object on the |
 | `listCommitStatusesForAPullRequest` | `GET` | Returns the aggregate CI statuses across all commits in a pull request. Useful to confirm that all required checks have passed before merging. ✏️ |
 
-**Inputs of type `integer`:** `page`, `pagelen`, `pull_request_id`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`, `pull_request_id`
 
 ---
 
@@ -95,7 +95,7 @@ Read commit history and compare branches or commits.
 
 **Inputs of type `boolean`:** `binary`, `ignore_whitespace`, `merge`, `renames`, `topic`
 
-**Inputs of type `integer`:** `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `comment_id`, `context`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `comment_id`, `context`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -124,7 +124,7 @@ Track deployments across environments (staging, production, etc.).
 
 **Inputs of type `boolean`:** `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_restrictions_admin_only`
 
-**Inputs of type `integer`:** `body_repository_size`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_repository_size`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -162,7 +162,7 @@ Manage Bitbucket webhooks
 
 **Inputs of type `boolean`:** `body_active`
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---
 
@@ -248,7 +248,7 @@ Debugging a failing build:
 
 **Inputs of type `boolean`:** `body_enabled`, `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_secured`, `merge_defaults`
 
-**Inputs of type `integer`:** `body_build_number`, `body_build_seconds_used`, `body_next`, `body_repository_size`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_build_number`, `body_build_seconds_used`, `body_next`, `body_repository_size`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -308,7 +308,7 @@ Typical workflow:
 
 **Inputs of type `boolean`:** `async`, `body_close_source_branch`, `body_draft`, `body_pending`, `body_pullrequest_close_source_branch`, `body_pullrequest_draft`
 
-**Inputs of type `integer`:** `body_comment_id`, `body_comment_inline_from`, `body_comment_inline_start_from`, `body_comment_inline_start_to`, `body_comment_inline_to`, `body_comment_parent_id`, `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `body_pullrequest_id`, `comment_id`, `page`, `pagelen`, `pull_request_id`
+**Inputs of type `integer`:** `body_comment_id`, `body_comment_inline_from`, `body_comment_inline_start_from`, `body_comment_inline_start_to`, `body_comment_inline_to`, `body_comment_parent_id`, `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `body_pullrequest_id`, `comment_id`, `limit`, `page`, `pagelen`, `pull_request_id`
 
 ---
 
@@ -350,7 +350,7 @@ Manage Bitbucket projects
 
 **Inputs of type `boolean`:** `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---
 
@@ -376,7 +376,7 @@ Manage branches and tags in a Bitbucket repository.
 | `getATag` | `GET` | Returns the specified tag. |
 | `deleteATag` | `DELETE` | Delete a tag in the specified repository. |
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---
 
@@ -398,7 +398,7 @@ Manage Bitbucket commit reports and annotations
 
 **Inputs of type `boolean`:** `body_remote_link_enabled`
 
-**Inputs of type `integer`:** `body_line`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_line`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -446,7 +446,7 @@ Common operations:
 
 **Inputs of type `boolean`:** `body_active`, `body_enforced_signed_commits`, `body_has_issues`, `body_has_wiki`, `body_is_private`, `body_project_enforced_signed_commits`, `body_project_has_publicly_visible_repos`, `body_project_is_private`
 
-**Inputs of type `integer`:** `body_size`, `max_depth`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_size`, `limit`, `max_depth`, `page`, `pagelen`
 
 **Inputs of type `object`:** `upload_files`
 
@@ -462,7 +462,7 @@ Search for code across all repositories in a Bitbucket workspace. Use operation 
 | `searchAccount` | `GET` | This API will be deprecated on November 1, 2026. |
 | `searchWorkspace` | `GET` | Full-text and path search across all repos in a workspace. search_query examples: ✏️ |
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---
 
@@ -500,7 +500,7 @@ Manage Bitbucket snippets
 
 **Inputs of type `boolean`:** `body_is_private`, `body_snippet_is_private`
 
-**Inputs of type `integer`:** `body_snippet_id`, `comment_id`, `page`, `pagelen`
+**Inputs of type `integer`:** `body_snippet_id`, `comment_id`, `limit`, `page`, `pagelen`
 
 ---
 
@@ -524,7 +524,7 @@ Manage Bitbucket users
 | `updateASshKey` | `PUT` | Updates a specific SSH public key on a user's account |
 | `deleteASshKey` | `DELETE` | Deletes a specific SSH public key from a user's account. |
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---
 
@@ -560,6 +560,6 @@ Manage Bitbucket workspaces
 
 **Inputs of type `boolean`:** `administrator`, `body_active`, `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
 
-**Inputs of type `integer`:** `page`, `pagelen`
+**Inputs of type `integer`:** `limit`, `page`, `pagelen`
 
 ---

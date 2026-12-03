@@ -49,6 +49,10 @@
             "description": "Body field: Value with kind-specific semantics:\n\n* `require_approvals_to_merge` uses it to require a minimum number of approvals on a PR.\n\n* `require_default_reviewer_approvals_to_merge` uses it to require a minimum number of approvals from default reviewers on a PR.\n\n* `require_passing_builds_to_merge` uses it to require a minimum number of passing builds.\n\n* `require_commits_behind` uses it to require the current branch is up to a maximum number of commits behind it destination. (use parameter name: body_value)",
             "type": "integer"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "id": {
             "description": "path parameter",
             "type": "string"
@@ -56,6 +60,13 @@
           "kind": {
             "description": "query parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- listBranchRestrictions: List branch restrictions [GET /repositories/{workspace}/{repo_slug}/branch-restrictions]\n- createABranchRestrictionRule: Create a branch restriction rule [POST /repositories/{workspace}/{repo_slug}/branch-restrictions]\n- getABranchRestrictionRule: Get a branch restriction rule [GET /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}]\n- updateABranchRestrictionRule: Update a branch restriction rule [PUT /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}]",
@@ -204,9 +215,20 @@
             "description": "path parameter",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "key": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- listCommitStatusesForACommit: Returns all CI/lint/coverage status checks for a commit SHA. Each entry has key (unique identifier), state (SUCCESSFUL/FAILED/INPROGRESS), name, url (link to the build), and description. Check this before approving or merging a PR. [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses]\n- createABuildStatusForACommit: Create a build status for a commit [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build]\n- getABuildStatusForACommit: Get a build status for a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}]\n- updateABuildStatusForACommit: Update a build status for a commit [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}]\n- listCommitStatusesForAPullRequest: Returns the aggregate CI statuses across all commits in a pull request. Useful to confirm that all required checks have passed before merging. [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses]",
@@ -331,9 +353,20 @@
             "description": "query parameter",
             "type": "integer"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "ignore_whitespace": {
             "description": "query parameter",
             "type": "boolean"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "merge": {
             "description": "query parameter",
@@ -515,6 +548,10 @@
             "description": "Body field: The UUID identifying the environment. (use parameter name: body_uuid)",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "deployment_uuid": {
             "description": "path parameter",
             "type": "string"
@@ -526,6 +563,13 @@
           "key_id": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- listRepositoryDeployKeys: List repository deploy keys [GET /repositories/{workspace}/{repo_slug}/deploy-keys]\n- addARepositoryDeployKey: Add a repository deploy key [POST /repositories/{workspace}/{repo_slug}/deploy-keys]\n- getARepositoryDeployKey: Get a repository deploy key [GET /repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}]\n- updateARepositoryDeployKey: Update a repository deploy key [PUT /repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}]\n- getDeploymentsForRepository: List deployments [GET /repositories/{workspace}/{repo_slug}/deployments]\n- getDeploymentForRepository: Get a deployment [GET /repositories/{workspace}/{repo_slug}/deployments/{deployment_uuid}]\n- getEnvironmentsForRepository: List environments [GET /repositories/{workspace}/{repo_slug}/environments]\n- createEnvironment: Create an environment [POST /repositories/{workspace}/{repo_slug}/environments]\n- getEnvironmentForRepository: Get an environment [GET /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}]\n- updateEnvironmentForRepository: Update an environment [POST /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes]\n- listProjectDeployKeys: List project deploy keys [GET /workspaces/{workspace}/projects/{project_key}/deploy-keys]\n- createAProjectDeployKey: Create a project deploy key [POST /workspaces/{workspace}/projects/{project_key}/deploy-keys]\n- getAProjectDeployKey: Get a project deploy key [GET /workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}]",
@@ -638,6 +682,17 @@
           "body_url": {
             "description": "Body field: The URL events get delivered to. (use parameter name: body_url)",
             "type": "string"
+          },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- getAWebhookResource: Get a webhook resource [GET /hook_events]\n- listSubscribableWebhookTypes: List subscribable webhook types [GET /hook_events/{subject_type}]\n- listWebhooksForARepository: List webhooks for a repository [GET /repositories/{workspace}/{repo_slug}/hooks]\n- createAWebhookForARepository: Create a webhook for a repository [POST /repositories/{workspace}/{repo_slug}/hooks]\n- getAWebhookForARepository: Get a webhook for a repository [GET /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- updateAWebhookForARepository: Update a webhook for a repository [PUT /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- listWebhooksForAWorkspace: List webhooks for a workspace [GET /workspaces/{workspace}/hooks]\n- createAWebhookForAWorkspace: Create a webhook for a workspace [POST /workspaces/{workspace}/hooks]\n- getAWebhookForAWorkspace: Get a webhook for a workspace [GET /workspaces/{workspace}/hooks/{uid}]\n- updateAWebhookForAWorkspace: Update a webhook for a workspace [PUT /workspaces/{workspace}/hooks/{uid}]",
@@ -855,6 +910,10 @@
             "description": "query parameter",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "environment_uuid": {
             "description": "path parameter",
             "type": "string"
@@ -862,6 +921,13 @@
           "known_host_uuid": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "log_uuid": {
             "description": "path parameter",
@@ -1205,6 +1271,17 @@
             "description": "path parameter",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- getPullrequestsForCommit: List pull requests that contain a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/pullrequests]\n- listDefaultReviewers: List default reviewers [GET /repositories/{workspace}/{repo_slug}/default-reviewers]\n- getADefaultReviewer: Get a default reviewer [GET /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}]\n- addAUserToTheDefaultReviewers: Add a user to the default reviewers [PUT /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}]\n- listEffectiveDefaultReviewers: List effective default reviewers [GET /repositories/{workspace}/{repo_slug}/effective-default-reviewers]\n- listPullRequests: Returns open (or filtered) pull requests for the repository. Always call this first to get the pull_request_id before reading PR details or posting comments. Filter by state with ?q=state=\"OPEN\" or ?q=state=\"MERGED\". [GET /repositories/{workspace}/{repo_slug}/pullrequests]\n- createAPullRequest: Opens a new pull request. Required body fields: title, source.branch.name, destination.branch.name. Optional: description, reviewers (array of {uuid} objects), close_source_branch. [POST /repositories/{workspace}/{repo_slug}/pullrequests]\n- listAPullRequestActivityLog: List a pull request activity log [GET /repositories/{workspace}/{repo_slug}/pullrequests/activity]\n- getAPullRequest: Returns full details of a single pull request: title, description, source/destination branches, reviewers, state, and task count. Requires pull_request_id from listPullRequests. [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}]\n- updateAPullRequest: Update a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}]\n- getRepositoriesPullrequestsActivity: List a pull request activity log [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/activity]\n- approveAPullRequest: Approves the pull request as the authenticated user. No body required. Use requestChangesForAPullRequest instead if you want to block the merge. [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve]\n- listCommentsOnAPullRequest: List comments on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments]\n- createACommentOnAPullRequest: Posts a review comment on the pull request. To anchor a comment to a specific file line, include inline.path (file path), inline.from (start line, optional), and inline.to (line number). [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments]\n- getACommentOnAPullRequest: Get a comment on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}]\n- updateACommentOnAPullRequest: Update a comment on a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}]\n- resolveACommentThread: Resolve a comment thread [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve]\n- listCommitsOnAPullRequest: List commits on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits]\n- getFileConflictsForAPullRequest: Get file conflicts for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/conflicts]\n- declineAPullRequest: Decline a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline]\n- listChangesInAPullRequest: Returns the list of files changed in the pull request with their change type (added, modified, removed). Use this to understand the scope of changes before reading individual file diffs. [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diff]\n- getTheDiffStatForAPullRequest: Get the diff stat for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat]\n- mergeAPullRequest: Merges the pull request. Common merge strategies: merge_commit, squash, fast_forward. Requires all required approvals and passing builds. Confirm with listCommitStatusesForAPullRequest first. [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge]\n- getTheMergeTaskStatusForAPullRequest: Get the merge task status for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge/task-status/{task_id}]\n- listPullRequestMergeabilityChecks: List pull request mergeability checks [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks]\n- getThePatchForAPullRequest: Get the patch for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/patch]\n- requestChangesForAPullRequest: Marks the pull request as needing changes from the author. This blocks merge until the change request is resolved or removed. [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes]\n- listCommitStatusesForAPullRequest: List commit statuses for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses]\n- listTasksOnAPullRequest: List tasks on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks]\n- createATaskOnAPullRequest: Create a task on a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks]\n- getATaskOnAPullRequest: Get a task on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}]\n- updateATaskOnAPullRequest: Update a task on a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}]\n- listWorkspacePullRequestsForAUser: List workspace pull requests for a user [GET /workspaces/{workspace}/pullrequests/{selected_user}]",
             "enum": [
@@ -1389,9 +1466,20 @@
             "description": "Body field: The project's immutable id. (use parameter name: body_uuid)",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "group_slug": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- listProjectsInAWorkspace: List projects in a workspace [GET /workspaces/{workspace}/projects]\n- createAProjectInAWorkspace: Create a project in a workspace [POST /workspaces/{workspace}/projects]\n- getAProjectForAWorkspace: Get a project for a workspace [GET /workspaces/{workspace}/projects/{project_key}]\n- updateAProjectForAWorkspace: Update a project for a workspace [PUT /workspaces/{workspace}/projects/{project_key}]\n- listTheDefaultReviewersInAProject: List the default reviewers in a project [GET /workspaces/{workspace}/projects/{project_key}/default-reviewers]\n- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer [GET /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}]\n- addTheSpecificUserAsADefaultReviewerForTheProject: Add the specific user as a default reviewer for the project [PUT /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}]\n- listExplicitGroupPermissionsForAProject: List explicit group permissions for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups]\n- getAnExplicitGroupPermissionForAProject: Get an explicit group permission for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}]\n- updateAnExplicitGroupPermissionForAProject: Update an explicit group permission for a project [PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}]\n- listExplicitUserPermissionsForAProject: List explicit user permissions for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users]\n- getAnExplicitUserPermissionForAProject: Get an explicit user permission for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}]\n- updateAnExplicitUserPermissionForAProject: Update an explicit user permission for a project [PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}]",
@@ -1487,6 +1575,17 @@
           "body_type": {
             "description": "Body field: type (use parameter name: body_type)",
             "type": "string"
+          },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "name": {
             "description": "path parameter",
@@ -1612,6 +1711,17 @@
           "commit": {
             "description": "path parameter",
             "type": "string"
+          },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- getReportsForCommit: List reports [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports]\n- getReport: Get a report [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}]\n- createOrUpdateReport: Create or update a report [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}]\n- getAnnotationsForReport: List annotations [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations]\n- bulkCreateOrUpdateAnnotations: Bulk create or update annotations [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations]\n- getAnnotation: Get an annotation [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}]\n- createOrUpdateAnnotation: Create or update an annotation [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}]",
@@ -1798,6 +1908,10 @@
             "description": "path parameter",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "files": {
             "description": "query parameter",
             "type": "string"
@@ -1809,6 +1923,13 @@
           "group_slug": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "max_depth": {
             "description": "query parameter",
@@ -1921,6 +2042,17 @@
             "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- searchTeam: Search for code in a team's repositories [GET /teams/{username}/search/code]\n- searchAccount: Search for code in a user's repositories [GET /users/{selected_user}/search/code]\n- searchWorkspace: Full-text and path search across all repos in a workspace. search_query examples:\n  \"MyClass\"              — find a class or function name\n  \"MyClass repo:backend\" — scope to one repository\n  \"TODO lang:python\"     — filter by language\n  \"config file:*.yaml\"   — match file name pattern\nReturns matching file paths and surrounding line snippets (content_matches). Prefer this over getFileOrDirectoryContents when the file location is unknown. [GET /workspaces/{workspace}/search/code]",
             "enum": [
@@ -2018,9 +2150,20 @@
             "description": "path parameter",
             "type": "integer"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "encoded_id": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "node_id": {
             "description": "path parameter",
@@ -2149,6 +2292,10 @@
             "description": "Body field: The SSH key's immutable ID. (use parameter name: body_uuid)",
             "type": "string"
           },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
           "email": {
             "description": "path parameter",
             "type": "string"
@@ -2164,6 +2311,13 @@
           "key_id": {
             "description": "path parameter",
             "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "operation": {
             "description": "The API operation to execute.\n\n- getCurrentUser: Get current user [GET /user]\n- listEmailAddressesForCurrentUser: List email addresses for current user [GET /user/emails]\n- getAnEmailAddressForCurrentUser: Get an email address for current user [GET /user/emails/{email}]\n- getAUser: Get a user [GET /users/{selected_user}]\n- listGpgKeys: List GPG keys [GET /users/{selected_user}/gpg-keys]\n- addANewGpgKey: Add a new GPG key [POST /users/{selected_user}/gpg-keys]\n- getAGpgKey: Get a GPG key [GET /users/{selected_user}/gpg-keys/{fingerprint}]\n- listSshKeys: List SSH keys [GET /users/{selected_user}/ssh-keys]\n- addANewSshKey: Add a new SSH key [POST /users/{selected_user}/ssh-keys]\n- getASshKey: Get a SSH key [GET /users/{selected_user}/ssh-keys/{key_id}]\n- updateASshKey: Update a SSH key [PUT /users/{selected_user}/ssh-keys/{key_id}]",
@@ -2265,6 +2419,17 @@
           "body_uuid": {
             "description": "Body field: The project's immutable id. (use parameter name: body_uuid)",
             "type": "string"
+          },
+          "cursor": {
+            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "List operations only: maximum number of items to return (default 30, max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           },
           "member": {
             "description": "path parameter",
