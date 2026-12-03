@@ -2,7 +2,7 @@ package tokenbudget
 
 import (
 	"bytes"
-	"crypto/sha1"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -423,7 +423,7 @@ func (s *scrubber) hash(h string) string {
 }
 
 func fakeHash(h string, n int) string {
-	sum := sha1.Sum([]byte(hashSalt + h))
+	sum := sha256.Sum256([]byte(hashSalt + h))
 	return hex.EncodeToString(sum[:])[:n]
 }
 

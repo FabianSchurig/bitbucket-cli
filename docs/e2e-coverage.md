@@ -185,7 +185,7 @@ Manage Bitbucket projects
 | Delete | `DELETE` | `/workspaces/{workspace}/projects/{project_key}` |
 | List | `GET` | `/workspaces/{workspace}/projects` |
 
-Tests: `TestAccRealAPI_ResourceProjects_CRUD`
+Tests: `TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers` `TestAccRealAPI_ResourceProjects_CRUD`
 
 ### `bitbucket_refs`
 
@@ -278,7 +278,7 @@ Manage Bitbucket repositories
 | Delete | `DELETE` | `/repositories/{workspace}/{repo_slug}` |
 | List | `GET` | `/repositories/{workspace}` |
 
-Tests: `TestAccRealAPI_DataSourceRepoGroupPermissions_Read` `TestAccRealAPI_DataSourceRepoSettings_Read` `TestAccRealAPI_DataSourceRepos`
+Tests: `TestAccRealAPI_DataSourceRepoGroupPermissions_Read` `TestAccRealAPI_DataSourceRepoSettings_Read` `TestAccRealAPI_DataSourceRepos` `TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers`
 
 ### `bitbucket_user_emails`
 

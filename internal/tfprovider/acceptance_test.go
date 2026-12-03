@@ -30,8 +30,6 @@ import (
 
 const testAccRealAPITimeout = 30 * time.Second
 
-var testAccRepoUserPermissionOps = tfprovider.MapCRUDOps("repo-user-permissions", tfprovider.ReposResourceGroup.AllOps)
-
 // testAccProtoV6ProviderFactories creates provider factories for acceptance tests.
 func testAccProtoV6ProviderFactories() map[string]func() (tfprotov6.ProviderServer, error) {
 	return map[string]func() (tfprotov6.ProviderServer, error){
@@ -1497,16 +1495,15 @@ func TestAccRealAPI_DataSource_WorkspacePermissions(t *testing.T) {
 }
 
 // TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers exercises the
-// real Bitbucket API for the order-insensitive users regression. The multi-user
-// steps intentionally model a normal Terraform graph: grant repository access
-// with bitbucket_repo_user_permissions first, then create the branch restriction
-// that references that user, and let Terraform destroy in reverse order.
+// real Bitbucket API for the order-insensitive users regression. The test is
+// fully hermetic: it creates an ephemeral project and repository with a random
+// suffix so concurrent CI runs never collide on shared repository permissions
+// or branch restriction patterns. The multi-user steps model a normal Terraform
+// graph: grant repository access with bitbucket_repo_user_permissions first,
+// then create the branch restriction that references that user, and let
+// Terraform destroy in reverse order.
 func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.T) {
 	workspace := skipIfNoRealAPI(t)
-	repoSlug := os.Getenv("BITBUCKET_TEST_REPO")
-	if repoSlug == "" {
-		t.Skip("BITBUCKET_TEST_REPO not set, skipping branch restrictions real API test")
-	}
 
 	c, err := client.NewClient()
 	if err != nil {
@@ -1520,36 +1517,21 @@ func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.
 		t.Fatalf("failed to read current user UUID: %v", err)
 	}
 
-	user2, restorePermission, err := testAccPrepareSecondBranchRestrictionUser(ctx, c, workspace, repoSlug, user1)
+	user2, err := testAccFindAnotherWorkspaceMemberUUID(ctx, c, workspace, user1)
 	if err != nil {
-		t.Fatalf("failed to prepare a second repository user for branch restriction testing: %v", err)
+		t.Fatalf("failed to find another workspace member: %v", err)
 	}
-	defer func() {
-		restoreCtx, restoreCancel := context.WithTimeout(context.Background(), testAccRealAPITimeout)
-		defer restoreCancel()
-		if err := restorePermission(restoreCtx); err != nil {
-			t.Logf("failed to restore repository permission for %s: %v", user2, err)
-		}
-	}()
+	if user2 == "" {
+		t.Skip("no second non-owner workspace member found, skipping branch restriction order-insensitive users test")
+	}
 
 	const restrictionKind = "push"
-	patternUser := strings.Trim(user1, "{}")
-	if len(patternUser) > 8 {
-		patternUser = patternUser[:8]
-	}
-	patternBase := "tf-acc-order-insensitive-users-" + strings.ToLower(patternUser)
+	suffix := strings.ToLower(acctest.RandStringFromCharSet(6, acctest.CharSetAlpha))
+	repoSlug := "tf-acc-broiu-" + suffix
+	projectKey := "TO" + strings.ToUpper(suffix[:5])
+	patternBase := "tf-acc-order-insensitive-users-" + suffix
 	patternSingle := patternBase + "-single"
 	patternMulti := patternBase + "-multi"
-	if err := testAccDeleteBranchRestrictionsByPattern(ctx, c, workspace, repoSlug, restrictionKind, patternSingle, patternMulti); err != nil {
-		t.Fatalf("failed to clean up existing branch restrictions before test: %v", err)
-	}
-	defer func() {
-		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), testAccRealAPITimeout)
-		defer cleanupCancel()
-		if err := testAccDeleteBranchRestrictionsByPattern(cleanupCtx, c, workspace, repoSlug, restrictionKind, patternSingle, patternMulti); err != nil {
-			t.Logf("failed to clean up branch restrictions after test: %v", err)
-		}
-	}()
 
 	cfg := func(resourceName, pattern string, createUser2PermissionResource bool, uuids ...string) string {
 		var users strings.Builder
@@ -1557,7 +1539,9 @@ func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.
 			fmt.Fprintf(&users, "    { uuid = %q },\n", u)
 		}
 		permissionResource := ""
-		dependsOn := ""
+		dependsOn := `
+				depends_on = [bitbucket_repos.test]
+`
 		if createUser2PermissionResource {
 			permissionResource = fmt.Sprintf(`
 			resource "bitbucket_repo_user_permissions" "branch_restriction_user2" {
@@ -1565,10 +1549,11 @@ func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.
 				repo_slug        = %[2]q
 				selected_user_id = %[3]q
 				request_body     = jsonencode({ permission = "write" })
+				depends_on       = [bitbucket_repos.test]
 			}
 `, workspace, repoSlug, user2)
 			dependsOn = `
-				depends_on = [bitbucket_repo_user_permissions.branch_restriction_user2]
+				depends_on = [bitbucket_repos.test, bitbucket_repo_user_permissions.branch_restriction_user2]
 `
 		}
 		// `kind = "push"` is the branch-restriction kind that supports a
@@ -1585,20 +1570,39 @@ func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.
 		// it).
 		return fmt.Sprintf(`
 			provider "bitbucket" {}
-%s
 
-			resource "bitbucket_branch_restrictions" %q {
-				workspace         = %q
-				repo_slug         = %q
-				kind              = %q
+			resource "bitbucket_projects" "test" {
+				workspace   = %[1]q
+				project_key = %[2]q
+				request_body = jsonencode({
+					name       = "TF OrderInsensitive Test %[2]s"
+					key        = %[2]q
+					is_private = true
+				})
+			}
+
+			resource "bitbucket_repos" "test" {
+				workspace  = %[1]q
+				repo_slug  = %[3]q
+				scm        = "git"
+				is_private = true
+				project    = { key = %[2]q }
+				depends_on = [bitbucket_projects.test]
+			}
+%[4]s
+
+			resource "bitbucket_branch_restrictions" %[5]q {
+				workspace         = %[1]q
+				repo_slug         = %[3]q
+				kind              = %[6]q
 				branch_match_kind = "glob"
-				pattern           = %q
+				pattern           = %[7]q
 
 				users = [
-%s				]
-%s
+%[8]s				]
+%[9]s
 			}
-		`, permissionResource, resourceName, workspace, repoSlug, restrictionKind, pattern, users.String(), dependsOn)
+		`, workspace, projectKey, repoSlug, permissionResource, resourceName, restrictionKind, pattern, users.String(), dependsOn)
 	}
 
 	steps := []resource.TestStep{
@@ -1646,44 +1650,12 @@ func TestAccRealAPI_ResourceBranchRestrictions_OrderInsensitiveUsers(t *testing.
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories(),
-		CheckDestroy:             testAccCheckBranchRestrictionDestroy(workspace, repoSlug, restrictionKind, patternSingle, patternMulti),
-		Steps:                    steps,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckRepoDestroy(workspace, repoSlug),
+			testAccCheckProjectDestroy(workspace, projectKey),
+		),
+		Steps: steps,
 	})
-}
-
-// testAccCheckBranchRestrictionDestroy verifies no branch restriction matching
-// the test pattern remains in the workspace/repo after destroy.
-// The resource ID is generated by Bitbucket and not stable across runs, so we
-// query by the (kind, pattern) tuple that the test owns.
-func testAccCheckBranchRestrictionDestroy(workspace, repoSlug, kind string, patterns ...string) resource.TestCheckFunc {
-	return func(_ *terraform.State) error {
-		c, err := client.NewClient()
-		if err != nil {
-			return fmt.Errorf("failed to create client: %v", err)
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), testAccRealAPITimeout)
-		defer cancel()
-		for _, pattern := range patterns {
-			if pattern == "" {
-				continue
-			}
-			result, err := handlers.DispatchRaw(ctx, c, handlers.Request{
-				Method:      "GET",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
-				PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
-				QueryParams: map[string]string{"kind": kind, "pattern": pattern},
-				Paginated:   true,
-			})
-			if err != nil {
-				return fmt.Errorf("failed to list branch restrictions for destroy check: %v", err)
-			}
-			if items, ok := result.([]any); ok && len(items) > 0 {
-				return fmt.Errorf("branch restriction kind=%s, pattern=%q still exists in %s/%s after destroy (%d found)",
-					kind, pattern, workspace, repoSlug, len(items))
-			}
-		}
-		return nil
-	}
 }
 
 // testAccCurrentUserUUID returns the UUID of the currently authenticated user
@@ -1705,25 +1677,6 @@ func testAccCurrentUserUUID(ctx context.Context, c *client.BBClient) (string, er
 		return "", fmt.Errorf("current user response does not contain uuid")
 	}
 	return uuid, nil
-}
-
-// testAccPrepareSecondBranchRestrictionUser returns a second non-owner
-// workspace member UUID and a restore callback for its original repository
-// permission. Terraform grants temporary write access during the test.
-func testAccPrepareSecondBranchRestrictionUser(ctx context.Context, c *client.BBClient, workspace, repoSlug, excludeUUID string) (string, func(context.Context) error, error) {
-	userUUID, err := testAccFindAnotherWorkspaceMemberUUID(ctx, c, workspace, excludeUUID)
-	if err != nil {
-		return "", nil, err
-	}
-	if userUUID == "" {
-		return "", nil, fmt.Errorf("no second non-owner workspace member found for workspace %q", workspace)
-	}
-
-	restore, err := testAccRepoUserPermissionRestoreFunc(ctx, c, workspace, repoSlug, userUUID)
-	if err != nil {
-		return "", nil, err
-	}
-	return userUUID, restore, nil
 }
 
 // testAccFindAnotherWorkspaceMemberUUID returns a deterministic non-owner
@@ -1770,165 +1723,6 @@ func testAccFindAnotherWorkspaceMemberUUID(ctx context.Context, c *client.BBClie
 		return "", nil
 	}
 	return candidates[0], nil
-}
-
-func testAccRepoUserPermissionRestoreFunc(ctx context.Context, c *client.BBClient, workspace, repoSlug, selectedUserID string) (func(context.Context) error, error) {
-	oldPermission, hadExplicitPermission, err := testAccRepoUserPermission(ctx, c, workspace, repoSlug, selectedUserID)
-	if err != nil {
-		return nil, err
-	}
-	return func(ctx context.Context) error {
-		// "none" is equivalent to no explicit repository permission in this
-		// restore path, so it must use DELETE just like an absent original
-		// permission.
-		if hadExplicitPermission && oldPermission != "none" {
-			return testAccSetRepoUserPermission(ctx, c, workspace, repoSlug, selectedUserID, oldPermission)
-		}
-		// Bitbucket may report "none" for a user without an effective
-		// explicit repository grant, but the PUT endpoint rejects
-		// permission=none. Deleting the permission is the API's restore path
-		// for both "none" and absent original state.
-		return testAccDeleteRepoUserPermission(ctx, c, workspace, repoSlug, selectedUserID)
-	}, nil
-}
-
-// testAccRepoUserPermission returns the explicit repository permission, if any,
-// for the selected user.
-func testAccRepoUserPermission(ctx context.Context, c *client.BBClient, workspace, repoSlug, selectedUserID string) (permission string, explicit bool, err error) {
-	readOp, err := testAccRequireRepoUserPermissionOp(testAccRepoUserPermissionOps.Read, "read")
-	if err != nil {
-		return "", false, err
-	}
-	result, err := handlers.DispatchRaw(ctx, c, handlers.Request{
-		Method:      readOp.Method,
-		URLTemplate: readOp.Path,
-		PathParams: map[string]string{
-			"workspace":        workspace,
-			"repo_slug":        repoSlug,
-			"selected_user_id": selectedUserID,
-		},
-	})
-	if err != nil {
-		if testAccBitbucketAPIStatus(err, http.StatusNotFound) {
-			return "", false, nil
-		}
-		return "", false, err
-	}
-	permissionResponse, ok := result.(map[string]any)
-	if !ok {
-		return "", false, fmt.Errorf("unexpected repo user permission response type %T", result)
-	}
-	permission, ok = permissionResponse["permission"].(string)
-	if !ok || permission == "" {
-		return "", true, fmt.Errorf("repo user permission response does not contain permission")
-	}
-	return permission, true, nil
-}
-
-func testAccDeleteRepoUserPermission(ctx context.Context, c *client.BBClient, workspace, repoSlug, selectedUserID string) error {
-	deleteOp, err := testAccRequireRepoUserPermissionOp(testAccRepoUserPermissionOps.Delete, "delete")
-	if err != nil {
-		return err
-	}
-	_, err = handlers.DispatchRaw(ctx, c, handlers.Request{
-		Method:      deleteOp.Method,
-		URLTemplate: deleteOp.Path,
-		PathParams: map[string]string{
-			"workspace":        workspace,
-			"repo_slug":        repoSlug,
-			"selected_user_id": selectedUserID,
-		},
-	})
-	if testAccBitbucketAPIStatus(err, http.StatusNotFound) {
-		return nil
-	}
-	return err
-}
-
-// testAccSetRepoUserPermission sets an explicit repository permission for the
-// selected user.
-func testAccSetRepoUserPermission(ctx context.Context, c *client.BBClient, workspace, repoSlug, selectedUserID, permission string) error {
-	updateOp, err := testAccRequireRepoUserPermissionOp(testAccRepoUserPermissionOps.Update, "update")
-	if err != nil {
-		return err
-	}
-	body, err := json.Marshal(map[string]string{"permission": permission})
-	if err != nil {
-		return err
-	}
-	_, err = handlers.DispatchRaw(ctx, c, handlers.Request{
-		Method:      updateOp.Method,
-		URLTemplate: updateOp.Path,
-		PathParams: map[string]string{
-			"workspace":        workspace,
-			"repo_slug":        repoSlug,
-			"selected_user_id": selectedUserID,
-		},
-		Body: string(body),
-	})
-	return err
-}
-
-func testAccRequireRepoUserPermissionOp(op *tfprovider.OperationDef, action string) (*tfprovider.OperationDef, error) {
-	if op == nil {
-		return nil, fmt.Errorf("repo-user-permissions %s operation is not configured", action)
-	}
-	return op, nil
-}
-
-// testAccDeleteBranchRestrictionsByPattern deletes every repository branch
-// restriction matching the provided kind/pattern pairs. It is used to make the
-// real-API acceptance test idempotent before and after execution.
-func testAccDeleteBranchRestrictionsByPattern(ctx context.Context, c *client.BBClient, workspace, repoSlug, kind string, patterns ...string) error {
-	for _, pattern := range patterns {
-		if pattern == "" {
-			continue
-		}
-		result, err := handlers.DispatchRaw(ctx, c, handlers.Request{
-			Method:      "GET",
-			URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions",
-			PathParams:  map[string]string{"workspace": workspace, "repo_slug": repoSlug},
-			QueryParams: map[string]string{"kind": kind, "pattern": pattern},
-			Paginated:   true,
-		})
-		if err != nil {
-			return err
-		}
-		items, ok := result.([]any)
-		if !ok {
-			return fmt.Errorf("unexpected branch restriction list response type %T", result)
-		}
-		for _, raw := range items {
-			item, ok := raw.(map[string]any)
-			if !ok {
-				return fmt.Errorf("unexpected branch restriction item response type %T", raw)
-			}
-			if gotPattern, _ := item["pattern"].(string); gotPattern != pattern {
-				continue
-			}
-			id, ok := item["id"]
-			if !ok {
-				return fmt.Errorf("branch restriction response does not contain id")
-			}
-			_, err := handlers.DispatchRaw(ctx, c, handlers.Request{
-				Method:      "DELETE",
-				URLTemplate: "/repositories/{workspace}/{repo_slug}/branch-restrictions/{id}",
-				PathParams: map[string]string{
-					"workspace": workspace,
-					"repo_slug": repoSlug,
-					"id":        fmt.Sprint(id),
-				},
-			})
-			if err != nil && !testAccBitbucketAPIStatus(err, http.StatusNotFound) {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func testAccBitbucketAPIStatus(err error, status int) bool {
-	return err != nil && strings.Contains(err.Error(), fmt.Sprintf("bitbucket API error %d", status))
 }
 
 // TestAccRealAPI_DataSource_UserEmails reads a specific email address for the current user.

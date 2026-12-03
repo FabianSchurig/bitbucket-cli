@@ -95,6 +95,9 @@ jobs:
   acceptance-tests:
     name: Acceptance Tests (real API)
     runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-acceptance-real-api-${{ github.ref }}
+      cancel-in-progress: false
     if: >
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||

@@ -7,10 +7,13 @@ import (
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 )
 
 // TestRefreshAfterWrite_ReadDiffersTriggersGET asserts that any write
@@ -291,4 +294,230 @@ func TestRefreshAfterWrite_DoesNotRetryNon404(t *testing.T) {
 	if got := atomic.LoadInt32(&gets); got != 1 {
 		t.Fatalf("non-404 errors must not be retried; expected 1 GET, got %d", got)
 	}
+}
+
+func fastWriteForbiddenBackoff(t *testing.T) {
+	t.Helper()
+	origInit, origMax := writeForbiddenInitialWait, writeForbiddenMaxWait
+	writeForbiddenInitialWait = time.Millisecond
+	writeForbiddenMaxWait = 2 * time.Millisecond
+	t.Cleanup(func() {
+		writeForbiddenInitialWait = origInit
+		writeForbiddenMaxWait = origMax
+	})
+}
+
+// TestWriteForbiddenRetry_PUTSucceedsAfterTransient403 reproduces Bitbucket
+// Cloud returning bare 403 Forbidden on PUT right after project creation
+// while project-level admin ACLs propagate.
+func TestWriteForbiddenRetry_PUTSucceedsAfterTransient403(t *testing.T) {
+	fastWriteForbiddenBackoff(t)
+	ctx := context.Background()
+
+	var puts int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPut || r.URL.Path != "/items/ws/5" {
+			http.NotFound(w, r)
+			return
+		}
+		if atomic.AddInt32(&puts, 1) < 3 {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Forbidden"}}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"title": "Updated"})
+	}))
+	defer srv.Close()
+
+	group := testResourceGroup()
+	r := &GenericResource{group: group, client: testBBClient(srv.URL)}
+
+	plan := newMockState(map[string]attr.Value{
+		"workspace": types.StringValue("ws"),
+		"param_id":  types.StringValue("5"),
+		"title":     types.StringValue("Updated"),
+	})
+	target := newMockState(nil)
+	var diags diag.Diagnostics
+	r.dispatchWithParamFallback(ctx, group.Ops.Update, plan, nil, target, &diags)
+	if diags.HasError() {
+		t.Fatalf("expected PUT to succeed after transient 403s, got: %#v", diags)
+	}
+	if got := atomic.LoadInt32(&puts); got != 3 {
+		t.Fatalf("expected 3 PUT attempts, got %d", got)
+	}
+}
+
+// TestWriteForbiddenRetry_DELETESucceedsAfterTransient403 reproduces Bitbucket
+// Cloud returning bare 403 Forbidden on DELETE right after project creation.
+func TestWriteForbiddenRetry_DELETESucceedsAfterTransient403(t *testing.T) {
+	fastWriteForbiddenBackoff(t)
+	ctx := context.Background()
+
+	var deletes int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodDelete || r.URL.Path != "/items/ws/5" {
+			http.NotFound(w, r)
+			return
+		}
+		if atomic.AddInt32(&deletes, 1) < 3 {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Forbidden"}}`))
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	r := &GenericResource{group: testResourceGroup(), client: testBBClient(srv.URL)}
+	_, err := r.dispatchRawWithForbiddenRetry(ctx, handlers.Request{
+		Method:      http.MethodDelete,
+		URLTemplate: "/items/{workspace}/{param_id}",
+		PathParams:  map[string]string{"workspace": "ws", "param_id": "5"},
+	})
+	if err != nil {
+		t.Fatalf("expected DELETE to succeed after transient 403s, got: %v", err)
+	}
+	if got := atomic.LoadInt32(&deletes); got != 3 {
+		t.Fatalf("expected 3 DELETE attempts, got %d", got)
+	}
+}
+
+// TestWriteForbiddenRetry_DoesNotRetryNonTransientErrors guards the narrow
+// scope of the 403 retry: missing-scope errors, detailed 403 messages,
+// non-JSON 403s, non-403 status codes, and non-idempotent POST or GET
+// requests must all fail immediately after a single attempt.
+func TestWriteForbiddenRetry_DoesNotRetryNonTransientErrors(t *testing.T) {
+	fastWriteForbiddenBackoff(t)
+
+	cases := []struct {
+		name   string
+		method string
+		status int
+		body   string
+	}{
+		{
+			name:   "PUT missing privilege scopes",
+			method: http.MethodPut,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Your credentials lack one or more required privilege scopes."}}`,
+		},
+		{
+			name:   "PUT 403 with detail",
+			method: http.MethodPut,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Forbidden","detail":"Workspace admin required"}}`,
+		},
+		{
+			name:   "PUT 403 with structured error.data",
+			method: http.MethodPut,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Forbidden","data":{"key":"project.admin.required"}}}`,
+		},
+		{
+			name:   "PUT non-JSON 403",
+			method: http.MethodPut,
+			status: http.StatusForbidden,
+			body:   `Forbidden`,
+		},
+		{
+			name:   "DELETE 404",
+			method: http.MethodDelete,
+			status: http.StatusNotFound,
+			body:   `{"type":"error","error":{"message":"Not found"}}`,
+		},
+		{
+			name:   "POST bare 403 is not retried",
+			method: http.MethodPost,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Forbidden"}}`,
+		},
+		{
+			name:   "GET bare 403 is not retried",
+			method: http.MethodGet,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Forbidden"}}`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var hits int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				atomic.AddInt32(&hits, 1)
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer srv.Close()
+
+			r := &GenericResource{group: testResourceGroup(), client: testBBClient(srv.URL)}
+			_, err := r.dispatchRawWithForbiddenRetry(context.Background(), handlers.Request{
+				Method:      tc.method,
+				URLTemplate: "/items/ws/5",
+			})
+			if err == nil {
+				t.Fatal("expected error, got nil")
+			}
+			if got := atomic.LoadInt32(&hits); got != 1 {
+				t.Fatalf("expected 1 attempt, got %d", got)
+			}
+		})
+	}
+}
+
+// TestWriteForbiddenRetry_ExhaustsBudgetAndRespectsCancel verifies that a
+// persistent bare 403 stops after writeForbiddenMaxAttempts and that context
+// cancellation aborts the backoff wait promptly while surfacing the 403.
+func TestWriteForbiddenRetry_ExhaustsBudgetAndRespectsCancel(t *testing.T) {
+	t.Run("exhausts budget", func(t *testing.T) {
+		fastWriteForbiddenBackoff(t)
+		var hits int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			atomic.AddInt32(&hits, 1)
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Forbidden"}}`))
+		}))
+		defer srv.Close()
+
+		r := &GenericResource{group: testResourceGroup(), client: testBBClient(srv.URL)}
+		_, err := r.dispatchRawWithForbiddenRetry(context.Background(), handlers.Request{
+			Method:      http.MethodDelete,
+			URLTemplate: "/items/ws/5",
+		})
+		if err == nil {
+			t.Fatal("expected 403 error after exhausting retries")
+		}
+		if got := atomic.LoadInt32(&hits); got != int32(writeForbiddenMaxAttempts) {
+			t.Fatalf("expected %d attempts, got %d", writeForbiddenMaxAttempts, got)
+		}
+	})
+
+	t.Run("context cancel aborts backoff", func(t *testing.T) {
+		origInit := writeForbiddenInitialWait
+		writeForbiddenInitialWait = 5 * time.Second
+		t.Cleanup(func() { writeForbiddenInitialWait = origInit })
+
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer cancel()
+		var hits int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			atomic.AddInt32(&hits, 1)
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Forbidden"}}`))
+		}))
+		defer srv.Close()
+
+		r := &GenericResource{group: testResourceGroup(), client: testBBClient(srv.URL)}
+		_, err := r.dispatchRawWithForbiddenRetry(ctx, handlers.Request{
+			Method:      http.MethodPut,
+			URLTemplate: "/items/ws/5",
+		})
+		if !isTransientForbidden(err) {
+			t.Fatalf("expected original 403 error on cancel, got: %v", err)
+		}
+		if got := atomic.LoadInt32(&hits); got != 1 {
+			t.Fatalf("expected 1 attempt before cancel, got %d", got)
+		}
+	})
 }
