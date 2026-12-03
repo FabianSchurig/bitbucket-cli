@@ -28,6 +28,12 @@ How the Tool Surface shapes operations into tools. `grouped` (the only mode toda
 ### Cursor
 An opaque token in a truncated list result's footer (`# showing 30 of 76 — pass cursor=…`). MCP list operations return at most `limit` items (default 30, max 100); passing the cursor with the same operation and parameters returns the next items. Playbooks that need every item (e.g. all PR comments) follow cursors until no footer remains.
 
+### Response View
+The module (`internal/view`, `Shape(raw, spec, options)` then `Encode(encoding)`) that decides what of an API response a caller sees: a **View Preset** (`concise`, `detailed`, `full`) or explicit `fields` (dot paths), strip rules for noise (non-web links, avatars, rendered HTML, a summary that repeats the description), text normalisation and truncation with an elision note. `full` is the response unchanged; the CLI always uses it, MCP tools default to `concise`. Text responses (diffs, patches) pass through untouched.
+
+### View Preset
+The dot-path fields a resource shows in the `concise` and `detailed` views, declared next to its response schema (`x-bb-view`, injected by `scripts/enrich_spec.py`) and carried into the Operation Catalog. Pull requests have one; other resources fall back to the strip rules.
+
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
 

@@ -53,6 +53,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "description": "path parameter",
             "type": "string"
@@ -92,6 +99,16 @@
           },
           "repo_slug": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -146,6 +163,13 @@
             "description": "Body field: Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name. (use parameter name: body_production_use_mainbranch)",
             "type": "boolean"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- getTheBranchingModelForARepository: Get the branching model for a repository [GET /repositories/{workspace}/{repo_slug}/branching-model]\n- getTheBranchingModelConfigForARepository: Get the branching model config for a repository [GET /repositories/{workspace}/{repo_slug}/branching-model/settings]\n- updateTheBranchingModelConfigForARepository: Update the branching model config for a repository [PUT /repositories/{workspace}/{repo_slug}/branching-model/settings]\n- getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository: Get the effective, or currently applied, branching model for a repository [GET /repositories/{workspace}/{repo_slug}/effective-branching-model]\n- getTheBranchingModelForAProject: Get the branching model for a project [GET /workspaces/{workspace}/projects/{project_key}/branching-model]\n- getTheBranchingModelConfigForAProject: Get the branching model config for a project [GET /workspaces/{workspace}/projects/{project_key}/branching-model/settings]\n- updateTheBranchingModelConfigForAProject: Update the branching model config for a project [PUT /workspaces/{workspace}/projects/{project_key}/branching-model/settings]",
             "enum": [
@@ -165,6 +189,16 @@
           },
           "repo_slug": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -219,6 +253,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key": {
             "description": "path parameter",
             "type": "string"
@@ -267,6 +308,16 @@
           },
           "sort": {
             "description": "query parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -357,6 +408,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "ignore_whitespace": {
             "description": "query parameter",
             "type": "boolean"
@@ -435,6 +493,16 @@
           "topic": {
             "description": "query parameter",
             "type": "boolean"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
           },
           "workspace": {
             "description": "path parameter",
@@ -560,6 +628,13 @@
             "description": "path parameter",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "key_id": {
             "description": "path parameter",
             "type": "string"
@@ -606,6 +681,16 @@
             "description": "path parameter",
             "type": "string"
           },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "description": "path parameter",
             "type": "string"
@@ -626,6 +711,13 @@
             "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "filename": {
             "description": "path parameter",
             "type": "string"
@@ -641,6 +733,16 @@
           },
           "repo_slug": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -687,6 +789,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -728,6 +837,16 @@
           },
           "uid": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -918,6 +1037,13 @@
             "description": "path parameter",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "known_host_uuid": {
             "description": "path parameter",
             "type": "string"
@@ -1081,6 +1207,16 @@
           },
           "variable_uuid": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1275,6 +1411,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -1361,6 +1504,16 @@
             "description": "path parameter",
             "type": "string"
           },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "description": "path parameter",
             "type": "string"
@@ -1389,6 +1542,13 @@
             "description": "path parameter",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "operation": {
             "description": "The API operation to execute.\n\n- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type [PUT https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/by-branch-type/{branch_type}]\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern [PUT https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/by-pattern/{pattern}]\n- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch [GET https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/group-by-branch/]",
             "enum": [
@@ -1404,6 +1564,16 @@
           },
           "project_key": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1470,6 +1640,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "group_slug": {
             "description": "path parameter",
             "type": "string"
@@ -1518,6 +1695,16 @@
           },
           "selected_user_id": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1580,6 +1767,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -1622,6 +1816,16 @@
           },
           "sort": {
             "description": "query parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1716,6 +1920,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -1750,6 +1961,16 @@
           },
           "reportId": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -1912,6 +2133,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "files": {
             "description": "query parameter",
             "type": "string"
@@ -2022,6 +2250,16 @@
             "description": "Files to upload (operations: createACommitByUploadingAFile), as an object mapping each repository path to the file's text content, e.g. {\"docs/README.md\": \"# Title\\n\"}.",
             "type": "object"
           },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
           "workspace": {
             "description": "path parameter",
             "type": "string"
@@ -2045,6 +2283,13 @@
           "cursor": {
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
+          },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "limit": {
             "default": 30,
@@ -2080,6 +2325,16 @@
           },
           "username": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2158,6 +2413,13 @@
             "description": "path parameter",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -2214,6 +2476,16 @@
           },
           "role": {
             "description": "query parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {
@@ -2304,6 +2576,13 @@
             "description": "query parameter",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "fingerprint": {
             "description": "path parameter",
             "type": "string"
@@ -2346,6 +2625,16 @@
           },
           "selected_user": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           }
         },
@@ -2424,6 +2713,13 @@
             "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
+          "fields": {
+            "description": "Dot paths to return instead of the view, e.g. [\"id\",\"author.display_name\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "limit": {
             "default": 30,
             "description": "List operations only: maximum number of items to return (default 30, max 100).",
@@ -2500,6 +2796,16 @@
           },
           "uid": {
             "description": "path parameter",
+            "type": "string"
+          },
+          "view": {
+            "default": "concise",
+            "description": "concise: key fields, long text cut; detailed; full: raw response.",
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
             "type": "string"
           },
           "workspace": {

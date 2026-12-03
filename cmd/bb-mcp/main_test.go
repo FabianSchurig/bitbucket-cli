@@ -99,7 +99,7 @@ func TestNewSSEHandler_CrossOriginProtection(t *testing.T) {
 // registerTools registers the grouped Tool surface for cfg.
 func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []string {
 	t.Helper()
-	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, nil)
+	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, nil, mcptools.ResultOptions{})
 	if err != nil {
 		t.Fatalf("Register: %v", err)
 	}

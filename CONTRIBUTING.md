@@ -94,6 +94,7 @@ internal/handlers/           # Generic HTTP dispatcher (hand-written)
 internal/operation/          # Request assembly from operation arguments, used by CLI, MCP and Terraform (hand-written)
 internal/commands/builder.go # Builds Cobra commands and flags from the generated operation tables (hand-written)
 internal/output/             # Table/JSON/ID rendering (hand-written)
+internal/view/               # Response view: presets, field projection, strip rules, truncation (hand-written)
 internal/gitcontext/         # Workspace/repo inference from git remote (hand-written)
 internal/mcptools/handler.go # MCP tool handler (hand-written)
 internal/mcptools/surface.go # Tool surface: builds tools from the catalog + policy (hand-written)
@@ -136,6 +137,7 @@ Changes will be overwritten by the next CI run. Instead, fix the source:
 | Wrong model types | `oapi-codegen.yaml` or `scripts/partition_spec.py` |
 | Missing/wrong endpoints | `scripts/enrich_spec.py` or `scripts/partition_spec.py` |
 | Missing request bodies, schema properties or wire quirks (e.g. a `{"change": ...}` body envelope) | `REQUEST_BODY_PATCHES`, `SCHEMA_PROPERTY_PATCHES`, `OPERATION_EXTENSION_PATCHES` in `scripts/enrich_spec.py` |
+| Fields shown by the MCP `concise`/`detailed` views of a resource | `SCHEMA_EXTENSION_PATCHES` (`x-bb-view`) in `scripts/enrich_spec.py`, also applied to the committed `schema/*-schema.yaml` (the schema sync re-applies it) |
 | Shared schema logic | `scripts/internal/spec/` |
 
 Generated code is automatically formatted using `go/format` during generation.

@@ -140,6 +140,23 @@ func TestRenderMarkdownAnySliceFallback(t *testing.T) {
 	}
 }
 
+func TestRenderMarkdownTableIsUnpadded(t *testing.T) {
+	color.NoColor = true
+	t.Cleanup(func() { color.NoColor = false })
+	items := []any{
+		map[string]any{"id": float64(1), "title": "A much longer title than the other"},
+		map[string]any{"id": float64(22), "title": "two\nlines  |  pipe"},
+	}
+	var buf bytes.Buffer
+	if err := RenderToFormat(&buf, items, "markdown"); err != nil {
+		t.Fatalf(renderToErrFmt, err)
+	}
+	want := "| ID | TITLE |\n| --- | --- |\n| 1 | A much longer title than the other |\n| 22 | two lines \\| pipe |\n"
+	if got := buf.String(); got != want {
+		t.Fatalf("markdown table:\n%s\nwant:\n%s", got, want)
+	}
+}
+
 func TestRenderIDsMapSlice(t *testing.T) {
 	var buf bytes.Buffer
 	items := []any{map[string]any{"id": float64(11), "name": "a"}, map[string]any{"id": float64(12)}}
@@ -193,10 +210,6 @@ func TestRenderIDsErrorsWithoutPartialOutput(t *testing.T) {
 func TestHelpersAndValueFormatting(t *testing.T) {
 	color.NoColor = true
 	t.Cleanup(func() { color.NoColor = false })
-
-	if got := stripANSI("\033[32mOPEN\033[0m"); got != "OPEN" {
-		t.Fatalf("expected ANSI stripped string, got %q", got)
-	}
 
 	if got := colorState("DECLINED"); got != "DECLINED" {
 		t.Fatalf("expected declined state text, got %q", got)

@@ -44,7 +44,7 @@ server:
 func registerAndList(t *testing.T, cat *catalog.Catalog, policy *config.Config) ([]string, *mcp.ListToolsResult) {
 	t.Helper()
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	names, err := mcptools.Register(server, cat, policy, mcptools.ModeGrouped, nil)
+	names, err := mcptools.Register(server, cat, policy, mcptools.ModeGrouped, nil, mcptools.ResultOptions{})
 	if err != nil {
 		t.Fatalf("Register: %v", err)
 	}

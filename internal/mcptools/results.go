@@ -1,0 +1,108 @@
+package mcptools
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/output"
+	"github.com/FabianSchurig/bitbucket-cli/internal/view"
+)
+
+// Tool arguments that shape the result of an operation.
+const (
+	viewKey   = "view"
+	fieldsKey = "fields"
+)
+
+// ResultOptions are the server-wide defaults for tool results, passed at
+// registration.
+type ResultOptions struct {
+	// Format encodes results: markdown (the default), table, json or id.
+	Format string
+}
+
+func (o ResultOptions) format() string {
+	if o.Format == "" {
+		return "markdown"
+	}
+	return o.Format
+}
+
+func (o ResultOptions) check() error {
+	return output.CheckFormat(o.format())
+}
+
+// addResultProperties advertises the arguments that bound and shape results:
+// limit and cursor for groups with a list operation, view and fields for
+// every group. It is the one place tool modes add them.
+func addResultProperties(properties map[string]any, operations []OperationDef) {
+	addPaginationProperties(properties, operations)
+	properties[viewKey] = map[string]any{
+		"type":        "string",
+		"enum":        []string{string(view.Concise), string(view.Detailed), string(view.Full)},
+		"default":     string(view.Concise),
+		"description": "concise: key fields, long text cut; detailed; full: raw response.",
+	}
+	properties[fieldsKey] = map[string]any{
+		"type":        "array",
+		"items":       map[string]any{"type": "string"},
+		"description": `Dot paths to return instead of the view, e.g. ["id","author.display_name"].`,
+	}
+}
+
+// viewArgs reads view and fields.
+func viewArgs(args map[string]any) (view.Options, error) {
+	opts := view.Options{Preset: view.Concise}
+	if v, ok := presentArg(args, viewKey); ok {
+		s, _ := v.(string)
+		p, err := view.ParsePreset(s)
+		if err != nil {
+			return view.Options{}, err
+		}
+		opts.Preset = p
+	}
+	if v, ok := presentArg(args, fieldsKey); ok {
+		fields, err := fieldList(v)
+		if err != nil {
+			return view.Options{}, err
+		}
+		opts.Fields = fields
+	}
+	return opts, nil
+}
+
+// fieldList accepts a JSON array of strings or a comma-separated string.
+func fieldList(v any) ([]string, error) {
+	var raw []string
+	switch t := v.(type) {
+	case string:
+		raw = strings.Split(t, ",")
+	case []any:
+		for _, e := range t {
+			s, ok := e.(string)
+			if !ok {
+				return nil, fmt.Errorf("invalid %s: expected strings, got %T", fieldsKey, e)
+			}
+			raw = append(raw, s)
+		}
+	default:
+		return nil, fmt.Errorf("invalid %s: expected an array of dot paths, got %T", fieldsKey, v)
+	}
+	var fields []string
+	for _, f := range raw {
+		if f = strings.TrimSpace(f); f != "" {
+			fields = append(fields, f)
+		}
+	}
+	return fields, nil
+}
+
+// elisionNote tells the model which text values were truncated and how to
+// get them in full.
+func elisionNote(paths []string) string {
+	if len(paths) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("# truncated: %s — pass %s=[%q] or %s=full for the full text",
+		strings.Join(paths, ", "), fieldsKey, paths[0], viewKey)
+}

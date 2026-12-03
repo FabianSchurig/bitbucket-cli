@@ -62,8 +62,6 @@ func main() {
 	outputFmt := flag.String("output", "markdown", "Response format for tool results: markdown, table, json, id")
 	flag.Parse()
 
-	mcptools.Format = *outputFmt
-
 	cfg, err := config.Load(*configFile)
 	if err != nil {
 		log.Fatalf("loading config: %v", err)
@@ -85,7 +83,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "warning: %v\n", err)
 	}
 
-	registered, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, c)
+	registered, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, c, mcptools.ResultOptions{Format: *outputFmt})
 	if err != nil {
 		log.Fatalf("registering tools: %v", err)
 	}

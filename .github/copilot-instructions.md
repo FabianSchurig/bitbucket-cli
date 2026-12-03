@@ -26,7 +26,8 @@ Hand-written code lives in:
 - `internal/handlers/dispatch.go` — generic HTTP dispatcher with pagination
 - `internal/operation/operation.go` — `operation.Build`: arguments with explicit presence → dispatch request, shared by CLI, MCP and Terraform
 - `internal/commands/builder.go` — builds the Cobra commands, flags and help from the generated operation tables (`internal/commands/*.gen.go` hold data only)
-- `internal/output/format.go` — table / json / id rendering
+- `internal/output/format.go` — table / markdown / json / id rendering
+- `internal/view/view.go` — Response view: what of a response is shown (presets, `fields`, strip rules, truncation) and its encoding
 - `internal/mcptools/handler.go` — generic MCP tool handler (CRUD-combined dispatch)
 - `internal/mcptools/surface.go` — Tool surface: builds tools from the catalog, applies the config policy, registers them
 

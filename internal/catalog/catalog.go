@@ -50,6 +50,14 @@ type Operation struct {
 	Paginated    bool        `json:"paginated,omitempty"`
 	Multipart    bool        `json:"multipart,omitempty"`
 	Scopes       []string    `json:"scopes,omitempty"`
+	View         *View       `json:"view,omitempty"`
+}
+
+// View lists the dot-path response fields shown by the concise and detailed
+// views, in display order (x-bb-view of the response schema).
+type View struct {
+	Concise  []string `json:"concise,omitempty"`
+	Detailed []string `json:"detailed,omitempty"`
 }
 
 // Param is a path or query parameter.

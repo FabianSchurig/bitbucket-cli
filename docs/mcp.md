@@ -153,7 +153,7 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 - The raw `body` argument replaces the `body_<path>` fields, and is only accepted by operations that take a request body; other operations return an error instead of dropping it.
 - `bitbucket_repos` with `createACommitByUploadingAFile` commits files given inline in `upload_files`, an object mapping each repository path to the file's text content, for example `{"docs/README.md": "# Title\n"}`. `message`, `branch`, `author`, `parents` and `files` (paths to delete) are sent as form fields. The server never reads local files for uploads.
 - The grouped design keeps the MCP surface smaller while still exposing broad API coverage.
-- `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format.
+- `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format. What a result contains is chosen per call with `view` and `fields`; see [Concise results](#concise-results).
 - Every call returns a tool result. If a handler fails unexpectedly, the call returns `isError: true` naming the operation, and the server keeps running.
 
 ## List results are bounded
@@ -176,6 +176,30 @@ When more items exist, the result ends with a separate footer line:
 - A cursor only resumes the operation and path parameters that returned it, and only while the same server process runs (it is signed with a per-process key). Any other cursor is rejected before a request is sent, because credentials are sent with the request. Bitbucket `next` links that point to another host than the configured API are not followed either.
 - If Bitbucket rate-limits a later page, the call still succeeds with the items collected so far and a footer `# showing 50 of 120 — stopped early: … 429 … — pass cursor=… to continue`. If the first page is rate-limited, the call fails as described in [`rate limited, retry in N s`](#rate-limited-retry-in-n-s).
 - `searchCodeInAWorkspace` pages with a cursor in its request body and is not bounded by `limit`.
+
+## Concise results
+
+Every tool accepts two arguments that choose what a result contains:
+
+| Argument | Meaning |
+|---|---|
+| `view` | `concise` (default), `detailed` or `full`. |
+| `fields` | Dot paths to return instead of the view, e.g. `["id","title","author.display_name"]`. A path through a list applies to every element (`reviewers.display_name`). A comma-separated string is accepted too. |
+
+- **`concise`** shows the resource's key fields when it has a view preset (pull requests do: id, title, state, author, branches, comment and task counts, last update, web link and description). Other responses keep every field except noise: links other than the web page (`links.html`), avatars, server-rendered HTML (`rendered`, and `html`/`markup` next to `raw`), `summary` when a `description` exists, and null or empty values. Text is normalised (line endings, trailing spaces, repeated blank lines) and timestamps are shortened to the minute in UTC (`2026-12-03T07:19Z`). Long text is cut — at 2,000 characters, or at 80 characters per item in a list shown with a preset — and a footer names what was cut:
+
+  ```text
+  # truncated: description — pass fields=["description"] or view=full for the full text
+  ```
+
+- **`detailed`** shows the preset's detailed fields (for pull requests also reviewers, participants, commits, merge commit and close details), or every field minus the noise above, without cutting text.
+- **`full`** is the response exactly as Bitbucket returned it, as before this option existed.
+- With `fields`, exactly those fields are returned and nothing is cut. A path the response does not have returns an error result listing the valid keys, e.g. `unknown field "author.nick" (valid under author: account_id, display_name, links, nickname, type, uuid)`.
+- A single object is shown as `field: value` lines (multi-line text indented below `field: |`); a list as a markdown table without padding, one row per item, leaving out columns that are empty in every row. With `--output json`, shaped results are compact JSON with the same nesting as the response.
+- Text responses such as patches and diffs are never changed; `fields` returns an error for them.
+- View presets are declared next to the response schema (`x-bb-view`, added by `scripts/enrich_spec.py`) and carried into the operation catalog.
+
+On the synthetic pull request used by the tests, `getAPullRequest` drops from about 6,200 tokens (markdown) to about 720, and a list of 10 pull requests from about 25,000 to about 860 (estimate: bytes / 3.5).
 
 ## Workspace and repository inference
 

@@ -268,5 +268,22 @@ class DeploymentEnvironmentPatchTests(unittest.TestCase):
         self.assertEqual(props["environment_type"], published)
 
 
+class SchemaExtensionPatchTests(unittest.TestCase):
+    def test_pullrequest_gets_view_presets(self):
+        spec = {"components": {"schemas": {"pullrequest": {"allOf": []}}}}
+        self.assertEqual(enrich_spec.apply_schema_extension_patches(spec), 1)
+        view = spec["components"]["schemas"]["pullrequest"]["x-bb-view"]
+        self.assertEqual(view["concise"][:2], ["id", "title"])
+        self.assertTrue(set(view["concise"]) <= set(view["detailed"]))
+
+    def test_published_extension_wins(self):
+        spec = {"components": {"schemas": {"pullrequest": {"x-bb-view": {"concise": ["id"]}}}}}
+        self.assertEqual(enrich_spec.apply_schema_extension_patches(spec), 0)
+        self.assertEqual(spec["components"]["schemas"]["pullrequest"]["x-bb-view"], {"concise": ["id"]})
+
+    def test_missing_schema_is_skipped(self):
+        self.assertEqual(enrich_spec.apply_schema_extension_patches({"components": {"schemas": {}}}), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
