@@ -220,6 +220,24 @@ func TestParse_ToolSelectionDefaults(t *testing.T) {
 		t.Errorf("default: mode %q, read_only %v, toolsets %v, exclude_tools %v; want grouped, false, all, none",
 			s.Mode, s.ReadOnly, s.Toolsets, s.ExcludeTools)
 	}
+	if got := strings.Join(s.PrimaryTools, ","); got != "listPullRequests,getAPullRequest,listCommentsOnAPullRequest,getPipelinesForRepository" {
+		t.Errorf("default primary_tools %s", got)
+	}
+}
+
+func TestParse_PrimaryToolsReplaceDefaults(t *testing.T) {
+	for yaml, want := range map[string]string{
+		"server: {mode: catalog, primary_tools: [listTags, getACommit]}": "listTags,getACommit",
+		"server: {mode: catalog, primary_tools: []}":                     "",
+	} {
+		cfg, err := Parse([]byte(yaml))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(cfg.Server.PrimaryTools, ","); cfg.Server.Mode != "catalog" || got != want {
+			t.Errorf("%s: mode %q, primary_tools %q; want catalog, %q", yaml, cfg.Server.Mode, got, want)
+		}
+	}
 }
 
 func TestLoad_FlagsReplaceFileValues(t *testing.T) {

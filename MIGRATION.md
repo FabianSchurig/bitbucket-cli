@@ -569,3 +569,14 @@ Tool results are now encoded as CSV by default (`--output csv`): a list is a hea
 - Patches, diffs and logs longer than 32,000 bytes are cut at a line end in the `concise` view, with a `# truncated: showing lines 1-N of M …` note; pass `view: "full"` for the whole text.
 
 See [Encodings](./docs/mcp.md#encodings) and [View presets](./docs/mcp.md#view-presets).
+
+## `bb-mcp`: catalog mode
+
+A third tool mode, `catalog` (`server.mode: catalog` or `bb-mcp --mode catalog`), lists about 1,550 tokens of tools instead of about 37,200 (`grouped`) or 15,000 (`tiered`), and still reaches every operation. `grouped` stays the default.
+
+- `bitbucket_discover(query, group?)` returns the 5 best operation ids for a plain-language query, with their inputs; `bitbucket_describe(operation)` shows the full parameters and body schema.
+- `bitbucket_execute_read`, `_write` and `_destructive` run an operation by id: parameters and `body` go into `inputs`, `limit`, `cursor`, `view` and `fields` next to it. A call with the wrong tier names the right tool; an unknown id returns the 3 closest ids.
+- `server.primary_tools` (default `listPullRequests`, `getAPullRequest`, `listCommentsOnAPullRequest`, `getPipelinesForRepository`) adds a dedicated `bitbucket_<operation id>` tool per listed operation.
+- All policy settings apply. `--read-only` removes `bitbucket_execute_write` and `bitbucket_execute_destructive`, and `exclude_tools: [bitbucket_execute_destructive]` hides destructive operations in every mode.
+
+Clients or prompts that call tools by name must use the catalog names; the built-in Playbooks resolve them automatically. See [Catalog mode](./docs/mcp.md#catalog-mode).

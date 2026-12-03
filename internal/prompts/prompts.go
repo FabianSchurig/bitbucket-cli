@@ -79,10 +79,11 @@ var promptArgs = []*mcp.PromptArgument{
 }
 
 // Register adds the playbook prompts to the MCP server. A playbook is skipped
-// unless every tool it references in mode is in registeredTools.
-func Register(server *mcp.Server, registeredTools []string, mode mcptools.Mode) {
+// unless every tool it references in mode is in registeredTools and exposure
+// has operations of every group and tier it uses.
+func Register(server *mcp.Server, registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) {
 	for _, pb := range allPlaybooks {
-		if !pb.toolsAvailable(registeredTools, mode) {
+		if !pb.toolsAvailable(registeredTools, mode, exposure) {
 			continue
 		}
 		server.AddPrompt(&mcp.Prompt{
@@ -93,9 +94,9 @@ func Register(server *mcp.Server, registeredTools []string, mode mcptools.Mode) 
 	}
 }
 
-func (pb playbook) toolsAvailable(registeredTools []string, mode mcptools.Mode) bool {
+func (pb playbook) toolsAvailable(registeredTools []string, mode mcptools.Mode, exposure mcptools.Exposure) bool {
 	for _, ref := range pb.Tools {
-		if !slices.Contains(registeredTools, mcptools.ModeToolName(mode, ref.Group, ref.Tier)) {
+		if !exposure.Has(ref.Group, ref.Tier) || !slices.Contains(registeredTools, mcptools.ModeToolName(mode, ref.Group, ref.Tier)) {
 			return false
 		}
 	}

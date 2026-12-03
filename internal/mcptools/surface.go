@@ -25,6 +25,9 @@ const (
 	// bitbucket_<group>_<tier>, annotated for its tier and taking the request
 	// body as one typed "body" object.
 	ModeTiered Mode = "tiered"
+	// ModeCatalog exposes a fixed set of tools that find, describe and
+	// execute any operation by id, plus the primary tools of the policy.
+	ModeCatalog Mode = "catalog"
 )
 
 // Tool is one tool of the Tool surface.
@@ -41,6 +44,8 @@ type Tool struct {
 	Tier catalog.Tier
 
 	group ToolGroup
+	// handler serves the tool; nil serves group.
+	handler func(c *client.BBClient, results ResultOptions) mcp.ToolHandler
 }
 
 // ToolName returns the grouped-mode tool name of a catalog group.
@@ -53,13 +58,17 @@ func TierToolName(group string, tier catalog.Tier) string {
 	return ToolName(group) + "_" + string(tier)
 }
 
-// ModeToolName returns the name of the tool that holds operations of group
-// and tier in mode.
+// ModeToolName returns the name of the tool that executes operations of
+// group and tier in mode.
 func ModeToolName(mode Mode, group string, tier catalog.Tier) string {
-	if mode == ModeTiered {
+	switch mode {
+	case ModeTiered:
 		return TierToolName(group, tier)
+	case ModeCatalog:
+		return ExecuteToolName(tier)
+	default:
+		return ToolName(group)
 	}
-	return ToolName(group)
 }
 
 // Tools builds the tools that policy exposes in mode, sorted by name.
@@ -69,17 +78,22 @@ func ModeToolName(mode Mode, group string, tier catalog.Tier) string {
 // allowed_methods. Every rule only removes operations, so no later rule can
 // bring back what an earlier one removed. Group-keyed settings
 // (bitbucket_<group> in ignored_tools, exclude_tools and tool_overrides)
-// apply to every tier of the group. A tool left without operations is
-// dropped. toolsets and exclude_tools must name groups and tools of cat.
+// apply to every tier of the group, and bitbucket_execute_<tier> removes the
+// tier from every group. A tool left without operations is dropped.
+// toolsets and exclude_tools must name groups and tools of cat, and in
+// catalog mode primary_tools must name operations of cat.
 func Tools(cat *catalog.Catalog, policy *config.Config, mode Mode) ([]Tool, error) {
-	if mode != ModeGrouped && mode != ModeTiered {
-		return nil, fmt.Errorf("unknown tool mode %q (valid: %s, %s)", mode, ModeGrouped, ModeTiered)
+	if mode != ModeGrouped && mode != ModeTiered && mode != ModeCatalog {
+		return nil, fmt.Errorf("unknown tool mode %q (valid: %s, %s, %s)", mode, ModeGrouped, ModeTiered, ModeCatalog)
 	}
 	if cat == nil || policy == nil {
 		return nil, fmt.Errorf("tool surface needs a catalog and a policy")
 	}
 	if err := checkPolicyNames(cat, policy); err != nil {
 		return nil, err
+	}
+	if mode == ModeCatalog {
+		return catalogTools(cat, policy)
 	}
 	var tools []Tool
 	for _, g := range cat.Groups {
@@ -104,9 +118,43 @@ func Tools(cat *catalog.Catalog, policy *config.Config, mode Mode) ([]Tool, erro
 	return tools, nil
 }
 
+// Exposure lists, per catalog group, the tiers that policy leaves
+// operations in.
+type Exposure map[string][]catalog.Tier
+
+// Has reports whether policy leaves an operation of group with tier.
+func (e Exposure) Has(group string, tier catalog.Tier) bool {
+	return slices.Contains(e[group], tier)
+}
+
+// Exposed returns what policy exposes of cat in every mode. Catalog-mode
+// tool names do not tell it: bitbucket_execute_read is listed as long as
+// any group has a read operation.
+func Exposed(cat *catalog.Catalog, policy *config.Config) (Exposure, error) {
+	if err := checkPolicyNames(cat, policy); err != nil {
+		return nil, err
+	}
+	e := Exposure{}
+	for _, g := range cat.Groups {
+		ops, err := allowedOperations(g, policy)
+		if err != nil {
+			return nil, err
+		}
+		for _, tier := range catalog.Tiers {
+			if len(operationsOfTier(ops, tier)) > 0 {
+				e[g.ID] = append(e[g.ID], tier)
+			}
+		}
+	}
+	return e, nil
+}
+
 func checkPolicyNames(cat *catalog.Catalog, policy *config.Config) error {
 	groups := map[string]bool{}
 	tools := map[string]bool{}
+	for _, tier := range catalog.Tiers {
+		tools[ExecuteToolName(tier)] = true
+	}
 	for _, g := range cat.Groups {
 		groups[g.ID] = true
 		tools[ToolName(g.ID)] = true
@@ -121,7 +169,7 @@ func checkPolicyNames(cat *catalog.Catalog, policy *config.Config) error {
 	}
 	for _, name := range policy.Server.ExcludeTools {
 		if !tools[name] {
-			return fmt.Errorf("server.exclude_tools: unknown tool %q (valid: bitbucket_<group> or bitbucket_<group>_read|write|destructive)", name)
+			return fmt.Errorf("server.exclude_tools: unknown tool %q (valid: bitbucket_<group>, bitbucket_<group>_read|write|destructive or bitbucket_execute_read|write|destructive)", name)
 		}
 	}
 	return nil
@@ -145,7 +193,7 @@ func allowedOperations(g catalog.Group, policy *config.Config) ([]OperationDef, 
 		if policy.Server.ReadOnly && op.Tier != catalog.TierRead {
 			continue
 		}
-		if tierTool := TierToolName(g.ID, op.Tier); policy.IsToolIgnored(tierTool) || slices.Contains(policy.Server.ExcludeTools, tierTool) {
+		if hidesTier(policy, TierToolName(g.ID, op.Tier)) || hidesTier(policy, ExecuteToolName(op.Tier)) {
 			continue
 		}
 		if !policy.IsMethodAllowed(op.Method) {
@@ -156,6 +204,10 @@ func allowedOperations(g catalog.Group, policy *config.Config) ([]OperationDef, 
 		ops = append(ops, def)
 	}
 	return ops, nil
+}
+
+func hidesTier(policy *config.Config, tool string) bool {
+	return policy.IsToolIgnored(tool) || slices.Contains(policy.Server.ExcludeTools, tool)
 }
 
 func operationsOfTier(ops []OperationDef, tier catalog.Tier) []OperationDef {
@@ -240,7 +292,11 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 	}
 	names := make([]string, 0, len(tools))
 	for _, t := range tools {
-		server.AddTool(t.Def, groupHandler(t.group, c, results))
+		if t.handler != nil {
+			server.AddTool(t.Def, t.handler(c, results))
+		} else {
+			server.AddTool(t.Def, groupHandler(t.group, c, results))
+		}
 		names = append(names, t.Def.Name)
 	}
 	return names, nil

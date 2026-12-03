@@ -41,3 +41,17 @@ tiered:
     large_pr/comments: 657
     large_pr/diffstat: 1058
     large_pr/commits: 394
+catalog:
+  session: 14091
+  steps:
+    tools/list: 1550
+    discover: 246
+    list_open_pull_requests: 152
+    get_pull_request: 720
+    list_comments: 4
+    diffstat: 71
+    commits: 79
+    patch: 9160
+    large_pr/comments: 657
+    large_pr/diffstat: 1058
+    large_pr/commits: 394

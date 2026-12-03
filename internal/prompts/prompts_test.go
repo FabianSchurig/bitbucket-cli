@@ -13,9 +13,14 @@ import (
 
 var playbookTools = []string{mcptools.ToolName("pr"), mcptools.ToolName("repos")}
 
+var playbookExposure = mcptools.Exposure{
+	"pr":    {catalog.TierRead, catalog.TierWrite},
+	"repos": {catalog.TierRead},
+}
+
 func TestRegister_PromptsListedByClient(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, playbookTools, mcptools.ModeGrouped)
+	Register(server, playbookTools, mcptools.ModeGrouped, playbookExposure)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -63,7 +68,7 @@ func TestRegister_PromptsListedByClient(t *testing.T) {
 
 func TestRegister_GetPromptReturnsContent(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, playbookTools, mcptools.ModeGrouped)
+	Register(server, playbookTools, mcptools.ModeGrouped, playbookExposure)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -141,7 +146,7 @@ func TestRegister_GetPromptReturnsContent(t *testing.T) {
 
 func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, []string{mcptools.ToolName("pr")}, mcptools.ModeGrouped)
+	Register(server, []string{mcptools.ToolName("pr")}, mcptools.ModeGrouped, playbookExposure)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -178,13 +183,22 @@ func TestPromptHandler_UndeclaredToolFails(t *testing.T) {
 func TestPlaybookTools_ResolvePerMode(t *testing.T) {
 	pb := allPlaybooks[0]
 	tiered := []string{"bitbucket_pr_read", "bitbucket_pr_write", "bitbucket_repos_read"}
-	if !pb.toolsAvailable(tiered, mcptools.ModeTiered) {
+	if !pb.toolsAvailable(tiered, mcptools.ModeTiered, playbookExposure) {
 		t.Errorf("%s should be available with %v", pb.Name, tiered)
 	}
-	if pb.toolsAvailable(tiered[:1], mcptools.ModeTiered) || pb.toolsAvailable(playbookTools, mcptools.ModeTiered) {
+	if pb.toolsAvailable(tiered[:1], mcptools.ModeTiered, playbookExposure) || pb.toolsAvailable(playbookTools, mcptools.ModeTiered, playbookExposure) {
 		t.Errorf("%s needs the pr read and write tools and the repos read tool in tiered mode", pb.Name)
 	}
-	for mode, want := range map[mcptools.Mode]string{mcptools.ModeGrouped: "bitbucket_pr", mcptools.ModeTiered: "bitbucket_pr_write"} {
+	execute := []string{mcptools.ExecuteToolName(catalog.TierRead), mcptools.ExecuteToolName(catalog.TierWrite)}
+	if !pb.toolsAvailable(execute, mcptools.ModeCatalog, playbookExposure) {
+		t.Errorf("%s should be available in catalog mode with %v", pb.Name, execute)
+	}
+	if pb.toolsAvailable(execute, mcptools.ModeCatalog, mcptools.Exposure{"pr": {catalog.TierRead, catalog.TierWrite}}) {
+		t.Errorf("%s needs repos read operations in catalog mode, not only the execute tools", pb.Name)
+	}
+	for mode, want := range map[mcptools.Mode]string{
+		mcptools.ModeGrouped: "bitbucket_pr", mcptools.ModeTiered: "bitbucket_pr_write", mcptools.ModeCatalog: "bitbucket_execute_write",
+	} {
 		if got, err := pb.toolName(mode)("pr_write"); err != nil || got != want {
 			t.Errorf("%s: pr_write resolves to %q, %v; want %q", mode, got, err, want)
 		}

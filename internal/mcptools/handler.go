@@ -475,41 +475,46 @@ func newToolHandler(opMap map[string]OperationDef, c *client.BBClient, results R
 		if toolResult != nil {
 			return toolResult, nil
 		}
-
-		request, err := buildRequest(args, op)
-		if err != nil {
-			return errResult(err.Error()), nil
-		}
-
-		budget, cursor, err := retrievalArgs(args, op)
-		if err != nil {
-			return errResult(err.Error()), nil
-		}
-
-		viewOpts, err := viewArgs(args)
-		if err != nil {
-			return errResult(err.Error()), nil
-		}
-
-		if c == nil {
-			return errResult(fmt.Sprintf("authentication error: %v", client.ErrNoCredentials)), nil
-		}
-
-		res, err := handlers.Retrieve(ctx, c, request, budget, cursor)
-		if err != nil && !isPartialResult(res) {
-			return errResult(fmt.Sprintf("API error: %v", err)), nil
-		}
-
-		if res.Value == nil {
-			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "OK"}}}, nil
-		}
-		shaped, shapeErr := view.Shape(res.Value, op.View, viewOpts)
-		if shapeErr != nil {
-			return errResult(shapeErr.Error()), nil
-		}
-		format := results.format()
-		return formatToolResult(shaped, format, elisionNote(shaped.Elided()), textCutNote(shaped.Cut()), paginationFooter(op, res, err, format))
+		return runOperation(ctx, c, results, op, args), nil
 	}
+}
+
+// runOperation sends op with the tool arguments args and shapes the result.
+func runOperation(ctx context.Context, c *client.BBClient, results ResultOptions, op OperationDef, args map[string]any) *mcp.CallToolResult {
+	request, err := buildRequest(args, op)
+	if err != nil {
+		return errResult(err.Error())
+	}
+
+	budget, cursor, err := retrievalArgs(args, op)
+	if err != nil {
+		return errResult(err.Error())
+	}
+
+	viewOpts, err := viewArgs(args)
+	if err != nil {
+		return errResult(err.Error())
+	}
+
+	if c == nil {
+		return errResult(fmt.Sprintf("authentication error: %v", client.ErrNoCredentials))
+	}
+
+	res, err := handlers.Retrieve(ctx, c, request, budget, cursor)
+	if err != nil && !isPartialResult(res) {
+		return errResult(fmt.Sprintf("API error: %v", err))
+	}
+
+	if res.Value == nil {
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "OK"}}}
+	}
+	shaped, shapeErr := view.Shape(res.Value, op.View, viewOpts)
+	if shapeErr != nil {
+		return errResult(shapeErr.Error())
+	}
+	format := results.format()
+	out, _ := formatToolResult(shaped, format, elisionNote(shaped.Elided()), textCutNote(shaped.Cut()), paginationFooter(op, res, err, format))
+	return out
 }
 
 func parseToolArgs(req *mcp.CallToolRequest) (map[string]any, error) {
