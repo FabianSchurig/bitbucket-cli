@@ -208,7 +208,7 @@ Set the mode with `server.mode` in `mcp_config.yaml` or `--mode`. The default is
 | Mode | Tools | `tools/list` with the default configuration |
 |---|---|---|
 | `grouped` | One `bitbucket_<group>` tool per area, for example `bitbucket_pr`. Body fields are flattened into `body_<path>` parameters. No annotations. | 18 tools, about 34,200 tokens |
-| `tiered` | Up to three tools per area: `bitbucket_<group>_read`, `bitbucket_<group>_write` and `bitbucket_<group>_destructive`. Each tool is annotated for its tier and takes the request body as one typed `body` object. | 37 tools, about 14,300 tokens; 34 tools and about 13,000 tokens without the destructive tools; 18 tools and about 5,600 tokens with `--read-only` |
+| `tiered` | Up to three tools per area: `bitbucket_<group>_read`, `bitbucket_<group>_write` and `bitbucket_<group>_destructive`. Each tool is annotated for its tier and takes the request body as one typed `body` object. | 37 tools, about 14,400 tokens; 34 tools and about 13,100 tokens without the destructive tools; 18 tools and about 5,600 tokens with `--read-only` |
 
 Token counts are estimates (bytes of the listed tools ÷ 3.5).
 
@@ -230,7 +230,7 @@ Tiered tools carry these annotations:
 
 In tiered mode:
 
-- The `body` argument is a JSON object typed with the merged body schemas of the tool's operations, including enum values. A property that two operations declare with different types is left untyped. Fields the schema does not list are still sent.
+- The `body` argument is typed with the merged body schemas of the tool's operations. Allowed values appear as a `One of: …` hint rather than an `enum` constraint, because the merged schema also covers operations that do not declare the field. A property that two operations declare with different types is left untyped, and so is the whole body when one operation takes something other than an object (`bulkCreateOrUpdateAnnotations` takes a JSON array). Fields the schema does not list are still sent.
 - Operation labels are short: `id: summary`, without method and path, and only where the summary says more than the id. Operation description overrides are not shown in tiered labels; they appear in grouped mode and in [tools-reference.md](./tools-reference.md).
 - A `tool_overrides.bitbucket_<group>.description` override is used for every tier of the group, followed by one sentence about the tier.
 

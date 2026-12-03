@@ -152,8 +152,8 @@ func TestTiered_BodyIsOneTypedObject(t *testing.T) {
 		t.Errorf("body.draft type %v, want boolean", typ)
 	}
 	content := fields["content"].(map[string]any)["properties"].(map[string]any)
-	if enum, _ := content["markup"].(map[string]any)["enum"].([]any); len(enum) == 0 {
-		t.Errorf("body.content.markup should carry its enum, got %v", content["markup"])
+	if desc, _ := content["markup"].(map[string]any)["description"].(string); desc != "One of: markdown, creole, plaintext" {
+		t.Errorf("body.content.markup should hint its enum values, got %v", content["markup"])
 	}
 
 	desc := props["operation"].(map[string]any)["description"].(string)
@@ -166,6 +166,39 @@ func TestTiered_BodyIsOneTypedObject(t *testing.T) {
 	if read := tieredTools(t, config.DefaultConfig())["bitbucket_pr_read"]; schemaProperties(t, read.Def)["body"] != nil {
 		t.Error("a tool without body operations should not advertise body")
 	}
+}
+
+// TestTiered_BodySchemaAdmitsEveryOperation checks that merging the body
+// schemas of a tool never rejects a request another operation accepts.
+func TestTiered_BodySchemaAdmitsEveryOperation(t *testing.T) {
+	tools := tieredTools(t, config.DefaultConfig())
+	var visit func(path string, v any)
+	visit = func(path string, v any) {
+		s, ok := v.(map[string]any)
+		if !ok {
+			return
+		}
+		if _, ok := s["enum"]; ok {
+			t.Errorf("%s: merged body schemas must not constrain values with enum", path)
+		}
+		for name, p := range asMap(s["properties"]) {
+			visit(path+"."+name, p)
+		}
+		visit(path+"[]", s["items"])
+	}
+	for name, tool := range tools {
+		visit(name+".body", schemaProperties(t, tool.Def)["body"])
+	}
+
+	reports := schemaProperties(t, tools["bitbucket_reports_write"].Def)["body"].(map[string]any)
+	if _, typed := reports["type"]; typed {
+		t.Errorf("bulkCreateOrUpdateAnnotations takes a JSON array, so the reports body must not be typed as object: %v", reports["type"])
+	}
+}
+
+func asMap(v any) map[string]any {
+	m, _ := v.(map[string]any)
+	return m
 }
 
 func TestTiered_ObjectBodyIsSent(t *testing.T) {
@@ -268,6 +301,26 @@ func TestTools_PolicyFilters(t *testing.T) {
 			want: func(t *testing.T, tools map[string]mcptools.Tool) {
 				if tools["bitbucket_pr_destructive"].Def != nil || tools["bitbucket_pr_write"].Def == nil {
 					t.Error("only bitbucket_pr_destructive should be hidden")
+				}
+			},
+		},
+		{
+			name:   "ignored_tools hides one tier",
+			policy: "server: {ignored_tools: [bitbucket_pr_destructive]}",
+			mode:   mcptools.ModeTiered,
+			want: func(t *testing.T, tools map[string]mcptools.Tool) {
+				if tools["bitbucket_pr_destructive"].Def != nil || tools["bitbucket_pr_write"].Def == nil {
+					t.Error("only bitbucket_pr_destructive should be hidden")
+				}
+			},
+		},
+		{
+			name:   "ignored_tools tier name narrows a grouped tool",
+			policy: "server: {ignored_tools: [bitbucket_pr_destructive]}",
+			mode:   mcptools.ModeGrouped,
+			want: func(t *testing.T, tools map[string]mcptools.Tool) {
+				if ops := operationIDs(tools["bitbucket_pr"]); slices.Contains(ops, "mergeAPullRequest") {
+					t.Errorf("merge should be hidden, got %v", ops)
 				}
 			},
 		},

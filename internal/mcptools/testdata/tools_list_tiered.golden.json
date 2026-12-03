@@ -67,21 +67,11 @@
             "description": "JSON request body of the operation.",
             "properties": {
               "branch_match_kind": {
-                "enum": [
-                  "branching_model",
-                  "glob"
-                ],
+                "description": "One of: branching_model, glob",
                 "type": "string"
               },
               "branch_type": {
-                "enum": [
-                  "feature",
-                  "bugfix",
-                  "release",
-                  "hotfix",
-                  "development",
-                  "production"
-                ],
+                "description": "One of: feature, bugfix, release, hotfix, development, production",
                 "type": "string"
               },
               "groups": {
@@ -102,26 +92,7 @@
                 "type": "array"
               },
               "kind": {
-                "enum": [
-                  "push",
-                  "delete",
-                  "force",
-                  "restrict_merges",
-                  "require_tasks_to_be_completed",
-                  "require_approvals_to_merge",
-                  "require_review_group_approvals_to_merge",
-                  "require_default_reviewer_approvals_to_merge",
-                  "require_no_changes_requested",
-                  "require_passing_builds_to_merge",
-                  "require_commits_behind",
-                  "reset_pullrequest_approvals_on_change",
-                  "smart_reset_pullrequest_approvals",
-                  "reset_pullrequest_changes_requested_on_change",
-                  "require_all_dependencies_merged",
-                  "enforce_merge_checks",
-                  "allow_auto_merge_when_builds_pass",
-                  "require_all_comments_resolved"
-                ],
+                "description": "One of: push, delete, force, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_review_group_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass, require_all_comments_resolved",
                 "type": "string"
               },
               "pattern": {
@@ -233,12 +204,7 @@
                       "type": "boolean"
                     },
                     "kind": {
-                      "enum": [
-                        "feature",
-                        "bugfix",
-                        "release",
-                        "hotfix"
-                      ],
+                      "description": "One of: feature, bugfix, release, hotfix",
                       "type": "string"
                     },
                     "prefix": {
@@ -388,12 +354,7 @@
                 "type": "string"
               },
               "state": {
-                "enum": [
-                  "FAILED",
-                  "INPROGRESS",
-                  "STOPPED",
-                  "SUCCESSFUL"
-                ],
+                "description": "One of: FAILED, INPROGRESS, STOPPED, SUCCESSFUL",
                 "type": "string"
               },
               "url": {
@@ -549,11 +510,7 @@
               "content": {
                 "properties": {
                   "markup": {
-                    "enum": [
-                      "markdown",
-                      "creole",
-                      "plaintext"
-                    ],
+                    "description": "One of: markdown, creole, plaintext",
                     "type": "string"
                   },
                   "raw": {
@@ -697,11 +654,7 @@
               "environment_type": {
                 "properties": {
                   "name": {
-                    "enum": [
-                      "Test",
-                      "Staging",
-                      "Production"
-                    ],
+                    "description": "One of: Test, Staging, Production",
                     "type": "string"
                   }
                 },
@@ -739,11 +692,7 @@
                     "type": "boolean"
                   },
                   "fork_policy": {
-                    "enum": [
-                      "allow_forks",
-                      "no_public_forks",
-                      "no_forks"
-                    ],
+                    "description": "One of: allow_forks, no_public_forks, no_forks",
                     "type": "string"
                   },
                   "full_name": {
@@ -765,9 +714,7 @@
                     "type": "string"
                   },
                   "scm": {
-                    "enum": [
-                      "git"
-                    ],
+                    "description": "One of: git",
                     "type": "string"
                   },
                   "size": {
@@ -1262,11 +1209,7 @@
                     "type": "boolean"
                   },
                   "fork_policy": {
-                    "enum": [
-                      "allow_forks",
-                      "no_public_forks",
-                      "no_forks"
-                    ],
+                    "description": "One of: allow_forks, no_public_forks, no_forks",
                     "type": "string"
                   },
                   "full_name": {
@@ -1288,9 +1231,7 @@
                     "type": "string"
                   },
                   "scm": {
-                    "enum": [
-                      "git"
-                    ],
+                    "description": "One of: git",
                     "type": "string"
                   },
                   "size": {
@@ -1311,9 +1252,7 @@
                     "type": "string"
                   },
                   "ref_type": {
-                    "enum": [
-                      "branch"
-                    ],
+                    "description": "One of: branch",
                     "type": "string"
                   },
                   "selector": {
@@ -1322,13 +1261,7 @@
                         "type": "string"
                       },
                       "type": {
-                        "enum": [
-                          "branches",
-                          "tags",
-                          "bookmarks",
-                          "default",
-                          "custom"
-                        ],
+                        "description": "One of: branches, tags, bookmarks, default, custom",
                         "type": "string"
                       }
                     },
@@ -1453,14 +1386,7 @@
                 "type": "boolean"
               },
               "merge_strategy": {
-                "enum": [
-                  "merge_commit",
-                  "squash",
-                  "fast_forward",
-                  "squash_fast_forward",
-                  "rebase_fast_forward",
-                  "rebase_merge"
-                ],
+                "description": "One of: merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge",
                 "type": "string"
               },
               "message": {
@@ -1599,11 +1525,7 @@
                   "content": {
                     "properties": {
                       "markup": {
-                        "enum": [
-                          "markdown",
-                          "creole",
-                          "plaintext"
-                        ],
+                        "description": "One of: markdown, creole, plaintext",
                         "type": "string"
                       },
                       "raw": {
@@ -1649,11 +1571,7 @@
               "content": {
                 "properties": {
                   "markup": {
-                    "enum": [
-                      "markdown",
-                      "creole",
-                      "plaintext"
-                    ],
+                    "description": "One of: markdown, creole, plaintext",
                     "type": "string"
                   },
                   "raw": {
@@ -1747,12 +1665,7 @@
                     "type": "array"
                   },
                   "state": {
-                    "enum": [
-                      "OPEN",
-                      "MERGED",
-                      "DECLINED",
-                      "SUPERSEDED"
-                    ],
+                    "description": "One of: OPEN, MERGED, DECLINED, SUPERSEDED",
                     "type": "string"
                   },
                   "title": {
@@ -1803,6 +1716,7 @@
                 "type": "object"
               },
               "state": {
+                "description": "One of: OPEN, MERGED, DECLINED, SUPERSEDED, RESOLVED, UNRESOLVED",
                 "type": "string"
               },
               "title": {
@@ -1869,21 +1783,11 @@
                 "items": {
                   "properties": {
                     "branch_match_kind": {
-                      "enum": [
-                        "glob",
-                        "branching_model"
-                      ],
+                      "description": "One of: glob, branching_model",
                       "type": "string"
                     },
                     "branch_type": {
-                      "enum": [
-                        "production",
-                        "development",
-                        "bugfix",
-                        "release",
-                        "feature",
-                        "hotfix"
-                      ],
+                      "description": "One of: production, development, bugfix, release, feature, hotfix",
                       "type": "string"
                     },
                     "groups": {
@@ -1906,24 +1810,7 @@
                       "type": "array"
                     },
                     "kind": {
-                      "enum": [
-                        "push",
-                        "force",
-                        "delete",
-                        "restrict_merges",
-                        "require_tasks_to_be_completed",
-                        "require_approvals_to_merge",
-                        "require_default_reviewer_approvals_to_merge",
-                        "require_no_changes_requested",
-                        "require_passing_builds_to_merge",
-                        "require_commits_behind",
-                        "reset_pullrequest_approvals_on_change",
-                        "smart_reset_pullrequest_approvals",
-                        "reset_pullrequest_changes_requested_on_change",
-                        "require_all_dependencies_merged",
-                        "enforce_merge_checks",
-                        "allow_auto_merge_when_builds_pass"
-                      ],
+                      "description": "One of: push, force, delete, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass",
                       "type": "string"
                     },
                     "pattern": {
@@ -2101,12 +1988,7 @@
                 "type": "object"
               },
               "permission": {
-                "enum": [
-                  "read",
-                  "write",
-                  "create-repo",
-                  "admin"
-                ],
+                "description": "One of: read, write, create-repo, admin",
                 "type": "string"
               },
               "uuid": {
@@ -2334,11 +2216,7 @@
             "description": "JSON request body of the operation.",
             "properties": {
               "annotation_type": {
-                "enum": [
-                  "VULNERABILITY",
-                  "CODE_SMELL",
-                  "BUG"
-                ],
+                "description": "One of: VULNERABILITY, CODE_SMELL, BUG",
                 "type": "string"
               },
               "data": {
@@ -2348,15 +2226,7 @@
                       "type": "string"
                     },
                     "type": {
-                      "enum": [
-                        "BOOLEAN",
-                        "DATE",
-                        "DURATION",
-                        "LINK",
-                        "NUMBER",
-                        "PERCENTAGE",
-                        "TEXT"
-                      ],
+                      "description": "One of: BOOLEAN, DATE, DURATION, LINK, NUMBER, PERCENTAGE, TEXT",
                       "type": "string"
                     }
                   },
@@ -2386,27 +2256,18 @@
                 "type": "boolean"
               },
               "report_type": {
-                "enum": [
-                  "SECURITY",
-                  "COVERAGE",
-                  "TEST",
-                  "BUG"
-                ],
+                "description": "One of: SECURITY, COVERAGE, TEST, BUG",
                 "type": "string"
               },
               "reporter": {
                 "type": "string"
               },
               "result": {
+                "description": "One of: PASSED, FAILED, PENDING, SKIPPED, IGNORED",
                 "type": "string"
               },
               "severity": {
-                "enum": [
-                  "CRITICAL",
-                  "HIGH",
-                  "MEDIUM",
-                  "LOW"
-                ],
+                "description": "One of: CRITICAL, HIGH, MEDIUM, LOW",
                 "type": "string"
               },
               "title": {
@@ -2415,8 +2276,7 @@
               "uuid": {
                 "type": "string"
               }
-            },
-            "type": "object"
+            }
           },
           "commit": {
             "type": "string"
@@ -2562,11 +2422,7 @@
                 "type": "array"
               },
               "fork_policy": {
-                "enum": [
-                  "allow_forks",
-                  "no_public_forks",
-                  "no_forks"
-                ],
+                "description": "One of: allow_forks, no_public_forks, no_forks",
                 "type": "string"
               },
               "full_name": {
@@ -2616,11 +2472,7 @@
                 "type": "object"
               },
               "permission": {
-                "enum": [
-                  "read",
-                  "write",
-                  "admin"
-                ],
+                "description": "One of: read, write, admin",
                 "type": "string"
               },
               "project": {
@@ -2650,9 +2502,7 @@
                 "type": "object"
               },
               "scm": {
-                "enum": [
-                  "git"
-                ],
+                "description": "One of: git",
                 "type": "string"
               },
               "secret": {
@@ -2871,9 +2721,7 @@
                 "type": "object"
               },
               "scm": {
-                "enum": [
-                  "git"
-                ],
+                "description": "One of: git",
                 "type": "string"
               },
               "snippet": {
@@ -2885,9 +2733,7 @@
                     "type": "boolean"
                   },
                   "scm": {
-                    "enum": [
-                      "git"
-                    ],
+                    "description": "One of: git",
                     "type": "string"
                   },
                   "title": {

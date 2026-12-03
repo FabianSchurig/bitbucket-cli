@@ -145,7 +145,7 @@ func allowedOperations(g catalog.Group, policy *config.Config) ([]OperationDef, 
 		if policy.Server.ReadOnly && op.Tier != catalog.TierRead {
 			continue
 		}
-		if slices.Contains(policy.Server.ExcludeTools, TierToolName(g.ID, op.Tier)) {
+		if tierTool := TierToolName(g.ID, op.Tier); policy.IsToolIgnored(tierTool) || slices.Contains(policy.Server.ExcludeTools, tierTool) {
 			continue
 		}
 		if !policy.IsMethodAllowed(op.Method) {

@@ -236,28 +236,55 @@ func camelID(summary string) string {
 	return strings.Join(words, "")
 }
 
-// bodyObjectProperty merges the body schemas of ops into one object schema.
-// A property that operations declare differently is left untyped.
+// bodyObjectProperty merges the body schemas of ops into one schema. A
+// property that operations declare with different types is left untyped.
+// Enum values become a "One of" hint rather than a constraint, because the
+// merged schema also describes operations that do not declare the property.
+// When an operation's body is not an object of known fields (e.g. a JSON
+// array), the body is left untyped too.
 func bodyObjectProperty(ops []OperationDef) map[string]any {
-	hasBody := false
+	hasBody, objectOnly := false, true
 	props := map[string]any{}
 	for _, op := range ops {
-		if op.HasBody {
-			hasBody = true
-			mergeBodyFields(props, op.Body)
+		if !op.HasBody {
+			continue
 		}
+		hasBody = true
+		if len(op.Body) == 0 {
+			objectOnly = false
+		}
+		mergeBodyFields(props, op.Body)
 	}
 	if !hasBody {
 		return nil
 	}
-	p := map[string]any{
-		"type":        "object",
-		"description": "JSON request body of the operation.",
+	enumsToHints(props)
+	p := map[string]any{"description": "JSON request body of the operation."}
+	if objectOnly {
+		p["type"] = "object"
 	}
 	if len(props) > 0 {
 		p["properties"] = props
 	}
 	return p
+}
+
+func enumsToHints(props map[string]any) {
+	for _, v := range props {
+		s := v.(map[string]any)
+		if enum := asStrings(s["enum"]); len(enum) > 0 {
+			s["description"] = "One of: " + strings.Join(enum, ", ")
+		}
+		delete(s, "enum")
+		if nested, ok := s["properties"].(map[string]any); ok {
+			enumsToHints(nested)
+		}
+		if items, ok := s["items"].(map[string]any); ok {
+			if nested, ok := items["properties"].(map[string]any); ok {
+				enumsToHints(nested)
+			}
+		}
+	}
 }
 
 func mergeBodyFields(props map[string]any, fields []catalog.BodyField) {
@@ -306,8 +333,15 @@ func mergeSchema(dst, src map[string]any) {
 		delete(dst, "enum")
 		return
 	}
-	if !slices.Equal(asStrings(dst["enum"]), asStrings(src["enum"])) {
+	if dstEnum, srcEnum := asStrings(dst["enum"]), asStrings(src["enum"]); len(dstEnum) == 0 || len(srcEnum) == 0 {
 		delete(dst, "enum")
+	} else {
+		for _, v := range srcEnum {
+			if !slices.Contains(dstEnum, v) {
+				dstEnum = append(dstEnum, v)
+			}
+		}
+		dst["enum"] = dstEnum
 	}
 	if srcProps, ok := src["properties"].(map[string]any); ok {
 		mergeProperties(dst, srcProps)
