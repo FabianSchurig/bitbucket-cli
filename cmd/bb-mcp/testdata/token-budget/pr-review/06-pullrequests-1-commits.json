@@ -1,0 +1,94 @@
+{
+  "page": 1,
+  "pagelen": 10,
+  "values": [
+    {
+      "author": {
+        "raw": "User A \u003cnoreply\u003e",
+        "type": "author",
+        "user": {
+          "account_id": "000000:00000000-0000-4000-9000-000000000001",
+          "display_name": "User A",
+          "links": {
+            "avatar": {
+              "href": "https://avatar.example.invalid/avatar.png"
+            },
+            "html": {
+              "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+            }
+          },
+          "nickname": "user-a",
+          "type": "user",
+          "uuid": "{00000000-0000-4000-8000-000000000001}"
+        }
+      },
+      "date": "2026-12-03T07:13:02+00:00",
+      "hash": "d802933434b1934893825463ecc756e48c4846e6",
+      "links": {
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/approve"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/comments"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo/commits/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "patch": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/patch/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/d802933434b1934893825463ecc756e48c4846e6/statuses"
+        }
+      },
+      "message": "enim(voluptate): sed consectetur, ullamco, qui dolor-incididunt lorem at pariatur Cupidatat PER o2\n\nAd-proident-et: Eiusmod \u003cnoreply\u003e\n",
+      "parents": [
+        {
+          "hash": "865e82d715f7097cec276b350e695ed0e7e5ac10",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/865e82d715f7097cec276b350e695ed0e7e5ac10"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/865e82d715f7097cec276b350e695ed0e7e5ac10"
+            }
+          },
+          "type": "commit"
+        }
+      ],
+      "repository": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "summary": {
+        "html": "\u003cp\u003enisi(excepteur): vel consectetur, commodo, est irure-adipiscing ipsum ad deserunt Consequat QUI i2\u003c/p\u003e\n\u003cp\u003eUt-pariatur-at: Aliquip \u003ca href=\"/fugiat/consequat-vel/sed/57non159650a06e61per4o6ad1e253i4955o00in/\u0026#109;\u0026#97;\u0026#105;\u0026#108;\u0026#116;\u0026#111;\u0026#58;\u0026#50;\u0026#50;\u0026#51;\u0026#53;\u0026#53;\u0026#54;\u0026#50;\u0026#49;\u0026#57;\u0026#43;\u0026#67;\u0026#111;\u0026#112;\u0026#105;\u0026#108;\u0026#111;\u0026#116;\u0026#64;\u0026#117;\u0026#115;\u0026#101;\u0026#114;\u0026#115;\u0026#46;\u0026#110;\u0026#111;\u0026#114;\u0026#101;\u0026#112;\u0026#108;\u0026#121;\u0026#46;\u0026#103;\u0026#105;\u0026#116;\u0026#104;\u0026#117;\u0026#98;\u0026#46;\u0026#99;\u0026#111;\u0026#109;\"\u003e\u0026#50;\u0026#50;\u0026#51;\u0026#53;\u0026#53;\u0026#54;\u0026#50;\u0026#49;\u0026#57;\u0026#43;\u0026#67;\u0026#111;\u0026#112;\u0026#105;\u0026#108;\u0026#111;\u0026#116;\u0026#64;\u0026#117;\u0026#115;\u0026#101;\u0026#114;\u0026#115;\u0026#46;\u0026#110;\u0026#111;\u0026#114;\u0026#101;\u0026#112;\u0026#108;\u0026#121;\u0026#46;\u0026#103;\u0026#105;\u0026#116;\u0026#104;\u0026#117;\u0026#98;\u0026#46;\u0026#99;\u0026#111;\u0026#109;\u003c/a\u003e\u003c/p\u003e",
+        "markup": "markdown",
+        "raw": "duis(excepteur): non consectetur, eiusmod, per irure-adipiscing ipsum et deserunt Consequat VEL i2\n\nAt-pariatur-id: Officia \u003cnoreply\u003e\n",
+        "type": "rendered"
+      },
+      "type": "commit"
+    }
+  ]
+}
