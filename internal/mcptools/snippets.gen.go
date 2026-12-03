@@ -68,7 +68,7 @@ Available operations:
 			BodyFields: []BodyFieldDef{
 				{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
-				{Path: `is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
@@ -105,7 +105,7 @@ Available operations:
 			BodyFields: []BodyFieldDef{
 				{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
-				{Path: `is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
@@ -183,10 +183,10 @@ Available operations:
 				{Name: `workspace`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `snippet.is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `snippet.is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `snippet.scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
 				{Path: `snippet.title`, Type: `string`, Desc: `title`},
-				{Path: `snippet.id`, Type: `int`, Desc: `id`},
+				{Path: `snippet.id`, Type: `integer`, Desc: `id`},
 			},
 			HasBody:   true,
 			Paginated: false,
@@ -218,10 +218,10 @@ Available operations:
 				{Name: `workspace`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `snippet.is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `snippet.is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `snippet.scm`, Type: `string`, Desc: `The DVCS used to store the snippet. [git]`},
 				{Path: `snippet.title`, Type: `string`, Desc: `title`},
-				{Path: `snippet.id`, Type: `int`, Desc: `id`},
+				{Path: `snippet.id`, Type: `integer`, Desc: `id`},
 			},
 			HasBody:   true,
 			Paginated: false,

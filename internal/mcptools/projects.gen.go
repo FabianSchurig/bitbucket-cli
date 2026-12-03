@@ -61,15 +61,15 @@ Available operations:
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `description`, Type: `string`, Desc: `description`},
-				{Path: `enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this project:
+				{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
 - otherwise false.`},
-				{Path: `has_publicly_visible_repos`, Type: `bool`, Desc: `
+				{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
 Note that private projects cannot contain public repositories.`},
-				{Path: `is_private`, Type: `bool`, Desc: `
+				{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
 Note that private projects cannot contain public repositories.`},
@@ -108,15 +108,15 @@ Note that private projects cannot contain public repositories.`},
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `description`, Type: `string`, Desc: `description`},
-				{Path: `enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this project:
+				{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
 - otherwise false.`},
-				{Path: `has_publicly_visible_repos`, Type: `bool`, Desc: `
+				{Path: `has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
 Note that private projects cannot contain public repositories.`},
-				{Path: `is_private`, Type: `bool`, Desc: `
+				{Path: `is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
 Note that private projects cannot contain public repositories.`},

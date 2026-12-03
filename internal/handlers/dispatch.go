@@ -2,9 +2,12 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 
@@ -127,7 +130,7 @@ func applyBodyEnvelope(body, envelope string) string {
 		return body
 	}
 	var parsed any
-	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+	if err := UnmarshalUseNumber([]byte(body), &parsed); err != nil {
 		return body
 	}
 	if m, ok := parsed.(map[string]any); ok && len(m) == 1 {
@@ -140,6 +143,20 @@ func applyBodyEnvelope(body, envelope string) string {
 		return body
 	}
 	return string(wrapped)
+}
+
+// UnmarshalUseNumber is json.Unmarshal with numbers decoded as json.Number, so
+// integers above 2^53 survive a decode/encode round trip unchanged.
+func UnmarshalUseNumber(data []byte, v any) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New("invalid character after top-level value")
+	}
+	return nil
 }
 
 func shouldFetchNextPage(all bool, page *pageResult) bool {

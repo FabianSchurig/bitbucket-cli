@@ -117,7 +117,7 @@ This endpoint also supports filtering and sorting of the results. See
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `description`, Type: `string`, Desc: `description`},
-				{Path: `enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -131,17 +131,17 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `has_issues`, Type: `bool`, Desc: `
+				{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `has_wiki`, Type: `bool`, Desc: `
+				{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `language`, Type: `string`, Desc: `language`},
 				{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
 				{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
@@ -151,15 +151,15 @@ administered through admin.atlassian.com.
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `project.description`, Type: `string`, Desc: `description`},
-				{Path: `project.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this project:
+				{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
 - otherwise false.`},
-				{Path: `project.has_publicly_visible_repos`, Type: `bool`, Desc: `
+				{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
 Note that private projects cannot contain public repositories.`},
-				{Path: `project.is_private`, Type: `bool`, Desc: `
+				{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
 Note that private projects cannot contain public repositories.`},
@@ -167,7 +167,7 @@ Note that private projects cannot contain public repositories.`},
 				{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
 				{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
 				{Path: `scm`, Type: `string`, Desc: `[git]`},
-				{Path: `size`, Type: `int`, Desc: `size`},
+				{Path: `size`, Type: `integer`, Desc: `size`},
 				{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 			},
 			HasBody:   true,
@@ -185,7 +185,7 @@ Note that private projects cannot contain public repositories.`},
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `description`, Type: `string`, Desc: `description`},
-				{Path: `enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -199,17 +199,17 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `has_issues`, Type: `bool`, Desc: `
+				{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `has_wiki`, Type: `bool`, Desc: `
+				{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `language`, Type: `string`, Desc: `language`},
 				{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
 				{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
@@ -219,15 +219,15 @@ administered through admin.atlassian.com.
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `project.description`, Type: `string`, Desc: `description`},
-				{Path: `project.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this project:
+				{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
 - otherwise false.`},
-				{Path: `project.has_publicly_visible_repos`, Type: `bool`, Desc: `
+				{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
 Note that private projects cannot contain public repositories.`},
-				{Path: `project.is_private`, Type: `bool`, Desc: `
+				{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
 Note that private projects cannot contain public repositories.`},
@@ -235,7 +235,7 @@ Note that private projects cannot contain public repositories.`},
 				{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
 				{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
 				{Path: `scm`, Type: `string`, Desc: `[git]`},
-				{Path: `size`, Type: `int`, Desc: `size`},
+				{Path: `size`, Type: `integer`, Desc: `size`},
 				{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 			},
 			HasBody:   true,
@@ -311,7 +311,7 @@ repository.`,
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `description`, Type: `string`, Desc: `description`},
-				{Path: `enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -325,17 +325,17 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `has_issues`, Type: `bool`, Desc: `
+				{Path: `has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `has_wiki`, Type: `bool`, Desc: `
+				{Path: `has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `language`, Type: `string`, Desc: `language`},
 				{Path: `mainbranch.name`, Type: `string`, Desc: `The name of the ref.`},
 				{Path: `mainbranch.type`, Type: `string`, Desc: `type`},
@@ -345,15 +345,15 @@ administered through admin.atlassian.com.
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `project.description`, Type: `string`, Desc: `description`},
-				{Path: `project.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this project:
+				{Path: `project.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this project:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
   workspace level;
 - otherwise false.`},
-				{Path: `project.has_publicly_visible_repos`, Type: `bool`, Desc: `
+				{Path: `project.has_publicly_visible_repos`, Type: `boolean`, Desc: `
 Indicates whether the project contains publicly visible repositories.
 Note that private projects cannot contain public repositories.`},
-				{Path: `project.is_private`, Type: `bool`, Desc: `
+				{Path: `project.is_private`, Type: `boolean`, Desc: `
 Indicates whether the project is publicly accessible, or whether it is
 private to the team and consequently only visible to team members.
 Note that private projects cannot contain public repositories.`},
@@ -361,7 +361,7 @@ Note that private projects cannot contain public repositories.`},
 				{Path: `project.name`, Type: `string`, Desc: `The name of the project.`},
 				{Path: `project.uuid`, Type: `string`, Desc: `The project's immutable id.`},
 				{Path: `scm`, Type: `string`, Desc: `[git]`},
-				{Path: `size`, Type: `int`, Desc: `size`},
+				{Path: `size`, Type: `integer`, Desc: `size`},
 				{Path: `uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 			},
 			HasBody:   true,
@@ -395,7 +395,7 @@ Note that private projects cannot contain public repositories.`},
 				{Name: `repo_slug`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `active`, Type: `bool`, Desc: `Whether or not the webhook subscription is enabled.`},
+				{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
 				{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
 				{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
 				{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},
@@ -433,7 +433,7 @@ specified repository.
 				{Name: `uid`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `active`, Type: `bool`, Desc: `Whether or not the webhook subscription is enabled.`},
+				{Path: `active`, Type: `boolean`, Desc: `Whether or not the webhook subscription is enabled.`},
 				{Path: `description`, Type: `string`, Desc: `A user-defined description of the webhook.`},
 				{Path: `events`, Type: `string`, Desc: `The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated]`},
 				{Path: `secret`, Type: `string`, Desc: "The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret."},

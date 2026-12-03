@@ -116,7 +116,7 @@ Available operations:
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -137,7 +137,7 @@ Available operations:
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -205,14 +205,14 @@ for specific details.
 				{Name: `target_branch_to_create`, In: `query`, Type: `string`, Required: false},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `build_number`, Type: `int`, Desc: `The build number of the pipeline.`},
-				{Path: `build_seconds_used`, Type: `int`, Desc: `The number of build seconds used by this pipeline.`},
+				{Path: `build_number`, Type: `integer`, Desc: `The build number of the pipeline.`},
+				{Path: `build_seconds_used`, Type: `integer`, Desc: `The number of build seconds used by this pipeline.`},
 				{Path: `completed_on`, Type: `string`, Desc: `The timestamp when the Pipeline was completed. This is not set if the pipeline is still in progress.`},
 				{Path: `configuration_sources`, Type: `string`, Desc: `An ordered list of sources of the pipeline configuration`},
 				{Path: `creator.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `creator.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `repository.description`, Type: `string`, Desc: `description`},
-				{Path: `repository.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -226,21 +226,21 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `repository.has_issues`, Type: `bool`, Desc: `
+				{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.has_wiki`, Type: `bool`, Desc: `
+				{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `repository.language`, Type: `string`, Desc: `language`},
 				{Path: `repository.name`, Type: `string`, Desc: `name`},
 				{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
-				{Path: `repository.size`, Type: `int`, Desc: `size`},
+				{Path: `repository.size`, Type: `integer`, Desc: `size`},
 				{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the pipeline.`},
 				{Path: `variables`, Type: `string`, Desc: `The variables for the pipeline.`},
@@ -558,9 +558,9 @@ This endpoint supports (and encourages!) the use of [HTTP Range requests](https:
 				{Name: `repo_slug`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `enabled`, Type: `bool`, Desc: `Whether Pipelines is enabled for the repository.`},
+				{Path: `enabled`, Type: `boolean`, Desc: `Whether Pipelines is enabled for the repository.`},
 				{Path: `repository.description`, Type: `string`, Desc: `description`},
-				{Path: `repository.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -574,21 +574,21 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `repository.has_issues`, Type: `bool`, Desc: `
+				{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.has_wiki`, Type: `bool`, Desc: `
+				{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `repository.language`, Type: `string`, Desc: `language`},
 				{Path: `repository.name`, Type: `string`, Desc: `name`},
 				{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
-				{Path: `repository.size`, Type: `int`, Desc: `size`},
+				{Path: `repository.size`, Type: `integer`, Desc: `size`},
 				{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 			},
 			HasBody:   true,
@@ -605,7 +605,7 @@ administered through admin.atlassian.com.
 				{Name: `repo_slug`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `next`, Type: `int`, Desc: `The next number that will be used as build number.`},
+				{Path: `next`, Type: `integer`, Desc: `The next number that will be used as build number.`},
 			},
 			HasBody:   true,
 			Paginated: false,
@@ -638,7 +638,7 @@ administered through admin.atlassian.com.
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `cron_pattern`, Type: `string`, Desc: `The cron expression with second precision (7 fields) that the schedule applies. For example, for expression: 0 0 12 * * ? *, will execute at 12pm UTC every day.`},
-				{Path: `enabled`, Type: `bool`, Desc: `Whether the schedule is enabled.`},
+				{Path: `enabled`, Type: `boolean`, Desc: `Whether the schedule is enabled.`},
 				{Path: `target.ref_name`, Type: `string`, Desc: `The name of the reference.`},
 				{Path: `target.ref_type`, Type: `string`, Desc: `The type of reference (branch only). [branch]`},
 				{Path: `target.selector.pattern`, Type: `string`, Desc: `The name of the matching pipeline definition.`},
@@ -674,7 +674,7 @@ administered through admin.atlassian.com.
 				{Name: `schedule_uuid`, In: `path`, Type: `string`, Required: true},
 			},
 			BodyFields: []BodyFieldDef{
-				{Path: `enabled`, Type: `bool`, Desc: `Whether the schedule is enabled.`},
+				{Path: `enabled`, Type: `boolean`, Desc: `Whether the schedule is enabled.`},
 			},
 			HasBody:   true,
 			Paginated: false,
@@ -873,7 +873,7 @@ administered through admin.atlassian.com.
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -908,7 +908,7 @@ administered through admin.atlassian.com.
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -958,7 +958,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -993,7 +993,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -1043,7 +1043,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -1078,7 +1078,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -1222,7 +1222,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},
@@ -1255,7 +1255,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			},
 			BodyFields: []BodyFieldDef{
 				{Path: `key`, Type: `string`, Desc: `The unique name of the variable.`},
-				{Path: `secured`, Type: `bool`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
+				{Path: `secured`, Type: `boolean`, Desc: `If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the variable.`},
 				{Path: `value`, Type: `string`, Desc: `The value of the variable. If the variable is secured, this will be empty.`},
 			},

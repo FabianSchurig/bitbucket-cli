@@ -125,35 +125,36 @@ func opDescription(op OperationDef) string {
 }
 
 func addParamProperties(properties map[string]any, operations []OperationDef) {
-	paramSeen := map[string]bool{}
 	for _, op := range operations {
 		for _, p := range op.Params {
-			if paramSeen[p.Name] {
-				continue
-			}
-			paramSeen[p.Name] = true
-			properties[p.Name] = map[string]any{
-				"type":        jsonSchemaType(p.Type),
-				"description": fmt.Sprintf("%s parameter", p.In),
-			}
+			addTypedProperty(properties, p.Name, p.Type, fmt.Sprintf("%s parameter", p.In))
 		}
 	}
 }
 
 func addBodyFieldProperties(properties map[string]any, operations []OperationDef) {
-	bodyFieldSeen := map[string]bool{}
 	for _, op := range operations {
 		for _, bf := range op.BodyFields {
-			key := bodyFieldKey(bf.Path)
-			if bodyFieldSeen[key] {
-				continue
-			}
-			bodyFieldSeen[key] = true
-			properties[key] = map[string]any{
-				"type":        jsonSchemaType(bf.Type),
-				"description": fmt.Sprintf("Body field: %s", bodyFieldDescription(bf)),
-			}
+			addTypedProperty(properties, bodyFieldKey(bf.Path), bf.Type, fmt.Sprintf("Body field: %s", bodyFieldDescription(bf)))
 		}
+	}
+}
+
+// addTypedProperty keeps the first description for a property shared by
+// several operations. When the operations declare different types, the
+// property is advertised as "string", which every declaration accepts at
+// runtime (params are sent as strings, body fields are coerced).
+func addTypedProperty(properties map[string]any, key, oaType, desc string) {
+	typ := jsonSchemaType(oaType)
+	if existing, ok := properties[key].(map[string]any); ok {
+		if existing["type"] != typ {
+			existing["type"] = "string"
+		}
+		return
+	}
+	properties[key] = map[string]any{
+		"type":        typ,
+		"description": desc,
 	}
 }
 
@@ -206,7 +207,7 @@ func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
 func parseToolArgs(req *mcp.CallToolRequest) (map[string]any, error) {
 	var args map[string]any
 	if len(req.Params.Arguments) > 0 {
-		if err := json.Unmarshal(req.Params.Arguments, &args); err != nil {
+		if err := handlers.UnmarshalUseNumber(req.Params.Arguments, &args); err != nil {
 			return nil, err
 		}
 	}
@@ -278,9 +279,15 @@ func buildRequestBody(args map[string]any, op OperationDef) (string, error) {
 	}
 	bodyObj := map[string]any{}
 	for _, bf := range op.BodyFields {
-		if val, ok := bodyFieldValue(args, bf.Path); ok {
-			handlers.SetNested(bodyObj, bf.Path, val)
+		val, ok := bodyFieldValue(args, bf.Path)
+		if !ok {
+			continue
 		}
+		typed, err := coerceBodyFieldValue(val, bf.Type)
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", bodyFieldKey(bf.Path), err)
+		}
+		handlers.SetNested(bodyObj, bf.Path, typed)
 	}
 	if len(bodyObj) == 0 {
 		return "", nil
@@ -299,6 +306,32 @@ func bodyFieldValue(args map[string]any, path string) (any, bool) {
 		return nil, false
 	}
 	return val, true
+}
+
+// coerceBodyFieldValue converts string-encoded values (e.g. "true", "3") to
+// the field's declared JSON type so clients that ignore the advertised schema
+// still produce a correctly typed request body.
+func coerceBodyFieldValue(val any, oaType string) (any, error) {
+	s, isString := val.(string)
+	if !isString {
+		return val, nil
+	}
+	switch oaType {
+	case "boolean":
+		b, err := strconv.ParseBool(s)
+		if err != nil {
+			return nil, fmt.Errorf("expected boolean, got %q", s)
+		}
+		return b, nil
+	case "integer":
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("expected integer, got %q", s)
+		}
+		return n, nil
+	default:
+		return val, nil
+	}
 }
 
 func bodyFieldKey(path string) string {
@@ -394,6 +427,12 @@ func extractStringParam(args map[string]any, name, oaType string) string {
 	switch v := val.(type) {
 	case string:
 		return v
+	case json.Number:
+		if _, err := v.Int64(); err == nil || oaType != "integer" {
+			return v.String()
+		}
+		f, _ := v.Float64()
+		return strconv.Itoa(int(f))
 	case float64:
 		if oaType == "integer" {
 			return strconv.Itoa(int(v))
