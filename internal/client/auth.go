@@ -90,6 +90,7 @@ func NewClientWithConfig(username, token, baseURL, csrfToken, cloudSessionToken 
 	}
 	c := resty.New().SetBaseURL(base)
 	ConfigureRetry(c)
+	c.OnAfterResponse(reportResponse)
 
 	// Defence in depth: even though the dispatcher applies Basic Auth
 	// per-request (and not at the client level), this hook guarantees that

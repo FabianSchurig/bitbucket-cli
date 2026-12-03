@@ -1,0 +1,65 @@
+# Workflows built into bb-cli and bb-mcp. A user file ($BB_WORKFLOWS, or
+# bb-cli/workflows.yaml in the user configuration directory) replaces them
+# by name; .bb-cli/workflows.yaml in a repository may only disable or narrow
+# them. See docs/workflows.md.
+workflows:
+  triage_pr_comments:
+    description: >
+      Open tasks and unresolved human review comments on the pull request of
+      the current branch, blockers first. Bot comments, resolved threads and
+      deleted or pending comments are left out.
+    target: pr
+    expose: [tool, prompt, cli]
+    budget: { tokens: 3000 }
+    vars:
+      bots: ["SonarQube*", "Jenkins*", "*[bot]"]
+    steps:
+      - id: tasks
+        op: listTasksOnAPullRequest
+        where:
+          state: { eq: UNRESOLVED }
+      - id: comments
+        op: listCommentsOnAPullRequest
+        where:
+          deleted: { ne: true }
+          pending: { ne: true }
+          resolution: { exists: false }
+      - id: human
+        kind: comment_filter
+        from: comments
+        exclude_authors: "${vars.bots}"
+      - id: blockers
+        kind: rank
+        from: [tasks, human]
+    output:
+      from: [blockers]
+      fields: [kind, id, parent, task_of, author, path, line, content]
+      quote: [content]
+    prompt: |
+      Guide me through an interactive grilling session that addresses and resolves every open blocker step by step.
+
+      ## Interactive Grilling Loop
+      Step through each blocker one-by-one (a thread's replies belong to the comment they answer). For each blocker:
+
+      1. **Locate the Code:**
+         - Find the file and line number referenced by the blocker.
+         - Read the local source code at that location to understand the current implementation.
+
+      2. **Propose Fixes / Options:**
+         - Analyze the feedback against the local code context.
+         - Propose 2-3 concrete, actionable options to resolve the feedback (e.g., Code Fix A, Refactoring Option B, or a justification for ignoring the comment).
+         - *Provide your recommended answer first.*
+
+      3. **Get User Decision:**
+         - Present the blocker and your proposed options to the user.
+         - **Ask the user for their decision on this blocker before moving to the next one.** Asking about multiple blockers at once is bewildering. Wait for user feedback.
+
+      4. **Apply Fixes & Resolve Thread:**
+         - If the user agrees to a fix, use your workspace file-editing tools to apply the changes in the codebase.
+         - Run tests to confirm the fix is correct.
+         - Invoke `{{tool "pr"}}` with operation `resolveACommentThread` (using the comment's `id`) to mark the comment resolved on Bitbucket.
+         - If the user decides to skip or ignore the blocker, leave the thread open or reply explaining the reasoning using `createACommentOnAPullRequest` (setting `parent.id` to the comment ID).
+
+      ## Loop and Finalize
+      * Repeat the loop for all open blockers until all are processed.
+      * Once the list is exhausted, summarize the changes made and any decisions recorded.

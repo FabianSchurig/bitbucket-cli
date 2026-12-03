@@ -252,13 +252,24 @@ var (
 	fakeAccountID    = regexp.MustCompile(`^000000:00000000-0000-4000-9000-\d{12}$`)
 )
 
+// scrubbedFixtureDirs are the committed Bitbucket fixtures that must not
+// leak real data.
+var scrubbedFixtureDirs = []string{prReviewFixtures, "../../internal/workflow/testdata/triage-pr-comments"}
+
 func TestTokenBudget_FixturesAreScrubbed(t *testing.T) {
-	entries, err := os.ReadDir(prReviewFixtures)
+	for _, dir := range scrubbedFixtureDirs {
+		checkScrubbed(t, dir)
+	}
+}
+
+func checkScrubbed(t *testing.T, dir string) {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		data, err := os.ReadFile(filepath.Join(prReviewFixtures, e.Name()))
+		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
 		if err != nil {
 			t.Fatal(err)
 		}

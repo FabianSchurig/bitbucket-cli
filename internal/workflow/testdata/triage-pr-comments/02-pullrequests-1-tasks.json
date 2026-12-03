@@ -1,0 +1,81 @@
+{
+  "pagelen": 50,
+  "size": 2,
+  "page": 1,
+  "values": [
+    {
+      "id": 201,
+      "created_on": "2026-11-30T09:03:00.000000+00:00",
+      "updated_on": "2026-11-30T09:03:00.000000+00:00",
+      "state": "UNRESOLVED",
+      "content": {
+        "type": "rendered",
+        "raw": "Add a unit test for empty passwords",
+        "markup": "markdown",
+        "html": "<p>Add a unit test for empty passwords</p>"
+      },
+      "creator": {
+        "type": "user",
+        "display_name": "Alex Doe",
+        "nickname": "adoe",
+        "uuid": "{00000000-0000-4000-8000-000000000002}",
+        "account_id": "000000:00000000-0000-4000-9000-000000000002",
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000002%7D/"
+          }
+        }
+      },
+      "pending": false,
+      "resolved_on": null,
+      "resolved_by": null,
+      "comment": {
+        "type": "pullrequest_comment",
+        "id": 101,
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo/pull-requests/1/_/diff#comment-101"
+          }
+        }
+      }
+    },
+    {
+      "id": 202,
+      "created_on": "2026-11-30T09:04:00.000000+00:00",
+      "updated_on": "2026-11-30T09:20:00.000000+00:00",
+      "state": "RESOLVED",
+      "content": {
+        "type": "rendered",
+        "raw": "Bump the version",
+        "markup": "markdown",
+        "html": "<p>Bump the version</p>"
+      },
+      "creator": {
+        "type": "user",
+        "display_name": "Jane Roe",
+        "nickname": "jroe",
+        "uuid": "{00000000-0000-4000-8000-000000000001}",
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          }
+        }
+      },
+      "pending": false,
+      "resolved_on": "2026-11-30T09:20:00.000000+00:00",
+      "resolved_by": {
+        "type": "user",
+        "display_name": "Jane Roe",
+        "nickname": "jroe",
+        "uuid": "{00000000-0000-4000-8000-000000000001}",
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          }
+        }
+      }
+    }
+  ]
+}

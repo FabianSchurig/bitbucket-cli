@@ -12,6 +12,8 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/command_tree.golden")
@@ -22,6 +24,7 @@ const commandTreeGolden = "testdata/command_tree.golden"
 // usage) of every bb-cli command. Refresh after schema changes with
 // `make generate-docs`.
 func TestCommandTree(t *testing.T) {
+	t.Setenv(workflow.UserFileEnv, "")
 	noColor := color.NoColor
 	color.NoColor = true
 	t.Cleanup(func() { color.NoColor = noColor })

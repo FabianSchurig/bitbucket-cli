@@ -1,0 +1,170 @@
+package main
+
+import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/commands"
+	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
+)
+
+// Absolute, because runWorkflowCLI changes the working directory.
+var (
+	workflowFixtures, _ = filepath.Abs("../../internal/workflow/testdata/triage-pr-comments")
+	workflowGolden, _   = filepath.Abs("../../internal/workflow/testdata/triage_pr_comments.golden")
+)
+
+// runWorkflowCLI runs bb-cli in a git checkout of acme/sample-repo on
+// branch feature/login-fix, answering requests from the workflow fixtures.
+func runWorkflowCLI(t *testing.T, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	fixtures, err := tokenbudget.LoadFixtures(workflowFixtures)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replay := tokenbudget.NewReplayTransport(fixtures)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		req, err := http.NewRequest(r.Method, "https://api.bitbucket.org/2.0"+r.URL.RequestURI(), nil)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		resp, err := replay.RoundTrip(req)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
+		w.WriteHeader(resp.StatusCode)
+		var body bytes.Buffer
+		_, _ = body.ReadFrom(resp.Body)
+		_, _ = w.Write(body.Bytes())
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("BITBUCKET_TOKEN", "test-token")
+	t.Setenv("BITBUCKET_USERNAME", "testuser")
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL)
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	t.Setenv(workflow.UserFileEnv, "")
+
+	dir := t.TempDir()
+	for _, a := range [][]string{
+		{"init", "-q"},
+		{"remote", "add", "origin", "https://bitbucket.org/acme/sample-repo.git"},
+		{"symbolic-ref", "HEAD", "refs/heads/feature/login-fix"},
+	} {
+		cmd := exec.Command("git", a...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", a, err, out)
+		}
+	}
+	t.Chdir(dir)
+
+	root := newRootCmd()
+	var out, errOut bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	root.SetArgs(args)
+	err = root.Execute()
+	if err != nil {
+		errOut.WriteString(err.Error())
+	}
+	return commands.ExitCode(err), out.String(), errOut.String()
+}
+
+func TestWorkflow_RunPrintsEngineResult(t *testing.T) {
+	want, err := os.ReadFile(workflowGolden)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runWorkflowCLI(t, "wf", "triage-pr-comments", "--trace")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	if stdout != string(want) {
+		t.Errorf("stdout differs from %s:\n%s", workflowGolden, stdout)
+	}
+	var rows []string
+	for _, line := range strings.Split(strings.TrimSpace(stderr), "\n") {
+		f := strings.Fields(line)
+		rows = append(rows, strings.Join(f[:min(len(f), 4)], " "))
+	}
+	wantRows := []string{
+		"STEP KIND OP REQUESTS",
+		"target op listPullRequests 1",
+		"tasks op listTasksOnAPullRequest 1",
+		"comments op listCommentsOnAPullRequest 1",
+		"human comment_filter - 0",
+		"blockers rank - 0",
+		"output - 0 730",
+	}
+	if strings.Join(rows, "\n") != strings.Join(wantRows, "\n") {
+		t.Errorf("trace:\n%s\nwant rows starting with:\n%s", stderr, strings.Join(wantRows, "\n"))
+	}
+}
+
+func TestWorkflow_InvalidCursorIsUsageError(t *testing.T) {
+	code, _, stderr := runWorkflowCLI(t, "wf", "triage-pr-comments", "--cursor", "bogus")
+	if code != commands.ExitUsage || !strings.Contains(stderr, "invalid cursor") {
+		t.Errorf("exit %d, stderr %q; want a usage error about the cursor", code, stderr)
+	}
+}
+
+func TestWorkflow_Explain(t *testing.T) {
+	code, stdout, stderr := runWorkflowCLI(t, "wf", "explain", "triage-pr-comments")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	for _, line := range []string{
+		"target:  pr",
+		"tier:    read",
+		"  1. tasks (op listTasksOnAPullRequest: GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks)",
+		`     where state eq "UNRESOLVED"`,
+		"  3. human (comment_filter, from comments)",
+		"     exclude authors SonarQube*, Jenkins*, *[bot]; keep replies only in kept threads",
+		"output:  blockers — fields kind, id, parent, task_of, author, path, line, content; quoted content",
+	} {
+		if !strings.Contains(stdout, line+"\n") {
+			t.Errorf("explain lacks %q:\n%s", line, stdout)
+		}
+	}
+	if code, _, _ := runWorkflowCLI(t, "wf", "explain", "nope"); code != commands.ExitUsage {
+		t.Errorf("unknown workflow: exit %d, want %d", code, commands.ExitUsage)
+	}
+}
+
+func TestWorkflow_Validate(t *testing.T) {
+	code, stdout, stderr := runWorkflowCLI(t, "wf", "validate")
+	if code != 0 || stdout != "ok: 1 workflows: triage_pr_comments\n" {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+
+	bad := filepath.Join(t.TempDir(), "workflows.yaml")
+	yaml := "workflows:\n  mine:\n    description: x\n    steps: [{ id: a, op: listComments }]\n    output: { from: [a], fields: [id] }\n"
+	if err := os.WriteFile(bad, []byte(yaml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr = runWorkflowCLI(t, "wf", "validate", bad)
+	if code != commands.ExitError || !strings.Contains(stderr, `workflow mine (`+bad+`): step a: unknown operation id "listComments"`) {
+		t.Errorf("exit %d, stderr %q", code, stderr)
+	}
+
+	t.Setenv(workflow.UserFileEnv, bad)
+	root := newRootCmd()
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&out)
+	root.SetArgs([]string{"wf", "triage-pr-comments"})
+	if err := root.Execute(); err == nil || !strings.Contains(err.Error(), "unknown operation id") {
+		t.Errorf("running a workflow with an invalid user file: err = %v", err)
+	}
+}

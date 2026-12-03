@@ -1,0 +1,35 @@
+{
+  "pagelen": 10,
+  "size": 1,
+  "page": 1,
+  "values": [
+    {
+      "type": "pullrequest",
+      "id": 1,
+      "title": "Fix login for empty passwords",
+      "state": "OPEN",
+      "author": {
+        "type": "user",
+        "display_name": "Jane Roe",
+        "nickname": "jroe",
+        "uuid": "{00000000-0000-4000-8000-000000000001}",
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          }
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "feature/login-fix"
+        }
+      },
+      "destination": {
+        "branch": {
+          "name": "main"
+        }
+      }
+    }
+  ]
+}

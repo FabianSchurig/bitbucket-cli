@@ -170,6 +170,19 @@ bb-cli repos create-a-commit-by-uploading-a-file --workspace myteam --repo-slug 
   --file "docs/release notes.md=notes.md"
 ```
 
+## Workflows (`bb-cli wf`)
+
+A workflow runs several Bitbucket calls for you and prints a compact answer. Inside a checkout, it infers the workspace, repository and the open pull request of the current branch:
+
+```bash
+bb-cli wf triage-pr-comments          # open tasks + unresolved human review comments, blockers first
+bb-cli wf triage-pr-comments --trace  # per-step operation, requests, bytes, tokens and duration on stderr
+bb-cli wf explain triage-pr-comments  # the static plan
+bb-cli wf validate [file]             # check the workflow definitions, e.g. in CI
+```
+
+`--workspace`, `--repo-slug`, `--pull-request-id` and `--branch` override what is inferred. Several open pull requests for the branch, a target that cannot be inferred and an invalid `--cursor` exit with 2. See [Workflows](./workflows.md) for writing your own.
+
 ## Exit codes
 
 `bb-cli` exits with a code that scripts (Jenkins, Bitbucket Pipelines, shell) can branch on. Errors are written to stderr; command output, including `--output json`, stays on stdout.

@@ -43,6 +43,7 @@ Available Commands:
   search                      Search Bitbucket code
   snippets                    Manage Bitbucket snippets
   users                       Manage Bitbucket users
+  wf                          Run workflows: composite commands declared as data
   workspaces                  Manage Bitbucket workspaces
 
 Flags:
@@ -12711,6 +12712,84 @@ Flags:
 
 Global Flags:
       --output string   Output format: table, markdown, json, id (default "table")
+
+=== bb-cli wf
+aliases: [] deprecated: "" hidden: false runnable: true
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for wf"
+--- help
+Run workflows: composite commands declared as data (see docs/workflows.md).
+
+A workflow infers its target from the git checkout — workspace and repository
+from the origin remote, the pull request from the open pull request of the
+current branch — runs its steps and prints a compact result. Flags override
+what is inferred.
+
+Usage:
+  bb-cli wf [flags]
+  bb-cli wf [command]
+
+Available Commands:
+  explain            Show the static plan of a workflow
+  triage-pr-comments Open tasks and unresolved human review comments on the pull request of the current branch, blockers first
+  validate           Check the workflow definitions
+
+Flags:
+  -h, --help   help for wf
+
+Use "bb-cli wf [command] --help" for more information about a command.
+
+=== bb-cli wf explain
+aliases: [] deprecated: "" hidden: false runnable: true
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for explain"
+--- help
+Show the static plan of a workflow
+
+Usage:
+  bb-cli wf explain <workflow> [flags]
+
+Flags:
+  -h, --help   help for explain
+
+=== bb-cli wf triage-pr-comments
+aliases: [] deprecated: "" hidden: false runnable: true
+local --branch shorthand="" type=string default="" hidden=false deprecated="" usage="Source branch of the pull request (default: the checked-out branch)"
+local --cursor shorthand="" type=string default="" hidden=false deprecated="" usage="Continue a result from the cursor of its last line"
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for triage-pr-comments"
+local --pull-request-id shorthand="" type=int default="0" hidden=false deprecated="" usage="Pull request ID (default: the open pull request of --branch)"
+local --repo-slug shorthand="" type=string default="" hidden=false deprecated="" usage="Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)"
+local --trace shorthand="" type=bool default="false" hidden=false deprecated="" usage="Print each step's operation, requests, bytes, tokens and duration to stderr"
+local --workspace shorthand="" type=string default="" hidden=false deprecated="" usage="Workspace (default: from the git remote or BITBUCKET_WORKSPACE)"
+--- help
+Open tasks and unresolved human review comments on the pull request of the current branch, blockers first. Bot comments, resolved threads and deleted or pending comments are left out.
+
+Target: a pull request. --workspace and --repo-slug default to the git remote; --pull-request-id defaults to the open pull request of --branch (the checked-out branch). Several open pull requests for the branch are an error.
+
+Usage:
+  bb-cli wf triage-pr-comments [flags]
+
+Flags:
+      --branch string         Source branch of the pull request (default: the checked-out branch)
+      --cursor string         Continue a result from the cursor of its last line
+  -h, --help                  help for triage-pr-comments
+      --pull-request-id int   Pull request ID (default: the open pull request of --branch)
+      --repo-slug string      Repository slug (default: from the git remote or BITBUCKET_REPO_SLUG)
+      --trace                 Print each step's operation, requests, bytes, tokens and duration to stderr
+      --workspace string      Workspace (default: from the git remote or BITBUCKET_WORKSPACE)
+
+=== bb-cli wf validate
+aliases: [] deprecated: "" hidden: false runnable: true
+local --help shorthand="h" type=bool default="false" hidden=false deprecated="" usage="help for validate"
+--- help
+Check the workflow definitions: the embedded workflows, the user file
+($BB_WORKFLOWS or bb-cli/workflows.yaml in the user configuration directory)
+and the repository file (.bb-cli/workflows.yaml). A file argument replaces the
+user file, so CI can check a workflow file before it is installed.
+
+Usage:
+  bb-cli wf validate [file] [flags]
+
+Flags:
+  -h, --help   help for validate
 
 === bb-cli workspaces
 aliases: [] deprecated: "" hidden: false runnable: true

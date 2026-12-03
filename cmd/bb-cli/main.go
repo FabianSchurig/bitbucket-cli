@@ -151,6 +151,7 @@ Set authentication environment variables before running:
 		branchRestrictionsCmd, projectBranchRestrictionsCmd,
 		branchingModelCmd, commitStatusesCmd,
 		downloadsCmd, usersCmd, propertiesCmd, addonCmd,
+		commands.NewWorkflowCommand(),
 	)
 	return rootCmd
 }

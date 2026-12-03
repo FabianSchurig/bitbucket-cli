@@ -15,7 +15,12 @@ const SessionStep = "session"
 // rounded up. It is deterministic and dependency-free; exact tokenizer
 // counts are left to scripts/token_benchmark.py.
 func EstimateTokens(payload []byte) int {
-	return (2*len(payload) + 6) / 7
+	return TokensForBytes(len(payload))
+}
+
+// TokensForBytes is EstimateTokens for a payload of n bytes.
+func TokensForBytes(n int) int {
+	return (2*n + 6) / 7
 }
 
 // Measurement is the estimated cost of one session step.

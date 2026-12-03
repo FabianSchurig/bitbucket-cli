@@ -1,0 +1,31 @@
+{
+  "params": {
+    "workspace": "acme",
+    "repo_slug": "sample-repo",
+    "pull_request_id": "1",
+    "branch": "feature/login-fix"
+  },
+  "interactions": [
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests?pagelen=10&q=source.branch.name%3D%22feature%2Flogin-fix%22+AND+state%3D%22OPEN%22",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "01-pullrequests.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/tasks?pagelen=50",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "02-pullrequests-1-tasks.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/1/comments?pagelen=50",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "body_file": "03-pullrequests-1-comments.json"
+    }
+  ]
+}

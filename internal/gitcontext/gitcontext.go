@@ -18,49 +18,104 @@ import (
 // Precedence: environment variables > git remote URL.
 // CLI flags (checked by the caller) take the highest precedence.
 func InferDefaults() (workspace, repoSlug string) {
-	workspace = os.Getenv("BITBUCKET_WORKSPACE")
-	repoSlug = os.Getenv("BITBUCKET_REPO_SLUG")
-	if workspace != "" && repoSlug != "" {
-		return
-	}
-
-	gitWs, gitSlug := inferFromGitRemote()
-	if workspace == "" {
-		workspace = gitWs
-	}
-	if repoSlug == "" {
-		repoSlug = gitSlug
-	}
-	return
+	r := Discover("")
+	return r.Workspace, r.RepoSlug
 }
 
-// inferFromGitRemote finds the git directory, reads the remote "origin" URL,
-// and parses the Bitbucket workspace and repo slug from it.
-func inferFromGitRemote() (workspace, repoSlug string) {
-	remoteURL := findRemoteURL("origin")
-	if remoteURL == "" {
-		return "", ""
-	}
-	return ParseBitbucketURL(remoteURL)
+// Repo is what the environment and the git checkout containing a directory
+// say about the Bitbucket repository being worked on.
+type Repo struct {
+	// Root is the top directory of the checkout; "" outside a checkout.
+	Root string
+	// Workspace and RepoSlug come from BITBUCKET_WORKSPACE and
+	// BITBUCKET_REPO_SLUG, else from the "origin" remote; "" when unknown.
+	Workspace string
+	RepoSlug  string
+	// Branch is the checked-out branch; "" for a detached HEAD or outside a
+	// checkout.
+	Branch string
 }
 
-// findRemoteURL locates the .git directory and parses its config for the
-// given remote's URL.
-func findRemoteURL(remoteName string) string {
-	gitDir := findGitDir()
+// Discover inspects the environment and the git checkout containing dir
+// ("" for the current directory). Linked worktrees read the remote from the
+// main repository's config and the branch from their own HEAD.
+func Discover(dir string) Repo {
+	r := Repo{
+		Workspace: os.Getenv("BITBUCKET_WORKSPACE"),
+		RepoSlug:  os.Getenv("BITBUCKET_REPO_SLUG"),
+	}
+	root, gitDir := findCheckout(dir)
 	if gitDir == "" {
+		return r
+	}
+	r.Root = root
+	r.Branch = currentBranch(gitDir)
+	if r.Workspace != "" && r.RepoSlug != "" {
+		return r
+	}
+	ws, slug := ParseBitbucketURL(parseGitConfigRemoteURL(filepath.Join(commonDir(gitDir), "config"), "origin"))
+	if r.Workspace == "" {
+		r.Workspace = ws
+	}
+	if r.RepoSlug == "" {
+		r.RepoSlug = slug
+	}
+	return r
+}
+
+// currentBranch reads the branch HEAD points to.
+func currentBranch(gitDir string) string {
+	data, err := os.ReadFile(filepath.Join(gitDir, "HEAD"))
+	if err != nil {
 		return ""
 	}
-	configPath := filepath.Join(gitDir, "config")
-	return parseGitConfigRemoteURL(configPath, remoteName)
+	ref, ok := strings.CutPrefix(strings.TrimSpace(string(data)), "ref: refs/heads/")
+	if !ok {
+		return ""
+	}
+	return ref
+}
+
+// commonDir returns the directory holding the shared config of gitDir: the
+// main repository's git directory for a linked worktree, else gitDir.
+func commonDir(gitDir string) string {
+	data, err := os.ReadFile(filepath.Join(gitDir, "commondir"))
+	if err != nil {
+		return gitDir
+	}
+	dir := strings.TrimSpace(string(data))
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(gitDir, dir)
+	}
+	return filepath.Clean(dir)
 }
 
 // findGitDir walks up from the current working directory looking for a .git
 // directory (or .git file for worktrees/submodules).
 func findGitDir() string {
-	dir, err := os.Getwd()
+	return findGitDirFrom("")
+}
+
+// findGitDirFrom is findGitDir starting at dir ("" for the current
+// directory).
+func findGitDirFrom(dir string) string {
+	_, gitDir := findCheckout(dir)
+	return gitDir
+}
+
+// findCheckout walks up from dir ("" for the current directory) and returns
+// the top directory of the checkout and its git directory.
+func findCheckout(dir string) (root, gitDir string) {
+	if dir == "" {
+		wd, err := os.Getwd()
+		if err != nil {
+			return "", ""
+		}
+		dir = wd
+	}
+	dir, err := filepath.Abs(dir)
 	if err != nil {
-		return ""
+		return "", ""
 	}
 
 	for {
@@ -68,17 +123,17 @@ func findGitDir() string {
 		info, err := os.Stat(gitPath)
 		if err == nil {
 			if info.IsDir() {
-				return gitPath
+				return dir, gitPath
 			}
 			// .git may be a file (worktrees/submodules) with "gitdir: <path>"
 			if resolved := resolveGitFile(gitPath); resolved != "" {
-				return resolved
+				return dir, resolved
 			}
 		}
 
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return ""
+			return "", ""
 		}
 		dir = parent
 	}

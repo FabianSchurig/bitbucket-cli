@@ -28,6 +28,7 @@ Hand-written code lives in:
 - `internal/commands/builder.go` — builds the Cobra commands, flags and help from the generated operation tables (`internal/commands/*.gen.go` hold data only)
 - `internal/output/format.go` — table / markdown / json / id rendering
 - `internal/view/view.go` — Response view: what of a response is shown (presets, `fields`, strip rules, truncation) and its encoding
+- `internal/workflow/` — Workflow engine: composite tools declared in YAML (`workflows.yaml`), target inference, step kinds registered with `registerKind` (see docs/workflows.md)
 - `internal/mcptools/handler.go` — generic MCP tool handler (CRUD-combined dispatch)
 - `internal/mcptools/surface.go` — Tool surface: builds tools from the catalog, applies the config policy, registers them
 
