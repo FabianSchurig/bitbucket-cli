@@ -336,15 +336,20 @@ func uploadFiles(v any) ([]handlers.UploadFile, error) {
 		return nil, fmt.Errorf("expected an object mapping repository paths to file content, got %T", v)
 	}
 	files := make([]handlers.UploadFile, 0, len(m))
-	for repoPath, content := range m {
+	seen := make(map[string]string, len(m))
+	for key, content := range m {
 		s, ok := content.(string)
 		if !ok {
-			return nil, fmt.Errorf("content of %q must be a string, got %T", repoPath, content)
+			return nil, fmt.Errorf("content of %q must be a string, got %T", key, content)
 		}
-		repoPath = strings.TrimPrefix(repoPath, "/")
+		repoPath := strings.TrimPrefix(key, "/")
 		if repoPath == "" {
 			return nil, errors.New("repository path must not be empty")
 		}
+		if prev, dup := seen[repoPath]; dup {
+			return nil, fmt.Errorf("%q and %q name the same repository path", prev, key)
+		}
+		seen[repoPath] = key
 		files = append(files, handlers.UploadFile{RepoPath: repoPath, Content: []byte(s)})
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].RepoPath < files[j].RepoPath })

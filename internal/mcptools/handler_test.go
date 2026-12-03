@@ -900,6 +900,7 @@ func TestToolHandler_InvalidInlineUploads(t *testing.T) {
 		"not an object":      `{"a.md":"x"}`,
 		"non-string content": map[string]any{"a.md": 1},
 		"empty path":         map[string]any{"/": "x"},
+		"duplicate path":     map[string]any{"a.md": "x", "/a.md": "y"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			res := callTool(t, mcptools.ReposToolGroup, map[string]any{
