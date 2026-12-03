@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -537,10 +538,35 @@ func joinCapped(items []string, limit int) string {
 	return fmt.Sprintf("%s (+%d more)", strings.Join(items[:limit], ", "), len(items)-limit)
 }
 
-func gitOutput(ctx context.Context, dir string, args ...string) (string, error) {
-	cmd := exec.CommandContext(ctx, "git", args...)
+// gitCommand builds an exec.Cmd for git using an absolute executable path
+// resolved via exec.LookPath, avoiding bare PATH lookups at command execution
+// time and rejecting relative paths even when GODEBUG=execerrdot=0 is set.
+func gitCommand(ctx context.Context, dir string, args ...string) (*exec.Cmd, error) {
+	bin, err := exec.LookPath("git")
+	if err != nil {
+		return nil, fmt.Errorf("resolve git executable: %w", err)
+	}
+	if err := requireAbsoluteExecutable(bin); err != nil {
+		return nil, err
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
 	if dir != "" {
 		cmd.Dir = dir
+	}
+	return cmd, nil
+}
+
+func requireAbsoluteExecutable(bin string) error {
+	if !filepath.IsAbs(bin) {
+		return fmt.Errorf("resolve git executable %q: %w", bin, exec.ErrDot)
+	}
+	return nil
+}
+
+func gitOutput(ctx context.Context, dir string, args ...string) (string, error) {
+	cmd, err := gitCommand(ctx, dir, args...)
+	if err != nil {
+		return "", fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
 	}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
