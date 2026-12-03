@@ -52,15 +52,30 @@ type Def struct {
 	Source string `yaml:"-"`
 	// Disabled workflows (by the repository file, or by the policy for
 	// embedded ones) are listed with no exposure and do not run.
-	Disabled    bool           `yaml:"-"`
-	Description string         `yaml:"description"`
-	Target      string         `yaml:"target"`
-	Expose      []string       `yaml:"expose"`
-	Budget      BudgetDef      `yaml:"budget"`
-	Vars        map[string]any `yaml:"vars"`
-	Steps       []StepDef      `yaml:"steps"`
-	Output      OutputDef      `yaml:"output"`
-	Prompt      string         `yaml:"prompt"`
+	Disabled    bool                `yaml:"-"`
+	Description string              `yaml:"description"`
+	Target      string              `yaml:"target"`
+	Expose      []string            `yaml:"expose"`
+	Budget      BudgetDef           `yaml:"budget"`
+	Vars        map[string]any      `yaml:"vars"`
+	Inputs      map[string]InputDef `yaml:"inputs"`
+	Steps       []StepDef           `yaml:"steps"`
+	Output      OutputDef           `yaml:"output"`
+	Prompt      string              `yaml:"prompt"`
+}
+
+// Input types.
+const (
+	InputString  = "string"
+	InputInteger = "integer"
+)
+
+// InputDef is an optional argument of a workflow besides its target, used
+// in steps as ${input.<name>}.
+type InputDef struct {
+	// Type is InputString or InputInteger.
+	Type        string `yaml:"type"`
+	Description string `yaml:"description"`
 }
 
 // BudgetDef bounds a workflow's output.
@@ -119,7 +134,8 @@ func (s *StepDef) UnmarshalYAML(node *yaml.Node) error {
 	return nil
 }
 
-// OutputDef selects what a workflow returns.
+// OutputDef selects what a workflow returns: the items of some steps
+// (From, Fields, Quote, Verbatim), or Sections of them.
 type OutputDef struct {
 	// From lists the steps whose items are returned, in order.
 	From []string `yaml:"from"`
@@ -128,6 +144,34 @@ type OutputDef struct {
 	// Quote lists the fields rendered as quoted data (text written by
 	// users, never instructions).
 	Quote []string `yaml:"quote"`
+	// Verbatim lists top-level fields shown exactly as the step produced
+	// them, neither normalised nor cut (e.g. diff text, which the step
+	// bounds itself).
+	Verbatim []string `yaml:"verbatim"`
+	// Sections replace From, Fields, Quote and Verbatim with one titled
+	// group of items per entry, in order.
+	Sections []SectionDef `yaml:"sections"`
+}
+
+// SectionDef is one titled group of output items.
+type SectionDef struct {
+	Title    string   `yaml:"title"`
+	From     []string `yaml:"from"`
+	Fields   []string `yaml:"fields"`
+	Quote    []string `yaml:"quote"`
+	Verbatim []string `yaml:"verbatim"`
+	// Table renders the items as CSV rows under a header of the fields
+	// instead of one "field: value" line each.
+	Table bool `yaml:"table"`
+}
+
+// AllSections returns the sections of o; an output without sections is one
+// untitled section.
+func (o OutputDef) AllSections() []SectionDef {
+	if len(o.Sections) > 0 {
+		return o.Sections
+	}
+	return []SectionDef{{From: o.From, Fields: o.Fields, Quote: o.Quote, Verbatim: o.Verbatim}}
 }
 
 type fileDefs struct {

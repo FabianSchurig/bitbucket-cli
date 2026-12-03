@@ -312,6 +312,8 @@ func interpolateString(s string, resolve func(string) (any, bool)) (any, error) 
 			return match
 		}
 		switch v.(type) {
+		case nil:
+			return ""
 		case []any, map[string]any:
 			err = fmt.Errorf("%s is %s and cannot be part of the text %q", match, describe(v), s)
 			return match

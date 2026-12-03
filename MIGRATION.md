@@ -590,3 +590,13 @@ The `bitbucket_comments_griller` Playbook prompt is replaced by the `triage_pr_c
 - Hide the tool and its prompt with `exclude_tools: [triage_pr_comments]`.
 
 See [Workflow tools](./docs/mcp.md#workflow-tools) and [Workflows](./docs/workflows.md).
+
+## Workflows: review a large pull request without its patch
+
+Two new workflows let a review agent read a pull request in bounded pieces instead of fetching its whole patch (210,000 tokens for one real pull request):
+
+- `pr_review_context` (`bb-cli wf pr-review-context`) returns the summary, the changed files as a CSV table (path, status, lines added and removed), build statuses and the open blockers within 4,000 tokens; on the 51-file test fixture it costs about 1,640. Lockfiles and generated files are not listed but counted and named in one `# note: excluded …` line.
+- `get_pr_diff_chunk` (`bb-cli wf get-pr-diff-chunk [--file <path>] [--hunk <n>]`) returns the diff one file and hunk at a time; long hunks come in parts with their own `@@` line numbers. Without `file` it walks every listed file and skips files with a `Code generated … DO NOT EDIT` or `@generated` header. Its cursor fails once the pull request gets new commits; start again without it.
+- The exclusion globs are the workflows' `vars.exclude`; to change them, copy both workflows into your user workflow file.
+
+User workflow files can use the new building blocks: `inputs`, `${input.<name>}`, `${steps.<id>.<path>}`, `output.sections` (with `table` and `verbatim`) and the step kinds `diff_filter` and `diff_split`. See [Workflows](./docs/workflows.md).

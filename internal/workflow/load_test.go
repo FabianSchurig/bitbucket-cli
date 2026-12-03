@@ -138,7 +138,7 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "unknown kind",
 			old:     "kind: comment_filter",
 			new:     "kind: shell",
-			wantErr: `step human: unknown kind "shell" (valid: comment_filter, op, rank)`,
+			wantErr: `step human: unknown kind "shell" (valid: comment_filter, diff_filter, diff_split, op, rank)`,
 		},
 		{
 			name:    "step disallowed by allowed_methods",
@@ -173,7 +173,55 @@ func TestNew_LoadErrors(t *testing.T) {
 			name:    "quote outside fields",
 			old:     "quote: [content.raw]",
 			new:     "quote: [content.html]",
-			wantErr: `output.quote: "content.html" is not one of output.fields`,
+			wantErr: `output.quote: "content.html" is not one of the fields`,
+		},
+		{
+			name:    "undeclared input",
+			old:     `"${vars.bots}"`,
+			new:     `"${input.author}"`,
+			wantErr: "step human: ${input.author}: no such input in inputs",
+		},
+		{
+			name:    "input of an unknown type",
+			old:     "vars:",
+			new:     "inputs: { author: { type: user, description: An author. } }\n    vars:",
+			wantErr: `inputs.author: type must be string or integer, got "user"`,
+		},
+		{
+			name:    "input named like a target field",
+			old:     "vars:",
+			new:     "inputs: { branch: { type: string, description: A branch. } }\n    vars:",
+			wantErr: "inputs: branch is reserved (workspace, repo_slug, pull_request_id, branch, cursor)",
+		},
+		{
+			name:    "reference to a later step",
+			old:     `"${vars.bots}"`,
+			new:     `"${steps.human.user.display_name}"`,
+			wantErr: "step human: ${steps.human.user.display_name}: expected ${steps.<earlier step id>.<dot path>}",
+		},
+		{
+			name:    "sections next to from",
+			old:     "output: { from: [human],",
+			new:     "output: { sections: [{ title: Comments, from: [human], fields: [id] }], from: [human],",
+			wantErr: "output: set either sections or from, fields, quote and verbatim",
+		},
+		{
+			name:    "quoted table",
+			old:     "output: { from: [human], fields: [id, content.raw], quote: [content.raw] }",
+			new:     "output: { sections: [{ title: Comments, from: [human], fields: [id, content.raw], quote: [content.raw], table: true }] }",
+			wantErr: "output.sections[0].quote: a table cannot quote fields",
+		},
+		{
+			name:    "section without title",
+			old:     "output: { from: [human], fields: [id, content.raw], quote: [content.raw] }",
+			new:     "output: { sections: [{ from: [human], fields: [id] }] }",
+			wantErr: "output.sections[0].title is required",
+		},
+		{
+			name:    "nested verbatim field",
+			old:     "quote: [content.raw] }",
+			new:     "verbatim: [content.raw] }",
+			wantErr: `output.verbatim: "content.raw" must be a top-level field`,
 		},
 	}
 	for _, tt := range tests {
@@ -255,7 +303,7 @@ func TestLoad_UserReplacesByNameAndAdds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"open_comments:cli", "triage_pr_comments:cli"}) {
+	if got := names(t, defs); !slices.Equal(got, []string{"get_pr_diff_chunk:tool+cli", "open_comments:cli", "pr_review_context:tool+prompt+cli", "triage_pr_comments:cli"}) {
 		t.Errorf("workflows = %v", got)
 	}
 	if defs["triage_pr_comments"].Source != user || len(defs["triage_pr_comments"].Steps) != 2 {
@@ -273,7 +321,7 @@ func TestLoad_RepoFileOnlyNarrows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"triage_pr_comments:cli"}) || defs["triage_pr_comments"].Budget.Tokens != 1000 {
+	if got := names(t, defs); !slices.Contains(got, "triage_pr_comments:cli") || defs["triage_pr_comments"].Budget.Tokens != 1000 {
 		t.Errorf("narrowed workflows = %v, budget %d", got, defs["triage_pr_comments"].Budget.Tokens)
 	}
 
@@ -281,8 +329,8 @@ func TestLoad_RepoFileOnlyNarrows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, defs); !slices.Equal(got, []string{"triage_pr_comments:"}) {
-		t.Errorf("disabled workflow = %v, want it defined and exposed nowhere", got)
+	if got := names(t, defs); !slices.Contains(got, "triage_pr_comments:") {
+		t.Errorf("disabled workflow = %v, want triage_pr_comments defined and exposed nowhere", got)
 	}
 
 	for repo, wantErr := range map[string]string{
@@ -304,9 +352,7 @@ func TestList_SortedByName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, d := range workflow.Embedded() {
-		defs[name] = d
-	}
+	defs["triage_pr_comments"] = workflow.Embedded()["triage_pr_comments"]
 	if got := names(t, defs); !slices.Equal(got, []string{"a_comments:cli", "open_comments:cli", "triage_pr_comments:tool+prompt+cli"}) {
 		t.Errorf("List() = %v", got)
 	}

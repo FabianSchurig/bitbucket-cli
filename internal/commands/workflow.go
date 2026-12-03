@@ -70,6 +70,8 @@ func cliName(name string) string {
 func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra.Command {
 	var args workflow.Args
 	var trace bool
+	strInputs := map[string]*string{}
+	intInputs := map[string]*int{}
 	cmd := &cobra.Command{
 		Use:   cliName(spec.Name),
 		Short: firstSentence(spec.Description),
@@ -86,6 +88,17 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 			e, err := workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Client: c})
 			if err != nil {
 				return err
+			}
+			args.Inputs = map[string]any{}
+			for _, in := range spec.Inputs {
+				if !cmd.Flags().Changed(cliName(in.Name)) {
+					continue
+				}
+				if p, ok := strInputs[in.Name]; ok {
+					args.Inputs[in.Name] = *p
+				} else {
+					args.Inputs[in.Name] = *intInputs[in.Name]
+				}
 			}
 			res, err := e.Run(cmd.Context(), spec.Name, args)
 			if trace {
@@ -106,6 +119,13 @@ func newRunCommand(spec workflow.Spec, defs workflow.Defs, loadErr error) *cobra
 	}
 	if spec.Target == workflow.TargetPR {
 		f.IntVar(&args.PullRequestID, "pull-request-id", 0, "Pull request ID (default: the open pull request of --branch)")
+	}
+	for _, in := range spec.Inputs {
+		if in.Type == workflow.InputInteger {
+			intInputs[in.Name] = f.Int(cliName(in.Name), 0, in.Description)
+		} else {
+			strInputs[in.Name] = f.String(cliName(in.Name), "", in.Description)
+		}
 	}
 	f.StringVar(&args.Cursor, "cursor", "", "Continue a result from the cursor of its last line")
 	f.BoolVar(&trace, "trace", false, "Print each step's operation, requests, bytes, tokens and duration to stderr")
@@ -231,6 +251,13 @@ func explain(s workflow.Spec) string {
 	}
 	fmt.Fprintf(&b, "tier:    %s\n", s.Tier)
 	fmt.Fprintf(&b, "expose:  %s\n", strings.Join(s.Expose, ", "))
+	for i, in := range s.Inputs {
+		label := "inputs:"
+		if i > 0 {
+			label = ""
+		}
+		fmt.Fprintf(&b, "%-8s %s (%s): %s\n", label, in.Name, in.Type, in.Description)
+	}
 	fmt.Fprintf(&b, "budget:  %d tokens\n\nsteps:\n", s.Tokens)
 	for i, st := range s.Steps {
 		head := st.Kind
@@ -248,10 +275,27 @@ func explain(s workflow.Spec) string {
 			fmt.Fprintf(&b, "     %s\n", st.Explain)
 		}
 	}
-	fmt.Fprintf(&b, "\noutput:  %s — fields %s", strings.Join(s.Output.From, ", "), strings.Join(s.Output.Fields, ", "))
-	if len(s.Output.Quote) > 0 {
-		fmt.Fprintf(&b, "; quoted %s", strings.Join(s.Output.Quote, ", "))
-	}
 	b.WriteString("\n")
+	for i, sec := range s.Output.AllSections() {
+		label := "output:"
+		if i > 0 {
+			label = ""
+		}
+		title := ""
+		if sec.Title != "" {
+			title = sec.Title + ": "
+		}
+		fmt.Fprintf(&b, "%-8s %s%s — fields %s", label, title, strings.Join(sec.From, ", "), strings.Join(sec.Fields, ", "))
+		if sec.Table {
+			b.WriteString("; as a table")
+		}
+		if len(sec.Quote) > 0 {
+			fmt.Fprintf(&b, "; quoted %s", strings.Join(sec.Quote, ", "))
+		}
+		if len(sec.Verbatim) > 0 {
+			fmt.Fprintf(&b, "; verbatim %s", strings.Join(sec.Verbatim, ", "))
+		}
+		b.WriteString("\n")
+	}
 	return b.String()
 }

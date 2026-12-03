@@ -1,0 +1,51 @@
+{
+ "interactions": [
+  {
+   "body_file": "01-pullrequests-2.json",
+   "content_type": "application/json; charset=utf-8",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2"
+  },
+  {
+   "body_file": "02-pullrequests-2-statuses.json",
+   "content_type": "application/json; charset=utf-8",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/statuses?pagelen=50"
+  },
+  {
+   "body_file": "03-diffstat.json",
+   "content_type": "application/json; charset=utf-8",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/3ff1574135c6..63a16b82c546?pagelen=50&topic=true"
+  },
+  {
+   "body_file": "04-pullrequests-2-tasks.json",
+   "content_type": "application/json; charset=utf-8",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/tasks?pagelen=50"
+  },
+  {
+   "body_file": "05-pullrequests-2-comments.json",
+   "content_type": "application/json; charset=utf-8",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/comments?pagelen=50"
+  },
+  {
+   "body_file": "06-diff-culpa-minim.txt",
+   "content_type": "text/plain",
+   "method": "GET",
+   "status": 200,
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diff/3ff1574135c6..63a16b82c546?context=3&path=internal%2Foccaecat%2Fculpa_minim.go&topic=true"
+  }
+ ],
+ "params": {
+  "pull_request_id": "2",
+  "repo_slug": "sample-repo",
+  "workspace": "acme"
+ }
+}

@@ -3,6 +3,153 @@
 # by name; .bb-cli/workflows.yaml in a repository may only disable or narrow
 # them. See docs/workflows.md.
 workflows:
+  pr_review_context:
+    description: >
+      Review overview of the pull request of the current branch, without the
+      patch. A short summary, the changed files (path, status, lines added
+      and removed; lockfiles and generated files are listed separately),
+      build statuses and open blockers (open tasks and unresolved human
+      comments). Read the diff file by file and hunk by hunk with
+      get_pr_diff_chunk.
+    target: pr
+    expose: [tool, prompt, cli]
+    budget: { tokens: 4000 }
+    vars:
+      bots: ["SonarQube*", "Jenkins*", "*[bot]"]
+      # Globs by category: without "/" they match the file name, with "/"
+      # the path, and "dir/" matches the files under any directory dir.
+      exclude: &exclude
+        lockfiles: [go.sum, "*.lock", package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, packages.lock.json]
+        generated: ["*.gen.go", "*.pb.go", "*.pb.gw.go", "*_pb2.py", "*_pb2.pyi", "*_pb2_grpc.py", "*.pb.h", "*.pb.cc", "*_pb.js", "*_pb.d.ts", "*.min.js", "*.min.css", "dist/"]
+    steps:
+      - id: pr
+        op: getAPullRequest
+      - id: statuses
+        op: listCommitStatusesForAPullRequest
+      - id: diffstat
+        op: compareTwoCommitDiffStats
+        params:
+          spec: "${steps.pr.source.commit.hash}..${steps.pr.destination.commit.hash}"
+          topic: true
+      - id: files
+        kind: diff_filter
+        from: diffstat
+        exclude: "${vars.exclude}"
+      - id: tasks
+        op: listTasksOnAPullRequest
+        where:
+          state: { eq: UNRESOLVED }
+      - id: comments
+        op: listCommentsOnAPullRequest
+        where:
+          deleted: { ne: true }
+          pending: { ne: true }
+          resolution: { exists: false }
+      - id: human
+        kind: comment_filter
+        from: comments
+        exclude_authors: "${vars.bots}"
+      - id: blockers
+        kind: rank
+        from: [tasks, human]
+    output:
+      sections:
+        - title: Pull request
+          from: [pr]
+          fields: [title, state, draft, author.display_name, source.branch.name, destination.branch.name, comment_count, task_count, updated_on, description]
+          quote: [description]
+        - title: Files
+          from: [files]
+          fields: [path, status, added, removed, old_path]
+          table: true
+        - title: Build statuses
+          from: [statuses]
+          fields: [state, key, name]
+          table: true
+        - title: Open blockers
+          from: [blockers]
+          fields: [kind, id, parent, task_of, author, path, line, content]
+          quote: [content]
+    prompt: |
+      Review the pull request from this overview, then reconcile and post the findings.
+
+      ## Choose the Review Path
+
+      ### Path A: Integrating Local `/review` Findings
+      If there are already local code-review findings (e.g. from running a local `/review` or code-review subagent under `## Standards` and `## Spec` headings):
+      1. Analyze the local findings.
+      2. Reconcile them against the open blockers of the overview.
+      3. Keep only the findings that are new (not yet covered by a comment on the pull request); ignore findings that were already posted or resolved.
+
+      ### Path B: Two-Axis Review (No `/review` output in context)
+      1. Read the diff with `{{tool "get_pr_diff_chunk"}}`, never the whole patch: pass `file` (a path of the Files table) to read one file hunk by hunk, or no `file` to walk every listed file in order. While a result ends with a `cursor=…` line, call it again with that `cursor`. Lockfiles and generated files are excluded (the `# note: excluded …` line); read one only when the review needs it.
+      2. Review the diff along **two separate axes**:
+         - **Standards:** Check if the changes violate common coding standards or introduce code smells (e.g. Mysterious Name, Duplicated Code, Feature Envy, Primitive Obsession, Speculative Generality).
+         - **Spec:** Check if the changes implement the intended requirements or introduce scope creep/logic bugs. Use the pull request's title and description, its commits and linked issues for spec context.
+      3. Consolidate your findings into `## Standards` and `## Spec` categories.
+
+      ## Reconcile and Draft Comments
+      1. For each valid new finding, draft a clear review comment.
+      2. If the finding is tied to a specific file and line, identify:
+         - File Path (`inline.path`): the chunk's `path`.
+         - Target line number: `inline.to` for added or unchanged lines of the new file, `inline.from` for deleted lines of the old file. The chunk's `range` (`@@ -a,b +c,d @@`) gives the first old (`a`) and new (`c`) line; count on from there, skipping `-` lines for new line numbers and `+` lines for old ones.
+      3. Present the drafted list of comments to the user for approval.
+
+      ## Post Comments & Submit Review
+      1. For each approved comment, create it on Bitbucket using `{{tool "pr_write"}}` with operation `createACommentOnAPullRequest`.
+      2. For inline comments, specify the `inline` object properties:
+         - `inline.path`: The relative path to the file.
+         - `inline.to` (or `inline.from`): The line number.
+         - `content.raw`: The markdown comment text.
+      3. If appropriate, approve the pull request via `approveAPullRequest` or submit a final summary comment requesting changes.
+
+  get_pr_diff_chunk:
+    description: >
+      The diff of the pull request of the current branch, one file and hunk at
+      a time. Pass file (a path listed by pr_review_context) to read that file
+      hunk by hunk from hunk (default 1), or no file to walk every file except
+      lockfiles and generated files. Long hunks come in parts; follow the
+      cursor for the next hunks and files.
+    target: pr
+    expose: [tool, cli]
+    budget: { tokens: 4000 }
+    vars:
+      exclude: *exclude
+      generated_headers: ["Code generated * DO NOT EDIT", "@generated"]
+    inputs:
+      file:
+        type: string
+        description: Path of the file to read, as listed by pr_review_context (default every file in turn).
+      hunk:
+        type: integer
+        description: First hunk of file to return, from 1 (needs file).
+    steps:
+      - id: pr
+        op: getAPullRequest
+      - id: diffstat
+        op: compareTwoCommitDiffStats
+        params:
+          spec: "${steps.pr.source.commit.hash}..${steps.pr.destination.commit.hash}"
+          topic: true
+      - id: files
+        kind: diff_filter
+        from: diffstat
+        exclude: "${vars.exclude}"
+      - id: chunks
+        kind: diff_split
+        from: files
+        spec: "${steps.pr.source.commit.hash}..${steps.pr.destination.commit.hash}"
+        file: "${input.file}"
+        hunk: "${input.hunk}"
+        context: 3
+        max_lines: 100
+        generated_headers: "${vars.generated_headers}"
+    output:
+      from: [chunks]
+      fields: [path, status, hunk, hunks, part, range, text]
+      quote: [text]
+      verbatim: [text]
+
   triage_pr_comments:
     description: >
       Open tasks and unresolved human review comments on the pull request of
