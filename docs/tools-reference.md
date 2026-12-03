@@ -10,6 +10,8 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 > give the LLM more actionable guidance. Override any of them in a local
 > `mcp_config.yaml` to tailor the agent's behaviour for your workspace.
 
+Inputs not listed under a type are advertised as `string`.
+
 ---
 
 ## `bitbucket_addon` *(hidden by default)*
@@ -30,6 +32,8 @@ Manage Bitbucket branch restrictions
 | `updateABranchRestrictionRule` | `PUT` | Updates an existing branch restriction rule. |
 | `deleteABranchRestrictionRule` | `DELETE` | Deletes an existing branch restriction rule. |
 
+**Inputs of type `integer`:** `body_value`, `page`, `pagelen`
+
 ---
 
 ## `bitbucket_branching-model`
@@ -46,6 +50,8 @@ Manage Bitbucket branching models
 | `getTheBranchingModelConfigForAProject` | `GET` | Return the branching model configuration for a project. The returned |
 | `updateTheBranchingModelConfigForAProject` | `PUT` | Update the branching model configuration for a project. |
 
+**Inputs of type `boolean`:** `body_development_is_valid`, `body_development_use_mainbranch`, `body_production_enabled`, `body_production_is_valid`, `body_production_use_mainbranch`
+
 ---
 
 ## `bitbucket_commit-statuses`
@@ -59,6 +65,8 @@ Read or post CI/CD build statuses tied to individual commits.
 | `getABuildStatusForACommit` | `GET` | Returns the specified build status for a commit. |
 | `updateABuildStatusForACommit` | `PUT` | Used to update the current status of a build status object on the |
 | `listCommitStatusesForAPullRequest` | `GET` | Returns the aggregate CI statuses across all commits in a pull request. Useful to confirm that all required checks have passed before merging. ✏️ |
+
+**Inputs of type `integer`:** `page`, `pagelen`, `pull_request_id`
 
 ---
 
@@ -85,6 +93,10 @@ Read commit history and compare branches or commits.
 | `getTheCommonAncestorBetweenTwoCommits` | `GET` | Returns the best common ancestor between two commits, specified in a revspec |
 | `getAPatchForTwoCommits` | `GET` | Produces a raw patch for a single commit (diffed against its first |
 
+**Inputs of type `boolean`:** `binary`, `ignore_whitespace`, `merge`, `renames`, `topic`
+
+**Inputs of type `integer`:** `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `comment_id`, `context`, `page`, `pagelen`
+
 ---
 
 ## `bitbucket_deployments`
@@ -109,6 +121,10 @@ Track deployments across environments (staging, production, etc.).
 | `createAProjectDeployKey` | `POST` | Create a new deploy key in a project. |
 | `getAProjectDeployKey` | `GET` | Returns the deploy key belonging to a specific key ID. |
 | `deleteADeployKeyFromAProject` | `DELETE` | This deletes a deploy key from a project. |
+
+**Inputs of type `boolean`:** `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_restrictions_admin_only`
+
+**Inputs of type `integer`:** `body_repository_size`, `page`, `pagelen`
 
 ---
 
@@ -143,6 +159,10 @@ Manage Bitbucket webhooks
 | `getAWebhookForAWorkspace` | `GET` | Returns the webhook with the specified id installed on the |
 | `updateAWebhookForAWorkspace` | `PUT` | Updates the specified webhook subscription. |
 | `deleteAWebhookForAWorkspace` | `DELETE` | Deletes the specified webhook subscription from the given |
+
+**Inputs of type `boolean`:** `body_active`
+
+**Inputs of type `integer`:** `page`, `pagelen`
 
 ---
 
@@ -238,6 +258,10 @@ Debugging a failing build:
 | `updatePipelineVariableForWorkspace` | `PUT` | Update a workspace level variable. |
 | `deletePipelineVariableForWorkspace` | `DELETE` | Delete a workspace level variable. |
 
+**Inputs of type `boolean`:** `body_enabled`, `body_repository_enforced_signed_commits`, `body_repository_has_issues`, `body_repository_has_wiki`, `body_repository_is_private`, `body_secured`, `merge_defaults`
+
+**Inputs of type `integer`:** `body_build_number`, `body_build_seconds_used`, `body_next`, `body_repository_size`, `page`, `pagelen`
+
 ---
 
 ## `bitbucket_pr`
@@ -294,6 +318,10 @@ Typical workflow:
 | `deleteATaskOnAPullRequest` | `DELETE` | Deletes a specific pull request task. |
 | `listWorkspacePullRequestsForAUser` | `GET` | Returns all workspace pull requests authored by the specified user. |
 
+**Inputs of type `boolean`:** `async`, `body_close_source_branch`, `body_draft`, `body_pending`, `body_pullrequest_close_source_branch`, `body_pullrequest_draft`
+
+**Inputs of type `integer`:** `body_comment_id`, `body_comment_inline_from`, `body_comment_inline_start_from`, `body_comment_inline_start_to`, `body_comment_inline_to`, `body_comment_parent_id`, `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `body_pullrequest_id`, `comment_id`, `page`, `pagelen`, `pull_request_id`
+
 ---
 
 ## `bitbucket_projects`
@@ -320,6 +348,10 @@ Manage Bitbucket projects
 | `updateAnExplicitUserPermissionForAProject` | `PUT` | Updates the explicit user permission for a given user and project. The selected |
 | `deleteAnExplicitUserPermissionForAProject` | `DELETE` | Deletes the project user permission between the requested project and user, if one exists. |
 
+**Inputs of type `boolean`:** `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
+
+**Inputs of type `integer`:** `page`, `pagelen`
+
 ---
 
 ## `bitbucket_properties` *(hidden by default)*
@@ -344,6 +376,8 @@ Manage branches and tags in a Bitbucket repository.
 | `getATag` | `GET` | Returns the specified tag. |
 | `deleteATag` | `DELETE` | Delete a tag in the specified repository. |
 
+**Inputs of type `integer`:** `page`, `pagelen`
+
 ---
 
 ## `bitbucket_reports`
@@ -361,6 +395,10 @@ Manage Bitbucket commit reports and annotations
 | `getAnnotation` | `GET` | Returns a single Annotation matching the provided ID. |
 | `createOrUpdateAnnotation` | `PUT` | Creates or updates an individual annotation for the specified report. |
 | `deleteAnnotation` | `DELETE` | Deletes a single Annotation matching the provided ID. |
+
+**Inputs of type `boolean`:** `body_remote_link_enabled`
+
+**Inputs of type `integer`:** `body_line`, `page`, `pagelen`
 
 ---
 
@@ -406,6 +444,10 @@ Common operations:
 | `listRepositoryPermissionsForAUser` | `GET` | **This endpoint is deprecated. Please use the |
 | `listRepositoryPermissionsInAWorkspaceForAUser` | `GET` | Returns an object for each repository the caller has explicit access to in the |
 
+**Inputs of type `boolean`:** `body_active`, `body_enforced_signed_commits`, `body_has_issues`, `body_has_wiki`, `body_is_private`, `body_project_enforced_signed_commits`, `body_project_has_publicly_visible_repos`, `body_project_is_private`
+
+**Inputs of type `integer`:** `body_size`, `max_depth`, `page`, `pagelen`
+
 ---
 
 ## `bitbucket_search`
@@ -417,6 +459,8 @@ Search for code across all repositories in a Bitbucket workspace. Use operation 
 | `searchTeam` | `GET` | This API will be deprecated on November 1, 2026. |
 | `searchAccount` | `GET` | This API will be deprecated on November 1, 2026. |
 | `searchWorkspace` | `GET` | Full-text and path search across all repos in a workspace. search_query examples: ✏️ |
+
+**Inputs of type `integer`:** `page`, `pagelen`
 
 ---
 
@@ -452,6 +496,10 @@ Manage Bitbucket snippets
 | `getSnippetChangesBetweenVersions` | `GET` | Returns the diff of the specified commit against its first parent. |
 | `getSnippetPatchBetweenVersions` | `GET` | Returns the patch of the specified commit against its first |
 
+**Inputs of type `boolean`:** `body_is_private`, `body_snippet_is_private`
+
+**Inputs of type `integer`:** `body_snippet_id`, `comment_id`, `page`, `pagelen`
+
 ---
 
 ## `bitbucket_users`
@@ -473,6 +521,8 @@ Manage Bitbucket users
 | `getASshKey` | `GET` | Returns a specific SSH public key belonging to a user. |
 | `updateASshKey` | `PUT` | Updates a specific SSH public key on a user's account |
 | `deleteASshKey` | `DELETE` | Deletes a specific SSH public key from a user's account. |
+
+**Inputs of type `integer`:** `page`, `pagelen`
 
 ---
 
@@ -505,5 +555,9 @@ Manage Bitbucket workspaces
 | `deleteAProjectForAWorkspace` | `DELETE` | Deletes this project. This is an irreversible operation. |
 | `listWorkspacePullRequestsForAUser` | `GET` | Returns all workspace pull requests authored by the specified user. |
 | `getTheWorkspaceSystemGpgPublicKeys` | `GET` | Returns the system public GPG key(s). In most cases a single key is returned. |
+
+**Inputs of type `boolean`:** `administrator`, `body_active`, `body_enforced_signed_commits`, `body_has_publicly_visible_repos`, `body_is_private`
+
+**Inputs of type `integer`:** `page`, `pagelen`
 
 ---

@@ -39,6 +39,13 @@ type ToolDoc struct {
 	Description string // group-level description (overridden if configured)
 	Ignored     bool   // true when the default config hides this tool
 	Operations  []OpDoc
+	TypedInputs []TypedInputs
+}
+
+// TypedInputs lists the tool inputs advertised with one non-string JSON Schema type.
+type TypedInputs struct {
+	Type  string
+	Names []string
 }
 
 // OpDoc holds the data for one operation row.
@@ -64,6 +71,8 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 > give the LLM more actionable guidance. Override any of them in a local
 > ` + "`" + `mcp_config.yaml` + "`" + ` to tailor the agent's behaviour for your workspace.
 
+Inputs not listed under a type are advertised as ` + "`" + `string` + "`" + `.
+
 ---
 {{range .}}
 ## ` + "`" + `{{.ToolName}}` + "`" + `{{if .Ignored}} *(hidden by default)*{{end}}
@@ -75,7 +84,9 @@ This page is auto-generated from the Bitbucket OpenAPI schemas and the
 {{- range .Operations}}
 | ` + "`" + `{{.OperationID}}` + "`" + ` | ` + "`" + `{{.Method}}` + "`" + ` | {{oneliner .Description}}{{if .Overridden}} ✏️{{end}} |
 {{- end}}
-{{end}}
+{{range .TypedInputs}}
+**Inputs of type ` + "`" + `{{.Type}}` + "`" + `:** {{codelist .Names}}
+{{end}}{{end}}
 ---
 {{end}}`
 
@@ -90,9 +101,50 @@ func oneliner(s string) string {
 	return first
 }
 
+func codelist(names []string) string {
+	return "`" + strings.Join(names, "`, `") + "`"
+}
+
 var funcMap = template.FuncMap{
 	"oneliner": oneliner,
+	"codelist": codelist,
 	"not":      func(b bool) bool { return !b },
+}
+
+// typedInputs mirrors the MCP input schema: params keep their name, body
+// fields become body_<path>, and an input declared with different types by
+// different operations is advertised as string.
+func typedInputs(operations []spec.OperationDef) []TypedInputs {
+	types := map[string]string{}
+	declare := func(name, typ string) {
+		if prev, ok := types[name]; ok && prev != typ {
+			typ = "string"
+		}
+		types[name] = typ
+	}
+	for _, op := range operations {
+		for _, p := range op.Params {
+			declare(p.Name, p.Type)
+		}
+		for _, bf := range spec.FlattenBodyFields(op.BodyFields) {
+			declare("body_"+strings.ReplaceAll(bf.Path, ".", "_"), spec.OpenAPIType(bf.GoType))
+		}
+	}
+
+	var result []TypedInputs
+	for _, typ := range []string{"boolean", "integer"} {
+		var names []string
+		for name, t := range types {
+			if t == typ {
+				names = append(names, name)
+			}
+		}
+		if len(names) > 0 {
+			sort.Strings(names)
+			result = append(result, TypedInputs{Type: typ, Names: names})
+		}
+	}
+	return result
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -162,6 +214,7 @@ func main() {
 			Description: groupDesc,
 			Ignored:     cfg.IsToolIgnored(toolName),
 			Operations:  opDocs,
+			TypedInputs: typedInputs(operations),
 		})
 	}
 
