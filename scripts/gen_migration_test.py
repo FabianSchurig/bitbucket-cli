@@ -23,6 +23,17 @@ class DummyResponse:
 
 
 class GenMigrationTests(unittest.TestCase):
+    def test_migration_md_ends_with_the_release_notes(self):
+        text = (Path(__file__).resolve().parents[1] / "MIGRATION.md").read_text()
+        first = "## " + gen_migration.RELEASE_NOTES[0][0]
+        self.assertIn(first, text, "MIGRATION.md lacks the release notes")
+        expected = "\n".join(gen_migration.render_release_notes()).rstrip("\n") + "\n"
+        self.assertEqual(
+            text[text.index(first):],
+            expected,
+            "MIGRATION.md is out of date: edit RELEASE_NOTES in scripts/gen_migration.py and regenerate",
+        )
+
     def test_fetch_returns_text(self):
         with mock.patch.object(
             gen_migration.urllib.request,
