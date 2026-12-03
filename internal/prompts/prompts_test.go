@@ -10,7 +10,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
-var playbookTools = []string{mcptools.PRToolGroup.Name, mcptools.ReposToolGroup.Name}
+var playbookTools = []string{mcptools.ToolName("pr"), mcptools.ToolName("repos")}
 
 func TestRegister_PromptsListedByClient(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
@@ -140,7 +140,7 @@ func TestRegister_GetPromptReturnsContent(t *testing.T) {
 
 func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, []string{mcptools.PRToolGroup.Name})
+	Register(server, []string{mcptools.ToolName("pr")})
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -160,13 +160,13 @@ func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
 		if err != nil {
 			t.Fatalf("listing prompts: %v", err)
 		}
-		t.Errorf("prompt %s should be skipped without %s", prompt.Name, mcptools.ReposToolGroup.Name)
+		t.Errorf("prompt %s should be skipped without %s", prompt.Name, mcptools.ToolName("repos"))
 	}
 }
 
 func TestPromptHandler_UndeclaredToolFails(t *testing.T) {
 	pb := allPlaybooks[0]
-	pb.Tools = map[string]string{"pr": mcptools.PRToolGroup.Name}
+	pb.Tools = map[string]string{"pr": mcptools.ToolName("pr")}
 
 	_, err := promptHandler(pb)(context.Background(), &mcp.GetPromptRequest{Params: &mcp.GetPromptParams{}})
 	if err == nil || !strings.Contains(err.Error(), `undeclared tool "repos"`) {

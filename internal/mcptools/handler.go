@@ -63,6 +63,8 @@ type OperationDef struct {
 	BodyEnvelope string
 	Paginated    bool
 	Multipart    bool
+	// Guidance is the curated description from tool_overrides.
+	Guidance string
 }
 
 func (op OperationDef) definition() operation.Def {
@@ -104,25 +106,27 @@ type ToolGroup struct {
 // groups so that connections and rate-limit state are reused. A nil c
 // registers the tool anyway; calls then fail with an authentication error.
 func RegisterToolGroup(server *mcp.Server, group ToolGroup, c *client.BBClient) {
-	properties := buildToolProperties(group)
+	server.AddTool(toolDefinition(group), groupHandler(group, c))
+}
 
-	tool := mcp.Tool{
+func toolDefinition(group ToolGroup) *mcp.Tool {
+	return &mcp.Tool{
 		Name:        group.Name,
 		Description: group.Description,
 		InputSchema: mustMarshal(map[string]any{
 			"type":       "object",
-			"properties": properties,
+			"properties": buildToolProperties(group),
 			"required":   []string{"operation"},
 		}),
 	}
+}
 
-	// Build operation lookup for the handler.
+func groupHandler(group ToolGroup, c *client.BBClient) mcp.ToolHandler {
 	opMap := make(map[string]OperationDef, len(group.Operations))
 	for _, op := range group.Operations {
 		opMap[op.OperationID] = op
 	}
-
-	server.AddTool(&tool, recoverToolPanics(newToolHandler(opMap, c)))
+	return recoverToolPanics(newToolHandler(opMap, c))
 }
 
 // recoverToolPanics turns a panic in h into an error result. The SDK does not
@@ -386,49 +390,6 @@ func formatToolResult(result any) (*mcp.CallToolResult, error) {
 	return &mcp.CallToolResult{
 		Content: []mcp.Content{&mcp.TextContent{Text: buf.String()}},
 	}, nil
-}
-
-// ─── Filtering ────────────────────────────────────────────────────────────────
-
-// FilterOperations returns a copy of the ToolGroup with only operations whose
-// HTTP method passes the filter function. The description is rebuilt to reflect
-// the surviving operations.
-func FilterOperations(group ToolGroup, allow func(method string) bool) ToolGroup {
-	var kept []OperationDef
-	for _, op := range group.Operations {
-		if allow(op.Method) {
-			kept = append(kept, op)
-		}
-	}
-	filtered := ToolGroup{
-		Name:       group.Name,
-		Operations: kept,
-	}
-	// Rebuild description to reflect surviving operations.
-	if len(kept) > 0 {
-		filtered.Description = rebuildDescription(group.Description, kept)
-	}
-	return filtered
-}
-
-// rebuildDescription preserves the first line of the original description and
-// rebuilds the operation list from the surviving operations.
-func rebuildDescription(original string, ops []OperationDef) string {
-	firstLine := original
-	if idx := strings.Index(original, "\n"); idx >= 0 {
-		firstLine = original[:idx]
-	}
-	var sb strings.Builder
-	sb.WriteString(firstLine)
-	sb.WriteString("\n\nAvailable operations:\n")
-	for _, op := range ops {
-		desc := op.Summary
-		if desc == "" {
-			desc = op.OperationID
-		}
-		fmt.Fprintf(&sb, "- %s: %s [%s]\n", op.OperationID, desc, op.Method)
-	}
-	return sb.String()
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

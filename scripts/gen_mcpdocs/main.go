@@ -1,9 +1,11 @@
-// gen_mcpdocs reads all schema YAML files and the embedded default config to
-// generate docs/tools-reference.md — a complete auto-generated reference page
-// for every MCP tool group and its operations.
+// gen_mcpdocs renders docs/tools-reference.md — a complete reference page for
+// every MCP tool and its operations — from the Tool surface (internal/mcptools)
+// built over the embedded catalog and the default config.
 //
 // Overrides from internal/config/default_mcp_config.yaml are resolved and
 // shown inline so the rendered doc reflects what the agent actually receives.
+// Tools hidden by default and operations whose method is not allowed by
+// default are documented too.
 //
 // Usage: go run scripts/gen_mcpdocs/main.go
 //
@@ -11,22 +13,22 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"text/template"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
-	"github.com/FabianSchurig/bitbucket-cli/scripts/internal/spec"
+	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
 // outputPath is where the generated reference doc is written.
 const outputPath = "docs/tools-reference.md"
-
-// schemaGlob matches all self-contained schema files.
-const schemaGlob = "schema/*-schema.yaml"
 
 // defaultConfigPath is read to resolve overrides shown in the doc.
 const defaultConfigPath = "internal/config/default_mcp_config.yaml"
@@ -111,35 +113,26 @@ var funcMap = template.FuncMap{
 	"not":      func(b bool) bool { return !b },
 }
 
-// typedInputs mirrors the MCP input schema: params keep their name, body
-// fields become body_<path>, upload operations add the upload_files object,
-// and an input declared with different types by different operations is
-// advertised as string.
-func typedInputs(operations []spec.OperationDef) []TypedInputs {
-	types := map[string]string{}
-	declare := func(name, typ string) {
-		if prev, ok := types[name]; ok && prev != typ {
-			typ = "string"
-		}
-		types[name] = typ
+// typedInputs lists the tool inputs advertised with a non-string type.
+func typedInputs(def *mcp.Tool) ([]TypedInputs, error) {
+	raw, err := json.Marshal(def.InputSchema)
+	if err != nil {
+		return nil, err
 	}
-	for _, op := range operations {
-		for _, p := range op.Params {
-			declare(p.Name, p.Type)
-		}
-		for _, bf := range spec.FlattenBodyFields(op.BodyFields) {
-			declare("body_"+strings.ReplaceAll(bf.Path, ".", "_"), spec.OpenAPIType(bf.GoType))
-		}
-		if op.MultipartFiles {
-			declare("upload_files", "object")
-		}
+	var schema struct {
+		Properties map[string]struct {
+			Type string `json:"type"`
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &schema); err != nil {
+		return nil, err
 	}
 
 	var result []TypedInputs
 	for _, typ := range []string{"boolean", "integer", "object"} {
 		var names []string
-		for name, t := range types {
-			if t == typ {
+		for name, prop := range schema.Properties {
+			if prop.Type == typ {
 				names = append(names, name)
 			}
 		}
@@ -148,7 +141,7 @@ func typedInputs(operations []spec.OperationDef) []TypedInputs {
 			result = append(result, TypedInputs{Type: typ, Names: names})
 		}
 	}
-	return result
+	return result, nil
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -161,46 +154,22 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Collect all schema files.
-	matches, err := filepath.Glob(schemaGlob)
-	if err != nil || len(matches) == 0 {
-		fmt.Fprintf(os.Stderr, "no schema files found at %s\n", schemaGlob)
+	docPolicy := *cfg
+	docPolicy.Server = config.ServerConfig{AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"}}
+	surface, err := mcptools.Tools(catalog.Default(), &docPolicy, mcptools.ModeGrouped)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "building tools: %v\n", err)
 		os.Exit(1)
 	}
-	sort.Strings(matches)
 
 	var tools []ToolDoc
-	for _, schemaPath := range matches {
-		schema, err := spec.LoadSchema(schemaPath)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "loading %s: %v\n", schemaPath, err)
-			os.Exit(1)
-		}
-
-		_, use, short, _ := spec.CommandMeta(schema.Info)
-		toolName := "bitbucket_" + use
-
-		operations := spec.BuildOperations(schema)
-
-		override := cfg.ToolOverrides[toolName]
-
-		// Resolve group description: prefer override, fall back to schema short.
-		groupDesc := short
-		if override.Description != "" {
-			groupDesc = strings.TrimSpace(override.Description)
-		}
-
+	for _, tool := range surface {
 		var opDocs []OpDoc
-		for _, op := range operations {
+		for _, op := range tool.Operations {
 			desc := op.Description
-			overridden := false
-			if override.Operations != nil {
-				if opOverride, ok := override.Operations[op.OperationID]; ok && opOverride.Description != "" {
-					desc = strings.TrimSpace(opOverride.Description)
-					overridden = true
-				}
+			if op.Guidance != "" {
+				desc = op.Guidance
 			}
-			// Fall back to Summary when Description is empty (common in the schema).
 			if strings.TrimSpace(desc) == "" {
 				desc = op.Summary
 			}
@@ -209,16 +178,20 @@ func main() {
 				Method:      op.Method,
 				Summary:     op.Summary,
 				Description: desc,
-				Overridden:  overridden,
+				Overridden:  op.Guidance != "",
 			})
 		}
-
+		typed, err := typedInputs(tool.Def)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: reading input schema: %v\n", tool.Def.Name, err)
+			os.Exit(1)
+		}
 		tools = append(tools, ToolDoc{
-			ToolName:    toolName,
-			Description: groupDesc,
-			Ignored:     cfg.IsToolIgnored(toolName),
+			ToolName:    tool.Def.Name,
+			Description: strings.TrimSpace(tool.Summary),
+			Ignored:     cfg.IsToolIgnored(tool.Def.Name),
 			Operations:  opDocs,
-			TypedInputs: typedInputs(operations),
+			TypedInputs: typed,
 		})
 	}
 

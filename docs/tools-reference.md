@@ -166,18 +166,6 @@ Manage Bitbucket webhooks
 
 ---
 
-## `bitbucket_project-branch-restrictions`
-
-Manage Bitbucket project-level branch restrictions (internal API)
-
-| Operation | Method | Description |
-|-----------|--------|-------------|
-| `replaceProjectBranchRestrictionsByBranchType` | `PUT` | Replaces the full set of project-level branch restriction rules that |
-| `replaceProjectBranchRestrictionsByPattern` | `PUT` | Replaces the full set of project-level branch restriction rules that |
-| `getProjectBranchRestrictionsGroupedByBranch` | `GET` | Returns the project-level branch restriction rules grouped by the |
-
----
-
 ## `bitbucket_pipelines`
 
 Inspect and trigger Bitbucket Pipelines (CI/CD).
@@ -321,6 +309,18 @@ Typical workflow:
 **Inputs of type `boolean`:** `async`, `body_close_source_branch`, `body_draft`, `body_pending`, `body_pullrequest_close_source_branch`, `body_pullrequest_draft`
 
 **Inputs of type `integer`:** `body_comment_id`, `body_comment_inline_from`, `body_comment_inline_start_from`, `body_comment_inline_start_to`, `body_comment_inline_to`, `body_comment_parent_id`, `body_inline_from`, `body_inline_start_from`, `body_inline_start_to`, `body_inline_to`, `body_parent_id`, `body_pullrequest_id`, `comment_id`, `page`, `pagelen`, `pull_request_id`
+
+---
+
+## `bitbucket_project-branch-restrictions`
+
+Manage Bitbucket project-level branch restrictions (internal API)
+
+| Operation | Method | Description |
+|-----------|--------|-------------|
+| `replaceProjectBranchRestrictionsByBranchType` | `PUT` | Replaces the full set of project-level branch restriction rules that |
+| `replaceProjectBranchRestrictionsByPattern` | `PUT` | Replaces the full set of project-level branch restriction rules that |
+| `getProjectBranchRestrictionsGroupedByBranch` | `GET` | Returns the project-level branch restriction rules grouped by the |
 
 ---
 

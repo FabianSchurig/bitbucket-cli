@@ -3,7 +3,7 @@
 // instructions for common workflows.
 //
 // Playbooks reference MCP tools through the "tool" template function, which
-// resolves a key declared in the playbook's Tools map to the generated tool
+// resolves a key declared in the playbook's Tools map to the registered tool
 // name, so rendered prompts never name a tool that does not exist.
 package prompts
 
@@ -37,8 +37,8 @@ var allPlaybooks = []playbook{
 		Description: "A step-by-step guide to reviewing a pull request on Bitbucket (integrates with /review skill).",
 		File:        "playbooks/pr_reviewer.md",
 		Tools: map[string]string{
-			"pr":    mcptools.PRToolGroup.Name,
-			"repos": mcptools.ReposToolGroup.Name,
+			"pr":    mcptools.ToolName("pr"),
+			"repos": mcptools.ToolName("repos"),
 		},
 	},
 	{
@@ -46,8 +46,8 @@ var allPlaybooks = []playbook{
 		Description: "Retrieve all unresolved comments on a Pull Request and run a /grill-with-docs session to resolve them.",
 		File:        "playbooks/comments_griller.md",
 		Tools: map[string]string{
-			"pr":    mcptools.PRToolGroup.Name,
-			"repos": mcptools.ReposToolGroup.Name,
+			"pr":    mcptools.ToolName("pr"),
+			"repos": mcptools.ToolName("repos"),
 		},
 	},
 }

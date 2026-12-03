@@ -43,6 +43,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
@@ -84,8 +85,10 @@ func main() {
 		fmt.Fprintf(os.Stderr, "warning: %v\n", err)
 	}
 
-	// Register filtered Bitbucket tool groups.
-	registered := registerAllTools(server, cfg, c)
+	registered, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, c)
+	if err != nil {
+		log.Fatalf("registering tools: %v", err)
+	}
 
 	// Register MCP prompts (playbooks) whose tools are available.
 	prompts.Register(server, registered)
@@ -118,39 +121,4 @@ func newSSEHandler(server *mcp.Server) http.Handler {
 	// verification by default when CrossOriginProtection is nil.
 	protection := http.NewCrossOriginProtection()
 	return protection.Handler(handler)
-}
-
-// registerAllTools registers the tool groups permitted by cfg and returns the
-// names of the registered tools.
-func registerAllTools(server *mcp.Server, cfg *config.Config, c *client.BBClient) []string {
-	var registered []string
-	for _, group := range mcptools.AllToolGroups {
-		// Filter 1: Skip entirely if the tool name is ignored.
-		if cfg.IsToolIgnored(group.Name) {
-			continue
-		}
-
-		// Filter 2: Remove operations whose HTTP method is not allowed.
-		filtered := mcptools.FilterOperations(group, cfg.IsMethodAllowed)
-		if len(filtered.Operations) == 0 {
-			continue
-		}
-
-		// Override: Replace description if configured.
-		if override, ok := cfg.ToolOverrides[filtered.Name]; ok {
-			if override.Description != "" {
-				filtered.Description = override.Description
-			}
-			// Apply per-operation description overrides.
-			for i, op := range filtered.Operations {
-				if opOverride, ok := override.Operations[op.OperationID]; ok && opOverride.Description != "" {
-					filtered.Operations[i].Description = opOverride.Description
-				}
-			}
-		}
-
-		mcptools.RegisterToolGroup(server, filtered, c)
-		registered = append(registered, filtered.Name)
-	}
-	return registered
 }

@@ -13,7 +13,7 @@ Bitbucket OpenAPI spec (live)
   → schema/*-schema.yaml          # self-contained OpenAPI specs (one per group)
   → oapi-codegen                  # internal/generated/models.gen.go
   → scripts/gen_commands/main.go  # internal/commands/*.gen.go (CLI)
-  → scripts/gen_mcptools/main.go  # internal/mcptools/*.gen.go (MCP)
+  → scripts/gen_catalog/main.go   # internal/catalog/catalog.gen.json (MCP operation data)
 ```
 
 Shared code generation logic lives in `scripts/internal/spec/` (schema types,
@@ -28,13 +28,14 @@ Hand-written code lives in:
 - `internal/commands/builder.go` — builds the Cobra commands, flags and help from the generated operation tables (`internal/commands/*.gen.go` hold data only)
 - `internal/output/format.go` — table / json / id rendering
 - `internal/mcptools/handler.go` — generic MCP tool handler (CRUD-combined dispatch)
+- `internal/mcptools/surface.go` — Tool surface: builds tools from the catalog, applies the config policy, registers them
 
 ## Critical Rules
 
-1. **Never hand-edit generated files.** `internal/commands/*.gen.go`, `internal/mcptools/*.gen.go`, and `internal/generated/models.gen.go` are produced by the pipeline. Fix the generator or schema instead.
+1. **Never hand-edit generated files.** `internal/commands/*.gen.go`, `internal/catalog/catalog.gen.json`, and `internal/generated/models.gen.go` are produced by the pipeline. Fix the generator or schema instead.
 2. **Minimize hand-written code.** The design goal is near-zero maintenance — new Bitbucket endpoints arrive automatically via schema sync.
 3. **Keep the dispatch generic.** `handlers.Dispatch()` and `handlers.DispatchRaw()` handle all operations uniformly. Avoid per-endpoint special cases unless absolutely unavoidable.
-4. **Shared schema parsing.** `scripts/internal/spec/` contains shared types and helpers used by both `gen_commands` and `gen_mcptools`. Changes here affect both generators.
+4. **Shared schema parsing.** `scripts/internal/spec/` contains shared types and helpers used by `gen_commands`, `gen_catalog` and `gen_terraform`. Changes here affect both generators.
 
 ## Environment
 
@@ -59,7 +60,7 @@ python3 scripts/enrich_spec.py <raw-spec.json> <enriched.json>   # updates schem
 python3 scripts/partition_spec.py <enriched.json> schema/ --all
 oapi-codegen --config oapi-codegen.yaml schema/pr-schema.yaml
 go run scripts/gen_commands/main.go schema/pr-schema.yaml internal/commands/commands.gen.go
-go run scripts/gen_mcptools/main.go schema/pr-schema.yaml internal/mcptools/pr.gen.go
+go run scripts/gen_catalog/main.go internal/catalog/catalog.gen.json schema/*-schema.yaml
 ```
 
 ## Conventions

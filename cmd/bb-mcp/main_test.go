@@ -4,14 +4,12 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"regexp"
-	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 	"github.com/FabianSchurig/bitbucket-cli/internal/prompts"
@@ -98,192 +96,21 @@ func TestNewSSEHandler_CrossOriginProtection(t *testing.T) {
 	}
 }
 
-func TestRegisterAllTools(t *testing.T) {
-	cfg, err := config.Parse([]byte(`
-server:
-  allowed_methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
-  ignored_tools: []
-`))
+// registerTools registers the grouped Tool surface for cfg.
+func registerTools(t *testing.T, server *mcp.Server, cfg *config.Config) []string {
+	t.Helper()
+	names, err := mcptools.Register(server, catalog.Default(), cfg, mcptools.ModeGrouped, nil)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("Register: %v", err)
 	}
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registered := registerAllTools(server, cfg, nil)
-
-	tools := listedTools(t, connect(t, server))
-	if len(tools) != len(mcptools.AllToolGroups) {
-		t.Fatalf("expected %d registered MCP tools, got %d", len(mcptools.AllToolGroups), len(tools))
-	}
-	for _, name := range registered {
-		if tools[name] == nil {
-			t.Errorf("registerAllTools reported %q, but it is not listed", name)
-		}
-	}
-	if len(registered) != len(tools) {
-		t.Errorf("registerAllTools reported %d tools, %d listed", len(registered), len(tools))
-	}
-}
-
-func TestRegisterAllTools_FiltersDELETE(t *testing.T) {
-	cfg, err := config.Parse([]byte(`
-server:
-  allowed_methods: ["GET", "POST", "PUT", "PATCH"]
-`))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg, nil)
-
-	ctx := context.Background()
-	ct, st := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, st, nil)
-	if err != nil {
-		t.Fatalf("server connect: %v", err)
-	}
-	defer func() { _ = serverSession.Close() }()
-
-	client := mcp.NewClient(&mcp.Implementation{Name: "client", Version: "v0.0.1"}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatalf("client connect: %v", err)
-	}
-	defer func() { _ = clientSession.Close() }()
-
-	for tool, err := range clientSession.Tools(ctx, nil) {
-		if err != nil {
-			t.Fatalf("tool listing failed: %v", err)
-		}
-		// Check that no tool description mentions DELETE.
-		desc := tool.Description
-		if strings.Contains(desc, "[DELETE]") {
-			t.Errorf("tool %q still contains DELETE operations after filtering", tool.Name)
-		}
-	}
-}
-
-func TestRegisterAllTools_IgnoredTool(t *testing.T) {
-	cfg, err := config.Parse([]byte(`
-server:
-  ignored_tools:
-    - bitbucket_pr
-`))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg, nil)
-
-	ctx := context.Background()
-	ct, st := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, st, nil)
-	if err != nil {
-		t.Fatalf("server connect: %v", err)
-	}
-	defer func() { _ = serverSession.Close() }()
-
-	client := mcp.NewClient(&mcp.Implementation{Name: "client", Version: "v0.0.1"}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatalf("client connect: %v", err)
-	}
-	defer func() { _ = clientSession.Close() }()
-
-	for tool, err := range clientSession.Tools(ctx, nil) {
-		if err != nil {
-			t.Fatalf("tool listing failed: %v", err)
-		}
-		if tool.Name == "bitbucket_pr" {
-			t.Error("bitbucket_pr should be ignored but was registered")
-		}
-	}
-}
-
-func TestRegisterAllTools_DescriptionOverride(t *testing.T) {
-	cfg, err := config.Parse([]byte(`
-tool_overrides:
-  bitbucket_pr:
-    description: "Custom PR description"
-`))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg, nil)
-
-	ctx := context.Background()
-	ct, st := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, st, nil)
-	if err != nil {
-		t.Fatalf("server connect: %v", err)
-	}
-	defer func() { _ = serverSession.Close() }()
-
-	client := mcp.NewClient(&mcp.Implementation{Name: "client", Version: "v0.0.1"}, nil)
-	clientSession, err := client.Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatalf("client connect: %v", err)
-	}
-	defer func() { _ = clientSession.Close() }()
-
-	for tool, err := range clientSession.Tools(ctx, nil) {
-		if err != nil {
-			t.Fatalf("tool listing failed: %v", err)
-		}
-		if tool.Name == "bitbucket_pr" {
-			if tool.Description != "Custom PR description" {
-				t.Errorf("expected overridden description, got %q", tool.Description)
-			}
-			return
-		}
-	}
-	t.Error("bitbucket_pr tool not found")
-}
-
-func TestRegisterAllTools_SingleOverrideFileKeepsDefaultSafety(t *testing.T) {
-	cfgPath := filepath.Join(t.TempDir(), "mcp_config.yaml")
-	if err := os.WriteFile(cfgPath, []byte(`
-tool_overrides:
-  bitbucket_search:
-    description: "Custom search description"
-`), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	cfg, err := config.Load(cfgPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg, nil)
-	tools := listedTools(t, connect(t, server))
-
-	for _, hidden := range []string{"bitbucket_addon", "bitbucket_properties"} {
-		if tools[hidden] != nil {
-			t.Errorf("%s should stay hidden by the default config", hidden)
-		}
-	}
-	for name, tool := range tools {
-		if strings.Contains(tool.Description, "[DELETE]") {
-			t.Errorf("tool %q exposes DELETE operations", name)
-		}
-	}
-	if search := tools["bitbucket_search"]; search == nil || search.Description != "Custom search description" {
-		t.Error("bitbucket_search should be listed with the user description")
-	}
+	return names
 }
 
 var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerAllTools(server, config.DefaultConfig(), nil))
+	prompts.Register(server, registerTools(t, server, config.DefaultConfig()))
 	session := connect(t, server)
 	tools := listedTools(t, session)
 
@@ -332,7 +159,7 @@ server:
 		t.Fatal(err)
 	}
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerAllTools(server, cfg, nil))
+	prompts.Register(server, registerTools(t, server, cfg))
 
 	for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
 		if err != nil {

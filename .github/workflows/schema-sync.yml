@@ -66,11 +66,11 @@ jobs:
 
       # Every schema/*-schema.yaml group is regenerated, so new groups need no
       # workflow change.
-      - name: Regenerate CLI commands, MCP tools and Terraform resources
+      - name: Regenerate CLI commands, MCP operation catalog and Terraform resources
         if: steps.diff.outputs.changed == 'true'
         run: make generate
 
-      - name: Regenerate docs (Terraform, MCP tool reference, E2E coverage, CLI command tree)
+      - name: Regenerate docs (Terraform, MCP tool reference and tools/list golden, E2E coverage, CLI command tree)
         if: steps.diff.outputs.changed == 'true'
         run: make generate-docs
 
@@ -87,7 +87,7 @@ jobs:
         run: |
           git config user.name "bb-cli-bot"
           git config user.email "bot@github.com"
-          git add schema/ internal/generated/ internal/commands/ internal/mcptools/ internal/tfprovider/ docs/ examples/ tests/ cmd/bb-cli/testdata/
+          git add schema/ internal/generated/ internal/commands/ internal/catalog/ internal/mcptools/ internal/tfprovider/ docs/ examples/ tests/ cmd/bb-cli/testdata/
 
           # Determine next semver patch based on latest tag
           LATEST=$(git tag --list 'v*' --sort=-v:refname | head -n1)

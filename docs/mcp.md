@@ -174,7 +174,7 @@ This allows agents to call tools without specifying `workspace` and `repo_slug` 
 
 A complete auto-generated reference — every tool group, every operation, and all active description overrides — lives in [tools-reference.md](./tools-reference.md).
 
-The reference is regenerated automatically from the Bitbucket OpenAPI schemas whenever the schema changes (via `make generate-docs`).
+The reference is rendered from the same tool-building code the server uses and is regenerated automatically whenever the schema changes (via `make generate-docs`).
 
 ### Quick summary by area
 
