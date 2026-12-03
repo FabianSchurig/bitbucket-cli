@@ -54,11 +54,12 @@ workflows:
          - Present the blocker and your proposed options to the user.
          - **Ask the user for their decision on this blocker before moving to the next one.** Asking about multiple blockers at once is bewildering. Wait for user feedback.
 
-      4. **Apply Fixes & Resolve Thread:**
+      4. **Apply Fixes & Resolve the Blocker:**
          - If the user agrees to a fix, use your workspace file-editing tools to apply the changes in the codebase.
          - Run tests to confirm the fix is correct.
-         - Invoke `{{tool "pr"}}` with operation `resolveACommentThread` (using the comment's `id`) to mark the comment resolved on Bitbucket.
-         - If the user decides to skip or ignore the blocker, leave the thread open or reply explaining the reasoning using `createACommentOnAPullRequest` (setting `parent.id` to the comment ID).
+         - For a blocker of `kind: comment`, invoke `{{tool "pr_write"}}` with operation `resolveACommentThread` (`comment_id` = the blocker's `id`, or its `parent` for a reply) to mark the thread resolved on Bitbucket.
+         - For a blocker of `kind: task`, invoke `{{tool "pr_write"}}` with operation `updateATaskOnAPullRequest` (`task_id` = the blocker's `id`, body `state: RESOLVED`). A task's `id` is not a comment ID; `task_of` names the comment the task belongs to, if any.
+         - If the user decides to skip or ignore the blocker, leave it open or reply explaining the reasoning using `{{tool "pr_write"}}` with operation `createACommentOnAPullRequest` (setting `parent.id` to the comment ID: the `id` of a comment, or the `task_of` of a task).
 
       ## Loop and Finalize
       * Repeat the loop for all open blockers until all are processed.

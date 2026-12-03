@@ -6,7 +6,8 @@
 //
 // An optional mcp_config.yaml file in the working directory is merged over the
 // embedded default configuration and controls which tools and HTTP methods are
-// exposed at runtime.
+// exposed at runtime. Workflows (docs/workflows.md) are added as tools and
+// prompts; an invalid user workflow stops the server at startup.
 //
 // Install:
 //
@@ -55,6 +56,7 @@ import (
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 	"github.com/FabianSchurig/bitbucket-cli/internal/prompts"
 	"github.com/FabianSchurig/bitbucket-cli/internal/view"
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
 )
 
 // Set via ldflags at build time (see goreleaser.yaml).
@@ -94,18 +96,17 @@ func main() {
 		fmt.Fprintf(os.Stderr, "warning: %v\n", err)
 	}
 
-	toolMode := mcptools.Mode(cfg.Server.Mode)
-	registered, err := mcptools.Register(server, catalog.Default(), cfg, toolMode, c, mcptools.ResultOptions{Format: *outputFmt})
+	defs, err := workflow.Load(workflow.DefaultSources(""))
 	if err != nil {
+		log.Fatalf("loading workflows: %v (check with bb-cli wf validate)", err)
+	}
+	engine, err := workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Policy: cfg, Client: c})
+	if err != nil {
+		log.Fatalf("loading workflows: %v (check with bb-cli wf validate)", err)
+	}
+	if err := register(server, cfg, c, mcptools.ResultOptions{Format: *outputFmt}, engine); err != nil {
 		log.Fatalf("registering tools: %v", err)
 	}
-
-	// Register MCP prompts (playbooks) whose tools are available.
-	exposure, err := mcptools.Exposed(catalog.Default(), cfg)
-	if err != nil {
-		log.Fatalf("registering prompts: %v", err)
-	}
-	prompts.Register(server, registered, toolMode, exposure)
 
 	ctx := context.Background()
 	switch *transport {
@@ -122,6 +123,22 @@ func main() {
 	default:
 		log.Fatalf("unknown transport: %s (valid: stdio, sse)", *transport)
 	}
+}
+
+// register adds the tools of the Tool surface and the workflow tools of
+// engine in the configured mode, then the prompts whose tools are listed.
+func register(server *mcp.Server, cfg *config.Config, c *client.BBClient, results mcptools.ResultOptions, engine *workflow.Engine) error {
+	mode := mcptools.Mode(cfg.Server.Mode)
+	registered, err := mcptools.Register(server, catalog.Default(), cfg, mode, c, results, engine)
+	if err != nil {
+		return err
+	}
+	exposure, err := mcptools.Exposed(catalog.Default(), cfg)
+	if err != nil {
+		return err
+	}
+	prompts.Register(server, registered, mode, exposure)
+	return prompts.RegisterWorkflows(server, engine.List(), registered, mode, exposure)
 }
 
 // flagOverrides returns the tool selection flags that were given on the

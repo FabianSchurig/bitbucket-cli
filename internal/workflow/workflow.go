@@ -24,19 +24,13 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"text/template"
 	"time"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/tokenbudget"
-)
-
-// Tiers of a workflow, from the HTTP methods of its operations.
-const (
-	TierRead        = "read"
-	TierWrite       = "write"
-	TierDestructive = "destructive"
 )
 
 // Deps are what the engine needs from its host.
@@ -71,8 +65,11 @@ type Spec struct {
 	// Expose lists where the workflow appears: ExposeTool, ExposePrompt,
 	// ExposeCLI.
 	Expose []string
-	// Tier is the highest tier of the operations the steps call.
-	Tier   string
+	// Tier is the highest tier of Ops.
+	Tier catalog.Tier
+	// Ops are the catalog operations the workflow may call, target
+	// inference included, sorted by id.
+	Ops    []catalog.Operation
 	Tokens int
 	Prompt string
 	Steps  []StepSpec
@@ -146,9 +143,10 @@ var ErrUnknownWorkflow = errors.New("unknown workflow")
 var errDisallowed = errors.New("not allowed by server.allowed_methods")
 
 type workflow struct {
-	spec   Spec
-	steps  []*compiledStep
-	output OutputDef
+	spec     Spec
+	disabled bool
+	steps    []*compiledStep
+	output   OutputDef
 }
 
 type compiledStep struct {
@@ -162,8 +160,9 @@ type compiledStep struct {
 }
 
 // New validates and compiles defs. Every invalid workflow is an error,
-// except embedded workflows that the policy does not allow, which are left
-// out.
+// except embedded workflows that the policy does not allow, which are kept
+// but exposed nowhere. A workflow exposed nowhere is listed, so hosts know
+// its name, but does not run.
 func New(defs Defs, deps Deps) (*Engine, error) {
 	if deps.Catalog == nil {
 		return nil, errors.New("workflow engine needs a catalog")
@@ -178,7 +177,8 @@ func New(defs Defs, deps Deps) (*Engine, error) {
 		d := defs[name]
 		w, err := e.compile(d)
 		if errors.Is(err, errDisallowed) && d.Source == SourceEmbedded {
-			continue
+			d.Disabled = true
+			w, err = e.compileWith(d, nil)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("workflow %s (%s): %w", name, d.Source, err)
@@ -190,6 +190,12 @@ func New(defs Defs, deps Deps) (*Engine, error) {
 }
 
 func (e *Engine) compile(d Def) (*workflow, error) {
+	return e.compileWith(d, e.deps.Policy)
+}
+
+// compileWith compiles d, checking its operations against policy (nil
+// allows every method).
+func (e *Engine) compileWith(d Def, policy *config.Config) (*workflow, error) {
 	if err := checkName(d.Name); err != nil {
 		return nil, err
 	}
@@ -214,6 +220,9 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 	}
 	if slices.Contains(d.Expose, ExposePrompt) && strings.TrimSpace(d.Prompt) == "" {
 		return nil, errors.New("expose prompt needs a prompt")
+	}
+	if _, err := template.New(d.Name).Funcs(template.FuncMap{"tool": func(string) string { return "" }}).Parse(d.Prompt); err != nil {
+		return nil, fmt.Errorf("prompt: %w", err)
 	}
 	if d.Budget.Tokens < 0 {
 		return nil, fmt.Errorf("budget.tokens must be positive, got %d", d.Budget.Tokens)
@@ -247,11 +256,14 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 		return nil
 	}
 
-	w := &workflow{output: d.Output}
+	w := &workflow{output: d.Output, disabled: d.Disabled}
 	index := map[string]int{}
-	tier := TierRead
+	ops := map[string]catalog.Operation{}
+	if d.Target == TargetPR {
+		ops[e.listPRs.ID] = e.listPRs
+	}
 	for i, sd := range d.Steps {
-		cs, err := e.compileStep(sd, d.Target, index, resolveVar, checkRefs)
+		cs, err := e.compileStep(sd, d.Target, policy, index, resolveVar, checkRefs)
 		if err != nil {
 			if sd.ID == "" {
 				return nil, fmt.Errorf("step %d: %w", i+1, err)
@@ -259,7 +271,7 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 			return nil, fmt.Errorf("step %s: %w", sd.ID, err)
 		}
 		for _, op := range cs.step.Ops {
-			tier = maxTier(tier, methodTier(op.Method))
+			ops[op.ID] = op
 		}
 		index[sd.ID] = i
 		w.steps = append(w.steps, cs)
@@ -272,15 +284,24 @@ func (e *Engine) compile(d Def) (*workflow, error) {
 	for i, s := range w.steps {
 		specs[i] = s.spec
 	}
+	tier := catalog.TierRead
+	allOps := make([]catalog.Operation, 0, len(ops))
+	for _, op := range ops {
+		allOps = append(allOps, op)
+		if slices.Index(catalog.Tiers, op.Tier) > slices.Index(catalog.Tiers, tier) {
+			tier = op.Tier
+		}
+	}
+	sort.Slice(allOps, func(i, j int) bool { return allOps[i].ID < allOps[j].ID })
 	w.spec = Spec{
 		Name: d.Name, Description: strings.TrimSpace(d.Description), Target: d.Target,
-		Expose: slices.Clone(d.Expose), Tier: tier, Tokens: d.tokens(), Prompt: d.Prompt,
+		Expose: d.exposure(), Tier: tier, Ops: allOps, Tokens: d.tokens(), Prompt: d.Prompt,
 		Steps: specs, Output: d.Output, Source: d.Source,
 	}
 	return w, nil
 }
 
-func (e *Engine) compileStep(sd StepDef, target string, index map[string]int,
+func (e *Engine) compileStep(sd StepDef, target string, policy *config.Config, index map[string]int,
 	resolveVar func(string) (any, bool), checkRefs func(any) error) (*compiledStep, error) {
 	if err := checkName(sd.ID); err != nil {
 		return nil, fmt.Errorf("id: %w", err)
@@ -337,7 +358,7 @@ func (e *Engine) compileStep(sd StepDef, target string, index map[string]int,
 		return nil, err
 	}
 	for _, op := range cs.step.Ops {
-		if e.deps.Policy != nil && !e.deps.Policy.IsMethodAllowed(op.Method) {
+		if policy != nil && !policy.IsMethodAllowed(op.Method) {
 			return nil, fmt.Errorf("operation %s uses %s, which is %w", op.ID, op.Method, errDisallowed)
 		}
 	}
@@ -376,24 +397,6 @@ func checkName(name string) error {
 	return nil
 }
 
-func methodTier(method string) string {
-	switch method {
-	case "GET", "HEAD", "OPTIONS":
-		return TierRead
-	case "DELETE":
-		return TierDestructive
-	}
-	return TierWrite
-}
-
-func maxTier(a, b string) string {
-	rank := map[string]int{TierRead: 0, TierWrite: 1, TierDestructive: 2}
-	if rank[b] > rank[a] {
-		return b
-	}
-	return a
-}
-
 // List returns the specs of all workflows, sorted by name.
 func (e *Engine) List() []Spec {
 	specs := make([]Spec, len(e.names))
@@ -408,6 +411,9 @@ func (e *Engine) Run(ctx context.Context, name string, args Args) (Result, error
 	w, ok := e.workflows[name]
 	if !ok {
 		return Result{}, fmt.Errorf("%w %q (valid: %s)", ErrUnknownWorkflow, name, strings.Join(e.names, ", "))
+	}
+	if w.disabled {
+		return Result{}, fmt.Errorf("workflow %s is disabled", name)
 	}
 	if err := requireClient(e.deps.Client); err != nil {
 		return Result{}, err

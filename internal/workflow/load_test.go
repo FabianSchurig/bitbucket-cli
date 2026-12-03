@@ -45,8 +45,11 @@ func TestNew_ValidUserWorkflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	specs := e.List()
-	if len(specs) != 1 || specs[0].Name != "open_comments" || specs[0].Tier != workflow.TierRead || specs[0].Tokens != workflow.DefaultTokens {
+	if len(specs) != 1 || specs[0].Name != "open_comments" || specs[0].Tier != catalog.TierRead || specs[0].Tokens != workflow.DefaultTokens {
 		t.Errorf("List() = %+v", specs)
+	}
+	if len(specs[0].Ops) != 2 || specs[0].Ops[0].ID != "listCommentsOnAPullRequest" || specs[0].Ops[1].ID != "listPullRequests" {
+		t.Errorf("Ops = %v, want the step's operation and target inference", specs[0].Ops)
 	}
 	if got := specs[0].Steps[0].Where; len(got) != 1 || got[0] != "resolution exists false" {
 		t.Errorf("where = %v", got)
@@ -161,6 +164,12 @@ func TestNew_LoadErrors(t *testing.T) {
 			wantErr: "expose prompt needs a prompt",
 		},
 		{
+			name:    "prompt that is not a template",
+			old:     "expose: [cli]",
+			new:     "expose: [cli]\n    prompt: '{{tool'",
+			wantErr: "workflow open_comments (user.yaml): prompt: template: open_comments:1: unclosed action",
+		},
+		{
 			name:    "quote outside fields",
 			old:     "quote: [content.raw]",
 			new:     "quote: [content.html]",
@@ -197,7 +206,7 @@ func mustPolicy(t *testing.T, yaml string) *config.Config {
 	return cfg
 }
 
-func TestNew_EmbeddedWorkflowDisallowedByPolicyIsLeftOut(t *testing.T) {
+func TestNew_EmbeddedWorkflowDisallowedByPolicyIsDisabled(t *testing.T) {
 	e, err := workflow.New(workflow.Embedded(), workflow.Deps{
 		Catalog: catalog.Default(),
 		Policy:  mustPolicy(t, `server: { allowed_methods: ["POST"] }`),
@@ -205,8 +214,12 @@ func TestNew_EmbeddedWorkflowDisallowedByPolicyIsLeftOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if specs := e.List(); len(specs) != 0 {
-		t.Errorf("List() = %v, want none", specs)
+	specs := e.List()
+	if len(specs) != 1 || specs[0].Name != "triage_pr_comments" || len(specs[0].Expose) != 0 {
+		t.Fatalf("List() = %+v, want triage_pr_comments exposed nowhere", specs)
+	}
+	if _, err := e.Run(t.Context(), "triage_pr_comments", workflow.Args{}); err == nil || !strings.Contains(err.Error(), "is disabled") {
+		t.Errorf("Run of a disabled workflow: err = %v", err)
 	}
 }
 
@@ -268,8 +281,8 @@ func TestLoad_RepoFileOnlyNarrows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(defs) != 0 {
-		t.Errorf("disabled workflow still loaded: %v", defs)
+	if got := names(t, defs); !slices.Equal(got, []string{"triage_pr_comments:"}) {
+		t.Errorf("disabled workflow = %v, want it defined and exposed nowhere", got)
 	}
 
 	for repo, wantErr := range map[string]string{
@@ -296,5 +309,15 @@ func TestList_SortedByName(t *testing.T) {
 	}
 	if got := names(t, defs); !slices.Equal(got, []string{"a_comments:cli", "open_comments:cli", "triage_pr_comments:tool+prompt+cli"}) {
 		t.Errorf("List() = %v", got)
+	}
+}
+
+func TestNew_DefaultExposure(t *testing.T) {
+	e, err := build(strings.Replace(validWorkflow, "    expose: [cli]\n", "", 1), config.DefaultConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := e.List()[0].Expose; !slices.Equal(got, []string{workflow.ExposeTool, workflow.ExposeCLI}) {
+		t.Errorf("Expose = %v, want tool and cli", got)
 	}
 }
