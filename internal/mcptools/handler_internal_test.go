@@ -32,6 +32,15 @@ func TestToolHelperFunctions(t *testing.T) {
 		t.Fatal("expected deduplicated body field property")
 	}
 
+	intTask := OperationDef{OperationID: "getTask", Params: []ParamDef{{Name: "task_id", In: "path", Type: "integer"}}}
+	strTask := OperationDef{OperationID: "getMergeTask", Params: []ParamDef{{Name: "task_id", In: "path", Type: "string"}}}
+	for _, ops := range [][]OperationDef{{intTask, strTask}, {strTask, intTask}} {
+		prop, _ := buildToolProperties(ToolGroup{Operations: ops})["task_id"].(map[string]any)
+		if prop["type"] != "string" {
+			t.Fatalf("expected conflicting declarations to be advertised as string, got %v", prop["type"])
+		}
+	}
+
 	args, err := parseToolArgs(&mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{}})
 	if err != nil || len(args) != 0 {
 		t.Fatalf("expected empty args, got %#v err=%v", args, err)
@@ -50,6 +59,15 @@ func TestToolHelperFunctions(t *testing.T) {
 	body, err := buildRequestBody(map[string]any{"body_title": "Demo"}, OperationDef{HasBody: true, BodyFields: []BodyFieldDef{{Path: "title"}}})
 	if err != nil || body == "" {
 		t.Fatalf("expected built request body, got %q err=%v", body, err)
+	}
+	lineOp := OperationDef{HasBody: true, BodyFields: []BodyFieldDef{{Path: "inline.to", Type: "integer"}}}
+	for _, v := range []any{float64(12), "12"} {
+		if body, err := buildRequestBody(map[string]any{"body_inline_to": v}, lineOp); err != nil || body != `{"inline":{"to":12}}` {
+			t.Fatalf("expected integer body field for %#v, got %q err=%v", v, body, err)
+		}
+	}
+	if _, err := buildRequestBody(map[string]any{"body_inline_to": "twelve"}, lineOp); err == nil {
+		t.Fatal("expected error for non-integer string")
 	}
 	if body, err := buildRequestBody(map[string]any{}, OperationDef{}); err != nil || body != "" {
 		t.Fatalf("expected empty body for bodyless operation, got %q err=%v", body, err)

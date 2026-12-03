@@ -128,7 +128,7 @@ func operationToMCPOp(op spec.OperationDef) MCPOpData {
 	for _, bf := range flatFields {
 		bodyFields = append(bodyFields, MCPBodyFieldData{
 			Path: bf.Path,
-			Type: bf.GoType,
+			Type: spec.OpenAPIType(bf.GoType),
 			Desc: bf.Desc,
 		})
 	}

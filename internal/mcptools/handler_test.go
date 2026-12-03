@@ -172,7 +172,7 @@ func listTools(t *testing.T, clientSession *mcp.ClientSession, ctx context.Conte
 	return tools
 }
 
-func operationEnum(t *testing.T, tool *mcp.Tool) []any {
+func schemaProperties(t *testing.T, tool *mcp.Tool) map[string]any {
 	t.Helper()
 
 	var schema map[string]any
@@ -188,6 +188,20 @@ func operationEnum(t *testing.T, tool *mcp.Tool) []any {
 	if !ok {
 		t.Fatal("expected properties in schema")
 	}
+	return props
+}
+
+// advertisedType returns the JSON Schema "type" of a tool input property.
+func advertisedType(props map[string]any, name string) string {
+	prop, _ := props[name].(map[string]any)
+	typ, _ := prop["type"].(string)
+	return typ
+}
+
+func operationEnum(t *testing.T, tool *mcp.Tool) []any {
+	t.Helper()
+
+	props := schemaProperties(t, tool)
 	opProp, ok := props["operation"].(map[string]any)
 	if !ok {
 		t.Fatal("expected operation property in schema")
@@ -569,6 +583,130 @@ func TestToolHandler_AllGeneratedToolGroups(t *testing.T) {
 
 	if len(tools) != len(mcptools.AllToolGroups) {
 		t.Errorf("expected %d tools, got %d", len(mcptools.AllToolGroups), len(tools))
+	}
+}
+
+func TestGeneratedToolSchemas_AdvertiseDeclaredTypes(t *testing.T) {
+	jsonSchemaTypes := map[string]bool{"string": true, "integer": true, "boolean": true}
+
+	for _, g := range mcptools.AllToolGroups {
+		t.Run(g.Name, func(t *testing.T) {
+			ctx, clientSession, serverSession := newConnectedServerClient(t, g)
+			defer func() { _ = serverSession.Close() }()
+			defer func() { _ = clientSession.Close() }()
+			props := schemaProperties(t, listTools(t, clientSession, ctx)[0])
+
+			declared := map[string]map[string]bool{}
+			declare := func(opID, key, typ string) {
+				if !jsonSchemaTypes[typ] {
+					t.Errorf("%s: %s declares type %q, want one of string/integer/boolean", opID, key, typ)
+				}
+				if declared[key] == nil {
+					declared[key] = map[string]bool{}
+				}
+				declared[key][typ] = true
+			}
+			for _, op := range g.Operations {
+				for _, p := range op.Params {
+					declare(op.OperationID, p.Name, p.Type)
+				}
+				for _, bf := range op.BodyFields {
+					declare(op.OperationID, "body_"+strings.ReplaceAll(bf.Path, ".", "_"), bf.Type)
+				}
+			}
+
+			for key, types := range declared {
+				want := "string"
+				if len(types) == 1 {
+					for typ := range types {
+						want = typ
+					}
+				}
+				if got := advertisedType(props, key); got != want {
+					t.Errorf("%s: declared %v, want advertised type %q, got %q", key, types, want, got)
+				}
+			}
+		})
+	}
+}
+
+func TestPRTool_AdvertisesTypedBodyFields(t *testing.T) {
+	ctx, clientSession, serverSession := newConnectedServerClient(t, mcptools.PRToolGroup)
+	defer func() { _ = serverSession.Close() }()
+	defer func() { _ = clientSession.Close() }()
+	props := schemaProperties(t, listTools(t, clientSession, ctx)[0])
+
+	for key, want := range map[string]string{
+		"body_close_source_branch": "boolean",
+		"body_draft":               "boolean",
+		"body_inline_to":           "integer",
+		"body_title":               "string",
+	} {
+		if got := advertisedType(props, key); got != want {
+			t.Errorf("%s: expected type %q, got %q", key, want, got)
+		}
+	}
+}
+
+func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
+	setupEnv(t)
+
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body = nil
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decoding body: %v", err)
+		}
+		w.Header().Set(headerContentType, contentTypeJSON)
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1})
+	}))
+	defer srv.Close()
+	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+
+	for _, tc := range []struct {
+		name  string
+		draft any
+	}{
+		{"boolean argument", true},
+		{"string argument", "true"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := callTool(t, mcptools.PRToolGroup, map[string]any{
+				"operation":                "createAPullRequest",
+				"workspace":                "myws",
+				"repo_slug":                "myrepo",
+				"body_title":               newItemTitle,
+				"body_draft":               tc.draft,
+				"body_close_source_branch": false,
+			})
+			if res.IsError {
+				t.Fatalf(unexpectedErrorErrFmt, textContent(t, res))
+			}
+			if body["draft"] != true {
+				t.Errorf("expected draft to be JSON boolean true, got %#v", body["draft"])
+			}
+			if body["close_source_branch"] != false {
+				t.Errorf("expected close_source_branch to be JSON boolean false, got %#v", body["close_source_branch"])
+			}
+		})
+	}
+}
+
+func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
+	setupEnv(t)
+
+	res := callTool(t, mcptools.PRToolGroup, map[string]any{
+		"operation":  "createAPullRequest",
+		"workspace":  "myws",
+		"repo_slug":  "myrepo",
+		"body_draft": "maybe",
+	})
+	if !res.IsError {
+		t.Fatal("expected error for non-boolean body_draft")
+	}
+	if text := textContent(t, res); !strings.Contains(text, "body_draft") {
+		t.Errorf(unexpectedErrorMsgErrFmt, text)
 	}
 }
 

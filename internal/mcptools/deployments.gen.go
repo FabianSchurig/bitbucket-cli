@@ -69,7 +69,7 @@ Available operations:
 				{Path: `owner.display_name`, Type: `string`, Desc: `display_name`},
 				{Path: `owner.uuid`, Type: `string`, Desc: `uuid`},
 				{Path: `repository.description`, Type: `string`, Desc: `description`},
-				{Path: `repository.enforced_signed_commits`, Type: `bool`, Desc: `Whether signed commits are required for this repository:
+				{Path: `repository.enforced_signed_commits`, Type: `boolean`, Desc: `Whether signed commits are required for this repository:
 
 - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
   or workspace level;
@@ -83,21 +83,21 @@ Controls the rules for forking this repository.
 * **no_forks**: deny all forking
  [allow_forks, no_public_forks, no_forks]`},
 				{Path: `repository.full_name`, Type: `string`, Desc: `The concatenation of the repository owner's username and the slugified name, e.g. "evzijst/interruptingcow". This is the same string used in Bitbucket URLs.`},
-				{Path: `repository.has_issues`, Type: `bool`, Desc: `
+				{Path: `repository.has_issues`, Type: `boolean`, Desc: `
 The issue tracker for this repository is enabled. Issue Tracker
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.has_wiki`, Type: `bool`, Desc: `
+				{Path: `repository.has_wiki`, Type: `boolean`, Desc: `
 The wiki for this repository is enabled. Wiki
 features are not supported for repositories in workspaces
 administered through admin.atlassian.com.
 `},
-				{Path: `repository.is_private`, Type: `bool`, Desc: `is_private`},
+				{Path: `repository.is_private`, Type: `boolean`, Desc: `is_private`},
 				{Path: `repository.language`, Type: `string`, Desc: `language`},
 				{Path: `repository.name`, Type: `string`, Desc: `name`},
 				{Path: `repository.scm`, Type: `string`, Desc: `[git]`},
-				{Path: `repository.size`, Type: `int`, Desc: `size`},
+				{Path: `repository.size`, Type: `integer`, Desc: `size`},
 				{Path: `repository.uuid`, Type: `string`, Desc: `The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user.`},
 			},
 			HasBody:   true,
@@ -208,7 +208,7 @@ administered through admin.atlassian.com.
 			BodyFields: []BodyFieldDef{
 				{Path: `environment_type.name`, Type: `string`, Desc: `The name of the environment type. [Test, Staging, Production]`},
 				{Path: `name`, Type: `string`, Desc: `The name of the environment.`},
-				{Path: `restrictions.admin_only`, Type: `bool`, Desc: `Only workspace and repository admins can deploy to this environment.`},
+				{Path: `restrictions.admin_only`, Type: `boolean`, Desc: `Only workspace and repository admins can deploy to this environment.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the environment.`},
 			},
 			HasBody:   true,
@@ -258,7 +258,7 @@ administered through admin.atlassian.com.
 			BodyFields: []BodyFieldDef{
 				{Path: `environment_type.name`, Type: `string`, Desc: `The name of the environment type. [Test, Staging, Production]`},
 				{Path: `name`, Type: `string`, Desc: `The name of the environment.`},
-				{Path: `restrictions.admin_only`, Type: `bool`, Desc: `Only workspace and repository admins can deploy to this environment.`},
+				{Path: `restrictions.admin_only`, Type: `boolean`, Desc: `Only workspace and repository admins can deploy to this environment.`},
 				{Path: `uuid`, Type: `string`, Desc: `The UUID identifying the environment.`},
 			},
 			HasBody:      true,

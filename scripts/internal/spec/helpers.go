@@ -71,6 +71,18 @@ func GoType(t string) string {
 	}
 }
 
+// OpenAPIType converts a Go type string produced by GoType back to its OpenAPI type.
+func OpenAPIType(goType string) string {
+	switch goType {
+	case "int":
+		return "integer"
+	case "bool":
+		return "boolean"
+	default:
+		return "string"
+	}
+}
+
 // DefaultValue returns the Go zero-value literal for a Go type.
 func DefaultValue(t string) string {
 	switch t {

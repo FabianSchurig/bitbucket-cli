@@ -148,6 +148,7 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 - Tools are grouped by Bitbucket area such as pull requests, repositories, or pipelines.
 - Each tool accepts an `operation` parameter instead of creating one MCP tool per endpoint.
 - Parameters map closely to the Bitbucket API, so required path/query/body inputs stay easy to trace.
+- Request body fields are flattened into `body_<path>` parameters (for example `body_draft` for `draft`) and advertised with their JSON Schema type (`string`, `integer` or `boolean`). Boolean and integer values are sent with that JSON type in the request body, even when a client passes them as strings such as `"true"`. A parameter shared by operations that declare different types is advertised as `string`.
 - The grouped design keeps the MCP surface smaller while still exposing broad API coverage.
 
 ## Workspace and repository inference
