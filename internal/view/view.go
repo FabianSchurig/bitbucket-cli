@@ -365,7 +365,10 @@ func (s *shaper) clean(v any, path string) any {
 }
 
 func (s *shaper) text(str, path string) string {
-	if ts := shortTimestamp(str); ts != "" && !isIdentifier(path) {
+	if isVerbatim(path, str) {
+		return str
+	}
+	if ts := shortTimestamp(str); ts != "" {
 		return ts
 	}
 	str = normalizeText(str)
@@ -379,13 +382,15 @@ func (s *shaper) text(str, path string) string {
 	return strings.TrimRight(string(runes[:s.limit]), " \n") + "…"
 }
 
-// isIdentifier reports whether the value at path is printed verbatim.
-func isIdentifier(path string) bool {
+// isVerbatim reports whether str, the value at path, must stay usable as
+// is: identifiers, names (e.g. branches) and URLs are never normalised,
+// reformatted or truncated.
+func isVerbatim(path, str string) bool {
 	switch path[strings.LastIndex(path, ".")+1:] {
-	case "id", "hash", "uuid", "name":
+	case "id", "hash", "uuid", "name", "href":
 		return true
 	}
-	return false
+	return strings.HasPrefix(str, "https://") || strings.HasPrefix(str, "http://")
 }
 
 func isEmpty(v any) bool {
@@ -415,8 +420,9 @@ func shortTimestamp(s string) string {
 	return t.UTC().Format("2006-01-02T15:04Z")
 }
 
-// normalizeText unifies line endings, drops trailing spaces and collapses
-// runs of blank lines.
+// normalizeText unifies line endings, drops trailing spaces, collapses runs
+// of blank lines and leading or trailing blank lines; leading indentation
+// (e.g. of a markdown code block) is kept.
 func normalizeText(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	s = strings.ReplaceAll(s, "\r", "\n")
@@ -435,7 +441,7 @@ func normalizeText(s string) string {
 		}
 		out = append(out, l)
 	}
-	return strings.TrimSpace(strings.Join(out, "\n"))
+	return strings.Trim(strings.Join(out, "\n"), "\n")
 }
 
 // ─── Field validation ────────────────────────────────────────────────────────

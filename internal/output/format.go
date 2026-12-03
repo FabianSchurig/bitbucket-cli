@@ -182,11 +182,10 @@ func renderMapSliceKV(w io.Writer, items []any) error {
 		_, err := fmt.Fprintln(w, noResults)
 		return err
 	}
-	first, ok := items[0].(map[string]any)
-	if !ok {
+	if _, ok := items[0].(map[string]any); !ok {
 		return writePlainItems(w, items)
 	}
-	cols := pickMapColumns(first)
+	cols := pickItemColumns(items)
 	for i, item := range items {
 		if i > 0 {
 			if _, err := fmt.Fprintln(w); err != nil {
@@ -489,8 +488,7 @@ func renderMapSliceTable(w io.Writer, items []any) error {
 		return err
 	}
 
-	first, ok := items[0].(map[string]any)
-	if !ok {
+	if _, ok := items[0].(map[string]any); !ok {
 		for _, item := range items {
 			if _, err := fmt.Fprintf(w, "%v\n", item); err != nil {
 				return err
@@ -499,7 +497,7 @@ func renderMapSliceTable(w io.Writer, items []any) error {
 		return nil
 	}
 
-	cols := pickMapColumns(first)
+	cols := pickItemColumns(items)
 	bold := color.New(color.Bold)
 	headers := make([]string, len(cols))
 	for i, c := range cols {
@@ -540,23 +538,33 @@ func renderMapTable(w io.Writer, m map[string]any) error {
 // pickMapColumns returns map keys to display: priority keys first (in defined
 // order), then all remaining keys sorted alphabetically.
 func pickMapColumns(m map[string]any) []string {
-	seen := make(map[string]bool, len(m))
+	return pickItemColumns([]any{m})
+}
+
+// pickItemColumns is pickMapColumns over the keys of every map in items, so
+// a key missing from the first item still gets a column.
+func pickItemColumns(items []any) []string {
+	keys := map[string]bool{}
+	for _, item := range items {
+		if m, ok := item.(map[string]any); ok {
+			for k := range m {
+				keys[k] = true
+			}
+		}
+	}
 	var cols []string
 	for _, k := range mapPriorityKeys {
-		if _, ok := m[k]; ok {
+		if keys[k] {
 			cols = append(cols, k)
-			seen[k] = true
+			delete(keys, k)
 		}
 	}
-	var rest []string
-	for k := range m {
-		if !seen[k] {
-			rest = append(rest, k)
-		}
+	rest := make([]string, 0, len(keys))
+	for k := range keys {
+		rest = append(rest, k)
 	}
 	sort.Strings(rest)
-	cols = append(cols, rest...)
-	return cols
+	return append(cols, rest...)
 }
 
 // flatValue converts any value to a flat string for table display.

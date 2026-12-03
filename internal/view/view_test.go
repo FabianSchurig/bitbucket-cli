@@ -133,6 +133,36 @@ func TestConciseTruncatesLongText(t *testing.T) {
 	}
 }
 
+func TestIdentifiersAndURLsAreNeverShortened(t *testing.T) {
+	branch := "feature/" + strings.Repeat("x", 90)
+	url := "https://bitbucket.org/acme/" + strings.Repeat("y", 90)
+	raw := []any{decode(t, `{"id": 1, "source": {"branch": {"name": "`+branch+`"}}, "links": {"html": {"href": "`+url+`"}}, "website": "`+url+`  "}`)}
+	spec := view.Spec{Concise: []string{"id", "source.branch.name", "links.html.href", "website"}}
+	r := shape(t, raw, spec, view.Options{})
+	got := encode(t, r, "json")
+	want := `[{"id":1,"links":{"html":{"href":"` + url + `"}},"source":{"branch":{"name":"` + branch + `"}},"website":"` + url + `  "}]` + "\n"
+	if got != want || len(r.Elided()) != 0 {
+		t.Errorf("got %s (elided %v), want %s", got, r.Elided(), want)
+	}
+}
+
+func TestTextKeepsLeadingIndentation(t *testing.T) {
+	raw := decode(t, `{"content": {"raw": "\n\n    return err  \n\tnext\n\n"}}`)
+	if got, want := encode(t, shape(t, raw, view.Spec{}, view.Options{}), "json"), `{"content":{"raw":"    return err\n\tnext"}}`+"\n"; got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
+func TestStrippedListShowsKeysMissingFromTheFirstItem(t *testing.T) {
+	raw := []any{decode(t, `{"id": 1, "description": ""}`), decode(t, `{"id": 2, "description": "text"}`)}
+	for _, p := range []view.Preset{view.Concise, view.Detailed} {
+		got := encode(t, shape(t, raw, view.Spec{}, view.Options{Preset: p}), "markdown")
+		if want := "| ID | DESCRIPTION |\n| --- | --- |\n| 1 |  |\n| 2 | text |\n"; got != want {
+			t.Errorf("%s: got %q, want %q", p, got, want)
+		}
+	}
+}
+
 func TestFieldsProjectThroughObjectsArraysAndNull(t *testing.T) {
 	raw := decode(t, `{
 		"id": 1, "closed_by": null, "participants": [],
