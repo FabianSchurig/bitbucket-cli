@@ -858,7 +858,6 @@ func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
 	group := mcptools.ToolGroup{
 		Name: "test_tool",
@@ -878,7 +877,7 @@ func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
 			HasBody: true,
 		}},
 	}
-	res := callTool(t, group, map[string]any{
+	res := callTool(t, group, newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation":       "updateItem",
 		"notify":          false,
 		"retries":         0,
@@ -900,7 +899,7 @@ func TestToolHandler_SendsExplicitFalseAndZero(t *testing.T) {
 func TestToolHandler_RawBodyRejectedForOperationWithoutBody(t *testing.T) {
 	setupEnv(t)
 
-	res := callTool(t, testToolGroup(), map[string]any{
+	res := callTool(t, testToolGroup(), nil, map[string]any{
 		"operation": "deleteItem",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -963,9 +962,8 @@ func TestToolHandler_UploadsInlineFiles(t *testing.T) {
 		w.WriteHeader(http.StatusCreated)
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
-	res := callTool(t, mcptools.ReposToolGroup, map[string]any{
+	res := callTool(t, mcptools.ReposToolGroup, newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation": "createACommitByUploadingAFile",
 		"workspace": "myws",
 		"repo_slug": "myrepo",
@@ -1003,7 +1001,7 @@ func TestToolHandler_InvalidInlineUploads(t *testing.T) {
 		"duplicate path":     map[string]any{"a.md": "x", "/a.md": "y"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			res := callTool(t, mcptools.ReposToolGroup, map[string]any{
+			res := callTool(t, mcptools.ReposToolGroup, nil, map[string]any{
 				"operation":    "createACommitByUploadingAFile",
 				"workspace":    "myws",
 				"repo_slug":    "myrepo",
