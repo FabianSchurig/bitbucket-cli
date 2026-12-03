@@ -9,18 +9,24 @@ package mcptools
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"runtime/debug"
-	"strconv"
+	"sort"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
+	"github.com/FabianSchurig/bitbucket-cli/internal/operation"
 	"github.com/FabianSchurig/bitbucket-cli/internal/output"
 )
+
+// uploadsKey is the tool argument holding inline file content for
+// multipart operations.
+const uploadsKey = "upload_files"
 
 // Format controls the response format for MCP tool results.
 // Defaults to "markdown" for LLM-friendly output.
@@ -56,6 +62,29 @@ type OperationDef struct {
 	HasBody      bool
 	BodyEnvelope string
 	Paginated    bool
+	Multipart    bool
+}
+
+func (op OperationDef) definition() operation.Def {
+	params := make([]operation.Param, 0, len(op.Params))
+	for _, p := range op.Params {
+		params = append(params, operation.Param{Name: p.Name, In: p.In, Type: p.Type, Required: p.Required})
+	}
+	fields := make([]operation.BodyField, 0, len(op.BodyFields))
+	for _, bf := range op.BodyFields {
+		fields = append(fields, operation.BodyField{Path: bf.Path, Type: bf.Type})
+	}
+	return operation.Def{
+		ID:           op.OperationID,
+		Method:       op.Method,
+		Path:         op.Path,
+		Params:       params,
+		BodyFields:   fields,
+		HasBody:      op.HasBody,
+		BodyEnvelope: op.BodyEnvelope,
+		Paginated:    op.Paginated,
+		Multipart:    op.Multipart,
+	}
 }
 
 // ToolGroup holds a set of related operations registered as a single MCP tool.
@@ -125,12 +154,31 @@ func buildToolProperties(group ToolGroup) map[string]any {
 		"operation": operationProperty(group.Operations),
 		"body": map[string]any{
 			"type":        "string",
-			"description": "Raw JSON request body (for create/update operations). If provided, body field parameters are ignored.",
+			"description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
 		},
 	}
 	addParamProperties(properties, group.Operations)
 	addBodyFieldProperties(properties, group.Operations)
+	addUploadsProperty(properties, group.Operations)
 	return properties
+}
+
+func addUploadsProperty(properties map[string]any, operations []OperationDef) {
+	var opIDs []string
+	for _, op := range operations {
+		if op.Multipart {
+			opIDs = append(opIDs, op.OperationID)
+		}
+	}
+	if len(opIDs) == 0 {
+		return
+	}
+	properties[uploadsKey] = map[string]any{
+		"type":                 "object",
+		"additionalProperties": map[string]any{"type": "string"},
+		"description": fmt.Sprintf("Files to upload (operations: %s), as an object mapping each repository path to the file's text content, "+
+			"e.g. {\"docs/README.md\": \"# Title\\n\"}.", strings.Join(opIDs, ", ")),
+	}
 }
 
 func operationProperty(operations []OperationDef) map[string]any {
@@ -197,19 +245,14 @@ func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
 			return errResult(fmt.Sprintf("invalid arguments: %v", err)), nil
 		}
 
-		opID, op, toolResult := resolveOperation(args, opMap)
+		op, toolResult := resolveOperation(args, opMap)
 		if toolResult != nil {
 			return toolResult, nil
 		}
 
-		pathParams, queryParams, toolResult := buildRequestParams(args, op, opID)
-		if toolResult != nil {
-			return toolResult, nil
-		}
-
-		body, err := buildRequestBody(args, op)
+		request, err := buildRequest(args, op)
 		if err != nil {
-			return errResult(fmt.Sprintf("invalid body: %v", err)), nil
+			return errResult(err.Error()), nil
 		}
 
 		c, err := client.NewClient()
@@ -217,15 +260,7 @@ func newToolHandler(opMap map[string]OperationDef) mcp.ToolHandler {
 			return errResult(fmt.Sprintf("authentication error: %v", err)), nil
 		}
 
-		result, err := handlers.DispatchRaw(ctx, c, handlers.Request{
-			Method:       op.Method,
-			URLTemplate:  op.Path,
-			PathParams:   pathParams,
-			QueryParams:  queryParams,
-			Body:         body,
-			BodyEnvelope: op.BodyEnvelope,
-			All:          op.Paginated,
-		})
+		result, err := handlers.DispatchRaw(ctx, c, request)
 		if err != nil {
 			return errResult(fmt.Sprintf("API error: %v", err)), nil
 		}
@@ -247,121 +282,78 @@ func parseToolArgs(req *mcp.CallToolRequest) (map[string]any, error) {
 	return args, nil
 }
 
-func resolveOperation(args map[string]any, opMap map[string]OperationDef) (string, OperationDef, *mcp.CallToolResult) {
+func resolveOperation(args map[string]any, opMap map[string]OperationDef) (OperationDef, *mcp.CallToolResult) {
 	opID, _ := args["operation"].(string)
 	if opID == "" {
-		return "", OperationDef{}, errResult("missing required parameter: operation")
+		return OperationDef{}, errResult("missing required parameter: operation")
 	}
 	op, ok := opMap[opID]
 	if !ok {
-		return "", OperationDef{}, errResult(fmt.Sprintf("unknown operation: %s", opID))
+		return OperationDef{}, errResult(fmt.Sprintf("unknown operation: %s", opID))
 	}
-	return opID, op, nil
+	return op, nil
 }
 
-func buildRequestParams(args map[string]any, op OperationDef, opID string) (map[string]string, map[string]string, *mcp.CallToolResult) {
-	pathParams := map[string]string{}
-	queryParams := map[string]string{}
-
-	for _, p := range op.Params {
-		val := extractStringParam(args, p.Name, p.Type)
-		if val != "" {
-			assignRequestParam(pathParams, queryParams, p, val)
-			continue
-		}
-		// Record empty path params so InferRepoContext can fill them.
-		if p.In == "path" {
-			pathParams[p.Name] = ""
-			continue
-		}
-		if p.Required {
-			return nil, nil, errResult(fmt.Sprintf("missing required parameter: %s (for operation %s)", p.Name, opID))
+// buildRequest maps the tool arguments onto op. JSON null and "" count as not
+// set, because clients fill unused properties of the shared tool schema with
+// them.
+func buildRequest(args map[string]any, op OperationDef) (handlers.Request, error) {
+	in := operation.Args{Values: map[string]operation.Arg{}}
+	for key := range args {
+		if v, ok := presentArg(args, key); ok {
+			in.Values[key] = operation.Value(v)
 		}
 	}
-
-	handlers.InferRepoContext(pathParams)
-
-	// Validate required path params after inference.
-	for _, p := range op.Params {
-		if p.Required && p.In == "path" && pathParams[p.Name] == "" {
-			return nil, nil, errResult(fmt.Sprintf("missing required parameter: %s (for operation %s)", p.Name, opID))
-		}
+	if v, ok := presentArg(args, "body"); ok {
+		in.RawBody = operation.Value(v)
 	}
-
-	return pathParams, queryParams, nil
-}
-
-func assignRequestParam(pathParams, queryParams map[string]string, p ParamDef, val string) {
-	switch p.In {
-	case "path":
-		pathParams[p.Name] = val
-	case "query":
-		queryParams[p.Name] = val
-	}
-}
-
-func buildRequestBody(args map[string]any, op OperationDef) (string, error) {
-	if rawBody, ok := args["body"].(string); ok && rawBody != "" {
-		return rawBody, nil
-	}
-	if !op.HasBody {
-		return "", nil
-	}
-	bodyObj := map[string]any{}
-	for _, bf := range op.BodyFields {
-		val, ok := bodyFieldValue(args, bf.Path)
-		if !ok {
-			continue
-		}
-		typed, err := coerceBodyFieldValue(val, bf.Type)
+	if v, ok := presentArg(args, uploadsKey); ok {
+		files, err := uploadFiles(v)
 		if err != nil {
-			return "", fmt.Errorf("%s: %w", bodyFieldKey(bf.Path), err)
+			return handlers.Request{}, fmt.Errorf("invalid %s: %w", uploadsKey, err)
 		}
-		handlers.SetNested(bodyObj, bf.Path, typed)
+		in.Files = files
 	}
-	if len(bodyObj) == 0 {
-		return "", nil
-	}
-	b, err := json.Marshal(bodyObj)
-	if err != nil {
-		return "", err
-	}
-	return string(b), nil
+	return operation.Build(op.definition(), in, operation.Options{
+		BodyFieldKey: bodyFieldKey,
+		InferRepo:    handlers.InferRepoContext,
+	})
 }
 
-func bodyFieldValue(args map[string]any, path string) (any, bool) {
-	key := bodyFieldKey(path)
-	val, ok := args[key]
-	if !ok || val == nil || val == "" {
+func presentArg(args map[string]any, key string) (any, bool) {
+	v, ok := args[key]
+	if !ok || v == nil || v == "" {
 		return nil, false
 	}
-	return val, true
+	return v, true
 }
 
-// coerceBodyFieldValue converts string-encoded values (e.g. "true", "3") to
-// the field's declared JSON type so clients that ignore the advertised schema
-// still produce a correctly typed request body.
-func coerceBodyFieldValue(val any, oaType string) (any, error) {
-	s, isString := val.(string)
-	if !isString {
-		return val, nil
+// uploadFiles converts {repository path: content} into upload files, sorted
+// by path so the request is deterministic.
+func uploadFiles(v any) ([]handlers.UploadFile, error) {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("expected an object mapping repository paths to file content, got %T", v)
 	}
-	switch oaType {
-	case "boolean":
-		b, err := strconv.ParseBool(s)
-		if err != nil {
-			return nil, fmt.Errorf("expected boolean, got %q", s)
+	files := make([]handlers.UploadFile, 0, len(m))
+	seen := make(map[string]string, len(m))
+	for key, content := range m {
+		s, ok := content.(string)
+		if !ok {
+			return nil, fmt.Errorf("content of %q must be a string, got %T", key, content)
 		}
-		return b, nil
-	case "integer":
-		n, err := strconv.ParseInt(s, 10, 64)
-		if err != nil {
-			return nil, fmt.Errorf("expected integer, got %q", s)
+		repoPath := strings.TrimPrefix(key, "/")
+		if repoPath == "" {
+			return nil, errors.New("repository path must not be empty")
 		}
-		return n, nil
-	default:
-		return val, nil
+		if prev, dup := seen[repoPath]; dup {
+			return nil, fmt.Errorf("%q and %q name the same repository path", prev, key)
+		}
+		seen[repoPath] = key
+		files = append(files, handlers.UploadFile{RepoPath: repoPath, Content: []byte(s)})
 	}
+	sort.Slice(files, func(i, j int) bool { return files[i].RepoPath < files[j].RepoPath })
+	return files, nil
 }
 
 func bodyFieldKey(path string) string {
@@ -446,32 +438,6 @@ func jsonSchemaType(oaType string) string {
 		return "boolean"
 	default:
 		return "string"
-	}
-}
-
-func extractStringParam(args map[string]any, name, oaType string) string {
-	val, ok := args[name]
-	if !ok || val == nil {
-		return ""
-	}
-	switch v := val.(type) {
-	case string:
-		return v
-	case json.Number:
-		if _, err := v.Int64(); err == nil || oaType != "integer" {
-			return v.String()
-		}
-		f, _ := v.Float64()
-		return strconv.Itoa(int(f))
-	case float64:
-		if oaType == "integer" {
-			return strconv.Itoa(int(v))
-		}
-		return fmt.Sprintf("%g", v)
-	case bool:
-		return strconv.FormatBool(v)
-	default:
-		return fmt.Sprintf("%v", v)
 	}
 }
 

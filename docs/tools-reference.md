@@ -448,6 +448,8 @@ Common operations:
 
 **Inputs of type `integer`:** `body_size`, `max_depth`, `page`, `pagelen`
 
+**Inputs of type `object`:** `upload_files`
+
 ---
 
 ## `bitbucket_search`

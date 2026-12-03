@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"path"
 	"strings"
 
 	"github.com/go-resty/resty/v2"
@@ -35,7 +36,11 @@ type Request struct {
 	URLTemplate string
 	PathParams  map[string]string
 	QueryParams map[string]string
-	Body        string
+	// ExplicitQuery sends every QueryParams entry. Without it, entries that
+	// are "", "0" or "false" are dropped, because the generated CLI and the
+	// Terraform provider pass unset flags and attributes as zero values.
+	ExplicitQuery bool
+	Body          string
 	// BodyEnvelope, when set, wraps the JSON body as {"<BodyEnvelope>": body}
 	// before sending (e.g. Bitbucket's environment update expects
 	// {"change": {...}}). A body that is already enveloped is sent unchanged.
@@ -76,7 +81,7 @@ func Dispatch(ctx context.Context, c *client.BBClient, r Request) error {
 // responses). Returns nil for empty/non-JSON responses. This is used by both
 // the CLI (via Dispatch) and the MCP server.
 func DispatchRaw(ctx context.Context, c *client.BBClient, r Request) (any, error) {
-	r.Body = applyBodyEnvelope(r.Body, r.BodyEnvelope)
+	r.Body = ApplyBodyEnvelope(r.Body, r.BodyEnvelope)
 	baseURL := buildURL(r.URLTemplate, r.PathParams)
 	var allValues []any
 	fetchURL := baseURL
@@ -122,10 +127,10 @@ func fetchResult(ctx context.Context, c *client.BBClient, r Request, fetchURL, b
 	return result, extractPage(result), nil
 }
 
-// applyBodyEnvelope wraps a JSON body under the envelope key. Bodies that are
+// ApplyBodyEnvelope wraps a JSON body under the envelope key. Bodies that are
 // empty, not valid JSON, or already a single-key object using the envelope key
 // are returned unchanged, so callers may pass either shape.
-func applyBodyEnvelope(body, envelope string) string {
+func ApplyBodyEnvelope(body, envelope string) string {
 	if envelope == "" || strings.TrimSpace(body) == "" {
 		return body
 	}
@@ -207,7 +212,7 @@ func executeRequest(ctx context.Context, c *client.BBClient, r Request, fetchURL
 
 		if fetchURL == baseURL {
 			for k, v := range r.QueryParams {
-				if v != "" && v != "0" && v != "false" {
+				if r.sendsQueryValue(v) {
 					req = req.SetQueryParam(k, v)
 				}
 			}
@@ -237,18 +242,26 @@ func executeRequest(ctx context.Context, c *client.BBClient, r Request, fetchURL
 }
 
 // setMultipartForm moves the request's parameters into a multipart/form-data
-// body. Empty parameters are skipped, as they are for query strings.
+// body. Parameters are filtered as they are for query strings.
 func setMultipartForm(req *resty.Request, r Request) {
 	form := map[string]string{}
 	for k, v := range r.QueryParams {
-		if v != "" && v != "0" && v != "false" {
+		if r.sendsQueryValue(v) {
 			form[k] = v
 		}
 	}
 	req.SetMultipartFormData(form)
 	for _, f := range r.Files {
-		req.SetFile(f.RepoPath, f.LocalPath)
+		if f.LocalPath != "" {
+			req.SetFile(f.RepoPath, f.LocalPath)
+			continue
+		}
+		req.SetFileReader(f.RepoPath, path.Base(f.RepoPath), bytes.NewReader(f.Content))
 	}
+}
+
+func (r Request) sendsQueryValue(v string) bool {
+	return r.ExplicitQuery || (v != "" && v != "0" && v != "false")
 }
 
 func shouldRetryWithoutAuth(method, url string, resp *resty.Response) bool {

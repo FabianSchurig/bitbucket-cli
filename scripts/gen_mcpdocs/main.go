@@ -112,8 +112,9 @@ var funcMap = template.FuncMap{
 }
 
 // typedInputs mirrors the MCP input schema: params keep their name, body
-// fields become body_<path>, and an input declared with different types by
-// different operations is advertised as string.
+// fields become body_<path>, upload operations add the upload_files object,
+// and an input declared with different types by different operations is
+// advertised as string.
 func typedInputs(operations []spec.OperationDef) []TypedInputs {
 	types := map[string]string{}
 	declare := func(name, typ string) {
@@ -129,10 +130,13 @@ func typedInputs(operations []spec.OperationDef) []TypedInputs {
 		for _, bf := range spec.FlattenBodyFields(op.BodyFields) {
 			declare("body_"+strings.ReplaceAll(bf.Path, ".", "_"), spec.OpenAPIType(bf.GoType))
 		}
+		if op.MultipartFiles {
+			declare("upload_files", "object")
+		}
 	}
 
 	var result []TypedInputs
-	for _, typ := range []string{"boolean", "integer"} {
+	for _, typ := range []string{"boolean", "integer", "object"} {
 		var names []string
 		for name, t := range types {
 			if t == typ {
