@@ -1,0 +1,2353 @@
+{
+  "resultType": "complete",
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "test",
+      "version": "v0.0.1"
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "public",
+  "tools": [
+    {
+      "description": "Manage Bitbucket branch restrictions\n\nAvailable operations:\n- listBranchRestrictions: List branch restrictions [GET]\n- createABranchRestrictionRule: Create a branch restriction rule [POST]\n- getABranchRestrictionRule: Get a branch restriction rule [GET]\n- updateABranchRestrictionRule: Update a branch restriction rule [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_branch_match_kind": {
+            "description": "Body field: Indicates how the restriction is matched against a branch. The default is `glob`. [branching_model, glob] (use parameter name: body_branch_match_kind)",
+            "type": "string"
+          },
+          "body_branch_type": {
+            "description": "Body field: Apply the restriction to branches of this type. Active when `branch_match_kind` is `branching_model`. The branch type will be calculated using the branching model configured for the repository. [feature, bugfix, release, hotfix, development, production] (use parameter name: body_branch_type)",
+            "type": "string"
+          },
+          "body_groups": {
+            "description": "Body field: groups (use parameter name: body_groups)",
+            "type": "string"
+          },
+          "body_kind": {
+            "description": "Body field: The type of restriction that is being applied. [push, delete, force, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_review_group_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass, require_all_comments_resolved] (use parameter name: body_kind)",
+            "type": "string"
+          },
+          "body_pattern": {
+            "description": "Body field: Apply the restriction to branches that match this pattern. Active when `branch_match_kind` is `glob`. Will be empty when `branch_match_kind` is `branching_model`. (use parameter name: body_pattern)",
+            "type": "string"
+          },
+          "body_pipelines_source_branches": {
+            "description": "Body field: List of source branch names allowed to push back to the restricted branch. Used in conjunction with pipeline-based restrictions. (use parameter name: body_pipelines_source_branches)",
+            "type": "string"
+          },
+          "body_users": {
+            "description": "Body field: users (use parameter name: body_users)",
+            "type": "string"
+          },
+          "body_value": {
+            "description": "Body field: Value with kind-specific semantics:\n\n* `require_approvals_to_merge` uses it to require a minimum number of approvals on a PR.\n\n* `require_default_reviewer_approvals_to_merge` uses it to require a minimum number of approvals from default reviewers on a PR.\n\n* `require_passing_builds_to_merge` uses it to require a minimum number of passing builds.\n\n* `require_commits_behind` uses it to require the current branch is up to a maximum number of commits behind it destination. (use parameter name: body_value)",
+            "type": "integer"
+          },
+          "id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "kind": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listBranchRestrictions: List branch restrictions [GET /repositories/{workspace}/{repo_slug}/branch-restrictions]\n- createABranchRestrictionRule: Create a branch restriction rule [POST /repositories/{workspace}/{repo_slug}/branch-restrictions]\n- getABranchRestrictionRule: Get a branch restriction rule [GET /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}]\n- updateABranchRestrictionRule: Update a branch restriction rule [PUT /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}]",
+            "enum": [
+              "listBranchRestrictions",
+              "createABranchRestrictionRule",
+              "getABranchRestrictionRule",
+              "updateABranchRestrictionRule"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pattern": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branch-restrictions"
+    },
+    {
+      "description": "Manage Bitbucket branching models\n\nAvailable operations:\n- getTheBranchingModelForARepository: Get the branching model for a repository [GET]\n- getTheBranchingModelConfigForARepository: Get the branching model config for a repository [GET]\n- updateTheBranchingModelConfigForARepository: Update the branching model config for a repository [PUT]\n- getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository: Get the effective, or currently applied, branching model for a repository [GET]\n- getTheBranchingModelForAProject: Get the branching model for a project [GET]\n- getTheBranchingModelConfigForAProject: Get the branching model config for a project [GET]\n- updateTheBranchingModelConfigForAProject: Update the branching model config for a project [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_branch_types": {
+            "description": "Body field: branch_types (use parameter name: body_branch_types)",
+            "type": "string"
+          },
+          "body_development_is_valid": {
+            "description": "Body field: Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings. (use parameter name: body_development_is_valid)",
+            "type": "boolean"
+          },
+          "body_development_name": {
+            "description": "Body field: The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur. (use parameter name: body_development_name)",
+            "type": "string"
+          },
+          "body_development_use_mainbranch": {
+            "description": "Body field: Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name. (use parameter name: body_development_use_mainbranch)",
+            "type": "boolean"
+          },
+          "body_production_enabled": {
+            "description": "Body field: Indicates if branch is enabled or not. (use parameter name: body_production_enabled)",
+            "type": "boolean"
+          },
+          "body_production_is_valid": {
+            "description": "Body field: Indicates if the configured branch is valid, that is, if the configured branch actually exists currently. Is always `true` when `use_mainbranch` is `true` (even if the main branch does not exist). This field is read-only. This field is ignored when updating/creating settings. (use parameter name: body_production_is_valid)",
+            "type": "boolean"
+          },
+          "body_production_name": {
+            "description": "Body field: The configured branch. It must be `null` when `use_mainbranch` is `true`. Otherwise it must be a non-empty value. It is possible for the configured branch to not exist (e.g. it was deleted after the settings are set). In this case `is_valid` will be `false`. The branch must exist when updating/setting the `name` or an error will occur. (use parameter name: body_production_name)",
+            "type": "string"
+          },
+          "body_production_use_mainbranch": {
+            "description": "Body field: Indicates if the setting points at an explicit branch (`false`) or tracks the main branch (`true`). When `true` the `name` must be `null` or not provided. When `false` the `name` must contain a non-empty branch name. (use parameter name: body_production_use_mainbranch)",
+            "type": "boolean"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getTheBranchingModelForARepository: Get the branching model for a repository [GET /repositories/{workspace}/{repo_slug}/branching-model]\n- getTheBranchingModelConfigForARepository: Get the branching model config for a repository [GET /repositories/{workspace}/{repo_slug}/branching-model/settings]\n- updateTheBranchingModelConfigForARepository: Update the branching model config for a repository [PUT /repositories/{workspace}/{repo_slug}/branching-model/settings]\n- getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository: Get the effective, or currently applied, branching model for a repository [GET /repositories/{workspace}/{repo_slug}/effective-branching-model]\n- getTheBranchingModelForAProject: Get the branching model for a project [GET /workspaces/{workspace}/projects/{project_key}/branching-model]\n- getTheBranchingModelConfigForAProject: Get the branching model config for a project [GET /workspaces/{workspace}/projects/{project_key}/branching-model/settings]\n- updateTheBranchingModelConfigForAProject: Update the branching model config for a project [PUT /workspaces/{workspace}/projects/{project_key}/branching-model/settings]",
+            "enum": [
+              "getTheBranchingModelForARepository",
+              "getTheBranchingModelConfigForARepository",
+              "updateTheBranchingModelConfigForARepository",
+              "getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository",
+              "getTheBranchingModelForAProject",
+              "getTheBranchingModelConfigForAProject",
+              "updateTheBranchingModelConfigForAProject"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branching-model"
+    },
+    {
+      "description": "Read or post CI/CD build statuses tied to individual commits.\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_description": {
+            "description": "Body field: A description of the build (e.g. \"Unit tests in Bamboo\") (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_key": {
+            "description": "Body field: An identifier for the status that's unique to\n        its type (current \"build\" is the only supported type) and the vendor,\n        e.g. BB-DEPLOY (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: An identifier for the build itself, e.g. BB-DEPLOY-1 (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_refname": {
+            "description": "Body field: \nThe name of the ref that pointed to this commit at the time the status\nobject was created. Note that this the ref may since have moved off of\nthe commit. This optional field can be useful for build systems whose\nbuild triggers and configuration are branch-dependent (e.g. a Pipeline\nbuild).\nIt is legitimate for this field to not be set, or even apply (e.g. a\nstatic linting job). (use parameter name: body_refname)",
+            "type": "string"
+          },
+          "body_state": {
+            "description": "Body field: Provides some indication of the status of this commit [FAILED, INPROGRESS, STOPPED, SUCCESSFUL] (use parameter name: body_state)",
+            "type": "string"
+          },
+          "body_url": {
+            "description": "Body field: A URL linking back to the vendor or build system, for providing more information about whatever process produced this status. Accepts context variables `repository` and `commit` that Bitbucket will evaluate at runtime whenever at runtime. For example, one could use https://foo.com/builds/{repository.full_name} which Bitbucket will turn into https://foo.com/builds/foo/bar at render time. (use parameter name: body_url)",
+            "type": "string"
+          },
+          "commit": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listCommitStatusesForACommit: List commit statuses for a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses]\n- createABuildStatusForACommit: Create a build status for a commit [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build]\n- getABuildStatusForACommit: Get a build status for a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}]\n- updateABuildStatusForACommit: Update a build status for a commit [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}]\n- listCommitStatusesForAPullRequest: List commit statuses for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses]",
+            "enum": [
+              "listCommitStatusesForACommit",
+              "createABuildStatusForACommit",
+              "getABuildStatusForACommit",
+              "updateABuildStatusForACommit",
+              "listCommitStatusesForAPullRequest"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pull_request_id": {
+            "description": "path parameter",
+            "type": "integer"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "refname": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commit-statuses"
+    },
+    {
+      "description": "Read commit history and compare branches or commits.\n",
+      "inputSchema": {
+        "properties": {
+          "binary": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_commit_date": {
+            "description": "Body field: date (use parameter name: body_commit_date)",
+            "type": "string"
+          },
+          "body_commit_hash": {
+            "description": "Body field: hash (use parameter name: body_commit_hash)",
+            "type": "string"
+          },
+          "body_commit_message": {
+            "description": "Body field: message (use parameter name: body_commit_message)",
+            "type": "string"
+          },
+          "body_commit_parents": {
+            "description": "Body field: parents (JSON array) (use parameter name: body_commit_parents)",
+            "type": "string"
+          },
+          "body_content_markup": {
+            "description": "Body field: The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext] (use parameter name: body_content_markup)",
+            "type": "string"
+          },
+          "body_content_raw": {
+            "description": "Body field: The text as it was typed by a user. (use parameter name: body_content_raw)",
+            "type": "string"
+          },
+          "body_inline_from": {
+            "description": "Body field: The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file. (use parameter name: body_inline_from)",
+            "type": "integer"
+          },
+          "body_inline_path": {
+            "description": "Body field: The path of the file this comment is anchored to. (use parameter name: body_inline_path)",
+            "type": "string"
+          },
+          "body_inline_start_from": {
+            "description": "Body field: The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_inline_start_from)",
+            "type": "integer"
+          },
+          "body_inline_start_to": {
+            "description": "Body field: The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_inline_start_to)",
+            "type": "integer"
+          },
+          "body_inline_to": {
+            "description": "Body field: The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file. (use parameter name: body_inline_to)",
+            "type": "integer"
+          },
+          "body_parent_id": {
+            "description": "Body field: id (use parameter name: body_parent_id)",
+            "type": "integer"
+          },
+          "comment_id": {
+            "description": "path parameter",
+            "type": "integer"
+          },
+          "commit": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "context": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "ignore_whitespace": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "merge": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getACommit: Get a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}]\n- approveACommit: Approve a commit [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/approve]\n- listACommitsComments: List a commit's comments [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/comments]\n- createCommentForACommit: Create comment for a commit [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/comments]\n- getACommitComment: Get a commit comment [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}]\n- updateACommitComment: Update a commit comment [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}]\n- listCommits: List commits [GET /repositories/{workspace}/{repo_slug}/commits]\n- listCommitsWithIncludeexclude: List commits with include/exclude [POST /repositories/{workspace}/{repo_slug}/commits]\n- listCommitsForRevision: List commits for revision [GET /repositories/{workspace}/{repo_slug}/commits/{revision}]\n- listCommitsForRevisionUsingIncludeexclude: List commits for revision using include/exclude [POST /repositories/{workspace}/{repo_slug}/commits/{revision}]\n- compareTwoCommits: Compare two commits [GET /repositories/{workspace}/{repo_slug}/diff/{spec}]\n- compareTwoCommitDiffStats: Compare two commit diff stats [GET /repositories/{workspace}/{repo_slug}/diffstat/{spec}]\n- getTheCommonAncestorBetweenTwoCommits: Get the common ancestor between two commits [GET /repositories/{workspace}/{repo_slug}/merge-base/{revspec}]\n- getAPatchForTwoCommits: Get a patch for two commits [GET /repositories/{workspace}/{repo_slug}/patch/{spec}]",
+            "enum": [
+              "getACommit",
+              "approveACommit",
+              "listACommitsComments",
+              "createCommentForACommit",
+              "getACommitComment",
+              "updateACommitComment",
+              "listCommits",
+              "listCommitsWithIncludeexclude",
+              "listCommitsForRevision",
+              "listCommitsForRevisionUsingIncludeexclude",
+              "compareTwoCommits",
+              "compareTwoCommitDiffStats",
+              "getTheCommonAncestorBetweenTwoCommits",
+              "getAPatchForTwoCommits"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "path": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "renames": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "revision": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "revspec": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "spec": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "topic": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commits"
+    },
+    {
+      "description": "Track deployments across environments (staging, production, etc.).\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_added_on": {
+            "description": "Body field: added_on (use parameter name: body_added_on)",
+            "type": "string"
+          },
+          "body_comment": {
+            "description": "Body field: The comment parsed from the deploy key (if present) (use parameter name: body_comment)",
+            "type": "string"
+          },
+          "body_environment_type_name": {
+            "description": "Body field: The name of the environment type. [Test, Staging, Production] (use parameter name: body_environment_type_name)",
+            "type": "string"
+          },
+          "body_key": {
+            "description": "Body field: The deploy key value. (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_label": {
+            "description": "Body field: The user-defined label for the deploy key (use parameter name: body_label)",
+            "type": "string"
+          },
+          "body_last_used": {
+            "description": "Body field: last_used (use parameter name: body_last_used)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: The name of the environment. (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_repository_description": {
+            "description": "Body field: description (use parameter name: body_repository_description)",
+            "type": "string"
+          },
+          "body_repository_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false. (use parameter name: body_repository_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_repository_fork_policy": {
+            "description": "Body field: \nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks] (use parameter name: body_repository_fork_policy)",
+            "type": "string"
+          },
+          "body_repository_full_name": {
+            "description": "Body field: The concatenation of the repository owner's username and the slugified name, e.g. \"evzijst/interruptingcow\". This is the same string used in Bitbucket URLs. (use parameter name: body_repository_full_name)",
+            "type": "string"
+          },
+          "body_repository_has_issues": {
+            "description": "Body field: \nThe issue tracker for this repository is enabled. Issue Tracker\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_repository_has_issues)",
+            "type": "boolean"
+          },
+          "body_repository_has_wiki": {
+            "description": "Body field: \nThe wiki for this repository is enabled. Wiki\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_repository_has_wiki)",
+            "type": "boolean"
+          },
+          "body_repository_is_private": {
+            "description": "Body field: is_private (use parameter name: body_repository_is_private)",
+            "type": "boolean"
+          },
+          "body_repository_language": {
+            "description": "Body field: language (use parameter name: body_repository_language)",
+            "type": "string"
+          },
+          "body_repository_name": {
+            "description": "Body field: name (use parameter name: body_repository_name)",
+            "type": "string"
+          },
+          "body_repository_scm": {
+            "description": "Body field: [git] (use parameter name: body_repository_scm)",
+            "type": "string"
+          },
+          "body_repository_size": {
+            "description": "Body field: size (use parameter name: body_repository_size)",
+            "type": "integer"
+          },
+          "body_repository_uuid": {
+            "description": "Body field: The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user. (use parameter name: body_repository_uuid)",
+            "type": "string"
+          },
+          "body_restrictions_admin_only": {
+            "description": "Body field: Only workspace and repository admins can deploy to this environment. (use parameter name: body_restrictions_admin_only)",
+            "type": "boolean"
+          },
+          "body_uuid": {
+            "description": "Body field: The UUID identifying the environment. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "deployment_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "environment_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "key_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listRepositoryDeployKeys: List repository deploy keys [GET /repositories/{workspace}/{repo_slug}/deploy-keys]\n- addARepositoryDeployKey: Add a repository deploy key [POST /repositories/{workspace}/{repo_slug}/deploy-keys]\n- getARepositoryDeployKey: Get a repository deploy key [GET /repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}]\n- updateARepositoryDeployKey: Update a repository deploy key [PUT /repositories/{workspace}/{repo_slug}/deploy-keys/{key_id}]\n- getDeploymentsForRepository: List deployments [GET /repositories/{workspace}/{repo_slug}/deployments]\n- getDeploymentForRepository: Get a deployment [GET /repositories/{workspace}/{repo_slug}/deployments/{deployment_uuid}]\n- getEnvironmentsForRepository: List environments [GET /repositories/{workspace}/{repo_slug}/environments]\n- createEnvironment: Create an environment [POST /repositories/{workspace}/{repo_slug}/environments]\n- getEnvironmentForRepository: Get an environment [GET /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}]\n- updateEnvironmentForRepository: Update an environment [POST /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes]\n- listProjectDeployKeys: List project deploy keys [GET /workspaces/{workspace}/projects/{project_key}/deploy-keys]\n- createAProjectDeployKey: Create a project deploy key [POST /workspaces/{workspace}/projects/{project_key}/deploy-keys]\n- getAProjectDeployKey: Get a project deploy key [GET /workspaces/{workspace}/projects/{project_key}/deploy-keys/{key_id}]",
+            "enum": [
+              "listRepositoryDeployKeys",
+              "addARepositoryDeployKey",
+              "getARepositoryDeployKey",
+              "updateARepositoryDeployKey",
+              "getDeploymentsForRepository",
+              "getDeploymentForRepository",
+              "getEnvironmentsForRepository",
+              "createEnvironment",
+              "getEnvironmentForRepository",
+              "updateEnvironmentForRepository",
+              "listProjectDeployKeys",
+              "createAProjectDeployKey",
+              "getAProjectDeployKey"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "project_key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_deployments"
+    },
+    {
+      "description": "Manage Bitbucket repository downloads\n\nAvailable operations:\n- listDownloadArtifacts: List download artifacts [GET]\n- uploadADownloadArtifact: Upload a download artifact [POST]\n- getADownloadArtifactLink: Get a download artifact link [GET]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "filename": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listDownloadArtifacts: List download artifacts [GET /repositories/{workspace}/{repo_slug}/downloads]\n- uploadADownloadArtifact: Upload a download artifact [POST /repositories/{workspace}/{repo_slug}/downloads]\n- getADownloadArtifactLink: Get a download artifact link [GET /repositories/{workspace}/{repo_slug}/downloads/{filename}]",
+            "enum": [
+              "listDownloadArtifacts",
+              "uploadADownloadArtifact",
+              "getADownloadArtifactLink"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_downloads"
+    },
+    {
+      "description": "Manage Bitbucket webhooks\n\nAvailable operations:\n- getAWebhookResource: Get a webhook resource [GET]\n- listSubscribableWebhookTypes: List subscribable webhook types [GET]\n- listWebhooksForARepository: List webhooks for a repository [GET]\n- createAWebhookForARepository: Create a webhook for a repository [POST]\n- getAWebhookForARepository: Get a webhook for a repository [GET]\n- updateAWebhookForARepository: Update a webhook for a repository [PUT]\n- listWebhooksForAWorkspace: List webhooks for a workspace [GET]\n- createAWebhookForAWorkspace: Create a webhook for a workspace [POST]\n- getAWebhookForAWorkspace: Get a webhook for a workspace [GET]\n- updateAWebhookForAWorkspace: Update a webhook for a workspace [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_active": {
+            "description": "Body field: Whether or not the webhook subscription is enabled. (use parameter name: body_active)",
+            "type": "boolean"
+          },
+          "body_description": {
+            "description": "Body field: A user-defined description of the webhook. (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_events": {
+            "description": "Body field: The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated] (use parameter name: body_events)",
+            "type": "string"
+          },
+          "body_secret": {
+            "description": "Body field: The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret. (use parameter name: body_secret)",
+            "type": "string"
+          },
+          "body_url": {
+            "description": "Body field: The URL events get delivered to. (use parameter name: body_url)",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getAWebhookResource: Get a webhook resource [GET /hook_events]\n- listSubscribableWebhookTypes: List subscribable webhook types [GET /hook_events/{subject_type}]\n- listWebhooksForARepository: List webhooks for a repository [GET /repositories/{workspace}/{repo_slug}/hooks]\n- createAWebhookForARepository: Create a webhook for a repository [POST /repositories/{workspace}/{repo_slug}/hooks]\n- getAWebhookForARepository: Get a webhook for a repository [GET /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- updateAWebhookForARepository: Update a webhook for a repository [PUT /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- listWebhooksForAWorkspace: List webhooks for a workspace [GET /workspaces/{workspace}/hooks]\n- createAWebhookForAWorkspace: Create a webhook for a workspace [POST /workspaces/{workspace}/hooks]\n- getAWebhookForAWorkspace: Get a webhook for a workspace [GET /workspaces/{workspace}/hooks/{uid}]\n- updateAWebhookForAWorkspace: Update a webhook for a workspace [PUT /workspaces/{workspace}/hooks/{uid}]",
+            "enum": [
+              "getAWebhookResource",
+              "listSubscribableWebhookTypes",
+              "listWebhooksForARepository",
+              "createAWebhookForARepository",
+              "getAWebhookForARepository",
+              "updateAWebhookForARepository",
+              "listWebhooksForAWorkspace",
+              "createAWebhookForAWorkspace",
+              "getAWebhookForAWorkspace",
+              "updateAWebhookForAWorkspace"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "subject_type": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "uid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_hooks"
+    },
+    {
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_build_number": {
+            "description": "Body field: The build number of the pipeline. (use parameter name: body_build_number)",
+            "type": "integer"
+          },
+          "body_build_seconds_used": {
+            "description": "Body field: The number of build seconds used by this pipeline. (use parameter name: body_build_seconds_used)",
+            "type": "integer"
+          },
+          "body_completed_on": {
+            "description": "Body field: The timestamp when the Pipeline was completed. This is not set if the pipeline is still in progress. (use parameter name: body_completed_on)",
+            "type": "string"
+          },
+          "body_configuration_sources": {
+            "description": "Body field: An ordered list of sources of the pipeline configuration (use parameter name: body_configuration_sources)",
+            "type": "string"
+          },
+          "body_creator_display_name": {
+            "description": "Body field: display_name (use parameter name: body_creator_display_name)",
+            "type": "string"
+          },
+          "body_creator_uuid": {
+            "description": "Body field: uuid (use parameter name: body_creator_uuid)",
+            "type": "string"
+          },
+          "body_cron_pattern": {
+            "description": "Body field: The cron expression with second precision (7 fields) that the schedule applies. For example, for expression: 0 0 12 * * ? *, will execute at 12pm UTC every day. (use parameter name: body_cron_pattern)",
+            "type": "string"
+          },
+          "body_enabled": {
+            "description": "Body field: Whether Pipelines is enabled for the repository. (use parameter name: body_enabled)",
+            "type": "boolean"
+          },
+          "body_hostname": {
+            "description": "Body field: The hostname of the known host. (use parameter name: body_hostname)",
+            "type": "string"
+          },
+          "body_key": {
+            "description": "Body field: The unique name of the variable. (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_next": {
+            "description": "Body field: The next number that will be used as build number. (use parameter name: body_next)",
+            "type": "integer"
+          },
+          "body_private_key": {
+            "description": "Body field: The SSH private key. This value will be empty when retrieving the SSH key pair. (use parameter name: body_private_key)",
+            "type": "string"
+          },
+          "body_public_key": {
+            "description": "Body field: The SSH public key. (use parameter name: body_public_key)",
+            "type": "string"
+          },
+          "body_public_key_key": {
+            "description": "Body field: The base64 encoded public key. (use parameter name: body_public_key_key)",
+            "type": "string"
+          },
+          "body_public_key_key_type": {
+            "description": "Body field: The type of the public key. (use parameter name: body_public_key_key_type)",
+            "type": "string"
+          },
+          "body_public_key_md5_fingerprint": {
+            "description": "Body field: The MD5 fingerprint of the public key. (use parameter name: body_public_key_md5_fingerprint)",
+            "type": "string"
+          },
+          "body_public_key_sha256_fingerprint": {
+            "description": "Body field: The SHA-256 fingerprint of the public key. (use parameter name: body_public_key_sha256_fingerprint)",
+            "type": "string"
+          },
+          "body_repository_description": {
+            "description": "Body field: description (use parameter name: body_repository_description)",
+            "type": "string"
+          },
+          "body_repository_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false. (use parameter name: body_repository_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_repository_fork_policy": {
+            "description": "Body field: \nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks] (use parameter name: body_repository_fork_policy)",
+            "type": "string"
+          },
+          "body_repository_full_name": {
+            "description": "Body field: The concatenation of the repository owner's username and the slugified name, e.g. \"evzijst/interruptingcow\". This is the same string used in Bitbucket URLs. (use parameter name: body_repository_full_name)",
+            "type": "string"
+          },
+          "body_repository_has_issues": {
+            "description": "Body field: \nThe issue tracker for this repository is enabled. Issue Tracker\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_repository_has_issues)",
+            "type": "boolean"
+          },
+          "body_repository_has_wiki": {
+            "description": "Body field: \nThe wiki for this repository is enabled. Wiki\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_repository_has_wiki)",
+            "type": "boolean"
+          },
+          "body_repository_is_private": {
+            "description": "Body field: is_private (use parameter name: body_repository_is_private)",
+            "type": "boolean"
+          },
+          "body_repository_language": {
+            "description": "Body field: language (use parameter name: body_repository_language)",
+            "type": "string"
+          },
+          "body_repository_name": {
+            "description": "Body field: name (use parameter name: body_repository_name)",
+            "type": "string"
+          },
+          "body_repository_scm": {
+            "description": "Body field: [git] (use parameter name: body_repository_scm)",
+            "type": "string"
+          },
+          "body_repository_size": {
+            "description": "Body field: size (use parameter name: body_repository_size)",
+            "type": "integer"
+          },
+          "body_repository_uuid": {
+            "description": "Body field: The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user. (use parameter name: body_repository_uuid)",
+            "type": "string"
+          },
+          "body_secured": {
+            "description": "Body field: If true, this variable will be treated as secured. The value will never be exposed in the logs or the REST API. (use parameter name: body_secured)",
+            "type": "boolean"
+          },
+          "body_target_ref_name": {
+            "description": "Body field: The name of the reference. (use parameter name: body_target_ref_name)",
+            "type": "string"
+          },
+          "body_target_ref_type": {
+            "description": "Body field: The type of reference (branch only). [branch] (use parameter name: body_target_ref_type)",
+            "type": "string"
+          },
+          "body_target_selector_pattern": {
+            "description": "Body field: The name of the matching pipeline definition. (use parameter name: body_target_selector_pattern)",
+            "type": "string"
+          },
+          "body_target_selector_type": {
+            "description": "Body field: The type of selector. [branches, tags, bookmarks, default, custom] (use parameter name: body_target_selector_type)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The UUID identifying the variable. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "body_value": {
+            "description": "Body field: The value of the variable. If the variable is secured, this will be empty. (use parameter name: body_value)",
+            "type": "string"
+          },
+          "body_variables": {
+            "description": "Body field: The variables for the pipeline. (use parameter name: body_variables)",
+            "type": "string"
+          },
+          "cache_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "created_on": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "creator.uuid": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "environment_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "known_host_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "log_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "merge_defaults": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getDeploymentVariables: List variables for an environment [GET /repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables]\n- createDeploymentVariable: Create a variable for an environment [POST /repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables]\n- updateDeploymentVariable: Update a variable for an environment [PUT /repositories/{workspace}/{repo_slug}/deployments_config/environments/{environment_uuid}/variables/{variable_uuid}]\n- getPipelinesForRepository: List pipelines [GET /repositories/{workspace}/{repo_slug}/pipelines]\n- createPipelineForRepository: Run a pipeline [POST /repositories/{workspace}/{repo_slug}/pipelines]\n- getRepositoryPipelineCaches: List caches [GET /repositories/{workspace}/{repo_slug}/pipelines-config/caches]\n- getRepositoryPipelineCacheContentURI: Get cache content URI [GET /repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}/content-uri]\n- getRepositoryRunners: Get repository runners [GET /repositories/{workspace}/{repo_slug}/pipelines-config/runners]\n- createRepositoryRunner: Create repository runner [POST /repositories/{workspace}/{repo_slug}/pipelines-config/runners]\n- getRepositoryRunner: Get repository runner [GET /repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}]\n- updateRepositoryRunner: Update repository runner [PUT /repositories/{workspace}/{repo_slug}/pipelines-config/runners/{runner_uuid}]\n- getPipelineForRepository: Get a pipeline [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}]\n- getPipelineStepsForRepository: List steps for a pipeline [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps]\n- getPipelineStepForRepository: Get a step of a pipeline [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}]\n- getPipelineStepLogForRepository: Get log file for a step [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log]\n- getPipelineContainerLog: Get the logs for the build container or a service container for a given step of a pipeline. [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/logs/{log_uuid}]\n- getPipelineTestReports: Get a summary of test reports for a given step of a pipeline. [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports]\n- getPipelineTestReportTestCases: Get test cases for a given step of a pipeline. [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases]\n- getPipelineTestReportTestCaseReasons: Get test case reasons (output) for a given test case in a step of a pipeline. [GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases/{test_case_uuid}/test_case_reasons]\n- stopPipeline: Stop a pipeline [POST /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/stopPipeline]\n- getRepositoryPipelineConfig: Get configuration [GET /repositories/{workspace}/{repo_slug}/pipelines_config]\n- updateRepositoryPipelineConfig: Update configuration [PUT /repositories/{workspace}/{repo_slug}/pipelines_config]\n- updateRepositoryBuildNumber: Update the next build number [PUT /repositories/{workspace}/{repo_slug}/pipelines_config/build_number]\n- getRepositoryPipelineSchedules: List schedules [GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules]\n- createRepositoryPipelineSchedule: Create a schedule [POST /repositories/{workspace}/{repo_slug}/pipelines_config/schedules]\n- getRepositoryPipelineSchedule: Get a schedule [GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}]\n- updateRepositoryPipelineSchedule: Update a schedule [PUT /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}]\n- getRepositoryPipelineScheduleExecutions: List executions of a schedule [GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}/executions]\n- getRepositoryPipelineSshKeyPair: Get SSH key pair [GET /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair]\n- updateRepositoryPipelineKeyPair: Update SSH key pair [PUT /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/key_pair]\n- getRepositoryPipelineKnownHosts: List known hosts [GET /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts]\n- createRepositoryPipelineKnownHost: Create a known host [POST /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts]\n- getRepositoryPipelineKnownHost: Get a known host [GET /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}]\n- updateRepositoryPipelineKnownHost: Update a known host [PUT /repositories/{workspace}/{repo_slug}/pipelines_config/ssh/known_hosts/{known_host_uuid}]\n- getRepositoryPipelineVariables: List variables for a repository [GET /repositories/{workspace}/{repo_slug}/pipelines_config/variables]\n- createRepositoryPipelineVariable: Create a variable for a repository [POST /repositories/{workspace}/{repo_slug}/pipelines_config/variables]\n- getRepositoryPipelineVariable: Get a variable for a repository [GET /repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}]\n- updateRepositoryPipelineVariable: Update a variable for a repository [PUT /repositories/{workspace}/{repo_slug}/pipelines_config/variables/{variable_uuid}]\n- getPipelineVariablesForTeam: List variables for an account [GET /teams/{username}/pipelines_config/variables]\n- createPipelineVariableForTeam: Create a variable for a user [POST /teams/{username}/pipelines_config/variables]\n- getPipelineVariableForTeam: Get a variable for a team [GET /teams/{username}/pipelines_config/variables/{variable_uuid}]\n- updatePipelineVariableForTeam: Update a variable for a team [PUT /teams/{username}/pipelines_config/variables/{variable_uuid}]\n- getPipelineVariablesForUser: List variables for a user [GET /users/{selected_user}/pipelines_config/variables]\n- createPipelineVariableForUser: Create a variable for a user [POST /users/{selected_user}/pipelines_config/variables]\n- getPipelineVariableForUser: Get a variable for a user [GET /users/{selected_user}/pipelines_config/variables/{variable_uuid}]\n- updatePipelineVariableForUser: Update a variable for a user [PUT /users/{selected_user}/pipelines_config/variables/{variable_uuid}]\n- getOIDCConfiguration: Get OpenID configuration for OIDC in Pipelines [GET /workspaces/{workspace}/pipelines-config/identity/oidc/.well-known/openid-configuration]\n- getOIDCKeys: Get keys for OIDC in Pipelines [GET /workspaces/{workspace}/pipelines-config/identity/oidc/keys.json]\n- getWorkspaceRunners: Get workspace runners [GET /workspaces/{workspace}/pipelines-config/runners]\n- createWorkspaceRunner: Create workspace runner [POST /workspaces/{workspace}/pipelines-config/runners]\n- getWorkspaceRunner: Get workspace runner [GET /workspaces/{workspace}/pipelines-config/runners/{runner_uuid}]\n- updateWorkspaceRunner: Update workspace runner [PUT /workspaces/{workspace}/pipelines-config/runners/{runner_uuid}]\n- getPipelineVariablesForWorkspace: List variables for a workspace [GET /workspaces/{workspace}/pipelines-config/variables]\n- createPipelineVariableForWorkspace: Create a variable for a workspace [POST /workspaces/{workspace}/pipelines-config/variables]\n- getPipelineVariableForWorkspace: Get variable for a workspace [GET /workspaces/{workspace}/pipelines-config/variables/{variable_uuid}]\n- updatePipelineVariableForWorkspace: Update variable for a workspace [PUT /workspaces/{workspace}/pipelines-config/variables/{variable_uuid}]",
+            "enum": [
+              "getDeploymentVariables",
+              "createDeploymentVariable",
+              "updateDeploymentVariable",
+              "getPipelinesForRepository",
+              "createPipelineForRepository",
+              "getRepositoryPipelineCaches",
+              "getRepositoryPipelineCacheContentURI",
+              "getRepositoryRunners",
+              "createRepositoryRunner",
+              "getRepositoryRunner",
+              "updateRepositoryRunner",
+              "getPipelineForRepository",
+              "getPipelineStepsForRepository",
+              "getPipelineStepForRepository",
+              "getPipelineStepLogForRepository",
+              "getPipelineContainerLog",
+              "getPipelineTestReports",
+              "getPipelineTestReportTestCases",
+              "getPipelineTestReportTestCaseReasons",
+              "stopPipeline",
+              "getRepositoryPipelineConfig",
+              "updateRepositoryPipelineConfig",
+              "updateRepositoryBuildNumber",
+              "getRepositoryPipelineSchedules",
+              "createRepositoryPipelineSchedule",
+              "getRepositoryPipelineSchedule",
+              "updateRepositoryPipelineSchedule",
+              "getRepositoryPipelineScheduleExecutions",
+              "getRepositoryPipelineSshKeyPair",
+              "updateRepositoryPipelineKeyPair",
+              "getRepositoryPipelineKnownHosts",
+              "createRepositoryPipelineKnownHost",
+              "getRepositoryPipelineKnownHost",
+              "updateRepositoryPipelineKnownHost",
+              "getRepositoryPipelineVariables",
+              "createRepositoryPipelineVariable",
+              "getRepositoryPipelineVariable",
+              "updateRepositoryPipelineVariable",
+              "getPipelineVariablesForTeam",
+              "createPipelineVariableForTeam",
+              "getPipelineVariableForTeam",
+              "updatePipelineVariableForTeam",
+              "getPipelineVariablesForUser",
+              "createPipelineVariableForUser",
+              "getPipelineVariableForUser",
+              "updatePipelineVariableForUser",
+              "getOIDCConfiguration",
+              "getOIDCKeys",
+              "getWorkspaceRunners",
+              "createWorkspaceRunner",
+              "getWorkspaceRunner",
+              "updateWorkspaceRunner",
+              "getPipelineVariablesForWorkspace",
+              "createPipelineVariableForWorkspace",
+              "getPipelineVariableForWorkspace",
+              "updatePipelineVariableForWorkspace"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pipeline_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "runner_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "schedule_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "status": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "step_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "target.branch": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target.commit.hash": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target.ref_name": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target.ref_type": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target.selector.pattern": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target.selector.type": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target_branch_to_create": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "test_case_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "trigger_type": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "username": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "variable_uuid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pipelines"
+    },
+    {
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.\n",
+      "inputSchema": {
+        "properties": {
+          "async": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_close_source_branch": {
+            "description": "Body field: A boolean flag indicating if merging the pull request closes the source branch. (use parameter name: body_close_source_branch)",
+            "type": "boolean"
+          },
+          "body_comment_content_markup": {
+            "description": "Body field: The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext] (use parameter name: body_comment_content_markup)",
+            "type": "string"
+          },
+          "body_comment_content_raw": {
+            "description": "Body field: The text as it was typed by a user. (use parameter name: body_comment_content_raw)",
+            "type": "string"
+          },
+          "body_comment_id": {
+            "description": "Body field: id (use parameter name: body_comment_id)",
+            "type": "integer"
+          },
+          "body_comment_inline_from": {
+            "description": "Body field: The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file. (use parameter name: body_comment_inline_from)",
+            "type": "integer"
+          },
+          "body_comment_inline_path": {
+            "description": "Body field: The path of the file this comment is anchored to. (use parameter name: body_comment_inline_path)",
+            "type": "string"
+          },
+          "body_comment_inline_start_from": {
+            "description": "Body field: The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_comment_inline_start_from)",
+            "type": "integer"
+          },
+          "body_comment_inline_start_to": {
+            "description": "Body field: The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_comment_inline_start_to)",
+            "type": "integer"
+          },
+          "body_comment_inline_to": {
+            "description": "Body field: The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file. (use parameter name: body_comment_inline_to)",
+            "type": "integer"
+          },
+          "body_comment_parent_id": {
+            "description": "Body field: id (use parameter name: body_comment_parent_id)",
+            "type": "integer"
+          },
+          "body_content_markup": {
+            "description": "Body field: The type of markup language the raw content is to be interpreted in. [markdown, creole, plaintext] (use parameter name: body_content_markup)",
+            "type": "string"
+          },
+          "body_content_raw": {
+            "description": "Body field: The text as it was typed by a user. (use parameter name: body_content_raw)",
+            "type": "string"
+          },
+          "body_description": {
+            "description": "Body field: Explains what the pull request does. (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_destination_commit_hash": {
+            "description": "Body field: hash (use parameter name: body_destination_commit_hash)",
+            "type": "string"
+          },
+          "body_draft": {
+            "description": "Body field: A boolean flag indicating whether the pull request is a draft. (use parameter name: body_draft)",
+            "type": "boolean"
+          },
+          "body_inline_from": {
+            "description": "Body field: The comment's anchor line in the old version of the file. If the comment is a multi-line comment, this is the ending line number in the old version of the file. (use parameter name: body_inline_from)",
+            "type": "integer"
+          },
+          "body_inline_path": {
+            "description": "Body field: The path of the file this comment is anchored to. (use parameter name: body_inline_path)",
+            "type": "string"
+          },
+          "body_inline_start_from": {
+            "description": "Body field: The starting line number in the old version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_inline_start_from)",
+            "type": "integer"
+          },
+          "body_inline_start_to": {
+            "description": "Body field: The starting line number in the new version of the file, if the comment is a multi-line comment. This is null otherwise. (use parameter name: body_inline_start_to)",
+            "type": "integer"
+          },
+          "body_inline_to": {
+            "description": "Body field: The comment's anchor line in the new version of the file. If the comment is a multi-line comment, this is the ending line number in the new version of the file. (use parameter name: body_inline_to)",
+            "type": "integer"
+          },
+          "body_merge_strategy": {
+            "description": "Body field: The merge strategy that will be used to merge the pull request. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge] (use parameter name: body_merge_strategy)",
+            "type": "string"
+          },
+          "body_message": {
+            "description": "Body field: The commit message that will be used on the resulting commit. Note that the size of the message is limited to 128 KiB. (use parameter name: body_message)",
+            "type": "string"
+          },
+          "body_parent_id": {
+            "description": "Body field: id (use parameter name: body_parent_id)",
+            "type": "integer"
+          },
+          "body_pending": {
+            "description": "Body field: pending (use parameter name: body_pending)",
+            "type": "boolean"
+          },
+          "body_pullrequest_close_source_branch": {
+            "description": "Body field: A boolean flag indicating if merging the pull request closes the source branch. (use parameter name: body_pullrequest_close_source_branch)",
+            "type": "boolean"
+          },
+          "body_pullrequest_description": {
+            "description": "Body field: Explains what the pull request does. (use parameter name: body_pullrequest_description)",
+            "type": "string"
+          },
+          "body_pullrequest_draft": {
+            "description": "Body field: A boolean flag indicating whether the pull request is a draft. (use parameter name: body_pullrequest_draft)",
+            "type": "boolean"
+          },
+          "body_pullrequest_id": {
+            "description": "Body field: The pull request's unique ID. Note that pull request IDs are only unique within their associated repository. (use parameter name: body_pullrequest_id)",
+            "type": "integer"
+          },
+          "body_pullrequest_reason": {
+            "description": "Body field: Explains why a pull request was declined. This field is only applicable to pull requests in rejected state. (use parameter name: body_pullrequest_reason)",
+            "type": "string"
+          },
+          "body_pullrequest_reviewers": {
+            "description": "Body field: The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL. (use parameter name: body_pullrequest_reviewers)",
+            "type": "string"
+          },
+          "body_pullrequest_state": {
+            "description": "Body field: The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED] (use parameter name: body_pullrequest_state)",
+            "type": "string"
+          },
+          "body_pullrequest_title": {
+            "description": "Body field: Title of the pull request. (use parameter name: body_pullrequest_title)",
+            "type": "string"
+          },
+          "body_reason": {
+            "description": "Body field: Explains why a pull request was declined. This field is only applicable to pull requests in rejected state. (use parameter name: body_reason)",
+            "type": "string"
+          },
+          "body_resolution_type": {
+            "description": "Body field: type (use parameter name: body_resolution_type)",
+            "type": "string"
+          },
+          "body_reviewers": {
+            "description": "Body field: The list of users that were added as reviewers on this pull request when it was created. For performance reasons, the API only includes this list on a pull request's `self` URL. (use parameter name: body_reviewers)",
+            "type": "string"
+          },
+          "body_source_commit_hash": {
+            "description": "Body field: hash (use parameter name: body_source_commit_hash)",
+            "type": "string"
+          },
+          "body_state": {
+            "description": "Body field: The pull request's current status. [OPEN, MERGED, DECLINED, SUPERSEDED] (use parameter name: body_state)",
+            "type": "string"
+          },
+          "body_title": {
+            "description": "Body field: Title of the pull request. (use parameter name: body_title)",
+            "type": "string"
+          },
+          "body_type": {
+            "description": "Body field: type (use parameter name: body_type)",
+            "type": "string"
+          },
+          "comment_id": {
+            "description": "path parameter",
+            "type": "integer"
+          },
+          "commit": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getPullrequestsForCommit: List pull requests that contain a commit [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/pullrequests]\n- listDefaultReviewers: List default reviewers [GET /repositories/{workspace}/{repo_slug}/default-reviewers]\n- getADefaultReviewer: Get a default reviewer [GET /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}]\n- addAUserToTheDefaultReviewers: Add a user to the default reviewers [PUT /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}]\n- listEffectiveDefaultReviewers: List effective default reviewers [GET /repositories/{workspace}/{repo_slug}/effective-default-reviewers]\n- listPullRequests: List pull requests [GET /repositories/{workspace}/{repo_slug}/pullrequests]\n- createAPullRequest: Create a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests]\n- listAPullRequestActivityLog: List a pull request activity log [GET /repositories/{workspace}/{repo_slug}/pullrequests/activity]\n- getAPullRequest: Get a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}]\n- updateAPullRequest: Update a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}]\n- getRepositoriesPullrequestsActivity: List a pull request activity log [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/activity]\n- approveAPullRequest: Approve a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve]\n- listCommentsOnAPullRequest: List comments on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments]\n- createACommentOnAPullRequest: Create a comment on a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments]\n- getACommentOnAPullRequest: Get a comment on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}]\n- updateACommentOnAPullRequest: Update a comment on a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}]\n- resolveACommentThread: Resolve a comment thread [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve]\n- listCommitsOnAPullRequest: List commits on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits]\n- getFileConflictsForAPullRequest: Get file conflicts for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/conflicts]\n- declineAPullRequest: Decline a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline]\n- listChangesInAPullRequest: List changes in a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diff]\n- getTheDiffStatForAPullRequest: Get the diff stat for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat]\n- mergeAPullRequest: Merge a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge]\n- getTheMergeTaskStatusForAPullRequest: Get the merge task status for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge/task-status/{task_id}]\n- listPullRequestMergeabilityChecks: List pull request mergeability checks [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks]\n- getThePatchForAPullRequest: Get the patch for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/patch]\n- requestChangesForAPullRequest: Request changes for a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes]\n- listCommitStatusesForAPullRequest: List commit statuses for a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses]\n- listTasksOnAPullRequest: List tasks on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks]\n- createATaskOnAPullRequest: Create a task on a pull request [POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks]\n- getATaskOnAPullRequest: Get a task on a pull request [GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}]\n- updateATaskOnAPullRequest: Update a task on a pull request [PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}]\n- listWorkspacePullRequestsForAUser: List workspace pull requests for a user [GET /workspaces/{workspace}/pullrequests/{selected_user}]",
+            "enum": [
+              "getPullrequestsForCommit",
+              "listDefaultReviewers",
+              "getADefaultReviewer",
+              "addAUserToTheDefaultReviewers",
+              "listEffectiveDefaultReviewers",
+              "listPullRequests",
+              "createAPullRequest",
+              "listAPullRequestActivityLog",
+              "getAPullRequest",
+              "updateAPullRequest",
+              "getRepositoriesPullrequestsActivity",
+              "approveAPullRequest",
+              "listCommentsOnAPullRequest",
+              "createACommentOnAPullRequest",
+              "getACommentOnAPullRequest",
+              "updateACommentOnAPullRequest",
+              "resolveACommentThread",
+              "listCommitsOnAPullRequest",
+              "getFileConflictsForAPullRequest",
+              "declineAPullRequest",
+              "listChangesInAPullRequest",
+              "getTheDiffStatForAPullRequest",
+              "mergeAPullRequest",
+              "getTheMergeTaskStatusForAPullRequest",
+              "listPullRequestMergeabilityChecks",
+              "getThePatchForAPullRequest",
+              "requestChangesForAPullRequest",
+              "listCommitStatusesForAPullRequest",
+              "listTasksOnAPullRequest",
+              "createATaskOnAPullRequest",
+              "getATaskOnAPullRequest",
+              "updateATaskOnAPullRequest",
+              "listWorkspacePullRequestsForAUser"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pull_request_id": {
+            "description": "path parameter",
+            "type": "integer"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "state": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "target_username": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pr"
+    },
+    {
+      "description": "Manage Bitbucket project-level branch restrictions (internal API)\n\nAvailable operations:\n- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type [PUT]\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern [PUT]\n- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch [GET]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_values": {
+            "description": "Body field: The full desired list of rules. (use parameter name: body_values)",
+            "type": "string"
+          },
+          "branch_type": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type [PUT https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/by-branch-type/{branch_type}]\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern [PUT https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/by-pattern/{pattern}]\n- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch [GET https://bitbucket.org/!api/internal/workspaces/{workspace}/projects/{project_key}/branch-restrictions/group-by-branch/]",
+            "enum": [
+              "replaceProjectBranchRestrictionsByBranchType",
+              "replaceProjectBranchRestrictionsByPattern",
+              "getProjectBranchRestrictionsGroupedByBranch"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "project_key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_project-branch-restrictions"
+    },
+    {
+      "description": "Manage Bitbucket projects\n\nAvailable operations:\n- listProjectsInAWorkspace: List projects in a workspace [GET]\n- createAProjectInAWorkspace: Create a project in a workspace [POST]\n- getAProjectForAWorkspace: Get a project for a workspace [GET]\n- updateAProjectForAWorkspace: Update a project for a workspace [PUT]\n- listTheDefaultReviewersInAProject: List the default reviewers in a project [GET]\n- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer [GET]\n- addTheSpecificUserAsADefaultReviewerForTheProject: Add the specific user as a default reviewer for the project [PUT]\n- listExplicitGroupPermissionsForAProject: List explicit group permissions for a project [GET]\n- getAnExplicitGroupPermissionForAProject: Get an explicit group permission for a project [GET]\n- updateAnExplicitGroupPermissionForAProject: Update an explicit group permission for a project [PUT]\n- listExplicitUserPermissionsForAProject: List explicit user permissions for a project [GET]\n- getAnExplicitUserPermissionForAProject: Get an explicit user permission for a project [GET]\n- updateAnExplicitUserPermissionForAProject: Update an explicit user permission for a project [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_description": {
+            "description": "Body field: description (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this project:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the project or the\n  workspace level;\n- otherwise false. (use parameter name: body_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_has_publicly_visible_repos": {
+            "description": "Body field: \nIndicates whether the project contains publicly visible repositories.\nNote that private projects cannot contain public repositories. (use parameter name: body_has_publicly_visible_repos)",
+            "type": "boolean"
+          },
+          "body_is_private": {
+            "description": "Body field: \nIndicates whether the project is publicly accessible, or whether it is\nprivate to the team and consequently only visible to team members.\nNote that private projects cannot contain public repositories. (use parameter name: body_is_private)",
+            "type": "boolean"
+          },
+          "body_key": {
+            "description": "Body field: The project's key. (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: The name of the project. (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_permission": {
+            "description": "Body field: [read, write, create-repo, admin] (use parameter name: body_permission)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The project's immutable id. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "group_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listProjectsInAWorkspace: List projects in a workspace [GET /workspaces/{workspace}/projects]\n- createAProjectInAWorkspace: Create a project in a workspace [POST /workspaces/{workspace}/projects]\n- getAProjectForAWorkspace: Get a project for a workspace [GET /workspaces/{workspace}/projects/{project_key}]\n- updateAProjectForAWorkspace: Update a project for a workspace [PUT /workspaces/{workspace}/projects/{project_key}]\n- listTheDefaultReviewersInAProject: List the default reviewers in a project [GET /workspaces/{workspace}/projects/{project_key}/default-reviewers]\n- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer [GET /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}]\n- addTheSpecificUserAsADefaultReviewerForTheProject: Add the specific user as a default reviewer for the project [PUT /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}]\n- listExplicitGroupPermissionsForAProject: List explicit group permissions for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups]\n- getAnExplicitGroupPermissionForAProject: Get an explicit group permission for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}]\n- updateAnExplicitGroupPermissionForAProject: Update an explicit group permission for a project [PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}]\n- listExplicitUserPermissionsForAProject: List explicit user permissions for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users]\n- getAnExplicitUserPermissionForAProject: Get an explicit user permission for a project [GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}]\n- updateAnExplicitUserPermissionForAProject: Update an explicit user permission for a project [PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}]",
+            "enum": [
+              "listProjectsInAWorkspace",
+              "createAProjectInAWorkspace",
+              "getAProjectForAWorkspace",
+              "updateAProjectForAWorkspace",
+              "listTheDefaultReviewersInAProject",
+              "getWorkspacesProjectsDefault-Reviewers",
+              "addTheSpecificUserAsADefaultReviewerForTheProject",
+              "listExplicitGroupPermissionsForAProject",
+              "getAnExplicitGroupPermissionForAProject",
+              "updateAnExplicitGroupPermissionForAProject",
+              "listExplicitUserPermissionsForAProject",
+              "getAnExplicitUserPermissionForAProject",
+              "updateAnExplicitUserPermissionForAProject"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "project_key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "selected_user_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_projects"
+    },
+    {
+      "description": "Manage branches and tags in a Bitbucket repository.\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_date": {
+            "description": "Body field: The date that the tag was created, if available (use parameter name: body_date)",
+            "type": "string"
+          },
+          "body_message": {
+            "description": "Body field: The message associated with the tag, if available. (use parameter name: body_message)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: The name of the ref. (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_tagger_raw": {
+            "description": "Body field: The raw author value from the repository. This may be the only value available if the author does not match a user in Bitbucket. (use parameter name: body_tagger_raw)",
+            "type": "string"
+          },
+          "body_target_date": {
+            "description": "Body field: date (use parameter name: body_target_date)",
+            "type": "string"
+          },
+          "body_target_hash": {
+            "description": "Body field: hash (use parameter name: body_target_hash)",
+            "type": "string"
+          },
+          "body_target_message": {
+            "description": "Body field: message (use parameter name: body_target_message)",
+            "type": "string"
+          },
+          "body_target_parents": {
+            "description": "Body field: parents (JSON array) (use parameter name: body_target_parents)",
+            "type": "string"
+          },
+          "body_type": {
+            "description": "Body field: type (use parameter name: body_type)",
+            "type": "string"
+          },
+          "name": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listBranchesAndTags: List branches and tags [GET /repositories/{workspace}/{repo_slug}/refs]\n- listOpenBranches: List open branches [GET /repositories/{workspace}/{repo_slug}/refs/branches]\n- createABranch: Create a branch [POST /repositories/{workspace}/{repo_slug}/refs/branches]\n- getABranch: Get a branch [GET /repositories/{workspace}/{repo_slug}/refs/branches/{name}]\n- listTags: List tags [GET /repositories/{workspace}/{repo_slug}/refs/tags]\n- createATag: Create a tag [POST /repositories/{workspace}/{repo_slug}/refs/tags]\n- getATag: Get a tag [GET /repositories/{workspace}/{repo_slug}/refs/tags/{name}]",
+            "enum": [
+              "listBranchesAndTags",
+              "listOpenBranches",
+              "createABranch",
+              "getABranch",
+              "listTags",
+              "createATag",
+              "getATag"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_refs"
+    },
+    {
+      "description": "Manage Bitbucket commit reports and annotations\n\nAvailable operations:\n- getReportsForCommit: List reports [GET]\n- getReport: Get a report [GET]\n- createOrUpdateReport: Create or update a report [PUT]\n- getAnnotationsForReport: List annotations [GET]\n- bulkCreateOrUpdateAnnotations: Bulk create or update annotations [POST]\n- getAnnotation: Get an annotation [GET]\n- createOrUpdateAnnotation: Create or update an annotation [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "annotationId": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_annotation_type": {
+            "description": "Body field: The type of the report. [VULNERABILITY, CODE_SMELL, BUG] (use parameter name: body_annotation_type)",
+            "type": "string"
+          },
+          "body_data": {
+            "description": "Body field: An array of data fields to display information on the report. Maximum 10. (use parameter name: body_data)",
+            "type": "string"
+          },
+          "body_details": {
+            "description": "Body field: A string to describe the purpose of the report. (use parameter name: body_details)",
+            "type": "string"
+          },
+          "body_external_id": {
+            "description": "Body field: ID of the report provided by the report creator. It can be used to identify the report as an alternative to it's generated uuid. It is not used by Bitbucket, but only by the report creator for updating or deleting this specific report. Needs to be unique. (use parameter name: body_external_id)",
+            "type": "string"
+          },
+          "body_line": {
+            "description": "Body field: The line number that the annotation should belong to. If no line number is provided, then it will default to 0 and in a pull request it will appear at the top of the file specified by the path field. (use parameter name: body_line)",
+            "type": "integer"
+          },
+          "body_link": {
+            "description": "Body field: A URL linking to the results of the report in an external tool. (use parameter name: body_link)",
+            "type": "string"
+          },
+          "body_logo_url": {
+            "description": "Body field: A URL to the report logo. If none is provided, the default insights logo will be used. (use parameter name: body_logo_url)",
+            "type": "string"
+          },
+          "body_path": {
+            "description": "Body field: The path of the file on which this annotation should be placed. This is the path of the file relative to the git repository. If no path is provided, then it will appear in the overview modal on all pull requests where the tip of the branch is the given commit, regardless of which files were modified. (use parameter name: body_path)",
+            "type": "string"
+          },
+          "body_remote_link_enabled": {
+            "description": "Body field: If enabled, a remote link is created in Jira for the work item associated with the commit the report belongs to. (use parameter name: body_remote_link_enabled)",
+            "type": "boolean"
+          },
+          "body_report_type": {
+            "description": "Body field: The type of the report. [SECURITY, COVERAGE, TEST, BUG] (use parameter name: body_report_type)",
+            "type": "string"
+          },
+          "body_reporter": {
+            "description": "Body field: A string to describe the tool or company who created the report. (use parameter name: body_reporter)",
+            "type": "string"
+          },
+          "body_result": {
+            "description": "Body field: The state of the report. May be set to PENDING and later updated. [PASSED, FAILED, PENDING] (use parameter name: body_result)",
+            "type": "string"
+          },
+          "body_severity": {
+            "description": "Body field: The severity of the annotation. [CRITICAL, HIGH, MEDIUM, LOW] (use parameter name: body_severity)",
+            "type": "string"
+          },
+          "body_title": {
+            "description": "Body field: The title of the report. (use parameter name: body_title)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The UUID that can be used to identify the report. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "commit": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getReportsForCommit: List reports [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports]\n- getReport: Get a report [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}]\n- createOrUpdateReport: Create or update a report [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}]\n- getAnnotationsForReport: List annotations [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations]\n- bulkCreateOrUpdateAnnotations: Bulk create or update annotations [POST /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations]\n- getAnnotation: Get an annotation [GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}]\n- createOrUpdateAnnotation: Create or update an annotation [PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}]",
+            "enum": [
+              "getReportsForCommit",
+              "getReport",
+              "createOrUpdateReport",
+              "getAnnotationsForReport",
+              "bulkCreateOrUpdateAnnotations",
+              "getAnnotation",
+              "createOrUpdateAnnotation"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "reportId": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_reports"
+    },
+    {
+      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.\n",
+      "inputSchema": {
+        "properties": {
+          "after": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "author": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_active": {
+            "description": "Body field: Whether or not the webhook subscription is enabled. (use parameter name: body_active)",
+            "type": "boolean"
+          },
+          "body_description": {
+            "description": "Body field: description (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this repository:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,\n  or workspace level;\n- otherwise false. (use parameter name: body_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_events": {
+            "description": "Body field: The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated] (use parameter name: body_events)",
+            "type": "string"
+          },
+          "body_fork_policy": {
+            "description": "Body field: \nControls the rules for forking this repository.\n\n* **allow_forks**: unrestricted forking\n* **no_public_forks**: restrict forking to private forks (forks cannot\n  be made public later)\n* **no_forks**: deny all forking\n [allow_forks, no_public_forks, no_forks] (use parameter name: body_fork_policy)",
+            "type": "string"
+          },
+          "body_full_name": {
+            "description": "Body field: The concatenation of the repository owner's username and the slugified name, e.g. \"evzijst/interruptingcow\". This is the same string used in Bitbucket URLs. (use parameter name: body_full_name)",
+            "type": "string"
+          },
+          "body_has_issues": {
+            "description": "Body field: \nThe issue tracker for this repository is enabled. Issue Tracker\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_has_issues)",
+            "type": "boolean"
+          },
+          "body_has_wiki": {
+            "description": "Body field: \nThe wiki for this repository is enabled. Wiki\nfeatures are not supported for repositories in workspaces\nadministered through admin.atlassian.com.\n (use parameter name: body_has_wiki)",
+            "type": "boolean"
+          },
+          "body_is_private": {
+            "description": "Body field: is_private (use parameter name: body_is_private)",
+            "type": "boolean"
+          },
+          "body_language": {
+            "description": "Body field: language (use parameter name: body_language)",
+            "type": "string"
+          },
+          "body_mainbranch_default_merge_strategy": {
+            "description": "Body field: The default merge strategy for pull requests targeting this branch. (use parameter name: body_mainbranch_default_merge_strategy)",
+            "type": "string"
+          },
+          "body_mainbranch_merge_strategies": {
+            "description": "Body field: Available merge strategies for pull requests targeting this branch. [merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge] (use parameter name: body_mainbranch_merge_strategies)",
+            "type": "string"
+          },
+          "body_mainbranch_name": {
+            "description": "Body field: The name of the ref. (use parameter name: body_mainbranch_name)",
+            "type": "string"
+          },
+          "body_mainbranch_type": {
+            "description": "Body field: type (use parameter name: body_mainbranch_type)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: name (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_permission": {
+            "description": "Body field: [read, write, admin] (use parameter name: body_permission)",
+            "type": "string"
+          },
+          "body_project_description": {
+            "description": "Body field: description (use parameter name: body_project_description)",
+            "type": "string"
+          },
+          "body_project_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this project:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the project or the\n  workspace level;\n- otherwise false. (use parameter name: body_project_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_project_has_publicly_visible_repos": {
+            "description": "Body field: \nIndicates whether the project contains publicly visible repositories.\nNote that private projects cannot contain public repositories. (use parameter name: body_project_has_publicly_visible_repos)",
+            "type": "boolean"
+          },
+          "body_project_is_private": {
+            "description": "Body field: \nIndicates whether the project is publicly accessible, or whether it is\nprivate to the team and consequently only visible to team members.\nNote that private projects cannot contain public repositories. (use parameter name: body_project_is_private)",
+            "type": "boolean"
+          },
+          "body_project_key": {
+            "description": "Body field: The project's key. (use parameter name: body_project_key)",
+            "type": "string"
+          },
+          "body_project_name": {
+            "description": "Body field: The name of the project. (use parameter name: body_project_name)",
+            "type": "string"
+          },
+          "body_project_uuid": {
+            "description": "Body field: The project's immutable id. (use parameter name: body_project_uuid)",
+            "type": "string"
+          },
+          "body_scm": {
+            "description": "Body field: [git] (use parameter name: body_scm)",
+            "type": "string"
+          },
+          "body_secret": {
+            "description": "Body field: The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret. (use parameter name: body_secret)",
+            "type": "string"
+          },
+          "body_size": {
+            "description": "Body field: size (use parameter name: body_size)",
+            "type": "integer"
+          },
+          "body_url": {
+            "description": "Body field: The URL events get delivered to. (use parameter name: body_url)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The repository's immutable id. This can be used as a substitute for the slug segment in URLs. Doing this guarantees your URLs will survive renaming of the repository by its owner, or even transfer of the repository to a different user. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "branch": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "commit": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "files": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "format": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "group_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "max_depth": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "message": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listPublicRepositories: List public repositories [GET /repositories]\n- listRepositoriesInAWorkspace: List repositories in a workspace [GET /repositories/{workspace}]\n- getARepository: Get a repository [GET /repositories/{workspace}/{repo_slug}]\n- createARepository: Create a repository [POST /repositories/{workspace}/{repo_slug}]\n- updateARepository: Update a repository [PUT /repositories/{workspace}/{repo_slug}]\n- listCommitsThatModifiedAFile: List commits that modified a file [GET /repositories/{workspace}/{repo_slug}/filehistory/{commit}/{path}]\n- listRepositoryForks: List repository forks [GET /repositories/{workspace}/{repo_slug}/forks]\n- forkARepository: Fork a repository [POST /repositories/{workspace}/{repo_slug}/forks]\n- listWebhooksForARepository: List webhooks for a repository [GET /repositories/{workspace}/{repo_slug}/hooks]\n- createAWebhookForARepository: Create a webhook for a repository [POST /repositories/{workspace}/{repo_slug}/hooks]\n- getAWebhookForARepository: Get a webhook for a repository [GET /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- updateAWebhookForARepository: Update a webhook for a repository [PUT /repositories/{workspace}/{repo_slug}/hooks/{uid}]\n- retrieveTheInheritanceStateForRepositorySettings: Retrieve the inheritance state for repository settings [GET /repositories/{workspace}/{repo_slug}/override-settings]\n- setTheInheritanceStateForRepositorySettings: Set the inheritance state for repository settings\n                 [PUT /repositories/{workspace}/{repo_slug}/override-settings]\n- listExplicitGroupPermissionsForARepository: List explicit group permissions for a repository [GET /repositories/{workspace}/{repo_slug}/permissions-config/groups]\n- getAnExplicitGroupPermissionForARepository: Get an explicit group permission for a repository [GET /repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}]\n- updateAnExplicitGroupPermissionForARepository: Update an explicit group permission for a repository [PUT /repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}]\n- listExplicitUserPermissionsForARepository: List explicit user permissions for a repository [GET /repositories/{workspace}/{repo_slug}/permissions-config/users]\n- getAnExplicitUserPermissionForARepository: Get an explicit user permission for a repository [GET /repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}]\n- updateAnExplicitUserPermissionForARepository: Update an explicit user permission for a repository [PUT /repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}]\n- getTheRootDirectoryOfTheMainBranch: Get the root directory of the main branch [GET /repositories/{workspace}/{repo_slug}/src]\n- createACommitByUploadingAFile: Create a commit by uploading a file [POST /repositories/{workspace}/{repo_slug}/src]\n- getFileOrDirectoryContents: Get file or directory contents [GET /repositories/{workspace}/{repo_slug}/src/{commit}/{path}]\n- listRepositoriesWatchers: List repositories watchers [GET /repositories/{workspace}/{repo_slug}/watchers]\n- listRepositoryPermissionsForAUser: List repository permissions for a user [GET /user/permissions/repositories]\n- listRepositoryPermissionsInAWorkspaceForAUser: List repository permissions in a workspace for a user [GET /user/workspaces/{workspace}/permissions/repositories]",
+            "enum": [
+              "listPublicRepositories",
+              "listRepositoriesInAWorkspace",
+              "getARepository",
+              "createARepository",
+              "updateARepository",
+              "listCommitsThatModifiedAFile",
+              "listRepositoryForks",
+              "forkARepository",
+              "listWebhooksForARepository",
+              "createAWebhookForARepository",
+              "getAWebhookForARepository",
+              "updateAWebhookForARepository",
+              "retrieveTheInheritanceStateForRepositorySettings",
+              "setTheInheritanceStateForRepositorySettings",
+              "listExplicitGroupPermissionsForARepository",
+              "getAnExplicitGroupPermissionForARepository",
+              "updateAnExplicitGroupPermissionForARepository",
+              "listExplicitUserPermissionsForARepository",
+              "getAnExplicitUserPermissionForARepository",
+              "updateAnExplicitUserPermissionForARepository",
+              "getTheRootDirectoryOfTheMainBranch",
+              "createACommitByUploadingAFile",
+              "getFileOrDirectoryContents",
+              "listRepositoriesWatchers",
+              "listRepositoryPermissionsForAUser",
+              "listRepositoryPermissionsInAWorkspaceForAUser"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "parents": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "path": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "renames": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "role": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "selected_user_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "uid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "upload_files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Files to upload (operations: createACommitByUploadingAFile), as an object mapping each repository path to the file's text content, e.g. {\"docs/README.md\": \"# Title\\n\"}.",
+            "type": "object"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_repos"
+    },
+    {
+      "description": "Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- searchTeam: Search for code in a team's repositories [GET /teams/{username}/search/code]\n- searchAccount: Search for code in a user's repositories [GET /users/{selected_user}/search/code]\n- searchWorkspace: Search for code in a workspace [GET /workspaces/{workspace}/search/code]",
+            "enum": [
+              "searchTeam",
+              "searchAccount",
+              "searchWorkspace"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "search_query": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "username": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_search"
+    },
+    {
+      "description": "Manage Bitbucket snippets\n\nAvailable operations:\n- listSnippets: List snippets [GET]\n- createASnippet: Create a snippet [POST]\n- listSnippetsInAWorkspace: List snippets in a workspace [GET]\n- createASnippetForAWorkspace: Create a snippet for a workspace [POST]\n- getASnippet: Get a snippet [GET]\n- updateASnippet: Update a snippet [PUT]\n- listCommentsOnASnippet: List comments on a snippet [GET]\n- createACommentOnASnippet: Create a comment on a snippet [POST]\n- getACommentOnASnippet: Get a comment on a snippet [GET]\n- updateACommentOnASnippet: Update a comment on a snippet [PUT]\n- listSnippetChanges: List snippet changes [GET]\n- getAPreviousSnippetChange: Get a previous snippet change [GET]\n- getASnippetsRawFileAtHead: Get a snippet's raw file at HEAD [GET]\n- checkIfTheCurrentUserIsWatchingASnippet: Check if the current user is watching a snippet [GET]\n- watchASnippet: Watch a snippet [PUT]\n- listUsersWatchingASnippet: List users watching a snippet [GET]\n- getAPreviousRevisionOfASnippet: Get a previous revision of a snippet [GET]\n- updateAPreviousRevisionOfASnippet: Update a previous revision of a snippet [PUT]\n- getASnippetsRawFile: Get a snippet's raw file [GET]\n- getSnippetChangesBetweenVersions: Get snippet changes between versions [GET]\n- getSnippetPatchBetweenVersions: Get snippet patch between versions [GET]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_creator_display_name": {
+            "description": "Body field: display_name (use parameter name: body_creator_display_name)",
+            "type": "string"
+          },
+          "body_creator_uuid": {
+            "description": "Body field: uuid (use parameter name: body_creator_uuid)",
+            "type": "string"
+          },
+          "body_is_private": {
+            "description": "Body field: is_private (use parameter name: body_is_private)",
+            "type": "boolean"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_scm": {
+            "description": "Body field: The DVCS used to store the snippet. [git] (use parameter name: body_scm)",
+            "type": "string"
+          },
+          "body_snippet_id": {
+            "description": "Body field: id (use parameter name: body_snippet_id)",
+            "type": "integer"
+          },
+          "body_snippet_is_private": {
+            "description": "Body field: is_private (use parameter name: body_snippet_is_private)",
+            "type": "boolean"
+          },
+          "body_snippet_scm": {
+            "description": "Body field: The DVCS used to store the snippet. [git] (use parameter name: body_snippet_scm)",
+            "type": "string"
+          },
+          "body_snippet_title": {
+            "description": "Body field: title (use parameter name: body_snippet_title)",
+            "type": "string"
+          },
+          "body_title": {
+            "description": "Body field: title (use parameter name: body_title)",
+            "type": "string"
+          },
+          "comment_id": {
+            "description": "path parameter",
+            "type": "integer"
+          },
+          "encoded_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "node_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listSnippets: List snippets [GET /snippets]\n- createASnippet: Create a snippet [POST /snippets]\n- listSnippetsInAWorkspace: List snippets in a workspace [GET /snippets/{workspace}]\n- createASnippetForAWorkspace: Create a snippet for a workspace [POST /snippets/{workspace}]\n- getASnippet: Get a snippet [GET /snippets/{workspace}/{encoded_id}]\n- updateASnippet: Update a snippet [PUT /snippets/{workspace}/{encoded_id}]\n- listCommentsOnASnippet: List comments on a snippet [GET /snippets/{workspace}/{encoded_id}/comments]\n- createACommentOnASnippet: Create a comment on a snippet [POST /snippets/{workspace}/{encoded_id}/comments]\n- getACommentOnASnippet: Get a comment on a snippet [GET /snippets/{workspace}/{encoded_id}/comments/{comment_id}]\n- updateACommentOnASnippet: Update a comment on a snippet [PUT /snippets/{workspace}/{encoded_id}/comments/{comment_id}]\n- listSnippetChanges: List snippet changes [GET /snippets/{workspace}/{encoded_id}/commits]\n- getAPreviousSnippetChange: Get a previous snippet change [GET /snippets/{workspace}/{encoded_id}/commits/{revision}]\n- getASnippetsRawFileAtHead: Get a snippet's raw file at HEAD [GET /snippets/{workspace}/{encoded_id}/files/{path}]\n- checkIfTheCurrentUserIsWatchingASnippet: Check if the current user is watching a snippet [GET /snippets/{workspace}/{encoded_id}/watch]\n- watchASnippet: Watch a snippet [PUT /snippets/{workspace}/{encoded_id}/watch]\n- listUsersWatchingASnippet: List users watching a snippet [GET /snippets/{workspace}/{encoded_id}/watchers]\n- getAPreviousRevisionOfASnippet: Get a previous revision of a snippet [GET /snippets/{workspace}/{encoded_id}/{node_id}]\n- updateAPreviousRevisionOfASnippet: Update a previous revision of a snippet [PUT /snippets/{workspace}/{encoded_id}/{node_id}]\n- getASnippetsRawFile: Get a snippet's raw file [GET /snippets/{workspace}/{encoded_id}/{node_id}/files/{path}]\n- getSnippetChangesBetweenVersions: Get snippet changes between versions [GET /snippets/{workspace}/{encoded_id}/{revision}/diff]\n- getSnippetPatchBetweenVersions: Get snippet patch between versions [GET /snippets/{workspace}/{encoded_id}/{revision}/patch]",
+            "enum": [
+              "listSnippets",
+              "createASnippet",
+              "listSnippetsInAWorkspace",
+              "createASnippetForAWorkspace",
+              "getASnippet",
+              "updateASnippet",
+              "listCommentsOnASnippet",
+              "createACommentOnASnippet",
+              "getACommentOnASnippet",
+              "updateACommentOnASnippet",
+              "listSnippetChanges",
+              "getAPreviousSnippetChange",
+              "getASnippetsRawFileAtHead",
+              "checkIfTheCurrentUserIsWatchingASnippet",
+              "watchASnippet",
+              "listUsersWatchingASnippet",
+              "getAPreviousRevisionOfASnippet",
+              "updateAPreviousRevisionOfASnippet",
+              "getASnippetsRawFile",
+              "getSnippetChangesBetweenVersions",
+              "getSnippetPatchBetweenVersions"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "path": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "revision": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "role": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_snippets"
+    },
+    {
+      "description": "Manage Bitbucket users\n\nAvailable operations:\n- getCurrentUser: Get current user [GET]\n- listEmailAddressesForCurrentUser: List email addresses for current user [GET]\n- getAnEmailAddressForCurrentUser: Get an email address for current user [GET]\n- getAUser: Get a user [GET]\n- listGpgKeys: List GPG keys [GET]\n- addANewGpgKey: Add a new GPG key [POST]\n- getAGpgKey: Get a GPG key [GET]\n- listSshKeys: List SSH keys [GET]\n- addANewSshKey: Add a new SSH key [POST]\n- getASshKey: Get a SSH key [GET]\n- updateASshKey: Update a SSH key [PUT]\n",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_added_on": {
+            "description": "Body field: added_on (use parameter name: body_added_on)",
+            "type": "string"
+          },
+          "body_comment": {
+            "description": "Body field: The comment parsed from the SSH key (if present) (use parameter name: body_comment)",
+            "type": "string"
+          },
+          "body_expires_on": {
+            "description": "Body field: expires_on (use parameter name: body_expires_on)",
+            "type": "string"
+          },
+          "body_fingerprint": {
+            "description": "Body field: The GPG key fingerprint. (use parameter name: body_fingerprint)",
+            "type": "string"
+          },
+          "body_key": {
+            "description": "Body field: The GPG key value in X format. (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_key_id": {
+            "description": "Body field: The unique identifier for the GPG key (use parameter name: body_key_id)",
+            "type": "string"
+          },
+          "body_label": {
+            "description": "Body field: The user-defined label for the SSH key (use parameter name: body_label)",
+            "type": "string"
+          },
+          "body_last_used": {
+            "description": "Body field: last_used (use parameter name: body_last_used)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: The user-defined label for the GPG key (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_parent_fingerprint": {
+            "description": "Body field: The fingerprint of the parent key. This value is null unless the current key is a subkey. (use parameter name: body_parent_fingerprint)",
+            "type": "string"
+          },
+          "body_subkeys": {
+            "description": "Body field: subkeys (JSON array) (use parameter name: body_subkeys)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The SSH key's immutable ID. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "email": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "expires_on": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "fingerprint": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "key_id": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- getCurrentUser: Get current user [GET /user]\n- listEmailAddressesForCurrentUser: List email addresses for current user [GET /user/emails]\n- getAnEmailAddressForCurrentUser: Get an email address for current user [GET /user/emails/{email}]\n- getAUser: Get a user [GET /users/{selected_user}]\n- listGpgKeys: List GPG keys [GET /users/{selected_user}/gpg-keys]\n- addANewGpgKey: Add a new GPG key [POST /users/{selected_user}/gpg-keys]\n- getAGpgKey: Get a GPG key [GET /users/{selected_user}/gpg-keys/{fingerprint}]\n- listSshKeys: List SSH keys [GET /users/{selected_user}/ssh-keys]\n- addANewSshKey: Add a new SSH key [POST /users/{selected_user}/ssh-keys]\n- getASshKey: Get a SSH key [GET /users/{selected_user}/ssh-keys/{key_id}]\n- updateASshKey: Update a SSH key [PUT /users/{selected_user}/ssh-keys/{key_id}]",
+            "enum": [
+              "getCurrentUser",
+              "listEmailAddressesForCurrentUser",
+              "getAnEmailAddressForCurrentUser",
+              "getAUser",
+              "listGpgKeys",
+              "addANewGpgKey",
+              "getAGpgKey",
+              "listSshKeys",
+              "addANewSshKey",
+              "getASshKey",
+              "updateASshKey"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_users"
+    },
+    {
+      "description": "Manage Bitbucket workspaces\n\nAvailable operations:\n- listWorkspacesForTheCurrentUser: List workspaces for the current user [GET]\n- getUserWorkspaces: List workspaces for the current user [GET]\n- getUserPermissionOnAWorkspace: Get user permission on a workspace [GET]\n- listWorkspacesForUser: List workspaces for user [GET]\n- getAWorkspace: Get a workspace [GET]\n- searchCodeInAWorkspace: Search code in a workspace [POST]\n- listWebhooksForAWorkspace: List webhooks for a workspace [GET]\n- createAWebhookForAWorkspace: Create a webhook for a workspace [POST]\n- getAWebhookForAWorkspace: Get a webhook for a workspace [GET]\n- updateAWebhookForAWorkspace: Update a webhook for a workspace [PUT]\n- listUsersInAWorkspace: List users in a workspace [GET]\n- getUserMembershipForAWorkspace: Get user membership for a workspace [GET]\n- listUserPermissionsInAWorkspace: List user permissions in a workspace [GET]\n- listAllRepositoryPermissionsForAWorkspace: List all repository permissions for a workspace [GET]\n- listARepositoryPermissionsForAWorkspace: List a repository permissions for a workspace [GET]\n- listProjectsInAWorkspace: List projects in a workspace [GET]\n- createAProjectInAWorkspace: Create a project in a workspace [POST]\n- getAProjectForAWorkspace: Get a project for a workspace [GET]\n- updateAProjectForAWorkspace: Update a project for a workspace [PUT]\n- listWorkspacePullRequestsForAUser: List workspace pull requests for a user [GET]\n- getTheWorkspaceSystemGpgPublicKeys: Get the workspace system GPG public key(s) [GET]\n",
+      "inputSchema": {
+        "properties": {
+          "administrator": {
+            "description": "query parameter",
+            "type": "boolean"
+          },
+          "body": {
+            "description": "Raw JSON request body, only for operations that take a request body. If provided, body field parameters are ignored.",
+            "type": "string"
+          },
+          "body_active": {
+            "description": "Body field: Whether or not the webhook subscription is enabled. (use parameter name: body_active)",
+            "type": "boolean"
+          },
+          "body_description": {
+            "description": "Body field: A user-defined description of the webhook. (use parameter name: body_description)",
+            "type": "string"
+          },
+          "body_enforced_signed_commits": {
+            "description": "Body field: Whether signed commits are required for this project:\n\n- true when the workspace is on a Premium plan and enforcement is enabled at the project or the\n  workspace level;\n- otherwise false. (use parameter name: body_enforced_signed_commits)",
+            "type": "boolean"
+          },
+          "body_events": {
+            "description": "Body field: The events this webhook is subscribed to. [issue:comment_created, issue:created, issue:updated, pipeline:span_created, project:updated, pullrequest:approved, pullrequest:changes_request_created, pullrequest:changes_request_removed, pullrequest:comment_created, pullrequest:comment_deleted, pullrequest:comment_reopened, pullrequest:comment_resolved, pullrequest:comment_updated, pullrequest:created, pullrequest:fulfilled, pullrequest:push, pullrequest:rejected, pullrequest:unapproved, pullrequest:updated, repo:commit_comment_created, repo:commit_status_created, repo:commit_status_updated, repo:created, repo:deleted, repo:fork, repo:imported, repo:push, repo:transfer, repo:updated] (use parameter name: body_events)",
+            "type": "string"
+          },
+          "body_has_publicly_visible_repos": {
+            "description": "Body field: \nIndicates whether the project contains publicly visible repositories.\nNote that private projects cannot contain public repositories. (use parameter name: body_has_publicly_visible_repos)",
+            "type": "boolean"
+          },
+          "body_is_private": {
+            "description": "Body field: \nIndicates whether the project is publicly accessible, or whether it is\nprivate to the team and consequently only visible to team members.\nNote that private projects cannot contain public repositories. (use parameter name: body_is_private)",
+            "type": "boolean"
+          },
+          "body_key": {
+            "description": "Body field: The project's key. (use parameter name: body_key)",
+            "type": "string"
+          },
+          "body_name": {
+            "description": "Body field: The name of the project. (use parameter name: body_name)",
+            "type": "string"
+          },
+          "body_owner_display_name": {
+            "description": "Body field: display_name (use parameter name: body_owner_display_name)",
+            "type": "string"
+          },
+          "body_owner_uuid": {
+            "description": "Body field: uuid (use parameter name: body_owner_uuid)",
+            "type": "string"
+          },
+          "body_secret": {
+            "description": "Body field: The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `\"\"`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret. (use parameter name: body_secret)",
+            "type": "string"
+          },
+          "body_url": {
+            "description": "Body field: The URL events get delivered to. (use parameter name: body_url)",
+            "type": "string"
+          },
+          "body_uuid": {
+            "description": "Body field: The project's immutable id. (use parameter name: body_uuid)",
+            "type": "string"
+          },
+          "member": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "operation": {
+            "description": "The API operation to execute.\n\n- listWorkspacesForTheCurrentUser: List workspaces for the current user [GET /user/permissions/workspaces]\n- getUserWorkspaces: List workspaces for the current user [GET /user/workspaces]\n- getUserPermissionOnAWorkspace: Get user permission on a workspace [GET /user/workspaces/{workspace}/permission]\n- listWorkspacesForUser: List workspaces for user [GET /workspaces]\n- getAWorkspace: Get a workspace [GET /workspaces/{workspace}]\n- searchCodeInAWorkspace: Search code in a workspace [POST /workspaces/{workspace}/codesearch]\n- listWebhooksForAWorkspace: List webhooks for a workspace [GET /workspaces/{workspace}/hooks]\n- createAWebhookForAWorkspace: Create a webhook for a workspace [POST /workspaces/{workspace}/hooks]\n- getAWebhookForAWorkspace: Get a webhook for a workspace [GET /workspaces/{workspace}/hooks/{uid}]\n- updateAWebhookForAWorkspace: Update a webhook for a workspace [PUT /workspaces/{workspace}/hooks/{uid}]\n- listUsersInAWorkspace: List users in a workspace [GET /workspaces/{workspace}/members]\n- getUserMembershipForAWorkspace: Get user membership for a workspace [GET /workspaces/{workspace}/members/{member}]\n- listUserPermissionsInAWorkspace: List user permissions in a workspace [GET /workspaces/{workspace}/permissions]\n- listAllRepositoryPermissionsForAWorkspace: List all repository permissions for a workspace [GET /workspaces/{workspace}/permissions/repositories]\n- listARepositoryPermissionsForAWorkspace: List a repository permissions for a workspace [GET /workspaces/{workspace}/permissions/repositories/{repo_slug}]\n- listProjectsInAWorkspace: List projects in a workspace [GET /workspaces/{workspace}/projects]\n- createAProjectInAWorkspace: Create a project in a workspace [POST /workspaces/{workspace}/projects]\n- getAProjectForAWorkspace: Get a project for a workspace [GET /workspaces/{workspace}/projects/{project_key}]\n- updateAProjectForAWorkspace: Update a project for a workspace [PUT /workspaces/{workspace}/projects/{project_key}]\n- listWorkspacePullRequestsForAUser: List workspace pull requests for a user [GET /workspaces/{workspace}/pullrequests/{selected_user}]\n- getTheWorkspaceSystemGpgPublicKeys: Get the workspace system GPG public key(s) [GET /workspaces/{workspace}/settings/gpg/public-key]",
+            "enum": [
+              "listWorkspacesForTheCurrentUser",
+              "getUserWorkspaces",
+              "getUserPermissionOnAWorkspace",
+              "listWorkspacesForUser",
+              "getAWorkspace",
+              "searchCodeInAWorkspace",
+              "listWebhooksForAWorkspace",
+              "createAWebhookForAWorkspace",
+              "getAWebhookForAWorkspace",
+              "updateAWebhookForAWorkspace",
+              "listUsersInAWorkspace",
+              "getUserMembershipForAWorkspace",
+              "listUserPermissionsInAWorkspace",
+              "listAllRepositoryPermissionsForAWorkspace",
+              "listARepositoryPermissionsForAWorkspace",
+              "listProjectsInAWorkspace",
+              "createAProjectInAWorkspace",
+              "getAProjectForAWorkspace",
+              "updateAProjectForAWorkspace",
+              "listWorkspacePullRequestsForAUser",
+              "getTheWorkspaceSystemGpgPublicKeys"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "pagelen": {
+            "description": "query parameter",
+            "type": "integer"
+          },
+          "project_key": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "q": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "repo_slug": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "role": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "selected_user": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "sort": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "state": {
+            "description": "query parameter",
+            "type": "string"
+          },
+          "uid": {
+            "description": "path parameter",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "path parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_workspaces"
+    }
+  ]
+}
