@@ -253,3 +253,25 @@ func TestCheckEncoding(t *testing.T) {
 		t.Errorf("xml: %v", err)
 	}
 }
+
+func TestCSVKeepsDottedKeysAndScalarLists(t *testing.T) {
+	items := []any{map[string]any{"a.b": "v", "c": map[string]any{"d.e": 1.0}}}
+	if got := encode(t, shape(t, items, view.Spec{}, view.Options{}), "csv"); got != "a.b,c.d.e\nv,1\n" {
+		t.Errorf("dotted keys: got %q", got)
+	}
+	if got := encode(t, shape(t, map[string]any{"x.y": "v"}, view.Spec{}, view.Options{}), "csv"); got != "x.y: v\n" {
+		t.Errorf("dotted key in an object: got %q", got)
+	}
+	if got := encode(t, shape(t, []any{"a", 2.0, map[string]any{"k": "o"}}, view.Spec{}, view.Options{}), "csv"); got != "value,k\na,\n2,\n,o\n" {
+		t.Errorf("scalar list: got %q", got)
+	}
+}
+
+func TestPipelineRefNameIsNeverCut(t *testing.T) {
+	ref := "feature/" + strings.Repeat("long-branch-name-", 8)
+	items := []any{map[string]any{"uuid": "{u}", "target": map[string]any{"ref_name": ref}}}
+	r := shape(t, items, catalogSpec(t, "getPipelinesForRepository"), view.Options{})
+	if !strings.Contains(encode(t, r, "csv"), ref) || len(r.Elided()) != 0 {
+		t.Errorf("ref_name was cut: elided %v", r.Elided())
+	}
+}

@@ -284,11 +284,11 @@ func (r *Response) Encode(w io.Writer, encoding string) error {
 	}
 	if items, ok := r.value.([]any); ok {
 		if encoding == "markdown" {
-			return writeRecordTable(w, items, r.columns)
+			return writeRecordTable(w, items, pathColumns(r.columns))
 		}
-		return writeRecordBlocks(w, items, r.columns)
+		return writeRecordBlocks(w, items, pathColumns(r.columns))
 	}
-	return writeRecord(w, r.value, r.columns, ", ")
+	return writeRecord(w, r.value, pathColumns(r.columns), ", ")
 }
 
 func (r *Response) encodeCSV(w io.Writer) error {
@@ -299,14 +299,18 @@ func (r *Response) encodeCSV(w io.Writer) error {
 	if !r.shaped {
 		return output.RenderToFormat(w, r.value, "markdown")
 	}
-	columns := r.columns
-	if columns == nil {
-		columns = leafPaths(r.value)
+	value := r.value
+	if items, ok := value.([]any); ok && r.columns == nil && !allObjects(items) {
+		value = scalarItems(items)
 	}
-	if items, ok := r.value.([]any); ok {
+	columns := pathColumns(r.columns)
+	if r.columns == nil {
+		columns = leafColumns(value)
+	}
+	if items, ok := value.([]any); ok {
 		return writeCSV(w, items, columns)
 	}
-	return writeRecord(w, r.value, columns, csvArraySep)
+	return writeRecord(w, value, columns, csvArraySep)
 }
 
 // cutText keeps the lines of s that fit into limit bytes (0: no limit); a
@@ -492,11 +496,11 @@ func (s *shaper) text(str, path string) string {
 }
 
 // isVerbatim reports whether str, the value at path, must stay usable as
-// is: identifiers, names (e.g. branches), file paths and URLs are never
+// is: identifiers, names (e.g. branches and refs), file paths and URLs are never
 // normalised, reformatted or truncated.
 func isVerbatim(path, str string) bool {
 	switch path[strings.LastIndex(path, ".")+1:] {
-	case "id", "hash", "uuid", "name", "slug", "full_name", "path", "href":
+	case "id", "hash", "uuid", "name", "slug", "full_name", "path", "ref_name", "href":
 		return true
 	}
 	return strings.HasPrefix(str, "https://") || strings.HasPrefix(str, "http://")
@@ -620,9 +624,24 @@ func firstObject(v any) map[string]any {
 
 // ─── Record encoding ─────────────────────────────────────────────────────────
 
+// column is a dot path and the keys it looks up, which may themselves
+// contain dots.
+type column struct {
+	name string
+	segs []string
+}
+
+func pathColumns(paths []string) []column {
+	columns := make([]column, len(paths))
+	for i, p := range paths {
+		columns[i] = column{name: p, segs: strings.Split(p, ".")}
+	}
+	return columns
+}
+
 // writeRecord writes one "field: value" line per column, joining array
 // values with sep; multi-line text follows "field: |" indented by two spaces.
-func writeRecord(w io.Writer, v any, columns []string, sep string) error {
+func writeRecord(w io.Writer, v any, columns []column, sep string) error {
 	m, ok := v.(map[string]any)
 	if !ok {
 		_, err := fmt.Fprintln(w, joinText(v, sep))
@@ -630,16 +649,16 @@ func writeRecord(w io.Writer, v any, columns []string, sep string) error {
 	}
 	var sb strings.Builder
 	for _, c := range columns {
-		val, ok := lookup(m, strings.Split(c, "."))
+		val, ok := lookup(m, c.segs)
 		if !ok {
 			continue
 		}
 		s := joinText(val, sep)
 		if !strings.Contains(s, "\n") {
-			fmt.Fprintf(&sb, "%s: %s\n", c, s)
+			fmt.Fprintf(&sb, "%s: %s\n", c.name, s)
 			continue
 		}
-		fmt.Fprintf(&sb, "%s: |\n", c)
+		fmt.Fprintf(&sb, "%s: |\n", c.name)
 		for _, line := range strings.Split(s, "\n") {
 			if line == "" {
 				sb.WriteString("\n")
@@ -652,7 +671,7 @@ func writeRecord(w io.Writer, v any, columns []string, sep string) error {
 	return err
 }
 
-func writeRecordBlocks(w io.Writer, items []any, columns []string) error {
+func writeRecordBlocks(w io.Writer, items []any, columns []column) error {
 	if len(items) == 0 {
 		_, err := fmt.Fprintln(w, "(no results)")
 		return err
@@ -672,7 +691,7 @@ func writeRecordBlocks(w io.Writer, items []any, columns []string) error {
 
 // writeRecordTable writes items as a markdown table without padding. Columns
 // that are empty in every item are left out.
-func writeRecordTable(w io.Writer, items []any, columns []string) error {
+func writeRecordTable(w io.Writer, items []any, columns []column) error {
 	if len(items) == 0 {
 		_, err := fmt.Fprintln(w, "(no results)")
 		return err
@@ -691,7 +710,7 @@ func writeRecordTable(w io.Writer, items []any, columns []string) error {
 	header := make([]string, len(columns))
 	sep := make([]string, len(columns))
 	for j, c := range columns {
-		header[j], sep[j] = c, "---"
+		header[j], sep[j] = c.name, "---"
 	}
 	writeRow(header)
 	writeRow(sep)
@@ -704,7 +723,7 @@ func writeRecordTable(w io.Writer, items []any, columns []string) error {
 
 // tableCells formats the value of every column of every item, and reports
 // which columns have a value in any item.
-func tableCells(items []any, columns []string, format func(any) string) (rows [][]string, used []bool) {
+func tableCells(items []any, columns []column, format func(any) string) (rows [][]string, used []bool) {
 	rows = make([][]string, len(items))
 	used = make([]bool, len(columns))
 	for i, item := range items {
@@ -714,7 +733,7 @@ func tableCells(items []any, columns []string, format func(any) string) (rows []
 			if m == nil {
 				continue
 			}
-			if val, ok := lookup(m, strings.Split(c, ".")); ok {
+			if val, ok := lookup(m, c.segs); ok {
 				rows[i][j] = format(val)
 				used[j] = used[j] || rows[i][j] != ""
 			}
@@ -729,7 +748,7 @@ const csvArraySep = ";"
 // writeCSV writes items as RFC 4180 CSV: a header row of dot paths, then
 // one row per item. Columns that are empty in every item are left out. An
 // empty list is a "#" comment line, so the output always parses.
-func writeCSV(w io.Writer, items []any, columns []string) error {
+func writeCSV(w io.Writer, items []any, columns []column) error {
 	if len(items) == 0 {
 		_, err := io.WriteString(w, "# no results\n")
 		return err
@@ -754,7 +773,11 @@ func writeCSV(w io.Writer, items []any, columns []string) error {
 		}
 		sb.WriteByte('\n')
 	}
-	writeRow(columns)
+	header := make([]string, len(columns))
+	for j, c := range columns {
+		header[j] = c.name
+	}
+	writeRow(header)
 	for _, row := range rows {
 		writeRow(row)
 	}
@@ -771,40 +794,54 @@ func csvField(s string, first bool) string {
 	return s
 }
 
-// leafPaths returns the dot paths of the scalar values in v (an object or a
-// list of objects): keys in order within an object, paths in the order they
-// first appear across items. A path through an array of objects applies to
-// every element.
-func leafPaths(v any) []string {
-	var out []string
+// leafColumns returns the columns of the scalar values in v (an object or a
+// list of objects): keys in order within an object, columns in the order
+// they first appear across items. A column through an array of objects
+// applies to every element.
+func leafColumns(v any) []column {
+	var out []column
 	seen := map[string]bool{}
-	var walk func(v any, path string)
-	walk = func(v any, path string) {
+	var walk func(v any, segs []string)
+	walk = func(v any, segs []string) {
 		switch t := v.(type) {
 		case map[string]any:
 			for _, k := range sortedKeys(t) {
-				walk(t[k], joinPath(path, k))
+				walk(t[k], append(slices.Clip(segs), k))
 			}
 			return
 		case []any:
 			if len(t) > 0 && allObjects(t) {
 				for _, e := range t {
-					walk(e, path)
+					walk(e, segs)
 				}
 				return
 			}
 		}
-		if path != "" && !seen[path] {
-			seen[path] = true
-			out = append(out, path)
+		if key := strings.Join(segs, "\x00"); len(segs) > 0 && !seen[key] {
+			seen[key] = true
+			out = append(out, column{name: strings.Join(segs, "."), segs: segs})
 		}
 	}
 	if items, ok := v.([]any); ok {
 		for _, item := range items {
-			walk(item, "")
+			walk(item, nil)
 		}
 	} else {
-		walk(v, "")
+		walk(v, nil)
+	}
+	return out
+}
+
+// scalarItems puts every item that is not an object under a "value" key,
+// so that lists of strings or numbers get a column.
+func scalarItems(items []any) []any {
+	out := make([]any, len(items))
+	for i, item := range items {
+		if _, ok := item.(map[string]any); ok {
+			out[i] = item
+		} else {
+			out[i] = map[string]any{"value": item}
+		}
 	}
 	return out
 }

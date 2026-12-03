@@ -24,11 +24,13 @@ const itemsPath = "/2.0/repositories/myws/myrepo/items"
 
 // itemServer serves items {"id": 1..total} at itemsPath with Bitbucket's
 // page shape, honouring page and pagelen (default 10). Page rateLimitPage
-// answers with a 429 whose Retry-After exceeds client.MaxRetryAfter.
+// answers with a 429 whose Retry-After exceeds client.MaxRetryAfter, page
+// errorPage with a 500 and an HTML body.
 type itemServer struct {
 	*httptest.Server
 	total         int
 	rateLimitPage int
+	errorPage     int
 
 	mu       sync.Mutex
 	requests []url.Values
@@ -45,7 +47,7 @@ func newItemServer(t *testing.T, total int) *itemServer {
 		q := r.URL.Query()
 		s.mu.Lock()
 		s.requests = append(s.requests, q)
-		rateLimitPage := s.rateLimitPage
+		rateLimitPage, errorPage := s.rateLimitPage, s.errorPage
 		s.mu.Unlock()
 		page, pagelen := 1, 10
 		if v, err := strconv.Atoi(q.Get("page")); err == nil {
@@ -57,6 +59,12 @@ func newItemServer(t *testing.T, total int) *itemServer {
 		if page == rateLimitPage {
 			w.Header().Set("Retry-After", "3600")
 			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		if page == errorPage {
+			w.Header().Set(headerContentType, "text/html")
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte("<html>\n<body>Internal, error</body>\n</html>\n"))
 			return
 		}
 		values := []any{}
@@ -310,5 +318,20 @@ func TestToolHandler_CSVListCarriesPagingMetadata(t *testing.T) {
 
 	if _, meta := csvPage(t, newTestClient(t, newItemServer(t, 5).URL+"/2.0"), listItemsArgs()); len(meta) != 0 {
 		t.Errorf("complete list has metadata %v", meta)
+	}
+}
+
+func TestToolHandler_CSVStoppedEarlyStaysOneMetadataLine(t *testing.T) {
+	srv := newItemServer(t, 100)
+	srv.mu.Lock()
+	srv.errorPage = 2
+	srv.mu.Unlock()
+
+	rows, meta := csvPage(t, newTestClient(t, srv.URL+"/2.0"), listItemsArgs("limit", 100))
+	if len(rows) != 51 {
+		t.Fatalf("got %d rows, want the header and the 50 items of page 1", len(rows))
+	}
+	if !strings.Contains(meta["stopped"], "500") || !strings.Contains(meta["stopped"], "<html> <body>") || meta["next"] == "" {
+		t.Errorf("metadata = %v, want a one-line stopped note and next", meta)
 	}
 }

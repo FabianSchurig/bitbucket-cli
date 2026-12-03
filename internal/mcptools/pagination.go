@@ -88,7 +88,8 @@ func paginationFooter(op OperationDef, res handlers.Result, fetchErr error, form
 			lines = append(lines, fmt.Sprintf("# total: %d", *res.Total))
 		}
 		if fetchErr != nil {
-			lines = append(lines, fmt.Sprintf("# stopped: %v", fetchErr))
+			// An API error can carry a multi-line response body.
+			lines = append(lines, "# stopped: "+strings.Join(strings.Fields(fetchErr.Error()), " "))
 		}
 		return strings.Join(append(lines, "# next: "+res.Next), "\n")
 	}
