@@ -1,0 +1,59 @@
+{
+  "page": 1,
+  "pagelen": 10,
+  "size": 2,
+  "values": [
+    {
+      "created_on": "2024-01-08T12:00:00.000000+00:00",
+      "forking_mode": "allow_forks",
+      "is_personal": false,
+      "is_privacy_enforced": false,
+      "is_private": true,
+      "links": {
+        "avatar": {
+          "href": "https://avatar.example.invalid/avatar.png"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/"
+        },
+        "members": {
+          "href": "https://api.bitbucket.org/2.0/workspaces/acme/members"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/workspaces/acme"
+        }
+      },
+      "name": "Acme",
+      "slug": "acme",
+      "type": "workspace",
+      "updated_on": "2026-11-20T08:00:00.000000+00:00",
+      "uuid": "{00000000-0000-4000-8000-000000000005}"
+    },
+    {
+      "created_on": "2024-01-08T12:00:00.000000+00:00",
+      "forking_mode": "allow_forks",
+      "is_personal": false,
+      "is_privacy_enforced": false,
+      "is_private": false,
+      "links": {
+        "avatar": {
+          "href": "https://avatar.example.invalid/avatar.png"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme-labs/"
+        },
+        "members": {
+          "href": "https://api.bitbucket.org/2.0/workspaces/acme-labs/members"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/workspaces/acme-labs"
+        }
+      },
+      "name": "Acme Labs",
+      "slug": "acme-labs",
+      "type": "workspace",
+      "updated_on": "2026-11-20T08:00:00.000000+00:00",
+      "uuid": "{00000000-0000-4000-8000-000000000007}"
+    }
+  ]
+}

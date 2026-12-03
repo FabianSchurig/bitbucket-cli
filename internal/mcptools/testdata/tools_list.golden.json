@@ -50,7 +50,7 @@
             "type": "integer"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -250,7 +250,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -405,7 +405,7 @@
             "type": "integer"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -617,7 +617,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "deployment_uuid": {
@@ -786,7 +786,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -1030,7 +1030,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "environment_uuid": {
@@ -1408,7 +1408,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -1637,7 +1637,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -1764,7 +1764,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -1917,7 +1917,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -2130,7 +2130,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -2281,7 +2281,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {
@@ -2406,7 +2406,7 @@
             "type": "integer"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "encoded_id": {
@@ -2565,7 +2565,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "email": {
@@ -2710,7 +2710,7 @@
             "type": "string"
           },
           "cursor": {
-            "description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+            "description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
             "type": "string"
           },
           "fields": {

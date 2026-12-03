@@ -557,3 +557,15 @@ To switch, set `server.mode: tiered` in `mcp_config.yaml` or start `bb-mcp --mod
 - `tool_overrides` and `ignored_tools` keyed by `bitbucket_<group>` keep working and apply to every tier of the group. Clients or prompts that call tools by name must use the tier names; the built-in Playbooks resolve them automatically.
 
 New settings that work in both modes: `read_only` / `--read-only`, `toolsets` / `--toolsets` and `exclude_tools` / `--exclude-tools`. The default `allowed_methods` blocks `DELETE` but not merge or decline, which are `POST`s; use `--read-only` or `exclude_tools: [bitbucket_pr_destructive]` to block them. See [Tool modes](./docs/mcp.md#tool-modes).
+
+## `bb-mcp`: CSV results and more view presets
+
+Tool results are now encoded as CSV by default (`--output csv`): a list is a header row of dot paths and one row per item, a single object `field: value` lines. On the test fixtures this is the smallest encoding, e.g. a diffstat of 51 files costs about 1,060 tokens instead of 1,250 as a markdown table (7,900 for the full response).
+
+- To keep the previous encoding, start the server with `--output markdown`.
+- A truncated list ends with `# total: 76` and `# next: <cursor>` lines instead of `# showing 30 of 76 — pass cursor=…`; pass the `next` value as `cursor`. The other formats keep the old footer.
+- PR comments, commits, diffstat, pipelines, pipeline steps, repositories and workspaces have `concise`/`detailed` presets now, like pull requests. Comment text is never cut. Pass `view: "full"` for the whole response.
+- `--output id` uses each resource's identifier, e.g. the file path for diffstat entries, which previously returned an error.
+- Patches, diffs and logs longer than 32,000 bytes are cut at a line end in the `concise` view, with a `# truncated: showing lines 1-N of M …` note; pass `view: "full"` for the whole text.
+
+See [Encodings](./docs/mcp.md#encodings) and [View presets](./docs/mcp.md#view-presets).

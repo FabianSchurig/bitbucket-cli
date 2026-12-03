@@ -3807,6 +3807,22 @@ components:
               $ref: '#/components/schemas/base_commit'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     branch:
       allOf:
       - $ref: '#/components/schemas/ref'
@@ -3847,6 +3863,22 @@ components:
               $ref: '#/components/schemas/participant'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     committer:
       allOf:
       - $ref: '#/components/schemas/object'
@@ -4377,6 +4409,43 @@ components:
             $ref: '#/components/schemas/pipelines_pipeline_links'
       x-bb-batch-url: /rest/1.0/accounts/{workspace.uuid}/repositories/{repository.uuid}/pipelines/pipelines_batch
       x-bb-batch-max-size: 100
+      x-bb-view:
+        concise:
+        - uuid
+        - build_number
+        - state.name
+        - state.result.name
+        - state.stage.name
+        - target.ref_name
+        - target.commit.hash
+        - trigger.name
+        - creator.display_name
+        - created_on
+        - completed_on
+        - build_seconds_used
+        detailed:
+        - uuid
+        - build_number
+        - state.name
+        - state.result.name
+        - state.stage.name
+        - target.type
+        - target.ref_type
+        - target.ref_name
+        - target.commit.hash
+        - target.selector.type
+        - target.selector.pattern
+        - target.source
+        - target.destination
+        - target.pullrequest.id
+        - trigger.name
+        - creator.display_name
+        - variables.key
+        - created_on
+        - completed_on
+        - build_seconds_used
+        id:
+        - uuid
     pipeline_build_number:
       allOf:
       - $ref: '#/components/schemas/object'
@@ -4802,6 +4871,29 @@ components:
       x-bb-url: /rest/1.0/accounts/{workspace.uuid}/repositories/{repository.uuid}/pipelines/{pipeline.uuid}/steps/{uuid}
       x-bb-batch-url: /rest/1.0/accounts/{workspace.uuid}/repositories/{repository.uuid}/pipelines/steps_batch
       x-bb-batch-max-size: 100
+      x-bb-view:
+        concise:
+        - uuid
+        - name
+        - state.name
+        - state.result.name
+        - started_on
+        - completed_on
+        - duration_in_seconds
+        detailed:
+        - uuid
+        - name
+        - run_number
+        - state.name
+        - state.result.name
+        - image.name
+        - setup_commands.name
+        - script_commands.name
+        - started_on
+        - completed_on
+        - duration_in_seconds
+        id:
+        - uuid
     pipeline_step_state:
       allOf:
       - $ref: '#/components/schemas/object'
@@ -5214,6 +5306,38 @@ components:
           mainbranch:
             $ref: '#/components/schemas/branch'
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - full_name
+        - is_private
+        - mainbranch.name
+        - project.key
+        - language
+        - updated_on
+        - description
+        detailed:
+        - full_name
+        - uuid
+        - name
+        - is_private
+        - scm
+        - mainbranch.name
+        - project.key
+        - project.name
+        - owner.display_name
+        - parent.full_name
+        - language
+        - size
+        - fork_policy
+        - has_issues
+        - has_wiki
+        - created_on
+        - updated_on
+        - links.html.href
+        - description
+        id:
+        - full_name
+        - uuid
     team:
       allOf:
       - $ref: '#/components/schemas/account'

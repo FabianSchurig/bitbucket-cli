@@ -284,6 +284,30 @@ class SchemaExtensionPatchTests(unittest.TestCase):
     def test_missing_schema_is_skipped(self):
         self.assertEqual(enrich_spec.apply_schema_extension_patches({"components": {"schemas": {}}}), 0)
 
+    def test_view_presets_are_consistent(self):
+        views = {name: ext["x-bb-view"] for name, ext in enrich_spec.SCHEMA_EXTENSION_PATCHES.items()}
+        views.update({f"{m} {p}": ext["x-bb-view"]
+                      for (m, p), ext in enrich_spec.OPERATION_EXTENSION_PATCHES.items() if "x-bb-view" in ext})
+        for name, view in views.items():
+            with self.subTest(name):
+                self.assertLessEqual(set(view), {"concise", "detailed", "id", "full_text"})
+                self.assertLessEqual(set(view["concise"]), set(view["detailed"]))
+                self.assertLessEqual(set(view.get("full_text", [])), set(view["concise"]))
+                for key in ("concise", "detailed"):
+                    self.assertEqual(len(view[key]), len(set(view[key])), f"{key} repeats a field")
+
+    def test_pr_operations_without_response_schema_get_views(self):
+        commits = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits"
+        diffstat = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat"
+        spec = {"paths": {commits: {"get": {"operationId": "c"}}, diffstat: {"get": {"operationId": "d"}}}}
+        enrich_spec.apply_operation_extension_patches(spec)
+        self.assertEqual(spec["paths"][commits]["get"]["x-bb-view"]["id"], ["hash"])
+        self.assertEqual(spec["paths"][diffstat]["get"]["x-bb-view"]["id"], ["new.path", "old.path"])
+
+    def test_comment_text_is_never_cut(self):
+        view = enrich_spec.SCHEMA_EXTENSION_PATCHES["pullrequest_comment"]["x-bb-view"]
+        self.assertEqual(view["full_text"], ["content.raw"])
+
 
 MERGE_PATH = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge"
 DECLINE_PATH = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline"

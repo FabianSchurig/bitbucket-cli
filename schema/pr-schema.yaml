@@ -1677,6 +1677,22 @@ paths:
       - forge-oauth2
       - api-token
       operationId: listCommitsOnAPullRequest
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     parameters:
     - name: pull_request_id
       in: path
@@ -1912,6 +1928,24 @@ paths:
       - forge-oauth2
       - api-token
       operationId: getTheDiffStatForAPullRequest
+      x-bb-view:
+        concise:
+        - status
+        - old.path
+        - new.path
+        - lines_added
+        - lines_removed
+        detailed:
+        - status
+        - old.path
+        - new.path
+        - lines_added
+        - lines_removed
+        - old.attributes
+        - new.attributes
+        id:
+        - new.path
+        - old.path
     parameters:
     - name: pull_request_id
       in: path
@@ -3101,6 +3135,22 @@ components:
               $ref: '#/components/schemas/base_commit'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     branch:
       allOf:
       - $ref: '#/components/schemas/ref'
@@ -3268,6 +3318,22 @@ components:
               $ref: '#/components/schemas/participant'
             minItems: 0
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - hash
+        - author.user.display_name
+        - date
+        - message
+        detailed:
+        - hash
+        - author.raw
+        - author.user.display_name
+        - date
+        - parents.hash
+        - links.html.href
+        - message
+        id:
+        - hash
     commitstatus:
       allOf:
       - $ref: '#/components/schemas/object'
@@ -4156,6 +4222,39 @@ components:
           pending:
             type: boolean
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - id
+        - parent.id
+        - user.display_name
+        - inline.path
+        - inline.from
+        - inline.to
+        - resolution.user.display_name
+        - deleted
+        - created_on
+        - content.raw
+        detailed:
+        - id
+        - parent.id
+        - user.display_name
+        - inline.path
+        - inline.start_from
+        - inline.from
+        - inline.start_to
+        - inline.to
+        - resolution.user.display_name
+        - resolution.created_on
+        - pending
+        - deleted
+        - created_on
+        - updated_on
+        - links.html.href
+        - content.raw
+        id:
+        - id
+        full_text:
+        - content.raw
     pullrequest_comment_task:
       allOf:
       - $ref: '#/components/schemas/pullrequest_task'
@@ -4606,6 +4705,38 @@ components:
           mainbranch:
             $ref: '#/components/schemas/branch'
         additionalProperties: true
+      x-bb-view:
+        concise:
+        - full_name
+        - is_private
+        - mainbranch.name
+        - project.key
+        - language
+        - updated_on
+        - description
+        detailed:
+        - full_name
+        - uuid
+        - name
+        - is_private
+        - scm
+        - mainbranch.name
+        - project.key
+        - project.name
+        - owner.display_name
+        - parent.full_name
+        - language
+        - size
+        - fork_policy
+        - has_issues
+        - has_wiki
+        - created_on
+        - updated_on
+        - links.html.href
+        - description
+        id:
+        - full_name
+        - uuid
     task:
       type: object
       title: Task

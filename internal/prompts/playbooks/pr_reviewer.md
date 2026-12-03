@@ -14,7 +14,7 @@ This guide instructs you on how to perform a Pull Request review on Bitbucket, c
 ### Step 1: Initialize Context & Retrieve Pull Request Metadata
 1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `{{tool "repos"}}` operations if needed.
 2. Get full details of the Pull Request using `{{tool "pr"}}` with operation `getAPullRequest` and `pull_request_id`.
-3. Fetch all currently existing comments on the PR using `{{tool "pr"}}` with operation `listCommentsOnAPullRequest` and `limit: 100`; while the result ends with a `# showing … pass cursor=…` line, call it again with that `cursor`. Keep track of which comments are unresolved/open.
+3. Fetch all currently existing comments on the PR using `{{tool "pr"}}` with operation `listCommentsOnAPullRequest` and `limit: 100`; while the result has a `# next: …` line (`pass cursor=…` with `--output markdown`), call it again with that `cursor`. Keep track of which comments are unresolved/open.
 
 ### Step 2: Determine Code Review Path
 Check your active chat history and workspace context:

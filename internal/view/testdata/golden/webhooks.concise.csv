@@ -1,0 +1,2 @@
+active,created_at,description,events,secret_set,subject.full_name,subject.links.html.href,subject.name,subject.type,subject.uuid,subject_type,type,url,uuid
+true,2026-01-05T10:11Z,CI trigger,pullrequest:created;repo:push,true,acme/sample-repo,https://bitbucket.org/acme/sample-repo,sample-repo,repository,{00000000-0000-4000-8000-000000000002},repository,webhook_subscription,https://ci.example.invalid/hooks/bitbucket,{00000000-0000-4000-8000-000000000008}

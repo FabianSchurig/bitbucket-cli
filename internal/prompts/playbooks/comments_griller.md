@@ -13,8 +13,8 @@ This playbook retrieves all unresolved feedback on a Pull Request and guides you
 
 ### Step 1: Fetch and Consolidate PR Comments
 1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `{{tool "repos"}}` operations if needed.
-2. Call `{{tool "pr"}}` with operation `listCommentsOnAPullRequest` using the `pull_request_id` and `limit: 100`. While the result ends with a `# showing … pass cursor=…` line, call it again with that `cursor` until you have every comment.
-3. Filter out deleted or already resolved comment threads. 
+2. Call `{{tool "pr"}}` with operation `listCommentsOnAPullRequest` using the `pull_request_id` and `limit: 100`. While the result has a `# next: …` line (`pass cursor=…` with `--output markdown`), call it again with that `cursor` until you have every comment. Comment text (`content.raw`) is never shortened.
+3. Filter out deleted comments (`deleted` is `true`) and already resolved threads (the root comment has a `resolution.user.display_name`).
 4. Consolidate the active, unresolved comments into a structured, numbered list. For each comment, extract and display:
    - **ID:** The comment ID
    - **Author:** The commenter's name

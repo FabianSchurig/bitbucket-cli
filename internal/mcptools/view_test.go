@@ -103,7 +103,7 @@ func TestPRView_ConciseWithinTokenBudget(t *testing.T) {
 			name:   "list of 10",
 			args:   map[string]any{"operation": "listPullRequests"},
 			budget: 1000,
-			want:   []string{"| id | title | state | author.display_name |", "\n| 10 | fix(client): fix retry handling for rate limits | OPEN | User A | feature/pr-10 | main | 0 | 0 | 2026-12-01T10:15Z |"},
+			want:   []string{"id,title,state,author.display_name,", "\n10,fix(client): fix retry handling for rate limits,OPEN,User A,feature/pr-10,main,0,0,2026-12-01T10:15Z,"},
 		},
 	}
 	for _, tt := range tests {
@@ -258,5 +258,48 @@ func TestRegister_RejectsUnknownFormat(t *testing.T) {
 	_, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, nil, mcptools.ResultOptions{Format: "xml"})
 	if err == nil || !strings.Contains(err.Error(), "unknown output format: xml") {
 		t.Errorf("err = %v", err)
+	}
+}
+
+func TestPRView_LongPatchIsCutWithHint(t *testing.T) {
+	line := "+" + strings.Repeat("x", 98) + "\n"
+	patch := strings.Repeat(line, 500)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set(headerContentType, "text/plain")
+		_, _ = w.Write([]byte(patch))
+	}))
+	t.Cleanup(srv.Close)
+	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
+	if _, err := mcptools.Register(server, catalog.Default(), config.DefaultConfig(), mcptools.ModeGrouped, newTestClient(t, srv.URL+"/2.0"), mcptools.ResultOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	ct, st := mcp.NewInMemoryTransports()
+	ss, err := server.Connect(ctx, st, nil)
+	if err != nil {
+		t.Fatalf(serverConnectErrFmt, err)
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: testClientName, Version: testVersion}, nil).Connect(ctx, ct, nil)
+	if err != nil {
+		t.Fatalf(clientConnectErrFmt, err)
+	}
+	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
+
+	res, _ := callPR(t, ctx, cs, map[string]any{"operation": "getThePatchForAPullRequest", "pull_request_id": 1})
+	if res.IsError || len(res.Content) != 2 {
+		t.Fatalf("result = %+v", res)
+	}
+	body := res.Content[0].(*mcp.TextContent).Text
+	if !strings.HasPrefix(patch, body) || len(body) != 320*len(line) {
+		t.Errorf("body is %d bytes, want the first 320 lines byte for byte", len(body))
+	}
+	want := "# truncated: showing lines 1-320 of 500 (32000 of 50000 bytes) — pass view=full for the whole text"
+	if note := res.Content[1].(*mcp.TextContent).Text; note != want {
+		t.Errorf("note = %q, want %q", note, want)
+	}
+
+	res, _ = callPR(t, ctx, cs, map[string]any{"operation": "getThePatchForAPullRequest", "pull_request_id": 1, "view": "full"})
+	if len(res.Content) != 1 || res.Content[0].(*mcp.TextContent).Text != patch {
+		t.Error("view=full does not return the whole patch byte for byte")
 	}
 }

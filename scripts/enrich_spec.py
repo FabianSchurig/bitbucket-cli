@@ -136,12 +136,259 @@ REQUEST_BODY_PATCHES: dict[tuple[str, str], dict] = {
 }
 
 
+# ─── View presets ─────────────────────────────────────────────────────────────
+# x-bb-view: what bb-mcp shows of a response. "concise" and "detailed" list the
+#   dot-path fields of each view in display order (a path through an array
+#   applies to every element); "id" the identifier keys of the id format, first
+#   present wins; "full_text" text fields the concise view never cuts. Set on
+#   the response schema (SCHEMA_EXTENSION_PATCHES), or on the operation when
+#   Bitbucket publishes no response schema for it (OPERATION_EXTENSION_PATCHES).
+PULLREQUEST_VIEW = {
+    "concise": [
+        "id",
+        "title",
+        "state",
+        "author.display_name",
+        "source.branch.name",
+        "destination.branch.name",
+        "comment_count",
+        "task_count",
+        "updated_on",
+        "links.html.href",
+        "description",
+    ],
+    "detailed": [
+        "id",
+        "title",
+        "state",
+        "draft",
+        "author.display_name",
+        "source.branch.name",
+        "source.commit.hash",
+        "destination.branch.name",
+        "destination.commit.hash",
+        "reviewers.display_name",
+        "participants.user.display_name",
+        "participants.role",
+        "participants.approved",
+        "participants.state",
+        "comment_count",
+        "task_count",
+        "close_source_branch",
+        "closed_by.display_name",
+        "merge_commit.hash",
+        "reason",
+        "created_on",
+        "updated_on",
+        "links.html.href",
+        "description",
+    ],
+}
+
+# Review playbooks (comments griller) need every comment's full text.
+PULLREQUEST_COMMENT_VIEW = {
+    "concise": [
+        "id",
+        "parent.id",
+        "user.display_name",
+        "inline.path",
+        "inline.from",
+        "inline.to",
+        "resolution.user.display_name",
+        "deleted",
+        "created_on",
+        "content.raw",
+    ],
+    "detailed": [
+        "id",
+        "parent.id",
+        "user.display_name",
+        "inline.path",
+        "inline.start_from",
+        "inline.from",
+        "inline.start_to",
+        "inline.to",
+        "resolution.user.display_name",
+        "resolution.created_on",
+        "pending",
+        "deleted",
+        "created_on",
+        "updated_on",
+        "links.html.href",
+        "content.raw",
+    ],
+    "id": ["id"],
+    "full_text": ["content.raw"],
+}
+
+COMMIT_VIEW = {
+    "concise": [
+        "hash",
+        "author.user.display_name",
+        "date",
+        "message",
+    ],
+    "detailed": [
+        "hash",
+        "author.raw",
+        "author.user.display_name",
+        "date",
+        "parents.hash",
+        "links.html.href",
+        "message",
+    ],
+    "id": ["hash"],
+}
+
+DIFFSTAT_VIEW = {
+    "concise": [
+        "status",
+        "old.path",
+        "new.path",
+        "lines_added",
+        "lines_removed",
+    ],
+    "detailed": [
+        "status",
+        "old.path",
+        "new.path",
+        "lines_added",
+        "lines_removed",
+        "old.attributes",
+        "new.attributes",
+    ],
+    "id": ["new.path", "old.path"],
+}
+
+PIPELINE_VIEW = {
+    "concise": [
+        "uuid",
+        "build_number",
+        "state.name",
+        "state.result.name",
+        "state.stage.name",
+        "target.ref_name",
+        "target.commit.hash",
+        "trigger.name",
+        "creator.display_name",
+        "created_on",
+        "completed_on",
+        "build_seconds_used",
+    ],
+    "detailed": [
+        "uuid",
+        "build_number",
+        "state.name",
+        "state.result.name",
+        "state.stage.name",
+        "target.type",
+        "target.ref_type",
+        "target.ref_name",
+        "target.commit.hash",
+        "target.selector.type",
+        "target.selector.pattern",
+        "target.source",
+        "target.destination",
+        "target.pullrequest.id",
+        "trigger.name",
+        "creator.display_name",
+        "variables.key",
+        "created_on",
+        "completed_on",
+        "build_seconds_used",
+    ],
+    "id": ["uuid"],
+}
+
+# name, run_number and duration_in_seconds are returned but not published.
+PIPELINE_STEP_VIEW = {
+    "concise": [
+        "uuid",
+        "name",
+        "state.name",
+        "state.result.name",
+        "started_on",
+        "completed_on",
+        "duration_in_seconds",
+    ],
+    "detailed": [
+        "uuid",
+        "name",
+        "run_number",
+        "state.name",
+        "state.result.name",
+        "image.name",
+        "setup_commands.name",
+        "script_commands.name",
+        "started_on",
+        "completed_on",
+        "duration_in_seconds",
+    ],
+    "id": ["uuid"],
+}
+
+REPOSITORY_VIEW = {
+    "concise": [
+        "full_name",
+        "is_private",
+        "mainbranch.name",
+        "project.key",
+        "language",
+        "updated_on",
+        "description",
+    ],
+    "detailed": [
+        "full_name",
+        "uuid",
+        "name",
+        "is_private",
+        "scm",
+        "mainbranch.name",
+        "project.key",
+        "project.name",
+        "owner.display_name",
+        "parent.full_name",
+        "language",
+        "size",
+        "fork_policy",
+        "has_issues",
+        "has_wiki",
+        "created_on",
+        "updated_on",
+        "links.html.href",
+        "description",
+    ],
+    "id": ["full_name", "uuid"],
+}
+
+WORKSPACE_VIEW = {
+    "concise": [
+        "slug",
+        "name",
+        "is_private",
+    ],
+    "detailed": [
+        "slug",
+        "name",
+        "uuid",
+        "is_private",
+        "is_personal",
+        "forking_mode",
+        "created_on",
+        "updated_on",
+        "links.html.href",
+    ],
+    "id": ["slug", "uuid"],
+}
+
+
 # ─── Operation extension patches ──────────────────────────────────────────────
 # Vendor extensions the generators understand but Atlassian does not publish.
 # x-bb-body-envelope: wrap the JSON body under this key on the wire.
 # x-bb-multipart-files: send a multipart/form-data request whose file fields
 #   are named after their repository path; the query parameters become form
 #   fields. The live spec declares no request body for these endpoints.
+# x-bb-view: see View presets above.
 OPERATION_EXTENSION_PATCHES: dict[tuple[str, str], dict] = {
     ("post", "/repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes"): {
         "x-bb-body-envelope": "change",
@@ -149,6 +396,14 @@ OPERATION_EXTENSION_PATCHES: dict[tuple[str, str], dict] = {
     # createACommitByUploadingAFile
     ("post", "/repositories/{workspace}/{repo_slug}/src"): {
         "x-bb-multipart-files": True,
+    },
+    # listCommitsOnAPullRequest
+    ("get", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits"): {
+        "x-bb-view": COMMIT_VIEW,
+    },
+    # getTheDiffStatForAPullRequest
+    ("get", "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat"): {
+        "x-bb-view": DIFFSTAT_VIEW,
     },
 }
 
@@ -237,53 +492,18 @@ SCHEMA_PROPERTY_PATCHES: dict[str, dict[str, dict]] = {
 
 # ─── Schema extension patches ─────────────────────────────────────────────────
 # Vendor extensions on component schemas.
-# x-bb-view: the dot-path fields bb-mcp shows for the "concise" and "detailed"
-#   views of a response of this schema (a path through an array applies to
-#   every element). Fields are listed in display order.
+# x-bb-view: see View presets above.
 SCHEMA_EXTENSION_PATCHES: dict[str, dict] = {
-    "pullrequest": {
-        "x-bb-view": {
-            "concise": [
-                "id",
-                "title",
-                "state",
-                "author.display_name",
-                "source.branch.name",
-                "destination.branch.name",
-                "comment_count",
-                "task_count",
-                "updated_on",
-                "links.html.href",
-                "description",
-            ],
-            "detailed": [
-                "id",
-                "title",
-                "state",
-                "draft",
-                "author.display_name",
-                "source.branch.name",
-                "source.commit.hash",
-                "destination.branch.name",
-                "destination.commit.hash",
-                "reviewers.display_name",
-                "participants.user.display_name",
-                "participants.role",
-                "participants.approved",
-                "participants.state",
-                "comment_count",
-                "task_count",
-                "close_source_branch",
-                "closed_by.display_name",
-                "merge_commit.hash",
-                "reason",
-                "created_on",
-                "updated_on",
-                "links.html.href",
-                "description",
-            ],
-        },
-    },
+    "pullrequest": {"x-bb-view": PULLREQUEST_VIEW},
+    "pullrequest_comment": {"x-bb-view": PULLREQUEST_COMMENT_VIEW},
+    "commit": {"x-bb-view": COMMIT_VIEW},
+    # Item schema of commit lists (paginated_changeset).
+    "base_commit": {"x-bb-view": COMMIT_VIEW},
+    "diffstat": {"x-bb-view": DIFFSTAT_VIEW},
+    "pipeline": {"x-bb-view": PIPELINE_VIEW},
+    "pipeline_step": {"x-bb-view": PIPELINE_STEP_VIEW},
+    "repository": {"x-bb-view": REPOSITORY_VIEW},
+    "workspace": {"x-bb-view": WORKSPACE_VIEW},
 }
 
 

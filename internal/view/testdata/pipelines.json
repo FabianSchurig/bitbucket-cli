@@ -1,0 +1,312 @@
+{
+  "next": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines?page=2&pagelen=3",
+  "page": 1,
+  "pagelen": 3,
+  "size": 41,
+  "values": [
+    {
+      "build_number": 41,
+      "build_seconds_used": 457,
+      "completed_on": "2026-12-02T09:21:44.120000Z",
+      "configuration_sources": [
+        {
+          "source": "bitbucket-pipelines.yml",
+          "uri": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/src/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5/bitbucket-pipelines.yml"
+        }
+      ],
+      "created_on": "2026-12-02T09:14:07.512345Z",
+      "creator": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "duration_in_seconds": 457,
+      "has_variables": false,
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000041%7D"
+        },
+        "steps": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000041%7D/steps/"
+        }
+      },
+      "repository": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "state": {
+        "name": "COMPLETED",
+        "result": {
+          "name": "SUCCESSFUL",
+          "type": "pipeline_state_completed_successful"
+        },
+        "type": "pipeline_state_completed"
+      },
+      "target": {
+        "commit": {
+          "hash": "1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5"
+            }
+          },
+          "type": "commit"
+        },
+        "ref_name": "main",
+        "ref_type": "branch",
+        "selector": {
+          "pattern": "main",
+          "type": "branches"
+        },
+        "type": "pipeline_ref_target"
+      },
+      "trigger": {
+        "name": "PUSH",
+        "type": "pipeline_trigger_push"
+      },
+      "type": "pipeline",
+      "uuid": "{00000000-0000-4000-8000-000000000041}",
+      "variables": []
+    },
+    {
+      "build_number": 40,
+      "build_seconds_used": 95,
+      "configuration_sources": [
+        {
+          "source": "bitbucket-pipelines.yml",
+          "uri": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/src/9b4bc6f86d653b4c70068cd5b3ecdea025f3d435/bitbucket-pipelines.yml"
+        }
+      ],
+      "created_on": "2026-12-02T09:14:07.512345Z",
+      "creator": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "duration_in_seconds": 95,
+      "has_variables": false,
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000040%7D"
+        },
+        "steps": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000040%7D/steps/"
+        }
+      },
+      "repository": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "state": {
+        "name": "IN_PROGRESS",
+        "stage": {
+          "name": "RUNNING",
+          "type": "pipeline_state_in_progress_running"
+        },
+        "type": "pipeline_state_in_progress"
+      },
+      "target": {
+        "commit": {
+          "hash": "9b4bc6f86d653b4c70068cd5b3ecdea025f3d435",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/9b4bc6f86d653b4c70068cd5b3ecdea025f3d435"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/9b4bc6f86d653b4c70068cd5b3ecdea025f3d435"
+            }
+          },
+          "type": "commit"
+        },
+        "ref_name": "feature/retry",
+        "ref_type": "branch",
+        "selector": {
+          "pattern": "feature/retry",
+          "type": "branches"
+        },
+        "type": "pipeline_ref_target"
+      },
+      "trigger": {
+        "name": "MANUAL",
+        "type": "pipeline_trigger_manual"
+      },
+      "type": "pipeline",
+      "uuid": "{00000000-0000-4000-8000-000000000040}",
+      "variables": []
+    },
+    {
+      "build_number": 39,
+      "build_seconds_used": 457,
+      "completed_on": "2026-12-02T09:21:44.120000Z",
+      "configuration_sources": [
+        {
+          "source": "bitbucket-pipelines.yml",
+          "uri": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/src/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5/bitbucket-pipelines.yml"
+        }
+      ],
+      "created_on": "2026-12-02T09:14:07.512345Z",
+      "creator": {
+        "account_id": "000000:00000000-0000-4000-9000-000000000001",
+        "display_name": "User A",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B00000000-0000-4000-8000-000000000001%7D/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7B00000000-0000-4000-8000-000000000001%7D"
+          }
+        },
+        "nickname": "user-a",
+        "type": "user",
+        "uuid": "{00000000-0000-4000-8000-000000000001}"
+      },
+      "duration_in_seconds": 457,
+      "has_variables": false,
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000041%7D"
+        },
+        "steps": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pipelines/%7B00000000-0000-4000-8000-000000000041%7D/steps/"
+        }
+      },
+      "repository": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "state": {
+        "name": "COMPLETED",
+        "result": {
+          "name": "FAILED",
+          "type": "pipeline_state_completed_failed"
+        },
+        "type": "pipeline_state_completed"
+      },
+      "target": {
+        "commit": {
+          "hash": "1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5",
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/commits/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commit/1f0e3dad99908345f7439f8ffabdffc4c4d1b1e5"
+            }
+          },
+          "type": "commit"
+        },
+        "destination": "main",
+        "destination_commit": {
+          "hash": "865e82d715f7",
+          "type": "commit"
+        },
+        "pullrequest": {
+          "draft": false,
+          "id": 2,
+          "links": {
+            "html": {
+              "href": "https://bitbucket.org/acme/sample-repo/pull-requests/2"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2"
+            }
+          },
+          "title": "Retry handling",
+          "type": "pullrequest"
+        },
+        "selector": {
+          "pattern": "**",
+          "type": "pull-requests"
+        },
+        "source": "feature/retry",
+        "type": "pipeline_pullrequest_target"
+      },
+      "trigger": {
+        "name": "PUSH",
+        "type": "pipeline_trigger_push"
+      },
+      "type": "pipeline",
+      "uuid": "{00000000-0000-4000-8000-000000000039}",
+      "variables": [
+        {
+          "key": "DEPLOY_ENV",
+          "secured": false,
+          "type": "pipeline_variable",
+          "uuid": "{00000000-0000-4000-8000-000000000040}",
+          "value": "test"
+        }
+      ]
+    }
+  ]
+}

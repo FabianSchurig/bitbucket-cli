@@ -2,33 +2,42 @@
 #
 # Values are estimated tokens (response bytes / 3.5, rounded up) per MCP mode:
 # "tools/list" is the JSON of the listed tools, every other step the text of
-# the tool result, and "session" their sum. The fixtures are in pr-review/.
+# the tool result, and "session" their sum. The fixtures are in pr-review/
+# (recorded) and pr-large/ (synthetic, the large_pr/ steps).
 #
-# The budgets started at the values measured on these fixtures. To tighten
-# them after a change that makes responses smaller, run
+# The budgets are the values measured on these fixtures. To tighten them
+# after a change that makes responses smaller, run
 #
 #   go test -run TestTokenBudget_PRReviewSession -v ./cmd/bb-mcp/
 #
 # and lower each budget (and the session total) to the new "actual" column.
 # Raise a budget only for a deliberate, reviewed trade-off and say why in the
-# pull request. See docs/token-budget.md.
+# pull request. The daily schema sync re-baselines tools/list (and moves the
+# session by the same amount) when Bitbucket's API changes; response budgets
+# are never re-baselined. See docs/token-budget.md.
 grouped:
-  session: 50457
+  session: 49498
   steps:
-    tools/list: 37302
-    list_open_pull_requests: 186
+    tools/list: 37203
+    list_open_pull_requests: 152
     get_pull_request: 720
     list_comments: 4
-    diffstat: 243
-    commits: 227
-    patch: 11775
+    diffstat: 71
+    commits: 79
+    patch: 9160
+    large_pr/comments: 657
+    large_pr/diffstat: 1058
+    large_pr/commits: 394
 tiered:
-  session: 28156
+  session: 27296
   steps:
     tools/list: 15001
-    list_open_pull_requests: 186
+    list_open_pull_requests: 152
     get_pull_request: 720
     list_comments: 4
-    diffstat: 243
-    commits: 227
-    patch: 11775
+    diffstat: 71
+    commits: 79
+    patch: 9160
+    large_pr/comments: 657
+    large_pr/diffstat: 1058
+    large_pr/commits: 394

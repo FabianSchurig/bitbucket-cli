@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/FabianSchurig/bitbucket-cli/internal/output"
 	"github.com/FabianSchurig/bitbucket-cli/internal/view"
 )
 
@@ -17,19 +16,23 @@ const (
 // ResultOptions are the server-wide defaults for tool results, passed at
 // registration.
 type ResultOptions struct {
-	// Format encodes results: markdown (the default), table, json or id.
+	// Format encodes results: csv (the default), markdown, table, json or
+	// id; see view.Encodings.
 	Format string
 }
 
+// DefaultFormat is the result format when ResultOptions.Format is empty.
+const DefaultFormat = "csv"
+
 func (o ResultOptions) format() string {
 	if o.Format == "" {
-		return "markdown"
+		return DefaultFormat
 	}
 	return o.Format
 }
 
 func (o ResultOptions) check() error {
-	return output.CheckFormat(o.format())
+	return view.CheckEncoding(o.format())
 }
 
 // addResultProperties advertises the arguments that bound and shape results:
@@ -122,4 +125,14 @@ func elisionNote(paths []string) string {
 	}
 	return fmt.Sprintf("# truncated: %s — pass %s=[%q] or %s=full for the full text",
 		strings.Join(paths, ", "), fieldsKey, paths[0], viewKey)
+}
+
+// textCutNote tells the model how much of a text response (diff, patch,
+// log) it got and how to get all of it.
+func textCutNote(cut *view.TextCut) string {
+	if cut == nil {
+		return ""
+	}
+	return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — pass %s=full for the whole text",
+		cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes, viewKey)
 }

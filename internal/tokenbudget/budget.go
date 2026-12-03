@@ -1,8 +1,10 @@
 package tokenbudget
 
 import (
+	"bytes"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -55,6 +57,62 @@ func LoadBudgets(path string) (Budgets, error) {
 		return nil, fmt.Errorf("parsing %s: %w", path, err)
 	}
 	return b, nil
+}
+
+// Rebaseline sets the budget of step in mode to tokens in the budgets file
+// at path, moving the session budget by the same amount, and returns the
+// previous step budget. Comments and the order of entries are kept.
+func Rebaseline(path, mode, step string, tokens int) (int, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0, fmt.Errorf("reading budgets: %w", err)
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		return 0, fmt.Errorf("parsing %s: %w", path, err)
+	}
+	if len(doc.Content) == 0 {
+		return 0, fmt.Errorf("%s: empty budgets file", path)
+	}
+	budget := mappingValue(doc.Content[0], mode)
+	session := mappingValue(budget, "session")
+	stepNode := mappingValue(mappingValue(budget, "steps"), step)
+	if session == nil || stepNode == nil {
+		return 0, fmt.Errorf("%s: no session or %s budget for mode %q", path, step, mode)
+	}
+	var old, total int
+	if err := stepNode.Decode(&old); err != nil {
+		return 0, fmt.Errorf("%s: %s: %w", path, step, err)
+	}
+	if err := session.Decode(&total); err != nil {
+		return 0, fmt.Errorf("%s: session: %w", path, err)
+	}
+	stepNode.Value = strconv.Itoa(tokens)
+	session.Value = strconv.Itoa(total + tokens - old)
+
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(&doc); err != nil {
+		return 0, err
+	}
+	if err := enc.Close(); err != nil {
+		return 0, err
+	}
+	return old, os.WriteFile(path, buf.Bytes(), 0o644)
+}
+
+// mappingValue returns the value of key in the mapping node m, or nil.
+func mappingValue(m *yaml.Node, key string) *yaml.Node {
+	if m == nil || m.Kind != yaml.MappingNode {
+		return nil
+	}
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value == key {
+			return m.Content[i+1]
+		}
+	}
+	return nil
 }
 
 // Row is one line of a Report: a step (or SessionStep) with its budget.

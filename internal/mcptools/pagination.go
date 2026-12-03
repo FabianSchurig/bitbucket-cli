@@ -3,6 +3,7 @@ package mcptools
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/handlers"
 )
@@ -30,7 +31,7 @@ func addPaginationProperties(properties map[string]any, operations []OperationDe
 	}
 	properties[cursorKey] = map[string]any{
 		"type":        "string",
-		"description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
+		"description": "List operations only: the cursor from a truncated result, to fetch the next items. Repeat the operation and its parameters.",
 	}
 }
 
@@ -75,10 +76,21 @@ func isPartialResult(res handlers.Result) bool {
 }
 
 // paginationFooter tells the model that res is incomplete and how to get
-// the rest. fetchErr is the error that ended a partial result.
-func paginationFooter(op OperationDef, res handlers.Result, fetchErr error) string {
+// the rest. fetchErr is the error that ended a partial result. With csv the
+// footer is "# key: value" metadata lines (total, stopped, next).
+func paginationFooter(op OperationDef, res handlers.Result, fetchErr error, format string) string {
 	if !res.Truncated {
 		return ""
+	}
+	if format == "csv" {
+		var lines []string
+		if res.Total != nil {
+			lines = append(lines, fmt.Sprintf("# total: %d", *res.Total))
+		}
+		if fetchErr != nil {
+			lines = append(lines, fmt.Sprintf("# stopped: %v", fetchErr))
+		}
+		return strings.Join(append(lines, "# next: "+res.Next), "\n")
 	}
 	if fetchErr != nil {
 		return fmt.Sprintf("# showing %s — stopped early: %v — pass %s=%s to continue", res.Shown(), fetchErr, cursorKey, res.Next)

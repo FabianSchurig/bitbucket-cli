@@ -1131,6 +1131,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1624,6 +1644,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1661,6 +1701,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1704,6 +1764,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1747,6 +1827,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1882,6 +1982,28 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "status",
+       "old.path",
+       "new.path",
+       "lines_added",
+       "lines_removed"
+      ],
+      "detailed": [
+       "status",
+       "old.path",
+       "new.path",
+       "lines_added",
+       "lines_removed",
+       "old.attributes",
+       "new.attributes"
+      ],
+      "id": [
+       "new.path",
+       "old.path"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -1914,6 +2036,26 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -3540,6 +3682,47 @@
      "scopes": [
       "read:pipeline:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.ref_name",
+       "target.commit.hash",
+       "trigger.name",
+       "creator.display_name",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "detailed": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.type",
+       "target.ref_type",
+       "target.ref_name",
+       "target.commit.hash",
+       "target.selector.type",
+       "target.selector.pattern",
+       "target.source",
+       "target.destination",
+       "target.pullrequest.id",
+       "trigger.name",
+       "creator.display_name",
+       "variables.key",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "id": [
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -3738,6 +3921,47 @@
       "read:pipeline:bitbucket",
       "write:pipeline:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.ref_name",
+       "target.commit.hash",
+       "trigger.name",
+       "creator.display_name",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "detailed": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.type",
+       "target.ref_type",
+       "target.ref_name",
+       "target.commit.hash",
+       "target.selector.type",
+       "target.selector.pattern",
+       "target.source",
+       "target.destination",
+       "target.pullrequest.id",
+       "trigger.name",
+       "creator.display_name",
+       "variables.key",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "id": [
+       "uuid"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -4063,6 +4287,47 @@
      "scopes": [
       "read:pipeline:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.ref_name",
+       "target.commit.hash",
+       "trigger.name",
+       "creator.display_name",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "detailed": [
+       "uuid",
+       "build_number",
+       "state.name",
+       "state.result.name",
+       "state.stage.name",
+       "target.type",
+       "target.ref_type",
+       "target.ref_name",
+       "target.commit.hash",
+       "target.selector.type",
+       "target.selector.pattern",
+       "target.source",
+       "target.destination",
+       "target.pullrequest.id",
+       "trigger.name",
+       "creator.display_name",
+       "variables.key",
+       "created_on",
+       "completed_on",
+       "build_seconds_used"
+      ],
+      "id": [
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -4106,6 +4371,33 @@
      "scopes": [
       "read:pipeline:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "uuid",
+       "name",
+       "state.name",
+       "state.result.name",
+       "started_on",
+       "completed_on",
+       "duration_in_seconds"
+      ],
+      "detailed": [
+       "uuid",
+       "name",
+       "run_number",
+       "state.name",
+       "state.result.name",
+       "image.name",
+       "setup_commands.name",
+       "script_commands.name",
+       "started_on",
+       "completed_on",
+       "duration_in_seconds"
+      ],
+      "id": [
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -4144,6 +4436,33 @@
      "scopes": [
       "read:pipeline:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "uuid",
+       "name",
+       "state.name",
+       "state.result.name",
+       "started_on",
+       "completed_on",
+       "duration_in_seconds"
+      ],
+      "detailed": [
+       "uuid",
+       "name",
+       "run_number",
+       "state.name",
+       "state.result.name",
+       "image.name",
+       "setup_commands.name",
+       "script_commands.name",
+       "started_on",
+       "completed_on",
+       "duration_in_seconds"
+      ],
+      "id": [
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -6942,6 +7261,44 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.from",
+       "inline.to",
+       "resolution.user.display_name",
+       "deleted",
+       "created_on",
+       "content.raw"
+      ],
+      "detailed": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.start_from",
+       "inline.from",
+       "inline.start_to",
+       "inline.to",
+       "resolution.user.display_name",
+       "resolution.created_on",
+       "pending",
+       "deleted",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "content.raw"
+      ],
+      "id": [
+       "id"
+      ],
+      "full_text": [
+       "content.raw"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -7131,6 +7488,44 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.from",
+       "inline.to",
+       "resolution.user.display_name",
+       "deleted",
+       "created_on",
+       "content.raw"
+      ],
+      "detailed": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.start_from",
+       "inline.from",
+       "inline.start_to",
+       "inline.to",
+       "resolution.user.display_name",
+       "resolution.created_on",
+       "pending",
+       "deleted",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "content.raw"
+      ],
+      "id": [
+       "id"
+      ],
+      "full_text": [
+       "content.raw"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -7169,6 +7564,44 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.from",
+       "inline.to",
+       "resolution.user.display_name",
+       "deleted",
+       "created_on",
+       "content.raw"
+      ],
+      "detailed": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.start_from",
+       "inline.from",
+       "inline.start_to",
+       "inline.to",
+       "resolution.user.display_name",
+       "resolution.created_on",
+       "pending",
+       "deleted",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "content.raw"
+      ],
+      "id": [
+       "id"
+      ],
+      "full_text": [
+       "content.raw"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -7364,6 +7797,44 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.from",
+       "inline.to",
+       "resolution.user.display_name",
+       "deleted",
+       "created_on",
+       "content.raw"
+      ],
+      "detailed": [
+       "id",
+       "parent.id",
+       "user.display_name",
+       "inline.path",
+       "inline.start_from",
+       "inline.from",
+       "inline.start_to",
+       "inline.to",
+       "resolution.user.display_name",
+       "resolution.created_on",
+       "pending",
+       "deleted",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "content.raw"
+      ],
+      "id": [
+       "id"
+      ],
+      "full_text": [
+       "content.raw"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -7508,6 +7979,26 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "hash",
+       "author.user.display_name",
+       "date",
+       "message"
+      ],
+      "detailed": [
+       "hash",
+       "author.raw",
+       "author.user.display_name",
+       "date",
+       "parents.hash",
+       "links.html.href",
+       "message"
+      ],
+      "id": [
+       "hash"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -7678,6 +8169,28 @@
      "scopes": [
       "read:pullrequest:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "status",
+       "old.path",
+       "new.path",
+       "lines_added",
+       "lines_removed"
+      ],
+      "detailed": [
+       "status",
+       "old.path",
+       "new.path",
+       "lines_added",
+       "lines_removed",
+       "old.attributes",
+       "new.attributes"
+      ],
+      "id": [
+       "new.path",
+       "old.path"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -10872,6 +11385,42 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -10918,6 +11467,42 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -10944,6 +11529,42 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -11128,6 +11749,42 @@
      "scopes": [
       "admin:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -11312,6 +11969,42 @@
      "scopes": [
       "admin:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -11459,6 +12152,42 @@
      "scopes": [
       "read:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -11644,6 +12373,42 @@
       "read:repository:bitbucket",
       "write:repository:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "full_name",
+       "is_private",
+       "mainbranch.name",
+       "project.key",
+       "language",
+       "updated_on",
+       "description"
+      ],
+      "detailed": [
+       "full_name",
+       "uuid",
+       "name",
+       "is_private",
+       "scm",
+       "mainbranch.name",
+       "project.key",
+       "project.name",
+       "owner.display_name",
+       "parent.full_name",
+       "language",
+       "size",
+       "fork_policy",
+       "has_issues",
+       "has_wiki",
+       "created_on",
+       "updated_on",
+       "links.html.href",
+       "description"
+      ],
+      "id": [
+       "full_name",
+       "uuid"
+      ]
+     },
      "tier": "write"
     },
     {
@@ -14169,6 +14934,28 @@
       "read:user:bitbucket",
       "read:workspace:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "slug",
+       "name",
+       "is_private"
+      ],
+      "detailed": [
+       "slug",
+       "name",
+       "uuid",
+       "is_private",
+       "is_personal",
+       "forking_mode",
+       "created_on",
+       "updated_on",
+       "links.html.href"
+      ],
+      "id": [
+       "slug",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {
@@ -14189,6 +14976,28 @@
      "scopes": [
       "read:workspace:bitbucket"
      ],
+     "view": {
+      "concise": [
+       "slug",
+       "name",
+       "is_private"
+      ],
+      "detailed": [
+       "slug",
+       "name",
+       "uuid",
+       "is_private",
+       "is_personal",
+       "forking_mode",
+       "created_on",
+       "updated_on",
+       "links.html.href"
+      ],
+      "id": [
+       "slug",
+       "uuid"
+      ]
+     },
      "tier": "read"
     },
     {

@@ -1,0 +1,37 @@
+{
+ "params": {
+  "pull_request_id": "2",
+  "repo_slug": "sample-repo",
+  "workspace": "acme"
+ },
+ "interactions": [
+  {
+   "method": "GET",
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/comments?pagelen=30",
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "body_file": "01-pullrequests-2-comments.json"
+  },
+  {
+   "method": "GET",
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/diffstat",
+   "status": 302,
+   "content_type": "text/html; charset=utf-8",
+   "location": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:3ff1574135c6%0D63a16b82c546?from_pullrequest_id=2&topic=true"
+  },
+  {
+   "method": "GET",
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/diffstat/acme/sample-repo:3ff1574135c6%0D63a16b82c546?from_pullrequest_id=2&topic=true",
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "body_file": "03-diffstat-acme-sample-repo.json"
+  },
+  {
+   "method": "GET",
+   "url": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests/2/commits",
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "body_file": "04-pullrequests-2-commits.json"
+  }
+ ]
+}

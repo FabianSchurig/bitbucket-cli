@@ -1,0 +1,182 @@
+{
+  "page": 1,
+  "pagelen": 2,
+  "size": 2,
+  "values": [
+    {
+      "created_on": "2025-03-14T10:00:00.000000+00:00",
+      "description": "Sample service: REST API, workers and the deployment scripts that ship them to the test and production clusters.",
+      "fork_policy": "no_public_forks",
+      "full_name": "acme/sample-repo",
+      "has_issues": false,
+      "has_wiki": false,
+      "is_private": true,
+      "language": "go",
+      "links": {
+        "avatar": {
+          "href": "https://avatar.example.invalid/avatar.png"
+        },
+        "clone": [
+          {
+            "href": "https://bitbucket.org/acme/sample-repo.git",
+            "name": "https"
+          }
+        ],
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/commits"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/sample-repo"
+        },
+        "pullrequests": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/pullrequests"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+        }
+      },
+      "mainbranch": {
+        "name": "main",
+        "type": "branch"
+      },
+      "name": "sample-repo",
+      "override_settings": {
+        "branching_model": true,
+        "default_merge_strategy": true
+      },
+      "owner": {
+        "display_name": "Acme",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          }
+        },
+        "type": "team",
+        "username": "acme",
+        "uuid": "{00000000-0000-4000-8000-000000000003}"
+      },
+      "project": {
+        "key": "PLAT",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/acme/projects/PLAT"
+          }
+        },
+        "name": "Platform",
+        "type": "project",
+        "uuid": "{00000000-0000-4000-8000-000000000004}"
+      },
+      "scm": "git",
+      "size": 482113,
+      "slug": "sample-repo",
+      "type": "repository",
+      "updated_on": "2026-12-01T17:42:13.441000+00:00",
+      "uuid": "{00000000-0000-4000-8000-000000000002}",
+      "workspace": {
+        "name": "Acme",
+        "slug": "acme",
+        "type": "workspace",
+        "uuid": "{00000000-0000-4000-8000-000000000005}"
+      }
+    },
+    {
+      "created_on": "2025-03-14T10:00:00.000000+00:00",
+      "description": "",
+      "fork_policy": "no_public_forks",
+      "full_name": "acme/docs",
+      "has_issues": false,
+      "has_wiki": false,
+      "is_private": false,
+      "language": "",
+      "links": {
+        "avatar": {
+          "href": "https://avatar.example.invalid/avatar.png"
+        },
+        "clone": [
+          {
+            "href": "https://bitbucket.org/acme/docs.git",
+            "name": "https"
+          }
+        ],
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/docs/commits"
+        },
+        "html": {
+          "href": "https://bitbucket.org/acme/docs"
+        },
+        "pullrequests": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/docs/pullrequests"
+        },
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/docs"
+        }
+      },
+      "mainbranch": {
+        "name": "main",
+        "type": "branch"
+      },
+      "name": "docs",
+      "override_settings": {
+        "branching_model": true,
+        "default_merge_strategy": true
+      },
+      "owner": {
+        "display_name": "Acme",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          }
+        },
+        "type": "team",
+        "username": "acme",
+        "uuid": "{00000000-0000-4000-8000-000000000003}"
+      },
+      "parent": {
+        "full_name": "upstream/docs",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/upstream/docs"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/upstream/docs"
+          }
+        },
+        "name": "docs",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000009}"
+      },
+      "project": {
+        "key": "PLAT",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/acme/projects/PLAT"
+          }
+        },
+        "name": "Platform",
+        "type": "project",
+        "uuid": "{00000000-0000-4000-8000-000000000004}"
+      },
+      "scm": "git",
+      "size": 482113,
+      "slug": "docs",
+      "type": "repository",
+      "updated_on": "2026-12-01T17:42:13.441000+00:00",
+      "uuid": "{00000000-0000-4000-8000-000000000006}",
+      "workspace": {
+        "name": "Acme",
+        "slug": "acme",
+        "type": "workspace",
+        "uuid": "{00000000-0000-4000-8000-000000000005}"
+      }
+    }
+  ]
+}

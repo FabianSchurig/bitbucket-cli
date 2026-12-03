@@ -77,3 +77,41 @@ func TestLoadBudgets(t *testing.T) {
 		t.Errorf("LoadBudgets = %+v", budgets)
 	}
 }
+
+func TestRebaseline(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "budgets.yaml")
+	src := `# Budgets.
+grouped:
+  session: 100
+  steps:
+    tools/list: 60 # tools
+    get: 40
+tiered:
+  session: 50
+  steps:
+    tools/list: 30
+    get: 20
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old, err := tokenbudget.Rebaseline(path, "grouped", "tools/list", 66)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if old != 60 {
+		t.Errorf("old budget = %d, want 60", old)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(strings.Replace(src, "session: 100", "session: 106", 1), "tools/list: 60", "tools/list: 66", 1)
+	if string(got) != want {
+		t.Errorf("budgets file =\n%s\nwant\n%s", got, want)
+	}
+
+	if _, err := tokenbudget.Rebaseline(path, "flat", "tools/list", 1); err == nil {
+		t.Error("Rebaseline of an unknown mode succeeded")
+	}
+}

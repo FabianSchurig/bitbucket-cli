@@ -1,0 +1,43 @@
+{
+  "page": 1,
+  "pagelen": 10,
+  "size": 1,
+  "values": [
+    {
+      "active": true,
+      "created_at": "2026-01-05T10:11:12.000000Z",
+      "description": "CI trigger",
+      "events": [
+        "pullrequest:created",
+        "repo:push"
+      ],
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo/hooks/%7B00000000-0000-4000-8000-000000000008%7D"
+        }
+      },
+      "secret_set": true,
+      "subject": {
+        "full_name": "acme/sample-repo",
+        "links": {
+          "avatar": {
+            "href": "https://avatar.example.invalid/avatar.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/acme/sample-repo"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/acme/sample-repo"
+          }
+        },
+        "name": "sample-repo",
+        "type": "repository",
+        "uuid": "{00000000-0000-4000-8000-000000000002}"
+      },
+      "subject_type": "repository",
+      "type": "webhook_subscription",
+      "url": "https://ci.example.invalid/hooks/bitbucket",
+      "uuid": "{00000000-0000-4000-8000-000000000008}"
+    }
+  ]
+}
