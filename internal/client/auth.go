@@ -20,6 +20,15 @@ const (
 	internalAPIMarker = "/!api/internal/"
 )
 
+// ErrNoCredentials is returned by NewClient and NewClientWithConfig when no
+// credentials are configured. It wraps ErrAuthRequired.
+var ErrNoCredentials = fmt.Errorf(
+	"%w: set BITBUCKET_TOKEN for the public API, "+
+		"or set BITBUCKET_CSRF_TOKEN and BITBUCKET_CLOUD_SESSION_TOKEN "+
+		"to access the internal API (basic auth is not supported there)",
+	ErrAuthRequired,
+)
+
 // BBClient wraps a resty.Client configured for the Bitbucket API.
 //
 // It carries two independent sets of credentials:
@@ -98,12 +107,7 @@ func NewClientWithConfig(username, token, baseURL, csrfToken, cloudSessionToken 
 	hasBasic := token != ""
 	hasInternal := csrfToken != "" && cloudSessionToken != ""
 	if !hasBasic && !hasInternal {
-		return nil, fmt.Errorf(
-			"%w: set BITBUCKET_TOKEN for the public API, "+
-				"or set BITBUCKET_CSRF_TOKEN and BITBUCKET_CLOUD_SESSION_TOKEN "+
-				"to access the internal API (basic auth is not supported there)",
-			ErrAuthRequired,
-		)
+		return nil, ErrNoCredentials
 	}
 
 	// Authentication is selected per request by the dispatcher
@@ -146,7 +150,11 @@ func (c *BBClient) ApplyAuth(req *resty.Request) {
 	req.SetBasicAuth(c.Username, c.Token)
 }
 
-// ParseError returns an *APIError for a non-2xx resty response.
+// ParseError returns an *APIError for a non-2xx resty response, or a
+// *RateLimitError for a 429.
 func ParseError(resp *resty.Response) error {
+	if resp.StatusCode() == http.StatusTooManyRequests {
+		return rateLimitError(resp)
+	}
 	return &APIError{StatusCode: resp.StatusCode(), Body: resp.String()}
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -42,7 +43,8 @@ func idFormatToolGroup() mcptools.ToolGroup {
 	}
 }
 
-func idFormatAPI(t *testing.T) {
+// idFormatAPI starts a fake Bitbucket API and returns a client pointed at it.
+func idFormatAPI(t *testing.T) *client.BBClient {
 	t.Helper()
 	page := func(values ...map[string]any) map[string]any { return map[string]any{"values": values} }
 	jsonBodies := map[string]any{
@@ -69,7 +71,7 @@ func idFormatAPI(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(body)
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+	return newTestClient(t, srv.URL+"/2.0")
 }
 
 func callOperation(t *testing.T, ctx context.Context, cs *mcp.ClientSession, tool, operation string) *mcp.CallToolResult {
@@ -86,9 +88,9 @@ func callOperation(t *testing.T, ctx context.Context, cs *mcp.ClientSession, too
 
 func TestIDFormat_TextResponseIsErrorAndServerKeepsServing(t *testing.T) {
 	useIDFormat(t)
-	idFormatAPI(t)
+	c := idFormatAPI(t)
 	group := idFormatToolGroup()
-	ctx, cs, ss := newConnectedServerClient(t, group)
+	ctx, cs, ss := newConnectedServerClientWith(t, group, c)
 	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
 
 	res := callOperation(t, ctx, cs, group.Name, "getPatch")
@@ -107,9 +109,9 @@ func TestIDFormat_TextResponseIsErrorAndServerKeepsServing(t *testing.T) {
 
 func TestIDFormat_IdentifierFields(t *testing.T) {
 	useIDFormat(t)
-	idFormatAPI(t)
+	c := idFormatAPI(t)
 	group := idFormatToolGroup()
-	ctx, cs, ss := newConnectedServerClient(t, group)
+	ctx, cs, ss := newConnectedServerClientWith(t, group, c)
 	t.Cleanup(func() { _ = cs.Close(); _ = ss.Close() })
 
 	tests := []struct {

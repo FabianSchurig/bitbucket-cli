@@ -31,12 +31,15 @@ func pipelineState(name, result string) map[string]any {
 }
 
 // runCLI runs bb-cli with token against an httptest server answering every
-// request with status and body, and returns the exit code and the captured
-// streams.
-func runCLI(t *testing.T, token string, status int, body any, args ...string) (code int, stdout, stderr string) {
+// request with status, body and, if set, a Retry-After header, and returns
+// the exit code and the captured streams.
+func runCLI(t *testing.T, token string, status int, retryAfter string, body any, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	return runCLIWith(t, token, func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		if retryAfter != "" {
+			w.Header().Set("Retry-After", retryAfter)
+		}
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(body)
 	}, args...)
@@ -82,6 +85,7 @@ func TestExitCodes(t *testing.T) {
 	tests := []struct {
 		name       string
 		status     int
+		retryAfter string
 		body       any
 		args       []string
 		noAuth     bool
@@ -124,6 +128,8 @@ func TestExitCodes(t *testing.T) {
 			args: getPipeline, wantCode: 4, wantStderr: "bitbucket API error 404"},
 		{name: "rate limited after retries", status: 429, body: notFound,
 			args: getPipeline, wantCode: 5, wantStderr: "bitbucket API error 429"},
+		{name: "rate limited beyond the Retry-After cap", status: 429, retryAfter: "3600", body: notFound,
+			args: getPipeline, wantCode: 5, wantStderr: "rate limited, retry in 3600 s"},
 		{name: "exit-status successful pipeline", status: 200, body: pipelineState("COMPLETED", "SUCCESSFUL"),
 			args: append(getPipeline, "--exit-status"), wantCode: 0, wantStdout: `"SUCCESSFUL"`},
 		{name: "exit-status failed pipeline", status: 200, body: pipelineState("COMPLETED", "FAILED"),
@@ -151,7 +157,7 @@ func TestExitCodes(t *testing.T) {
 			if tt.noAuth {
 				token = ""
 			}
-			code, stdout, stderr := runCLI(t, token, tt.status, tt.body, tt.args...)
+			code, stdout, stderr := runCLI(t, token, tt.status, tt.retryAfter, tt.body, tt.args...)
 			if code != tt.wantCode {
 				t.Fatalf("exit code = %d, want %d (stderr: %q)", code, tt.wantCode, stderr)
 			}

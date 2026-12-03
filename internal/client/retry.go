@@ -48,20 +48,32 @@ var idempotentMethods = map[string]bool{
 // idempotent methods (GET, HEAD, PUT, DELETE, OPTIONS). Non-idempotent methods
 // like POST and PATCH are never retried to avoid duplicate side effects.
 // Context cancellation and deadline errors are also not retried.
+//
+// A 429 with Retry-After starts a cooldown shared by every request on c: all
+// requests, including concurrent ones, wait for it before being sent. Waits
+// longer than MaxRetryAfter or the request context deadline are not attempted;
+// those requests fail with a *RateLimitError instead.
+//
 // This is safe to call on any resty.Client and benefits all consumers
 // (CLI, MCP server, Terraform provider) uniformly.
 func ConfigureRetry(c *resty.Client) {
+	cd := &cooldown{}
 	c.SetRetryCount(retryMaxAttempts).
 		SetRetryWaitTime(retryInitialWait).
 		SetRetryMaxWaitTime(retryMaxWait).
-		AddRetryCondition(retryCondition)
+		SetRetryAfter(cd.retryWait).
+		AddRetryCondition(retryCondition).
+		OnBeforeRequest(cd.beforeRequest).
+		OnAfterResponse(cd.afterResponse)
 }
 
 // retryCondition determines whether a failed request should be retried.
 func retryCondition(resp *resty.Response, err error) bool {
-	// Never retry context cancellation or deadline exceeded errors.
+	// Never retry context cancellation, deadline exceeded or a cooldown that
+	// is too long to wait for.
 	if err != nil {
-		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		var rle *RateLimitError
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.As(err, &rle) {
 			return false
 		}
 	}
@@ -80,6 +92,11 @@ func retryCondition(resp *resty.Response, err error) bool {
 	if err != nil {
 		// Network-level errors (timeouts, connection refused) are retryable.
 		return true
+	}
+	if resp.StatusCode() == http.StatusTooManyRequests {
+		if d, ok := retryAfter(resp); ok {
+			return fitsWait(resp.Request.Context(), d)
+		}
 	}
 	return retryableStatusCodes[resp.StatusCode()]
 }

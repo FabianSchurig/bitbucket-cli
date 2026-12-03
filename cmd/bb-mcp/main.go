@@ -43,6 +43,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 	"github.com/FabianSchurig/bitbucket-cli/internal/prompts"
@@ -75,8 +76,16 @@ func main() {
 		nil,
 	)
 
+	// One client for the server's lifetime: tool calls share its connections
+	// and rate-limit cooldown. Without credentials the tools are still listed
+	// and each call reports the authentication error.
+	c, err := client.NewClient()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "warning: %v\n", err)
+	}
+
 	// Register filtered Bitbucket tool groups.
-	registered := registerAllTools(server, cfg)
+	registered := registerAllTools(server, cfg, c)
 
 	// Register MCP prompts (playbooks) whose tools are available.
 	prompts.Register(server, registered)
@@ -113,7 +122,7 @@ func newSSEHandler(server *mcp.Server) http.Handler {
 
 // registerAllTools registers the tool groups permitted by cfg and returns the
 // names of the registered tools.
-func registerAllTools(server *mcp.Server, cfg *config.Config) []string {
+func registerAllTools(server *mcp.Server, cfg *config.Config, c *client.BBClient) []string {
 	var registered []string
 	for _, group := range mcptools.AllToolGroups {
 		// Filter 1: Skip entirely if the tool name is ignored.
@@ -140,7 +149,7 @@ func registerAllTools(server *mcp.Server, cfg *config.Config) []string {
 			}
 		}
 
-		mcptools.RegisterToolGroup(server, filtered)
+		mcptools.RegisterToolGroup(server, filtered, c)
 		registered = append(registered, filtered.Name)
 	}
 	return registered

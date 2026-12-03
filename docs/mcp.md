@@ -305,6 +305,13 @@ Credentials were rejected. Common causes:
 - `401` = authentication failed (credentials rejected)
 - `403` = authenticated, but missing required scope
 
+### `rate limited, retry in N s`
+
+Bitbucket answered `429 Too Many Requests`. The server reads credentials once at startup and sends every tool call through one shared client, so the rate-limit state is shared:
+
+- When the `429` carries `Retry-After`, every in-flight and new tool call waits for that cooldown instead of hitting the API again, then retries.
+- If the wait would exceed 30 s, or the tool call's deadline, the call fails right away with `bitbucket API error 429: rate limited, retry in N s`. Wait `N` seconds before calling again.
+
 ## Related links
 
 - [Canonical repository](https://github.com/FabianSchurig/bitbucket-cli)

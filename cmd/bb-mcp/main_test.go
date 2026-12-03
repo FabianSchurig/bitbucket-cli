@@ -108,7 +108,7 @@ server:
 		t.Fatal(err)
 	}
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registered := registerAllTools(server, cfg)
+	registered := registerAllTools(server, cfg, nil)
 
 	tools := listedTools(t, connect(t, server))
 	if len(tools) != len(mcptools.AllToolGroups) {
@@ -134,7 +134,7 @@ server:
 	}
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg)
+	registerAllTools(server, cfg, nil)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -175,7 +175,7 @@ server:
 	}
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg)
+	registerAllTools(server, cfg, nil)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -214,7 +214,7 @@ tool_overrides:
 	}
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg)
+	registerAllTools(server, cfg, nil)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -261,7 +261,7 @@ tool_overrides:
 	}
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	registerAllTools(server, cfg)
+	registerAllTools(server, cfg, nil)
 	tools := listedTools(t, connect(t, server))
 
 	for _, hidden := range []string{"bitbucket_addon", "bitbucket_properties"} {
@@ -283,7 +283,7 @@ var toolNamePattern = regexp.MustCompile(`\bbitbucket_[a-z0-9_-]+`)
 
 func TestPlaybooks_ReferenceOnlyListedTools(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerAllTools(server, config.DefaultConfig()))
+	prompts.Register(server, registerAllTools(server, config.DefaultConfig(), nil))
 	session := connect(t, server)
 	tools := listedTools(t, session)
 
@@ -332,7 +332,7 @@ server:
 		t.Fatal(err)
 	}
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	prompts.Register(server, registerAllTools(server, cfg))
+	prompts.Register(server, registerAllTools(server, cfg, nil))
 
 	for prompt, err := range connect(t, server).Prompts(context.Background(), nil) {
 		if err != nil {
