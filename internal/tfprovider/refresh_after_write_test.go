@@ -410,6 +410,12 @@ func TestWriteForbiddenRetry_DoesNotRetryNonTransientErrors(t *testing.T) {
 			body:   `{"type":"error","error":{"message":"Forbidden","detail":"Workspace admin required"}}`,
 		},
 		{
+			name:   "PUT 403 with structured error.data",
+			method: http.MethodPut,
+			status: http.StatusForbidden,
+			body:   `{"type":"error","error":{"message":"Forbidden","data":{"key":"project.admin.required"}}}`,
+		},
+		{
 			name:   "PUT non-JSON 403",
 			method: http.MethodPut,
 			status: http.StatusForbidden,

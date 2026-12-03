@@ -47,23 +47,21 @@ var (
 
 // isTransientForbidden reports whether err is a Bitbucket API 403 carrying
 // only the bare {"error": {"message": "Forbidden"}} payload. Real privilege
-// scope or credential errors carry a descriptive message or detail field and
-// are not retried.
+// scope or credential errors carry a descriptive message or additional fields
+// (such as detail or structured data) and are not retried.
 func isTransientForbidden(err error) bool {
 	var apiErr *client.APIError
 	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
 		return false
 	}
 	var env struct {
-		Error struct {
-			Message string `json:"message"`
-			Detail  string `json:"detail"`
-		} `json:"error"`
+		Error map[string]any `json:"error"`
 	}
-	if json.Unmarshal([]byte(apiErr.Body), &env) != nil {
+	if json.Unmarshal([]byte(apiErr.Body), &env) != nil || len(env.Error) != 1 {
 		return false
 	}
-	return env.Error.Message == "Forbidden" && env.Error.Detail == ""
+	msg, _ := env.Error["message"].(string)
+	return msg == "Forbidden"
 }
 
 // dispatchRawWithForbiddenRetry executes request via handlers.DispatchRaw and
