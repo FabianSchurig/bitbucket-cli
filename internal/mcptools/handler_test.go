@@ -765,7 +765,7 @@ func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1})
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
+	c := newTestClient(t, srv.URL+"/2.0")
 
 	for _, tc := range []struct {
 		name  string
@@ -775,7 +775,7 @@ func TestToolHandler_POST_TypedBodyFields(t *testing.T) {
 		{"string argument", "true"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			res := callTool(t, mcptools.PRToolGroup, map[string]any{
+			res := callTool(t, mcptools.PRToolGroup, c, map[string]any{
 				"operation":                "createAPullRequest",
 				"workspace":                "myws",
 				"repo_slug":                "myrepo",
@@ -809,10 +809,9 @@ func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":1}`))
 	}))
 	defer srv.Close()
-	t.Setenv("BITBUCKET_BASE_URL", srv.URL+"/2.0")
 
 	const big = "9007199254740993"
-	res := callTool(t, mcptools.PRToolGroup, map[string]any{
+	res := callTool(t, mcptools.PRToolGroup, newTestClient(t, srv.URL+"/2.0"), map[string]any{
 		"operation":        "createACommentOnAPullRequest",
 		"workspace":        "myws",
 		"repo_slug":        "myrepo",
@@ -834,7 +833,7 @@ func TestToolHandler_POST_IntegersAbove2Pow53StayExact(t *testing.T) {
 func TestToolHandler_POST_InvalidTypedBodyField(t *testing.T) {
 	setupEnv(t)
 
-	res := callTool(t, mcptools.PRToolGroup, map[string]any{
+	res := callTool(t, mcptools.PRToolGroup, nil, map[string]any{
 		"operation":  "createAPullRequest",
 		"workspace":  "myws",
 		"repo_slug":  "myrepo",
