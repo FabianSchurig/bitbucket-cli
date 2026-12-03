@@ -105,7 +105,12 @@ func currentBranchOf(t *testing.T, dir string) string {
 }
 
 func TestPRCheckout_CleanDirtyAndWorktree(t *testing.T) {
-	_, work := setupTempGitWithPRBranch(t, "feature/pr-42-fix")
+	bare, work := setupTempGitWithPRBranch(t, "feature/pr-42-fix")
+	prCommitOut, err := exec.Command("git", "-C", bare, "rev-parse", "refs/heads/feature/pr-42-fix").CombinedOutput()
+	if err != nil {
+		t.Fatal(err)
+	}
+	prCommit := strings.TrimSpace(string(prCommitOut))
 
 	var mu sync.Mutex
 	var requestedPaths []string
@@ -116,7 +121,11 @@ func TestPRCheckout_CleanDirtyAndWorktree(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/repositories/acme/sample-repo/pullrequests/42":
-			_, _ = w.Write([]byte(`{"id":42,"title":"Fix bug","source":{"branch":{"name":"feature/pr-42-fix"}},"destination":{"branch":{"name":"main"}}}`))
+			_, _ = w.Write([]byte(`{"id":42,"title":"Fix bug","source":{"branch":{"name":"feature/pr-42-fix"},"commit":{"hash":"` + prCommit[:12] + `"},"repository":{"full_name":"acme/sample-repo"}},"destination":{"branch":{"name":"main"},"repository":{"full_name":"acme/sample-repo"}}}`))
+		case "/repositories/acme/sample-repo/pullrequests/43":
+			_, _ = w.Write([]byte(`{"id":43,"title":"Fork PR","source":{"branch":{"name":"feature/pr-42-fix"},"commit":{"hash":"` + prCommit[:12] + `"},"repository":{"full_name":"forker/sample-repo"}},"destination":{"branch":{"name":"main"},"repository":{"full_name":"acme/sample-repo"}}}`))
+		case "/repositories/acme/sample-repo/pullrequests/44":
+			_, _ = w.Write([]byte(`{"id":44,"title":"Stale commit PR","source":{"branch":{"name":"feature/pr-42-fix"},"commit":{"hash":"deadbeef1234"},"repository":{"full_name":"acme/sample-repo"}},"destination":{"branch":{"name":"main"},"repository":{"full_name":"acme/sample-repo"}}}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 			_, _ = w.Write([]byte(`{"type":"error","error":{"message":"Not found"}}`))
@@ -139,6 +148,16 @@ func TestPRCheckout_CleanDirtyAndWorktree(t *testing.T) {
 	// Non-existent PR returns ExitNotFound.
 	if code, _, _ := execRootCLI(t, "", "pr", "checkout", "999"); code != commands.ExitNotFound {
 		t.Errorf("missing PR: exit %d, want %d", code, commands.ExitNotFound)
+	}
+
+	// Fork PR with mismatched origin remote is refused.
+	if code, _, stderr := execRootCLI(t, "", "pr", "checkout", "43"); code == 0 || !strings.Contains(stderr, "forker/sample-repo") {
+		t.Errorf("fork PR: exit %d, stderr %q", code, stderr)
+	}
+
+	// Commit hash mismatch is refused.
+	if code, _, stderr := execRootCLI(t, "", "pr", "checkout", "44"); code == 0 || !strings.Contains(stderr, "expected commit deadbeef1234") {
+		t.Errorf("commit mismatch PR: exit %d, stderr %q", code, stderr)
 	}
 
 	// Clean checkout switches to the PR source branch and infers workspace/repo.
@@ -409,6 +428,27 @@ func TestPipelineLogsFailed_MatchesMCPToolData(t *testing.T) {
 	}
 	if code, _, _ := execRootCLI(t, "", "pipeline", "logs", "--failed", "--raw", "--output", "json"); code != commands.ExitUsage {
 		t.Errorf("--raw with --output: exit %d, want %d", code, commands.ExitUsage)
+	}
+
+	// 7. Pagination cursor hint is emitted on stderr in both --raw and --output json modes.
+	if err := os.MkdirAll(filepath.Join(checkout, ".bb-cli"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	narrow := "workflows:\n  diagnose_pipeline_failure: { budget: { tokens: 120 } }\n"
+	if err := os.WriteFile(filepath.Join(checkout, workflow.RepoFileName), []byte(narrow), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, rawPagedOut, rawPagedErr := execRootCLI(t, "", "pipeline", "logs", "--failed", "--raw")
+	if code != 0 || !strings.Contains(rawPagedErr, "pass --cursor ") || strings.Contains(rawPagedOut, "--cursor") {
+		t.Errorf("paged --raw: exit=%d stdout=%q stderr=%q", code, rawPagedOut, rawPagedErr)
+	}
+	code, jsonPagedOut, jsonPagedErr := execRootCLI(t, "", "pipeline", "logs", "--failed", "--output", "json")
+	if code != 0 || !strings.Contains(jsonPagedErr, "pass --cursor ") {
+		t.Errorf("paged --output json: exit=%d stderr=%q", code, jsonPagedErr)
+	}
+	var pagedItems []any
+	if err := json.Unmarshal([]byte(jsonPagedOut), &pagedItems); err != nil || len(pagedItems) == 0 {
+		t.Errorf("paged --output json stdout not valid JSON array: err=%v out=%q", err, jsonPagedOut)
 	}
 }
 

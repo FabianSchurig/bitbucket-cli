@@ -99,13 +99,17 @@ without modifying your current working tree.`,
 			if branch == "" {
 				return fmt.Errorf("pull request #%d has no source branch", prID)
 			}
+			sourceRepo := lookupPathString(res.Value, "source.repository.full_name")
+			sourceCommit := lookupPathString(res.Value, "source.commit.hash")
 
 			coRes, err := workflow.GitCheckout(cmd.Context(), workflow.GitCheckoutOptions{
-				Remote:      remote,
-				Branch:      branch,
-				Worktree:    worktree,
-				WorktreeDir: worktreeDir,
-				Label:       fmt.Sprintf("pr-%d", prID),
+				Remote:         remote,
+				Branch:         branch,
+				ExpectedRepo:   sourceRepo,
+				ExpectedCommit: sourceCommit,
+				Worktree:       worktree,
+				WorktreeDir:    worktreeDir,
+				Label:          fmt.Sprintf("pr-%d", prID),
 			})
 			if err != nil {
 				return err
@@ -192,7 +196,7 @@ flags override the pre-filled values.`,
 				if cmd.Flags().Changed("destination") && destination != "" {
 					prepArgs.Inputs["target_branch"] = destination
 				}
-				prepRes, err := runWorkflowWithConfirm(cmd, e, "prepare_pr_context", prepArgs, true, trace)
+				prepRes, err := runWorkflowWithConfirm(cmd, e, "prepare_pr_context", prepArgs, yes, trace)
 				if err != nil {
 					return err
 				}
@@ -286,18 +290,17 @@ func fillPRFromContext(data []any) prDraft {
 	branch := lookupPathString(gitItem, "branch")
 	jiraKey := lookupPathString(gitItem, "jira_key")
 	targetBranch := lookupPathString(gitItem, "target_branch")
-	commitsRaw := lookupPathString(gitItem, "commits")
 	diffSummary := lookupPathString(gitItem, "diff_summary")
 	dirty, _ := gitItem["dirty"].(bool)
 	uncommitted := lookupPathString(gitItem, "uncommitted_summary")
 
-	commits := parseCommitEntries(commitsRaw)
+	commits := parseCommitEntries(gitItem["commits"])
 	var baseTitle string
 	if len(commits) > 0 {
-		// Use the earliest complete commit on the branch (the primary feature
-		// commit); fall back to the newest if the list was truncated with "…".
+		// Use the earliest commit on the branch (the primary feature commit);
+		// fall back to the newest if its subject was truncated with "…".
 		pick := commits[len(commits)-1]
-		if strings.HasSuffix(pick.raw, "…") {
+		if strings.HasSuffix(pick.subject, "…") {
 			pick = commits[0]
 		}
 		baseTitle = pick.subject
@@ -344,25 +347,60 @@ type commitEntry struct {
 	subject string
 }
 
-func parseCommitEntries(raw string) []commitEntry {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
+func parseCommitEntries(val any) []commitEntry {
+	switch t := val.(type) {
+	case []any:
+		out := make([]commitEntry, 0, len(t))
+		for _, el := range t {
+			switch item := el.(type) {
+			case map[string]any:
+				hash := strings.TrimSpace(lookupPathString(item, "hash"))
+				subject := strings.TrimSpace(lookupPathString(item, "subject"))
+				if subject == "" && hash == "" {
+					continue
+				}
+				raw := subject
+				if hash != "" && subject != "" {
+					raw = hash + " " + subject
+				} else if hash != "" {
+					raw = hash
+				}
+				out = append(out, commitEntry{raw: raw, subject: subject})
+			case string:
+				if entry, ok := parseCommitLine(item); ok {
+					out = append(out, entry)
+				}
+			}
+		}
+		return out
+	case string:
+		raw := strings.TrimSpace(t)
+		if raw == "" {
+			return nil
+		}
+		lines := strings.Split(raw, "\n")
+		out := make([]commitEntry, 0, len(lines))
+		for _, line := range lines {
+			if entry, ok := parseCommitLine(line); ok {
+				out = append(out, entry)
+			}
+		}
+		return out
+	default:
 		return nil
 	}
-	parts := strings.Split(raw, "; ")
-	out := make([]commitEntry, 0, len(parts))
-	for _, p := range parts {
-		p = strings.TrimSpace(p)
-		if p == "" {
-			continue
-		}
-		subject := p
-		if _, rest, ok := strings.Cut(p, " "); ok && strings.TrimSpace(rest) != "" {
-			subject = strings.TrimSpace(rest)
-		}
-		out = append(out, commitEntry{raw: p, subject: subject})
+}
+
+func parseCommitLine(line string) (commitEntry, bool) {
+	line = strings.TrimSpace(line)
+	if line == "" {
+		return commitEntry{}, false
 	}
-	return out
+	subject := line
+	if _, rest, ok := strings.Cut(line, " "); ok && strings.TrimSpace(rest) != "" {
+		subject = strings.TrimSpace(rest)
+	}
+	return commitEntry{raw: line, subject: subject}, true
 }
 
 func humanizeBranch(branch, jiraKey string) string {
@@ -458,7 +496,7 @@ quoting.`,
 				wfArgs.Inputs["pipeline"] = pipeline
 			}
 
-			res, err := runWorkflowWithConfirm(cmd, e, "diagnose_pipeline_failure", wfArgs, true, trace)
+			res, err := runWorkflowWithConfirm(cmd, e, "diagnose_pipeline_failure", wfArgs, false, trace)
 			if err != nil {
 				return err
 			}
@@ -469,13 +507,22 @@ quoting.`,
 					for _, note := range extractWorkflowNotes(res.Text) {
 						_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Note: %s\n", note)
 					}
-					return nil
+				} else if _, err = io.WriteString(cmd.OutOrStdout(), rawOut); err != nil {
+					return err
 				}
-				_, err = io.WriteString(cmd.OutOrStdout(), rawOut)
-				return err
+				if res.Next != "" {
+					_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "# more output available — pass --cursor %s\n", res.Next)
+				}
+				return nil
 			}
 			if cmd.Flags().Changed(outputFlagName) && output.Format == "json" {
-				return writeJSON(cmd.OutOrStdout(), res.Data)
+				if err := writeJSON(cmd.OutOrStdout(), res.Data); err != nil {
+					return err
+				}
+				if res.Next != "" {
+					_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "# more output available — pass --cursor %s\n", res.Next)
+				}
+				return nil
 			}
 			_, err = io.WriteString(cmd.OutOrStdout(), formatPipelineLogsHuman(res))
 			return err

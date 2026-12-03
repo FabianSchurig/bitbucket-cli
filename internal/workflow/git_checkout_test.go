@@ -219,8 +219,50 @@ func TestGitCheckout_RefusesInvalidBranchAndDiverged(t *testing.T) {
 	}
 }
 
+func TestGitCheckout_ValidatesExpectedRepoAndCommit(t *testing.T) {
+	_, work, prCommit := setupGitRepoWithRemoteBranch(t, "feature/verify-commit")
+
+	// Mismatched source repository (fork PR) is refused before fetching/checking out.
+	_, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:          work,
+		Branch:       "feature/verify-commit",
+		ExpectedRepo: "forker/sample-repo",
+	})
+	if err == nil || !strings.Contains(err.Error(), "forker/sample-repo") {
+		t.Fatalf("fork mismatch err = %v, want source repository error", err)
+	}
+
+	// Mismatched expected commit is refused without switching branches or updating refs.
+	_, err = workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:            work,
+		Branch:         "feature/verify-commit",
+		ExpectedRepo:   "acme/sample-repo",
+		ExpectedCommit: "deadbeef1234",
+	})
+	if err == nil || !strings.Contains(err.Error(), "expected commit deadbeef1234") {
+		t.Fatalf("commit mismatch err = %v, want commit mismatch error", err)
+	}
+	if got := gitCurrentBranch(t, work); got != "main" {
+		t.Errorf("branch changed to %q after commit mismatch", got)
+	}
+
+	// Matching 12-char prefix (Bitbucket short hash) succeeds.
+	res, err := workflow.GitCheckout(t.Context(), workflow.GitCheckoutOptions{
+		Dir:            work,
+		Branch:         "feature/verify-commit",
+		ExpectedRepo:   "acme/sample-repo",
+		ExpectedCommit: prCommit[:12],
+	})
+	if err != nil {
+		t.Fatalf("matching repo + short commit: %v", err)
+	}
+	if res.Commit != prCommit {
+		t.Errorf("commit = %q, want %q", res.Commit, prCommit)
+	}
+}
+
 func TestGitStep_CheckoutActionInWorkflow(t *testing.T) {
-	_, work, prCommit := setupGitRepoWithRemoteBranch(t, "feature/wf-checkout")
+	bare, work, prCommit := setupGitRepoWithRemoteBranch(t, "feature/wf-checkout")
 
 	yamlDef := `
 workflows:
@@ -251,26 +293,62 @@ workflows:
 		t.Fatal(err)
 	}
 
-	// First call returns a write plan without modifying HEAD.
+	// First call returns a write plan bound to the resolved fetch URL and remote commit.
 	args := workflow.Args{Inputs: map[string]any{"source_branch": "feature/wf-checkout"}}
 	planRes, err := e.Run(t.Context(), "checkout_branch", args)
 	if err != nil {
 		t.Fatalf("plan run: %v", err)
 	}
-	if planRes.Plan == nil || len(planRes.Plan.Actions) != 1 || !strings.Contains(planRes.Plan.Actions[0].Command, "git checkout feature/wf-checkout") {
+	if planRes.Plan == nil || len(planRes.Plan.Actions) != 1 {
 		t.Fatalf("unexpected plan: %+v", planRes.Plan)
+	}
+	act := planRes.Plan.Actions[0]
+	if !strings.Contains(act.Command, "git checkout feature/wf-checkout") || act.FetchURL == "" || act.Commit != prCommit {
+		t.Fatalf("plan action not bound to fetch URL and commit: %+v (want commit %s)", act, prCommit)
 	}
 	if got := gitCurrentBranch(t, work); got != "main" {
 		t.Fatalf("plan run switched branch to %q", got)
 	}
 
-	// Confirmed run executes the checkout.
+	// Advance the remote branch between planning and confirmation; the stale
+	// token must be rejected and a fresh plan issued.
+	other := t.TempDir()
+	for _, a := range [][]string{
+		{"clone", "-q", "-b", "feature/wf-checkout", bare, other},
+		{"-C", other, "config", "user.name", "Other"},
+		{"-C", other, "config", "user.email", "other@example.com"},
+		{"-C", other, "commit", "--allow-empty", "-q", "-m", "remote moved"},
+		{"-C", other, "push", "-q", "origin", "feature/wf-checkout"},
+	} {
+		if out, err := exec.Command("git", a...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", a, err, out)
+		}
+	}
+	newCommitOut, err := exec.Command("git", "-C", other, "rev-parse", "HEAD").CombinedOutput()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newCommit := strings.TrimSpace(string(newCommitOut))
+
 	args.Confirm = planRes.Plan.Token
+	rejectedRes, err := e.Run(t.Context(), "checkout_branch", args)
+	if err != nil {
+		t.Fatalf("stale confirm run: %v", err)
+	}
+	if rejectedRes.Plan == nil || rejectedRes.Plan.Rejected == "" || rejectedRes.Plan.Actions[0].Commit != newCommit {
+		t.Fatalf("expected stale token rejection with new commit %s, got %+v", newCommit, rejectedRes.Plan)
+	}
+	if got := gitCurrentBranch(t, work); got != "main" {
+		t.Fatalf("rejected run switched branch to %q", got)
+	}
+
+	// Confirming the fresh token executes the checkout of the newly planned commit.
+	args.Confirm = rejectedRes.Plan.Token
 	res, err := e.Run(t.Context(), "checkout_branch", args)
 	if err != nil {
 		t.Fatalf("confirmed run: %v", err)
 	}
-	if res.Plan != nil || !strings.Contains(res.Text, prCommit) {
+	if res.Plan != nil || !strings.Contains(res.Text, newCommit) {
 		t.Errorf("unexpected result: plan=%v text=%q", res.Plan, res.Text)
 	}
 	if got := gitCurrentBranch(t, work); got != "feature/wf-checkout" {

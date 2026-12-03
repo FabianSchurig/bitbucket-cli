@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
+	"github.com/FabianSchurig/bitbucket-cli/internal/gitcontext"
 )
 
 const (
@@ -51,8 +52,17 @@ type GitCheckoutOptions struct {
 	Dir string
 	// Remote is the git remote to fetch from (default "origin").
 	Remote string
+	// FetchURL pins the exact remote URL to fetch from (e.g. from a confirmed
+	// workflow plan). When empty, the configured fetch URL of Remote is used.
+	FetchURL string
 	// Branch is the source branch name to fetch and check out.
 	Branch string
+	// ExpectedRepo, when non-empty ("workspace/repo_slug"), requires Remote's
+	// Bitbucket URL to match this repository (catching fork PR mismatches).
+	ExpectedRepo string
+	// ExpectedCommit, when non-empty (full SHA or >=7-char prefix), verifies
+	// the fetched revision matches before updating refs or checking out.
+	ExpectedCommit string
 	// Worktree creates a linked git worktree instead of switching the
 	// current working tree.
 	Worktree bool
@@ -287,7 +297,7 @@ func runGitStatus(ctx context.Context, cfg gitConfig, in *Input) (Output, error)
 	}
 
 	diffSummary := ""
-	commits := ""
+	var commits []any
 	if head != "" && targetRef != "" && branch != targetBranch {
 		diffSummary = summarizeCommittedDiff(ctx, in.Dir, targetRef, ref)
 		commits = summarizeCommits(ctx, in.Dir, targetRef, ref)
@@ -430,23 +440,32 @@ func resolveGitPush(ctx context.Context, cfg gitConfig, in *Input) (remote strin
 // GitCheckout fetches opts.Branch from opts.Remote (default "origin") and
 // checks it out locally, or into a new linked worktree when opts.Worktree is
 // true. In-place checkouts refuse when the working tree has uncommitted
-// changes (wrapping ErrDirtyWorktree).
+// changes (wrapping ErrDirtyWorktree). When opts.ExpectedRepo or
+// opts.ExpectedCommit are set, they are validated before modifying local refs
+// or the working tree.
 func GitCheckout(ctx context.Context, opts GitCheckoutOptions) (GitCheckoutResult, error) {
 	resolved, err := resolveGitCheckout(ctx, opts)
 	if err != nil {
 		return GitCheckoutResult{}, err
 	}
 
-	remoteRef := "refs/remotes/" + resolved.remote + "/" + resolved.branch
-	refspec := "refs/heads/" + resolved.branch + ":" + remoteRef
-	if _, err := gitOutput(ctx, resolved.topLevel, "fetch", "--", resolved.remote, refspec); err != nil {
+	if _, err := gitOutput(ctx, resolved.topLevel, "fetch", "--", resolved.fetchURL, "refs/heads/"+resolved.branch); err != nil {
 		return GitCheckoutResult{}, fmt.Errorf("fetching branch %q from %s: %w", resolved.branch, resolved.remote, err)
 	}
-	commitOut, err := gitOutput(ctx, resolved.topLevel, "rev-parse", "--verify", remoteRef)
+	commitOut, err := gitOutput(ctx, resolved.topLevel, "rev-parse", "--verify", "FETCH_HEAD")
 	if err != nil {
-		return GitCheckoutResult{}, fmt.Errorf("resolving fetched ref %s: %w", remoteRef, err)
+		return GitCheckoutResult{}, fmt.Errorf("resolving fetched commit for %s: %w", resolved.branch, err)
 	}
 	commit := strings.TrimSpace(commitOut)
+	if !commitMatches(commit, opts.ExpectedCommit) {
+		return GitCheckoutResult{}, fmt.Errorf("fetched %s/%s is at %s, expected commit %s",
+			resolved.remote, resolved.branch, commit, strings.TrimSpace(opts.ExpectedCommit))
+	}
+
+	remoteRef := "refs/remotes/" + resolved.remote + "/" + resolved.branch
+	if _, err := gitOutput(ctx, resolved.topLevel, "update-ref", remoteRef, commit); err != nil {
+		return GitCheckoutResult{}, fmt.Errorf("updating remote ref %s: %w", remoteRef, err)
+	}
 
 	localRef := "refs/heads/" + resolved.branch
 	localExists := gitSucceeds(ctx, resolved.topLevel, "show-ref", "--verify", "--quiet", localRef)
@@ -505,9 +524,22 @@ func GitCheckout(ctx context.Context, opts GitCheckoutOptions) (GitCheckoutResul
 	}, nil
 }
 
+func commitMatches(actual, expected string) bool {
+	expected = strings.ToLower(strings.TrimSpace(expected))
+	if expected == "" {
+		return true
+	}
+	actual = strings.ToLower(strings.TrimSpace(actual))
+	if actual == expected {
+		return true
+	}
+	return len(expected) >= 7 && strings.HasPrefix(actual, expected)
+}
+
 type resolvedCheckout struct {
 	topLevel    string
 	remote      string
+	fetchURL    string
 	branch      string
 	worktreeDir string
 }
@@ -534,8 +566,31 @@ func resolveGitCheckout(ctx context.Context, opts GitCheckoutOptions) (resolvedC
 	}
 	topLevel := strings.TrimSpace(topOut)
 
-	if _, err := gitOutput(ctx, topLevel, "remote", "get-url", "--", remote); err != nil {
-		return resolvedCheckout{}, fmt.Errorf("remote %q not found: %w", remote, err)
+	fetchURL := strings.TrimSpace(opts.FetchURL)
+	if fetchURL == "" {
+		uOut, err := gitOutput(ctx, topLevel, "remote", "get-url", "--", remote)
+		if err != nil {
+			return resolvedCheckout{}, fmt.Errorf("remote %q not found: %w", remote, err)
+		}
+		fetchURL = strings.TrimSpace(uOut)
+	}
+	if fetchURL == "" {
+		return resolvedCheckout{}, fmt.Errorf("remote %q has no fetch URL", remote)
+	}
+	if strings.HasPrefix(fetchURL, "-") {
+		return resolvedCheckout{}, fmt.Errorf("remote %q fetch URL %q must not start with '-'", remote, fetchURL)
+	}
+
+	if expectedRepo := strings.TrimSpace(opts.ExpectedRepo); expectedRepo != "" {
+		rawURL, _ := gitOutput(ctx, topLevel, "config", "--get", "remote."+remote+".url")
+		ws, slug := gitcontext.ParseBitbucketURL(strings.TrimSpace(rawURL))
+		if ws == "" || slug == "" {
+			ws, slug = gitcontext.ParseBitbucketURL(fetchURL)
+		}
+		if ws != "" && slug != "" && !strings.EqualFold(ws+"/"+slug, expectedRepo) {
+			return resolvedCheckout{}, fmt.Errorf("remote %q points to %s/%s, but pull request source repository is %s; add a remote for the source repository and pass --remote",
+				remote, ws, slug, expectedRepo)
+		}
 	}
 
 	if !opts.Worktree {
@@ -548,7 +603,7 @@ func resolveGitCheckout(ctx context.Context, opts GitCheckoutOptions) (resolvedC
 			return resolvedCheckout{}, fmt.Errorf("cannot checkout %q: %w (%s); commit or stash your changes, or pass --worktree",
 				branch, ErrDirtyWorktree, summary)
 		}
-		return resolvedCheckout{topLevel: topLevel, remote: remote, branch: branch}, nil
+		return resolvedCheckout{topLevel: topLevel, remote: remote, fetchURL: fetchURL, branch: branch}, nil
 	}
 
 	wtDir := strings.TrimSpace(opts.WorktreeDir)
@@ -580,7 +635,22 @@ func resolveGitCheckout(ctx context.Context, opts GitCheckoutOptions) (resolvedC
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return resolvedCheckout{}, fmt.Errorf("checking worktree directory %q: %w", wtDir, err)
 	}
-	return resolvedCheckout{topLevel: topLevel, remote: remote, branch: branch, worktreeDir: wtDir}, nil
+	return resolvedCheckout{topLevel: topLevel, remote: remote, fetchURL: fetchURL, branch: branch, worktreeDir: wtDir}, nil
+}
+
+func resolveRemoteBranchCommit(ctx context.Context, dir, fetchURL, branch string) (string, error) {
+	ref := "refs/heads/" + branch
+	out, err := gitOutput(ctx, dir, "ls-remote", "--heads", "--", fetchURL, ref)
+	if err != nil {
+		return "", fmt.Errorf("inspecting %s on %s: %w", branch, fetchURL, err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[1] == ref {
+			return fields[0], nil
+		}
+	}
+	return "", fmt.Errorf("branch %q not found on %s", branch, fetchURL)
 }
 
 func sanitizeWorktreeSuffix(s string) string {
@@ -635,16 +705,22 @@ func planGitCheckout(ctx context.Context, stepID string, cfg gitConfig, worktree
 	if err != nil {
 		return nil, err
 	}
+	sha, err := resolveRemoteBranchCommit(ctx, resolved.topLevel, resolved.fetchURL, resolved.branch)
+	if err != nil {
+		return nil, err
+	}
 	cmdStr := fmt.Sprintf("git fetch %s %s && git checkout %s", resolved.remote, resolved.branch, resolved.branch)
 	if worktree {
 		cmdStr = fmt.Sprintf("git fetch %s %s && git worktree add %s %s", resolved.remote, resolved.branch, resolved.worktreeDir, resolved.branch)
 	}
 	return []PlannedAction{{
-		Step:    stepID,
-		Kind:    kindGit,
-		Command: cmdStr,
-		Remote:  resolved.remote,
-		Branch:  resolved.branch,
+		Step:     stepID,
+		Kind:     kindGit,
+		Command:  cmdStr,
+		Remote:   resolved.remote,
+		FetchURL: resolved.fetchURL,
+		Branch:   resolved.branch,
+		Commit:   sha,
 	}}, nil
 }
 
@@ -652,6 +728,15 @@ func runGitCheckout(ctx context.Context, cfg gitConfig, worktree bool, in *Input
 	opts, _, err := resolveGitCheckoutStep(ctx, cfg, worktree, in)
 	if err != nil {
 		return Output{}, err
+	}
+	if len(in.Planned) == 1 {
+		p := in.Planned[0]
+		if p.FetchURL != "" {
+			opts.FetchURL = p.FetchURL
+		}
+		if p.Commit != "" {
+			opts.ExpectedCommit = p.Commit
+		}
 	}
 	res, err := GitCheckout(ctx, opts)
 	if err != nil {
@@ -811,18 +896,26 @@ func summarizeCommittedDiff(ctx context.Context, dir, base, ref string) string {
 	return fmt.Sprintf("%d files: %s", len(entries), joinCapped(entries, maxSummaryFile))
 }
 
-func summarizeCommits(ctx context.Context, dir, base, ref string) string {
-	out, err := gitOutput(ctx, dir, "log", "--format=%h %s", "-n", strconv.Itoa(maxLogCommits), base+".."+ref)
+func summarizeCommits(ctx context.Context, dir, base, ref string) []any {
+	out, err := gitOutput(ctx, dir, "log", "--format=%h%x00%s", "-n", strconv.Itoa(maxLogCommits), base+".."+ref)
 	if err != nil {
-		return ""
+		return nil
 	}
-	var lines []string
-	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			lines = append(lines, line)
+	var commits []any
+	for _, line := range strings.Split(strings.TrimRight(out, "\r\n"), "\n") {
+		if line == "" {
+			continue
 		}
+		hash, subject, ok := strings.Cut(line, "\x00")
+		if !ok {
+			continue
+		}
+		commits = append(commits, map[string]any{
+			"hash":    strings.TrimSpace(hash),
+			"subject": strings.TrimSpace(subject),
+		})
 	}
-	return strings.Join(lines, "; ")
+	return commits
 }
 
 func parseNumstat(out string, dst map[string]string) {
