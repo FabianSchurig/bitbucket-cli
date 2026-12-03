@@ -35,6 +35,7 @@ func idFormatToolGroup() mcptools.ToolGroup {
 			op("getItem", "/item"),
 			op("listCommits", "/commits"),
 			op("getUser", "/user"),
+			op("getTag", "/tag"),
 			op("getDiffstat", "/diffstat"),
 			op("listMixed", "/mixed"),
 		},
@@ -48,6 +49,7 @@ func idFormatAPI(t *testing.T) {
 		"/item":     map[string]any{"id": 42, "hash": "ignored", "title": "Item"},
 		"/commits":  page(map[string]any{"hash": "abc123", "message": "one"}, map[string]any{"hash": "def456", "message": "two"}),
 		"/user":     map[string]any{"uuid": "{u-1}", "name": "ignored"},
+		"/tag":      map[string]any{"name": "2026-01-01T00:00:00Z", "target": map[string]any{"hash": "nested"}},
 		"/diffstat": page(map[string]any{"status": "modified", "lines_added": 3}),
 		"/mixed":    page(map[string]any{"id": 1}, map[string]any{"title": "no id"}),
 	}
@@ -118,6 +120,7 @@ func TestIDFormat_IdentifierFields(t *testing.T) {
 		{operation: "getItem", want: "42\n"},
 		{operation: "listCommits", want: "abc123\ndef456\n"},
 		{operation: "getUser", want: "{u-1}\n"},
+		{operation: "getTag", want: "2026-01-01T00:00:00Z\n"},
 		{operation: "getDiffstat", wantErr: "no identifier field"},
 		{operation: "listMixed", wantErr: "item 1: no identifier field"},
 	}

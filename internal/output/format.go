@@ -9,6 +9,7 @@ import (
 	"os"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -488,11 +489,26 @@ func itemID(v any) (string, error) {
 
 func mapID(m map[string]any) (string, error) {
 	for _, k := range idKeys {
-		if id := flatValue(m[k]); id != "" {
+		if id := scalarID(m[k]); id != "" {
 			return id, nil
 		}
 	}
 	return "", ErrNoIdentifier
+}
+
+// scalarID formats v verbatim so scripts can reuse it; unlike flatValue it
+// never reformats dates, and nested objects are not identifiers.
+func scalarID(v any) string {
+	switch val := v.(type) {
+	case nil, map[string]any, []any:
+		return ""
+	case string:
+		return val
+	case float64:
+		return strconv.FormatFloat(val, 'f', -1, 64)
+	default:
+		return fmt.Sprint(val)
+	}
 }
 
 func fieldID(val reflect.Value) (string, error) {
