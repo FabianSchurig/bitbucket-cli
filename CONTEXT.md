@@ -40,6 +40,12 @@ The module (`internal/view`, `Shape(raw, spec, options)` then `Encode(encoding)`
 ### View Preset
 The dot-path fields a resource shows in the `concise` and `detailed` views, declared next to its response schema (`x-bb-view`, injected by `scripts/enrich_spec.py`) and carried into the Operation Catalog. Pull requests have one; other resources fall back to the strip rules.
 
+### Workflow
+A composite agent tool declared as data (`internal/workflow`, `New(defs, deps)` then `List()` / `Run(ctx, name, args)`): a **target** inferred from the git checkout (workspace and repository from the origin remote, the pull request from the open pull request of the current branch; several candidates are an error, never a guess), **steps** that call catalog operations by stable operation id (`op`) or transform earlier steps' items (**step kinds** such as `comment_filter` and `rank`, filtered by a closed `where` predicate set), and an **output** of dot-path fields within a token budget, continued by a Cursor. Text written by users is returned quoted, as data.
+* Definitions: embedded `workflows.yaml`; a user file replaces workflows by name; a repository file may only disable or narrow them. Every workflow is validated when the engine is built (fail closed).
+* New behaviour needs Go only for a new reusable step kind (one file calling `registerKind`); new workflows are YAML.
+* `triage_pr_comments` (open tasks and unresolved human comments, blockers first) is the first; `bb-cli wf <name>` runs it, `wf explain` shows the plan, `--trace` the per-step cost.
+
 ### Prompt Argument
 Programmatic variables (such as `pull_request_id`, `workspace`, and `repo_slug`) defined in the MCP schema that the host client resolves and passes to the server at runtime.
 

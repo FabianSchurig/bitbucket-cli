@@ -1,0 +1,300 @@
+package workflow_test
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
+	"github.com/FabianSchurig/bitbucket-cli/internal/config"
+	"github.com/FabianSchurig/bitbucket-cli/internal/workflow"
+)
+
+// validWorkflow is a user workflow; tests replace parts of it.
+const validWorkflow = `
+workflows:
+  open_comments:
+    description: Unresolved comments.
+    target: pr
+    expose: [cli]
+    vars: { bots: ["*[bot]"] }
+    steps:
+      - id: comments
+        op: listCommentsOnAPullRequest
+        where: { resolution: { exists: false } }
+      - id: human
+        kind: comment_filter
+        from: comments
+        exclude_authors: "${vars.bots}"
+    output: { from: [human], fields: [id, content.raw], quote: [content.raw] }
+`
+
+func build(yaml string, policy *config.Config) (*workflow.Engine, error) {
+	defs, err := workflow.Parse([]byte(yaml), "user.yaml")
+	if err != nil {
+		return nil, err
+	}
+	return workflow.New(defs, workflow.Deps{Catalog: catalog.Default(), Policy: policy})
+}
+
+func TestNew_ValidUserWorkflow(t *testing.T) {
+	e, err := build(validWorkflow, config.DefaultConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	specs := e.List()
+	if len(specs) != 1 || specs[0].Name != "open_comments" || specs[0].Tier != workflow.TierRead || specs[0].Tokens != workflow.DefaultTokens {
+		t.Errorf("List() = %+v", specs)
+	}
+	if got := specs[0].Steps[0].Where; len(got) != 1 || got[0] != "resolution exists false" {
+		t.Errorf("where = %v", got)
+	}
+	if got := specs[0].Steps[1].Explain; !strings.Contains(got, "exclude authors *[bot]") {
+		t.Errorf("explain = %q", got)
+	}
+}
+
+func TestNew_LoadErrors(t *testing.T) {
+	getOnly := mustPolicy(t, `server: { allowed_methods: ["POST"] }`)
+	tests := []struct {
+		name    string
+		old     string
+		new     string
+		policy  *config.Config
+		wantErr string
+	}{
+		{
+			name:    "unknown operation id",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listPullRequestComments",
+			wantErr: `workflow open_comments (user.yaml): step comments: unknown operation id "listPullRequestComments" (not in the operation catalog, see schema/operation-ids.json)`,
+		},
+		{
+			name:    "dangling step reference",
+			old:     "from: comments",
+			new:     "from: coments",
+			wantErr: `workflow open_comments (user.yaml): step human: from: "coments" is not an earlier step`,
+		},
+		{
+			name:    "dangling output reference",
+			old:     "from: [human]",
+			new:     "from: [humans]",
+			wantErr: `workflow open_comments (user.yaml): output.from: "humans" is not a step`,
+		},
+		{
+			name:    "dangling variable reference",
+			old:     `"${vars.bots}"`,
+			new:     `"${vars.robots}"`,
+			wantErr: `workflow open_comments (user.yaml): step human: ${vars.robots}: no such variable in vars`,
+		},
+		{
+			name:    "target field the target does not provide",
+			old:     "target: pr",
+			new:     "target: repo",
+			wantErr: `step comments: operation listCommentsOnAPullRequest needs parameter pull_request_id, which neither params nor the "repo" target provide`,
+		},
+		{
+			name:    "unknown workflow key",
+			old:     "description:",
+			new:     "descripton:",
+			wantErr: "user.yaml: yaml: unmarshal errors:\n  line 4: field descripton not found in type workflow.Def",
+		},
+		{
+			name:    "unknown step key",
+			old:     "exclude_authors:",
+			new:     "exclude_author:",
+			wantErr: `step human: unknown key "exclude_author" (valid: id, kind, from, where, exclude_authors)`,
+		},
+		{
+			name:    "unknown operation parameter",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listCommentsOnAPullRequest\n        params: { sort: -created_on }",
+			wantErr: `step comments: operation listCommentsOnAPullRequest has no parameter "sort" (valid: page, pagelen, pull_request_id, repo_slug, workspace)`,
+		},
+		{
+			name:    "parameter value of the wrong type",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listCommentsOnAPullRequest\n        params: { pagelen: banana }",
+			wantErr: `step comments: params.pagelen: expected an integer, got "banana"`,
+		},
+		{
+			name:    "empty path parameter",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: listCommentsOnAPullRequest\n        params: { repo_slug: \"\" }",
+			wantErr: "step comments: params.repo_slug: a path parameter must not be empty",
+		},
+		{
+			name:    "unknown predicate operator",
+			old:     "exists: false",
+			new:     "like: none",
+			wantErr: `step comments: where resolution: unknown operator "like" (valid: eq, ne, in, exists, glob, not_glob)`,
+		},
+		{
+			name:    "unknown kind",
+			old:     "kind: comment_filter",
+			new:     "kind: shell",
+			wantErr: `step human: unknown kind "shell" (valid: comment_filter, op, rank)`,
+		},
+		{
+			name:    "step disallowed by allowed_methods",
+			policy:  getOnly,
+			wantErr: `workflow open_comments (user.yaml): step comments: operation listCommentsOnAPullRequest uses GET, which is not allowed by server.allowed_methods`,
+		},
+		{
+			name:    "write operation",
+			old:     "op: listCommentsOnAPullRequest",
+			new:     "op: createACommentOnAPullRequest",
+			wantErr: "step comments: operation createACommentOnAPullRequest is POST; op steps only read (GET)",
+		},
+		{
+			name:    "unknown exposure",
+			old:     "expose: [cli]",
+			new:     "expose: [cli, slack]",
+			wantErr: `expose: unknown value "slack" (valid: tool, prompt, cli)`,
+		},
+		{
+			name:    "prompt exposure without prompt",
+			old:     "expose: [cli]",
+			new:     "expose: [prompt]",
+			wantErr: "expose prompt needs a prompt",
+		},
+		{
+			name:    "quote outside fields",
+			old:     "quote: [content.raw]",
+			new:     "quote: [content.html]",
+			wantErr: `output.quote: "content.html" is not one of output.fields`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			policy := tt.policy
+			if policy == nil {
+				policy = config.DefaultConfig()
+			}
+			yaml := validWorkflow
+			if tt.old != "" {
+				if !strings.Contains(yaml, tt.old) {
+					t.Fatalf("validWorkflow has no %q", tt.old)
+				}
+				yaml = strings.Replace(yaml, tt.old, tt.new, 1)
+			}
+			_, err := build(yaml, policy)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("err = %v\nwant it to contain %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func mustPolicy(t *testing.T, yaml string) *config.Config {
+	t.Helper()
+	cfg, err := config.Parse([]byte(yaml))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+func TestNew_EmbeddedWorkflowDisallowedByPolicyIsLeftOut(t *testing.T) {
+	e, err := workflow.New(workflow.Embedded(), workflow.Deps{
+		Catalog: catalog.Default(),
+		Policy:  mustPolicy(t, `server: { allowed_methods: ["POST"] }`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if specs := e.List(); len(specs) != 0 {
+		t.Errorf("List() = %v, want none", specs)
+	}
+}
+
+func writeFile(t *testing.T, dir, name, content string) string {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func names(t *testing.T, defs workflow.Defs) []string {
+	t.Helper()
+	e, err := workflow.New(defs, workflow.Deps{Catalog: catalog.Default()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, s := range e.List() {
+		out = append(out, s.Name+":"+strings.Join(s.Expose, "+"))
+	}
+	return out
+}
+
+func TestLoad_UserReplacesByNameAndAdds(t *testing.T) {
+	dir := t.TempDir()
+	user := writeFile(t, dir, "user.yaml", validWorkflow+strings.ReplaceAll(strings.TrimPrefix(validWorkflow, "\nworkflows:\n"), "open_comments", "triage_pr_comments"))
+	defs, err := workflow.Load(workflow.Sources{User: user, Repo: filepath.Join(dir, "missing.yaml")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := names(t, defs); !slices.Equal(got, []string{"open_comments:cli", "triage_pr_comments:cli"}) {
+		t.Errorf("workflows = %v", got)
+	}
+	if defs["triage_pr_comments"].Source != user || len(defs["triage_pr_comments"].Steps) != 2 {
+		t.Errorf("triage_pr_comments was not replaced as a whole: %+v", defs["triage_pr_comments"])
+	}
+}
+
+func TestLoad_RepoFileOnlyNarrows(t *testing.T) {
+	dir := t.TempDir()
+	load := func(repo string) (workflow.Defs, error) {
+		return workflow.Load(workflow.Sources{Repo: writeFile(t, dir, "repo.yaml", repo)})
+	}
+
+	defs, err := load("workflows:\n  triage_pr_comments: { expose: [cli], budget: { tokens: 1000 } }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := names(t, defs); !slices.Equal(got, []string{"triage_pr_comments:cli"}) || defs["triage_pr_comments"].Budget.Tokens != 1000 {
+		t.Errorf("narrowed workflows = %v, budget %d", got, defs["triage_pr_comments"].Budget.Tokens)
+	}
+
+	defs, err = load("workflows:\n  triage_pr_comments: { enabled: false }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(defs) != 0 {
+		t.Errorf("disabled workflow still loaded: %v", defs)
+	}
+
+	for repo, wantErr := range map[string]string{
+		"workflows:\n  mine: { enabled: true }\n":                          `unknown workflow "mine" (a repository file cannot add workflows)`,
+		"workflows:\n  triage_pr_comments: { expose: [cli, slack] }\n":     `expose "slack" widens the workflow`,
+		"workflows:\n  triage_pr_comments: { budget: { tokens: 9000 } }\n": "budget.tokens must be from 1 to 3000",
+		"workflows:\n  triage_pr_comments: { steps: [] }\n":                "a repository file may only set enabled, expose and budget",
+		"workflows:\n  triage_pr_comments: { vars: { bots: [] } }\n":       "a repository file may only set enabled, expose and budget",
+	} {
+		if _, err := load(repo); err == nil || !strings.Contains(err.Error(), wantErr) {
+			t.Errorf("repo file %q: err = %v, want %q", repo, err, wantErr)
+		}
+	}
+}
+
+func TestList_SortedByName(t *testing.T) {
+	yaml := validWorkflow + strings.ReplaceAll(strings.TrimPrefix(validWorkflow, "\nworkflows:\n"), "open_comments", "a_comments")
+	defs, err := workflow.Parse([]byte(yaml), "user.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, d := range workflow.Embedded() {
+		defs[name] = d
+	}
+	if got := names(t, defs); !slices.Equal(got, []string{"a_comments:cli", "open_comments:cli", "triage_pr_comments:tool+prompt+cli"}) {
+		t.Errorf("List() = %v", got)
+	}
+}

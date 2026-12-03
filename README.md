@@ -257,6 +257,7 @@ Use the short guides on this first page to get started, then switch to the detai
 
 - **CLI**: [docs/cli.md](./docs/cli.md)
 - **MCP**: [docs/mcp.md](./docs/mcp.md)
+- **Workflows** (composite commands declared as data, `bb-cli wf`): [docs/workflows.md](./docs/workflows.md)
 - **Terraform provider docs**: [docs/index.md](./docs/index.md) and the [Terraform Registry docs](https://registry.terraform.io/providers/FabianSchurig/bitbucket/latest)
 - **Terraform guides** (hand-written, under `docs/guides/`): [managing deployment environments across repositories](./docs/guides/deployment-environments.md)
 - **Real-API E2E test coverage**: [docs/e2e-coverage.md](./docs/e2e-coverage.md) — auto-generated list of which resource groups are exercised by `TestAccRealAPI_*` tests, and which are still missing coverage.

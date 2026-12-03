@@ -311,3 +311,77 @@ func TestExtractFromPath(t *testing.T) {
 		})
 	}
 }
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDiscover(t *testing.T) {
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, ".git", "config"), "[remote \"origin\"]\n\turl = git@bitbucket.org:myteam/myrepo.git\n")
+	writeFile(t, filepath.Join(root, ".git", "HEAD"), "ref: refs/heads/feature/login-fix\n")
+	sub := filepath.Join(root, "src", "pkg")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	got := Discover(sub)
+	want := Repo{Root: root, Workspace: "myteam", RepoSlug: "myrepo", Branch: "feature/login-fix"}
+	if got != want {
+		t.Errorf("Discover() = %+v, want %+v", got, want)
+	}
+
+	writeFile(t, filepath.Join(root, ".git", "HEAD"), "59a891da3e36c0ffee1234567890abcdef123456\n")
+	if got := Discover(root).Branch; got != "" {
+		t.Errorf("detached HEAD: Branch = %q, want empty", got)
+	}
+}
+
+func TestDiscover_EnvOverridesRemote(t *testing.T) {
+	t.Setenv("BITBUCKET_WORKSPACE", "envws")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, ".git", "config"), "[remote \"origin\"]\n\turl = https://bitbucket.org/myteam/myrepo.git\n")
+	writeFile(t, filepath.Join(root, ".git", "HEAD"), "ref: refs/heads/main\n")
+
+	got := Discover(root)
+	want := Repo{Root: root, Workspace: "envws", RepoSlug: "myrepo", Branch: "main"}
+	if got != want {
+		t.Errorf("Discover() = %+v, want %+v", got, want)
+	}
+}
+
+func TestDiscover_LinkedWorktree(t *testing.T) {
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	root := t.TempDir()
+	mainGit := filepath.Join(root, "main", ".git")
+	writeFile(t, filepath.Join(mainGit, "config"), "[remote \"origin\"]\n\turl = git@bitbucket.org:myteam/myrepo.git\n")
+	writeFile(t, filepath.Join(mainGit, "HEAD"), "ref: refs/heads/main\n")
+	wtGit := filepath.Join(mainGit, "worktrees", "feature")
+	writeFile(t, filepath.Join(wtGit, "HEAD"), "ref: refs/heads/feature/x\n")
+	writeFile(t, filepath.Join(wtGit, "commondir"), "../..\n")
+	writeFile(t, filepath.Join(root, "feature", ".git"), "gitdir: "+wtGit+"\n")
+
+	got := Discover(filepath.Join(root, "feature"))
+	want := Repo{Root: filepath.Join(root, "feature"), Workspace: "myteam", RepoSlug: "myrepo", Branch: "feature/x"}
+	if got != want {
+		t.Errorf("Discover() = %+v, want %+v", got, want)
+	}
+}
+
+func TestDiscover_NoCheckout(t *testing.T) {
+	t.Setenv("BITBUCKET_WORKSPACE", "")
+	t.Setenv("BITBUCKET_REPO_SLUG", "")
+	if got := Discover(t.TempDir()); got != (Repo{}) {
+		t.Errorf("Discover() = %+v, want zero", got)
+	}
+}

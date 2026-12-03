@@ -240,7 +240,7 @@ func withDefault(m map[string]string, key, value string) map[string]string {
 	if _, ok := m[key]; ok {
 		return m
 	}
-	out := make(map[string]string, len(m)+1)
+	out := map[string]string{}
 	for k, v := range m {
 		out[k] = v
 	}
