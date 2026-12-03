@@ -12,8 +12,8 @@ This playbook retrieves all unresolved feedback on a Pull Request and guides you
 ## Steps
 
 ### Step 1: Fetch and Consolidate PR Comments
-1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `bitbucket_repositories` operations if needed.
-2. Call `bitbucket_pr` with operation `listCommentsOnAPullRequest` using the `pull_request_id`.
+1. Resolve the `workspace` and `repo_slug` if they were not explicitly passed. Check the local git config or use `{{tool "repos"}}` operations if needed.
+2. Call `{{tool "pr"}}` with operation `listCommentsOnAPullRequest` using the `pull_request_id`.
 3. Filter out deleted or already resolved comment threads. 
 4. Consolidate the active, unresolved comments into a structured, numbered list. For each comment, extract and display:
    - **ID:** The comment ID
@@ -40,7 +40,7 @@ Step through each unresolved comment thread one-by-one. For each thread:
 4. **Apply Fixes & Resolve Thread:**
    - If the user agrees to a fix, use your workspace file-editing tools to apply the changes in the codebase.
    - Run tests to confirm the fix is correct.
-   - Invoke `bitbucket_pr` with operation `resolveACommentThread` (using the comment's `id` or thread ID) to mark the comment resolved on Bitbucket.
+   - Invoke `{{tool "pr"}}` with operation `resolveACommentThread` (using the comment's `id` or thread ID) to mark the comment resolved on Bitbucket.
    - If the user decides to skip or ignore the comment, leave the thread open or reply explaining the reasoning using `createACommentOnAPullRequest` (setting `parent.id` to the comment ID).
 
 ### Step 3: Loop and Finalize

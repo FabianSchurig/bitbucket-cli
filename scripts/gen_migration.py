@@ -598,6 +598,35 @@ def render(repo_root: Path) -> str:
     lines.append("- nested or computed fields")
     lines.append("- fields whose semantics changed even when the name looks similar")
     lines.append("")
+    lines.append("## `bb-mcp`: `mcp_config.yaml` is merged over the defaults")
+    lines.append("")
+    lines.append(
+        "Earlier `bb-mcp` releases used a user `mcp_config.yaml` *instead of* the "
+        "embedded default configuration. It is now merged over the defaults, so a "
+        "file with a single `tool_overrides` entry keeps the default `DELETE` denial "
+        "and the hidden `bitbucket_addon` / `bitbucket_properties` tools."
+    )
+    lines.append("")
+    lines.append("If you relied on the old replace semantics:")
+    lines.append("")
+    lines.append(
+        "- To expose `DELETE`, set `server.allowed_methods` explicitly, e.g. "
+        '`["GET", "POST", "PUT", "PATCH", "DELETE"]`.'
+    )
+    lines.append("- To show every tool, set `server.ignored_tools: []`.")
+    lines.append(
+        "- Default description overrides stay unless you override them; set "
+        '`description: ""` to fall back to the generated description.'
+    )
+    lines.append(
+        "- `allowed_methods: []` used to allow every method and is now a startup "
+        "error. List the methods you want explicitly."
+    )
+    lines.append("")
+    lines.append(
+        "See [Configuration merge semantics](./docs/mcp.md#configuration-merge-semantics)."
+    )
+    lines.append("")
     return "\n".join(lines) + "\n"
 
 

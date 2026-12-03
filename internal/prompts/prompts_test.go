@@ -6,11 +6,15 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
+
+var playbookTools = []string{mcptools.PRToolGroup.Name, mcptools.ReposToolGroup.Name}
 
 func TestRegister_PromptsListedByClient(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server)
+	Register(server, playbookTools)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -58,7 +62,7 @@ func TestRegister_PromptsListedByClient(t *testing.T) {
 
 func TestRegister_GetPromptReturnsContent(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server)
+	Register(server, playbookTools)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -131,5 +135,41 @@ func TestRegister_GetPromptReturnsContent(t *testing.T) {
 	}
 	if !strings.Contains(tcGriller.Text, "789") {
 		t.Error("expected templated Pull Request ID to be present in griller output")
+	}
+}
+
+func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
+	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
+	Register(server, []string{mcptools.PRToolGroup.Name})
+
+	ctx := context.Background()
+	ct, st := mcp.NewInMemoryTransports()
+	serverSession, err := server.Connect(ctx, st, nil)
+	if err != nil {
+		t.Fatalf("server connect: %v", err)
+	}
+	defer func() { _ = serverSession.Close() }()
+	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "v0.0.1"}, nil)
+	clientSession, err := client.Connect(ctx, ct, nil)
+	if err != nil {
+		t.Fatalf("client connect: %v", err)
+	}
+	defer func() { _ = clientSession.Close() }()
+
+	for prompt, err := range clientSession.Prompts(ctx, nil) {
+		if err != nil {
+			t.Fatalf("listing prompts: %v", err)
+		}
+		t.Errorf("prompt %s should be skipped without %s", prompt.Name, mcptools.ReposToolGroup.Name)
+	}
+}
+
+func TestPromptHandler_UndeclaredToolFails(t *testing.T) {
+	pb := allPlaybooks[0]
+	pb.Tools = map[string]string{"pr": mcptools.PRToolGroup.Name}
+
+	_, err := promptHandler(pb)(context.Background(), &mcp.GetPromptRequest{Params: &mcp.GetPromptParams{}})
+	if err == nil || !strings.Contains(err.Error(), `undeclared tool "repos"`) {
+		t.Fatalf("expected an undeclared tool error, got %v", err)
 	}
 }

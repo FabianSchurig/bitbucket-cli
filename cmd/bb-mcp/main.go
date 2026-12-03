@@ -4,8 +4,9 @@
 // type (pull requests, repositories, pipelines, etc.). Each tool uses a
 // CRUD-combined design with an "operation" parameter.
 //
-// An optional mcp_config.yaml file in the working directory controls which
-// tools and HTTP methods are exposed at runtime.
+// An optional mcp_config.yaml file in the working directory is merged over the
+// embedded default configuration and controls which tools and HTTP methods are
+// exposed at runtime.
 //
 // Install:
 //
@@ -75,10 +76,10 @@ func main() {
 	)
 
 	// Register filtered Bitbucket tool groups.
-	registerAllTools(server, cfg)
+	registered := registerAllTools(server, cfg)
 
-	// Register MCP prompts (playbooks).
-	prompts.Register(server)
+	// Register MCP prompts (playbooks) whose tools are available.
+	prompts.Register(server, registered)
 
 	ctx := context.Background()
 	switch *transport {
@@ -110,7 +111,10 @@ func newSSEHandler(server *mcp.Server) http.Handler {
 	return protection.Handler(handler)
 }
 
-func registerAllTools(server *mcp.Server, cfg *config.Config) {
+// registerAllTools registers the tool groups permitted by cfg and returns the
+// names of the registered tools.
+func registerAllTools(server *mcp.Server, cfg *config.Config) []string {
+	var registered []string
 	for _, group := range mcptools.AllToolGroups {
 		// Filter 1: Skip entirely if the tool name is ignored.
 		if cfg.IsToolIgnored(group.Name) {
@@ -137,5 +141,7 @@ func registerAllTools(server *mcp.Server, cfg *config.Config) {
 		}
 
 		mcptools.RegisterToolGroup(server, filtered)
+		registered = append(registered, filtered.Name)
 	}
+	return registered
 }

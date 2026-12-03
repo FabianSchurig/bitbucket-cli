@@ -194,13 +194,41 @@ The reference is regenerated automatically from the Bitbucket OpenAPI schemas wh
 
 ## Default configuration
 
-When no `mcp_config.yaml` is present in the working directory the server uses a built-in default that:
+The server always starts from a built-in default configuration that:
 
 - **Allows** `GET`, `POST`, `PUT`, `PATCH` — no `DELETE` operations exposed.
 - **Hides** `bitbucket_addon` and `bitbucket_properties` (platform/admin tools).
 - **Applies** LLM-optimised descriptions for the eight most important daily tools.
 
-To override, create an `mcp_config.yaml` in your working directory — use [`internal/config/default_mcp_config.yaml`](../internal/config/default_mcp_config.yaml) as a commented starting point.
+To customise it, create an `mcp_config.yaml` in your working directory (or pass `--config <path>`). See [`internal/config/default_mcp_config.yaml`](../internal/config/default_mcp_config.yaml) for every supported key.
+
+### Configuration merge semantics
+
+Your `mcp_config.yaml` is merged over the built-in default; it does not replace it. You only write the keys you want to change:
+
+| Key | If you set it | If you omit it (or set it to `null`) |
+|---|---|---|
+| `server.allowed_methods` | Replaces the default list | Default list (`GET`, `POST`, `PUT`, `PATCH`) |
+| `server.ignored_tools` | Replaces the default list (`[]` hides nothing) | Default list (`bitbucket_addon`, `bitbucket_properties`) |
+| `tool_overrides.<tool>` | Merged per tool | Default overrides for that tool |
+| `tool_overrides.<tool>.description` | Replaces the default (`""` uses the generated description) | Default description |
+| `tool_overrides.<tool>.operations.<id>` | Merged per operation, same rules as `description` | Default operation overrides |
+
+For example, this file only changes the search description. `DELETE` stays blocked, and `bitbucket_addon` and `bitbucket_properties` stay hidden:
+
+```yaml
+tool_overrides:
+  bitbucket_search:
+    description: "Search code in our monorepo first."
+```
+
+The server validates the merged configuration at startup and exits with an error if:
+
+- `allowed_methods` is an empty list (`[]`). An empty list is rejected rather than treated as "allow all" or "deny all", so list the methods explicitly.
+- `allowed_methods` contains something other than `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` or `OPTIONS` (case-insensitive).
+- the file contains an unknown key (for example `allowed_method`) or is not valid YAML.
+
+The Playbook prompts (`bitbucket_pr_reviewer`, `bitbucket_comments_griller`) need `bitbucket_pr` and `bitbucket_repos`. If your configuration hides either tool, the server does not list those prompts.
 
 ## Example VS Code configuration (direct `bb-mcp`)
 
