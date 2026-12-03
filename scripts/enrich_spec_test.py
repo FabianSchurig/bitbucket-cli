@@ -285,5 +285,32 @@ class SchemaExtensionPatchTests(unittest.TestCase):
         self.assertEqual(enrich_spec.apply_schema_extension_patches({"components": {"schemas": {}}}), 0)
 
 
+MERGE_PATH = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge"
+DECLINE_PATH = "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline"
+
+
+class RiskPatchTests(unittest.TestCase):
+    def test_merge_and_decline_are_destructive(self):
+        spec = {"paths": {
+            MERGE_PATH: {"post": {"operationId": "mergeAPullRequest"}},
+            DECLINE_PATH: {"post": {"operationId": "declineAPullRequest"}},
+        }}
+        self.assertEqual(enrich_spec.apply_risk_patches(spec), 2)
+        self.assertEqual(spec["paths"][MERGE_PATH]["post"]["x-bb-risk"], "destructive")
+        self.assertEqual(spec["paths"][DECLINE_PATH]["post"]["x-bb-risk"], "destructive")
+
+    def test_published_risk_is_not_overridden(self):
+        spec = {"paths": {MERGE_PATH: {"post": {"operationId": "m", "x-bb-risk": "write"}}}}
+        self.assertEqual(enrich_spec.apply_risk_patches(spec), 0)
+        self.assertEqual(spec["paths"][MERGE_PATH]["post"]["x-bb-risk"], "write")
+
+    def test_missing_operations_are_skipped(self):
+        self.assertEqual(enrich_spec.apply_risk_patches({"paths": {}}), 0)
+
+    def test_every_patch_names_a_known_tier(self):
+        for key, tier in enrich_spec.RISK_PATCHES.items():
+            self.assertIn(tier, enrich_spec.RISK_TIERS, key)
+
+
 if __name__ == "__main__":
     unittest.main()

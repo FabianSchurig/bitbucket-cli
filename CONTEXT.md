@@ -17,13 +17,19 @@ An MCP playbook that takes local code-review findings (e.g., from Matt Pocock's 
 An MCP playbook that retrieves all unresolved comments from a Bitbucket Pull Request and guides the user through an interactive, step-by-step grilling session to address and resolve each comment.
 
 ### Operation Catalog
-The generated, data-only list of every Bitbucket API operation `bb-mcp` can expose (`internal/catalog/catalog.gen.json`): id, group, method, path, summary, description, parameters, nested body schema, envelope, pagination, multipart and scopes. It contains no tool names or tool descriptions.
+The generated, data-only list of every Bitbucket API operation `bb-mcp` can expose (`internal/catalog/catalog.gen.json`): id, group, method, path, tier, summary, description, parameters, nested body schema (with enum values), envelope, pagination, multipart and scopes. It contains no tool names or tool descriptions.
 
 ### Tool Surface
 The runtime module (`internal/mcptools`, `Register(server, catalog, policy, mode, client)`) that turns the Operation Catalog into MCP tools and applies the configuration policy (ignored tools, allowed methods, description overrides) in one place. Tools are always listed sorted by name.
 
+### Tier
+What an operation does to Bitbucket state: `read`, `write` or `destructive`. It follows the HTTP method unless the `x-bb-risk` overlay in `scripts/enrich_spec.py` says otherwise (merge and decline are destructive `POST`s). The Operation Catalog carries it.
+
 ### Tool Mode
-How the Tool Surface shapes operations into tools. `grouped` (the only mode today) exposes one `bitbucket_<group>` tool per catalog group with an `operation` enum.
+How the Tool Surface shapes operations into tools. `grouped` (the default) exposes one `bitbucket_<group>` tool per catalog group with an `operation` enum. `tiered` exposes `bitbucket_<group>_<tier>` tools, annotated for their Tier, with a typed `body` object.
+
+### Tool Policy
+The configuration rules that remove operations from the Tool Surface, in order of precedence: `read_only`, `ignored_tools`/`exclude_tools`, `toolsets`, `allowed_methods`. They apply in every Tool Mode.
 
 ### Cursor
 An opaque token in a truncated list result's footer (`# showing 30 of 76 — pass cursor=…`). MCP list operations return at most `limit` items (default 30, max 100); passing the cursor with the same operation and parameters returns the next items. Playbooks that need every item (e.g. all PR comments) follow cursors until no footer remains.

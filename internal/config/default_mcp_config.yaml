@@ -1,4 +1,19 @@
 server:
+  # grouped: one bitbucket_<group> tool per group with an operation enum.
+  # tiered:  bitbucket_<group>_read, _write and _destructive per group, each
+  #          annotated for its tier, with a typed nested body object.
+  mode: grouped
+
+  # Expose only read operations. Wins over every other setting below.
+  read_only: false
+
+  # Groups to expose, e.g. [pr, repos, pipelines]. Omit to expose all groups.
+  # toolsets: [pr, repos]
+
+  # Tool names to hide. bitbucket_<group> hides every tier of the group,
+  # bitbucket_<group>_<tier> hides one tier (also in grouped mode).
+  exclude_tools: []
+
   # Only allow safe read/write operations by default. No destructive deletions.
   allowed_methods: ["GET", "POST", "PUT", "PATCH"]
 
@@ -201,14 +216,15 @@ tool_overrides:
     description: >
       Track deployments across environments (staging, production, etc.).
     operations:
-      findDeployments:
+      getDeploymentsForRepository:
         description: >
           Lists recent deployments across all environments. Each entry includes
           the environment name, state (IN_PROGRESS/COMPLETED/FAILED), the
           deployed commit hash, and timestamps. Use this to check what version
           is live before starting a hotfix.
-      findEnvironments:
+      getEnvironmentsForRepository:
         description: >
           Lists all deployment environments configured for the repository
           (e.g., Test, Staging, Production) with their UUIDs. Use the UUID
-          in findDeployments or createDeploymentVariable calls.
+          with getEnvironmentForRepository, or with the pipelines
+          operation createDeploymentVariable.

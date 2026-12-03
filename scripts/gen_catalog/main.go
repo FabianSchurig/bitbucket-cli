@@ -69,7 +69,10 @@ func buildGroup(schema *spec.Schema) (catalog.Group, error) {
 	_, use, short, _ := spec.CommandMeta(schema.Info)
 	group := catalog.Group{ID: use, Summary: short}
 	for _, op := range spec.BuildOperations(schema) {
-		o := buildOperation(use, op)
+		o, err := buildOperation(use, op)
+		if err != nil {
+			return catalog.Group{}, err
+		}
 		view, err := spec.SchemaView(schema.Components.Schemas, op.ResponseSchema)
 		if err != nil {
 			return catalog.Group{}, fmt.Errorf("operation %s: %w", op.OperationID, err)
@@ -82,7 +85,11 @@ func buildGroup(schema *spec.Schema) (catalog.Group, error) {
 	return group, nil
 }
 
-func buildOperation(group string, op spec.OperationDef) catalog.Operation {
+func buildOperation(group string, op spec.OperationDef) (catalog.Operation, error) {
+	tier, err := catalog.OperationTier(op.Method, op.Risk)
+	if err != nil {
+		return catalog.Operation{}, fmt.Errorf("operation %s: %w", op.OperationID, err)
+	}
 	params := make([]catalog.Param, 0, len(op.Params))
 	for _, p := range op.Params {
 		params = append(params, catalog.Param{Name: p.Name, In: p.In, Type: p.Type, Required: p.Required})
@@ -102,7 +109,8 @@ func buildOperation(group string, op spec.OperationDef) catalog.Operation {
 		Paginated:    op.Paginated,
 		Multipart:    op.MultipartFiles,
 		Scopes:       op.Scopes,
-	}
+		Tier:         tier,
+	}, nil
 }
 
 func bodyFields(fields []spec.BodyField) []catalog.BodyField {
@@ -122,6 +130,7 @@ func bodyFields(fields []spec.BodyField) []catalog.BodyField {
 			Name:        f.Path,
 			Type:        typ,
 			Description: f.Desc,
+			Enum:        f.Enum,
 			Required:    f.Required,
 			Fields:      bodyFields(f.ItemFields),
 		})

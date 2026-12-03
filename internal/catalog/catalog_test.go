@@ -134,3 +134,64 @@ func TestFlatBodyFields(t *testing.T) {
 		t.Errorf("FlatBodyFields:\n got %+v\nwant %+v", got, want)
 	}
 }
+
+func TestParse_RejectsMissingOrUnknownTier(t *testing.T) {
+	for _, tier := range []string{``, `,"tier":"admin"`} {
+		data := `{"groups":[{"id":"pr","operations":[{"id":"getPR","group":"pr","method":"GET","path":"/pr"` + tier + `}]}]}`
+		if _, err := catalog.Parse([]byte(data)); err == nil {
+			t.Errorf("expected an error for tier %q", tier)
+		}
+	}
+}
+
+func TestOperationTier(t *testing.T) {
+	tests := []struct {
+		method, risk string
+		want         catalog.Tier
+	}{
+		{"GET", "", catalog.TierRead},
+		{"head", "", catalog.TierRead},
+		{"POST", "", catalog.TierWrite},
+		{"PUT", "", catalog.TierWrite},
+		{"PATCH", "", catalog.TierWrite},
+		{"DELETE", "", catalog.TierDestructive},
+		{"POST", "destructive", catalog.TierDestructive},
+		{"POST", "read", catalog.TierRead},
+		{"DELETE", "write", catalog.TierWrite},
+	}
+	for _, tt := range tests {
+		got, err := catalog.OperationTier(tt.method, tt.risk)
+		if err != nil || got != tt.want {
+			t.Errorf("OperationTier(%q, %q) = %q, %v; want %q", tt.method, tt.risk, got, err, tt.want)
+		}
+	}
+	if _, err := catalog.OperationTier("POST", "dangerous"); err == nil {
+		t.Error("expected an error for an unknown risk")
+	}
+}
+
+func TestDefault_RiskOverlay(t *testing.T) {
+	want := map[string]catalog.Tier{
+		"mergeAPullRequest":      catalog.TierDestructive,
+		"declineAPullRequest":    catalog.TierDestructive,
+		"stopPipeline":           catalog.TierDestructive,
+		"unapproveAPullRequest":  catalog.TierWrite,
+		"searchCodeInAWorkspace": catalog.TierRead,
+		"createAPullRequest":     catalog.TierWrite,
+		"deleteARepository":      catalog.TierDestructive,
+		"listPullRequests":       catalog.TierRead,
+	}
+	for _, g := range catalog.Default().Groups {
+		for _, op := range g.Operations {
+			if tier, ok := want[op.ID]; ok {
+				if op.Tier != tier {
+					t.Errorf("%s: tier %q, want %q", op.ID, op.Tier, tier)
+				}
+				delete(want, op.ID)
+			}
+		}
+	}
+	for id := range want {
+		t.Errorf("%s is not in the catalog", id)
+	}
+}

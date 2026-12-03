@@ -3,8 +3,9 @@
 // instructions for common workflows.
 //
 // Playbooks reference MCP tools through the "tool" template function, which
-// resolves a key declared in the playbook's Tools map to the registered tool
-// name, so rendered prompts never name a tool that does not exist.
+// resolves a key declared in the playbook's Tools map to the tool that holds
+// that group and tier in the server's tool mode, so rendered prompts never
+// name a tool that does not exist.
 package prompts
 
 import (
@@ -17,6 +18,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -27,8 +29,20 @@ var playbooks embed.FS
 type playbook struct {
 	Name        string
 	Description string
-	File        string            // path within the embedded FS
-	Tools       map[string]string // template key → MCP tool name
+	File        string             // path within the embedded FS
+	Tools       map[string]toolRef // template key → tool
+}
+
+// toolRef names the operations a playbook calls through one template key.
+type toolRef struct {
+	Group string
+	Tier  catalog.Tier
+}
+
+var prTools = map[string]toolRef{
+	"pr":       {"pr", catalog.TierRead},
+	"pr_write": {"pr", catalog.TierWrite},
+	"repos":    {"repos", catalog.TierRead},
 }
 
 var allPlaybooks = []playbook{
@@ -36,19 +50,13 @@ var allPlaybooks = []playbook{
 		Name:        "bitbucket_pr_reviewer",
 		Description: "A step-by-step guide to reviewing a pull request on Bitbucket (integrates with /review skill).",
 		File:        "playbooks/pr_reviewer.md",
-		Tools: map[string]string{
-			"pr":    mcptools.ToolName("pr"),
-			"repos": mcptools.ToolName("repos"),
-		},
+		Tools:       prTools,
 	},
 	{
 		Name:        "bitbucket_comments_griller",
 		Description: "Retrieve all unresolved comments on a Pull Request and run a /grill-with-docs session to resolve them.",
 		File:        "playbooks/comments_griller.md",
-		Tools: map[string]string{
-			"pr":    mcptools.ToolName("pr"),
-			"repos": mcptools.ToolName("repos"),
-		},
+		Tools:       prTools,
 	},
 }
 
@@ -71,38 +79,40 @@ var promptArgs = []*mcp.PromptArgument{
 }
 
 // Register adds the playbook prompts to the MCP server. A playbook is skipped
-// unless every tool it references is in registeredTools.
-func Register(server *mcp.Server, registeredTools []string) {
+// unless every tool it references in mode is in registeredTools.
+func Register(server *mcp.Server, registeredTools []string, mode mcptools.Mode) {
 	for _, pb := range allPlaybooks {
-		if !pb.toolsAvailable(registeredTools) {
+		if !pb.toolsAvailable(registeredTools, mode) {
 			continue
 		}
 		server.AddPrompt(&mcp.Prompt{
 			Name:        pb.Name,
 			Description: pb.Description,
 			Arguments:   promptArgs,
-		}, promptHandler(pb))
+		}, promptHandler(pb, mode))
 	}
 }
 
-func (pb playbook) toolsAvailable(registeredTools []string) bool {
-	for _, name := range pb.Tools {
-		if !slices.Contains(registeredTools, name) {
+func (pb playbook) toolsAvailable(registeredTools []string, mode mcptools.Mode) bool {
+	for _, ref := range pb.Tools {
+		if !slices.Contains(registeredTools, mcptools.ModeToolName(mode, ref.Group, ref.Tier)) {
 			return false
 		}
 	}
 	return true
 }
 
-func (pb playbook) toolName(key string) (string, error) {
-	name, ok := pb.Tools[key]
-	if !ok {
-		return "", fmt.Errorf("playbook %s references undeclared tool %q", pb.Name, key)
+func (pb playbook) toolName(mode mcptools.Mode) func(key string) (string, error) {
+	return func(key string) (string, error) {
+		ref, ok := pb.Tools[key]
+		if !ok {
+			return "", fmt.Errorf("playbook %s references undeclared tool %q", pb.Name, key)
+		}
+		return mcptools.ModeToolName(mode, ref.Group, ref.Tier), nil
 	}
-	return name, nil
 }
 
-func promptHandler(pb playbook) mcp.PromptHandler {
+func promptHandler(pb playbook, mode mcptools.Mode) mcp.PromptHandler {
 	return func(_ context.Context, req *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
 		data, err := playbooks.ReadFile(pb.File)
 		if err != nil {
@@ -110,7 +120,7 @@ func promptHandler(pb playbook) mcp.PromptHandler {
 		}
 
 		tmpl, err := template.New(pb.Name).
-			Funcs(template.FuncMap{"tool": pb.toolName}).
+			Funcs(template.FuncMap{"tool": pb.toolName(mode)}).
 			Parse(string(data))
 		if err != nil {
 			return nil, err

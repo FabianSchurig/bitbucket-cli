@@ -40,7 +40,7 @@ Step through each unresolved comment thread one-by-one. For each thread:
 4. **Apply Fixes & Resolve Thread:**
    - If the user agrees to a fix, use your workspace file-editing tools to apply the changes in the codebase.
    - Run tests to confirm the fix is correct.
-   - Invoke `{{tool "pr"}}` with operation `resolveACommentThread` (using the comment's `id` or thread ID) to mark the comment resolved on Bitbucket.
+   - Invoke `{{tool "pr_write"}}` with operation `resolveACommentThread` (using the comment's `id` or thread ID) to mark the comment resolved on Bitbucket.
    - If the user decides to skip or ignore the comment, leave the thread open or reply explaining the reasoning using `createACommentOnAPullRequest` (setting `parent.id` to the comment ID).
 
 ### Step 3: Loop and Finalize

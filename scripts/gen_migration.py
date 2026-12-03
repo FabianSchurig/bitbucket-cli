@@ -427,6 +427,19 @@ Tool results used to contain the whole Bitbucket response. They now default to `
 
 See [Concise results](./docs/mcp.md#concise-results).""",
     ),
+    (
+        "`bb-mcp`: switching to tiered tools",
+        """\
+`grouped` stays the default mode and its tools are unchanged, apart from the corrected `bitbucket_deployments` operation guidance (it named the non-existent operations `findDeployments` and `findEnvironments`; it now describes `getDeploymentsForRepository` and `getEnvironmentsForRepository`).
+
+To switch, set `server.mode: tiered` in `mcp_config.yaml` or start `bb-mcp --mode tiered`. Then:
+
+- Each `bitbucket_<group>` tool becomes up to three tools, `bitbucket_<group>_read`, `_write` and `_destructive`, annotated with `readOnlyHint` / `destructiveHint`. Merge and decline move to `bitbucket_pr_destructive`.
+- Pass the request body as one `body` object, e.g. `{"title": "T", "source": {"branch": {"name": "feature"}}}`, instead of `body_title` and `body_source_branch_name`. Tiered tools do not advertise `body_*` fields.
+- `tool_overrides` and `ignored_tools` keyed by `bitbucket_<group>` keep working and apply to every tier of the group. Clients or prompts that call tools by name must use the tier names; the built-in Playbooks resolve them automatically.
+
+New settings that work in both modes: `read_only` / `--read-only`, `toolsets` / `--toolsets` and `exclude_tools` / `--exclude-tools`. The default `allowed_methods` blocks `DELETE` but not merge or decline, which are `POST`s; use `--read-only` or `exclude_tools: [bitbucket_pr_destructive]` to block them. See [Tool modes](./docs/mcp.md#tool-modes).""",
+    ),
 ]
 
 

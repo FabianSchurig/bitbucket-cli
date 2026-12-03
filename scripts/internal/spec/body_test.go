@@ -82,3 +82,29 @@ func TestUnresolvedArrayIsMarkedAsJSONArray(t *testing.T) {
 		t.Fatalf("got JSONArray=%v IsArray=%v GoType=%q, want a string field marked as JSON array", f.JSONArray, f.IsArray, f.GoType)
 	}
 }
+
+func TestScalarFieldCarriesEnum(t *testing.T) {
+	schemas := map[string]any{
+		"root": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"markup": map[string]any{"type": "string", "description": "Markup", "enum": []any{"markdown", "plaintext"}},
+				"raw":    map[string]any{"type": "string"},
+			},
+		},
+	}
+	fields := ResolveBodyFields(schemas, "#/components/schemas/root", "", map[string]bool{})
+	byPath := map[string]BodyField{}
+	for _, f := range fields {
+		byPath[f.Path] = f
+	}
+	if got := byPath["markup"].Enum; len(got) != 2 || got[0] != "markdown" || got[1] != "plaintext" {
+		t.Errorf("markup enum = %v, want [markdown plaintext]", got)
+	}
+	if got := byPath["markup"].Desc; got != "Markup [markdown, plaintext]" {
+		t.Errorf("markup desc = %q, want the enum appended", got)
+	}
+	if byPath["raw"].Enum != nil {
+		t.Errorf("raw has no enum, got %v", byPath["raw"].Enum)
+	}
+}

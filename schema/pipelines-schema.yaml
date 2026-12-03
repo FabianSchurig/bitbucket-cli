@@ -1623,6 +1623,7 @@ paths:
       x-atlassian-auth-types:
       - forge-oauth2
       - api-token
+      x-bb-risk: destructive
   /repositories/{workspace}/{repo_slug}/pipelines_config:
     get:
       tags:
@@ -2208,6 +2209,7 @@ paths:
       x-atlassian-auth-types:
       - forge-oauth2
       - api-token
+      x-bb-risk: destructive
     delete:
       tags:
       - Pipelines

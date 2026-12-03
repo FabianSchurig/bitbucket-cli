@@ -1,0 +1,3594 @@
+{
+  "resultType": "complete",
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "test",
+      "version": "v0.0.1"
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "public",
+  "tools": [
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket branch restrictions",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "enum": [
+              "listBranchRestrictions",
+              "getABranchRestrictionRule"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branch-restrictions_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket branch restrictions",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "branch_match_kind": {
+                "description": "One of: branching_model, glob",
+                "type": "string"
+              },
+              "branch_type": {
+                "description": "One of: feature, bugfix, release, hotfix, development, production",
+                "type": "string"
+              },
+              "groups": {
+                "items": {
+                  "properties": {
+                    "full_slug": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "description": "One of: push, delete, force, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_review_group_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass, require_all_comments_resolved",
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "pipelines_source_branches": {
+                "type": "array"
+              },
+              "users": {
+                "items": {
+                  "properties": {
+                    "created_on": {
+                      "type": "string"
+                    },
+                    "display_name": {
+                      "type": "string"
+                    },
+                    "uuid": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "createABranchRestrictionRule",
+              "updateABranchRestrictionRule"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branch-restrictions_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket branching models",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "getTheBranchingModelForARepository",
+              "getTheBranchingModelConfigForARepository",
+              "getTheEffectiveOrCurrentlyAppliedBranchingModelForARepository",
+              "getTheBranchingModelForAProject",
+              "getTheBranchingModelConfigForAProject"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branching-model_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket branching models",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "branch_types": {
+                "items": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "One of: feature, bugfix, release, hotfix",
+                      "type": "string"
+                    },
+                    "prefix": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "development": {
+                "properties": {
+                  "is_valid": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "use_mainbranch": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              },
+              "production": {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "is_valid": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "use_mainbranch": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "updateTheBranchingModelConfigForARepository",
+              "updateTheBranchingModelConfigForAProject"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_branching-model_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read or post CI/CD build statuses tied to individual commits.",
+      "inputSchema": {
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "enum": [
+              "listCommitStatusesForACommit",
+              "getABuildStatusForACommit",
+              "listCommitStatusesForAPullRequest"
+            ],
+            "type": "string"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "q": {
+            "type": "string"
+          },
+          "refname": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commit-statuses_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Read or post CI/CD build statuses tied to individual commits.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "refname": {
+                "type": "string"
+              },
+              "state": {
+                "description": "One of: FAILED, INPROGRESS, STOPPED, SUCCESSFUL",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "createABuildStatusForACommit",
+              "updateABuildStatusForACommit"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commit-statuses_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read commit history and compare branches or commits.",
+      "inputSchema": {
+        "properties": {
+          "binary": {
+            "type": "boolean"
+          },
+          "comment_id": {
+            "type": "integer"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "context": {
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ignore_whitespace": {
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "merge": {
+            "type": "boolean"
+          },
+          "operation": {
+            "enum": [
+              "getACommit",
+              "listACommitsComments",
+              "getACommitComment",
+              "listCommits",
+              "listCommitsWithIncludeexclude",
+              "listCommitsForRevision",
+              "listCommitsForRevisionUsingIncludeexclude",
+              "compareTwoCommits",
+              "compareTwoCommitDiffStats",
+              "getTheCommonAncestorBetweenTwoCommits",
+              "getAPatchForTwoCommits"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "renames": {
+            "type": "boolean"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "revspec": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "boolean"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commits_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Read commit history and compare branches or commits.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "commit": {
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "parents": {
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "content": {
+                "properties": {
+                  "markup": {
+                    "description": "One of: markdown, creole, plaintext",
+                    "type": "string"
+                  },
+                  "raw": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "inline": {
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "start_from": {
+                    "type": "integer"
+                  },
+                  "start_to": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "parent": {
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "comment_id": {
+            "type": "integer"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "approveACommit",
+              "createCommentForACommit",
+              "updateACommitComment"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_commits_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Track deployments across environments (staging, production, etc.).",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "deployment_uuid": {
+            "type": "string"
+          },
+          "environment_uuid": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "description": "- getDeploymentsForRepository: List deployments\n- getDeploymentForRepository: Get a deployment\n- getEnvironmentsForRepository: List environments\n- getEnvironmentForRepository: Get an environment",
+            "enum": [
+              "listRepositoryDeployKeys",
+              "getARepositoryDeployKey",
+              "getDeploymentsForRepository",
+              "getDeploymentForRepository",
+              "getEnvironmentsForRepository",
+              "getEnvironmentForRepository",
+              "listProjectDeployKeys",
+              "getAProjectDeployKey"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_deployments_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Track deployments across environments (staging, production, etc.).",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "added_on": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              },
+              "environment_type": {
+                "properties": {
+                  "name": {
+                    "description": "One of: Test, Staging, Production",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "last_used": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "repository": {
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "enforced_signed_commits": {
+                    "type": "boolean"
+                  },
+                  "fork_policy": {
+                    "description": "One of: allow_forks, no_public_forks, no_forks",
+                    "type": "string"
+                  },
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "has_issues": {
+                    "type": "boolean"
+                  },
+                  "has_wiki": {
+                    "type": "boolean"
+                  },
+                  "is_private": {
+                    "type": "boolean"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "scm": {
+                    "description": "One of: git",
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "restrictions": {
+                "properties": {
+                  "admin_only": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "environment_uuid": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "operation": {
+            "description": "- createEnvironment: Create an environment\n- updateEnvironmentForRepository: Update an environment",
+            "enum": [
+              "addARepositoryDeployKey",
+              "updateARepositoryDeployKey",
+              "createEnvironment",
+              "updateEnvironmentForRepository",
+              "createAProjectDeployKey"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_deployments_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket repository downloads",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "listDownloadArtifacts",
+              "getADownloadArtifactLink"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_downloads_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket repository downloads",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "uploadADownloadArtifact"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_downloads_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket webhooks",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "enum": [
+              "getAWebhookResource",
+              "listSubscribableWebhookTypes",
+              "listWebhooksForARepository",
+              "getAWebhookForARepository",
+              "listWebhooksForAWorkspace",
+              "getAWebhookForAWorkspace"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "subject_type": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_hooks_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket webhooks",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "events": {
+                "type": "array"
+              },
+              "secret": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "createAWebhookForARepository",
+              "updateAWebhookForARepository",
+              "createAWebhookForAWorkspace",
+              "updateAWebhookForAWorkspace"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_hooks_write"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.\n\nDeletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "private_key": {
+                "type": "string"
+              },
+              "public_key": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "description": "- stopPipeline: Stop a pipeline\n- updateRepositoryPipelineKeyPair: Update SSH key pair",
+            "enum": [
+              "stopPipeline",
+              "updateRepositoryPipelineKeyPair"
+            ],
+            "type": "string"
+          },
+          "pipeline_uuid": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pipelines_destructive"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.",
+      "inputSchema": {
+        "properties": {
+          "cache_uuid": {
+            "type": "string"
+          },
+          "created_on": {
+            "type": "string"
+          },
+          "creator.uuid": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "environment_uuid": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "known_host_uuid": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "log_uuid": {
+            "type": "string"
+          },
+          "operation": {
+            "description": "- getDeploymentVariables: List variables for an environment\n- getPipelinesForRepository: List pipelines\n- getRepositoryPipelineCaches: List caches\n- getRepositoryPipelineCacheContentURI: Get cache content URI\n- getPipelineForRepository: Get a pipeline\n- getPipelineStepsForRepository: List steps for a pipeline\n- getPipelineStepForRepository: Get a step of a pipeline\n- getPipelineStepLogForRepository: Get log file for a step\n- getPipelineContainerLog: Get the logs for the build container or a service container for a given step of a pipeline.\n- getPipelineTestReports: Get a summary of test reports for a given step of a pipeline.\n- getPipelineTestReportTestCases: Get test cases for a given step of a pipeline.\n- getPipelineTestReportTestCaseReasons: Get test case reasons (output) for a given test case in a step of a pipeline.\n- getRepositoryPipelineConfig: Get configuration\n- getRepositoryPipelineSchedules: List schedules\n- getRepositoryPipelineSchedule: Get a schedule\n- getRepositoryPipelineScheduleExecutions: List executions of a schedule\n- getRepositoryPipelineSshKeyPair: Get SSH key pair\n- getRepositoryPipelineKnownHosts: List known hosts\n- getRepositoryPipelineKnownHost: Get a known host\n- getRepositoryPipelineVariables: List variables for a repository\n- getRepositoryPipelineVariable: Get a variable for a repository\n- getPipelineVariablesForTeam: List variables for an account\n- getPipelineVariableForTeam: Get a variable for a team\n- getPipelineVariablesForUser: List variables for a user\n- getPipelineVariableForUser: Get a variable for a user\n- getOIDCConfiguration: Get OpenID configuration for OIDC in Pipelines\n- getOIDCKeys: Get keys for OIDC in Pipelines\n- getPipelineVariablesForWorkspace: List variables for a workspace\n- getPipelineVariableForWorkspace: Get variable for a workspace",
+            "enum": [
+              "getDeploymentVariables",
+              "getPipelinesForRepository",
+              "getRepositoryPipelineCaches",
+              "getRepositoryPipelineCacheContentURI",
+              "getRepositoryRunners",
+              "getRepositoryRunner",
+              "getPipelineForRepository",
+              "getPipelineStepsForRepository",
+              "getPipelineStepForRepository",
+              "getPipelineStepLogForRepository",
+              "getPipelineContainerLog",
+              "getPipelineTestReports",
+              "getPipelineTestReportTestCases",
+              "getPipelineTestReportTestCaseReasons",
+              "getRepositoryPipelineConfig",
+              "getRepositoryPipelineSchedules",
+              "getRepositoryPipelineSchedule",
+              "getRepositoryPipelineScheduleExecutions",
+              "getRepositoryPipelineSshKeyPair",
+              "getRepositoryPipelineKnownHosts",
+              "getRepositoryPipelineKnownHost",
+              "getRepositoryPipelineVariables",
+              "getRepositoryPipelineVariable",
+              "getPipelineVariablesForTeam",
+              "getPipelineVariableForTeam",
+              "getPipelineVariablesForUser",
+              "getPipelineVariableForUser",
+              "getOIDCConfiguration",
+              "getOIDCKeys",
+              "getWorkspaceRunners",
+              "getWorkspaceRunner",
+              "getPipelineVariablesForWorkspace",
+              "getPipelineVariableForWorkspace"
+            ],
+            "type": "string"
+          },
+          "pipeline_uuid": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "runner_uuid": {
+            "type": "string"
+          },
+          "schedule_uuid": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "step_uuid": {
+            "type": "string"
+          },
+          "target.branch": {
+            "type": "string"
+          },
+          "target.commit.hash": {
+            "type": "string"
+          },
+          "target.ref_name": {
+            "type": "string"
+          },
+          "target.ref_type": {
+            "type": "string"
+          },
+          "target.selector.pattern": {
+            "type": "string"
+          },
+          "target.selector.type": {
+            "type": "string"
+          },
+          "test_case_uuid": {
+            "type": "string"
+          },
+          "trigger_type": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "variable_uuid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pipelines_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Inspect and trigger Bitbucket Pipelines (CI/CD).\nDebugging a failing build:\n  1. getPipelinesForRepository       — List recent runs; note the pipeline UUID.\n  2. getPipelineForRepository        — Get state and result of a specific run.\n  3. getPipelineStepsForRepository   — List steps; identify which step failed.\n  4. getPipelineStepLogForRepository — Read the raw log for the failed step.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "build_number": {
+                "type": "integer"
+              },
+              "build_seconds_used": {
+                "type": "integer"
+              },
+              "completed_on": {
+                "type": "string"
+              },
+              "configuration_sources": {
+                "items": {
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "creator": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "cron_pattern": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "next": {
+                "type": "integer"
+              },
+              "public_key": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "key_type": {
+                    "type": "string"
+                  },
+                  "md5_fingerprint": {
+                    "type": "string"
+                  },
+                  "sha256_fingerprint": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "repository": {
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "enforced_signed_commits": {
+                    "type": "boolean"
+                  },
+                  "fork_policy": {
+                    "description": "One of: allow_forks, no_public_forks, no_forks",
+                    "type": "string"
+                  },
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "has_issues": {
+                    "type": "boolean"
+                  },
+                  "has_wiki": {
+                    "type": "boolean"
+                  },
+                  "is_private": {
+                    "type": "boolean"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "scm": {
+                    "description": "One of: git",
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "secured": {
+                "type": "boolean"
+              },
+              "target": {
+                "properties": {
+                  "ref_name": {
+                    "type": "string"
+                  },
+                  "ref_type": {
+                    "description": "One of: branch",
+                    "type": "string"
+                  },
+                  "selector": {
+                    "properties": {
+                      "pattern": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "One of: branches, tags, bookmarks, default, custom",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "variables": {
+                "items": {
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "secured": {
+                      "type": "boolean"
+                    },
+                    "uuid": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "environment_uuid": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "known_host_uuid": {
+            "type": "string"
+          },
+          "merge_defaults": {
+            "type": "boolean"
+          },
+          "operation": {
+            "description": "- createDeploymentVariable: Create a variable for an environment\n- updateDeploymentVariable: Update a variable for an environment\n- createPipelineForRepository: Run a pipeline\n- updateRepositoryPipelineConfig: Update configuration\n- updateRepositoryBuildNumber: Update the next build number\n- createRepositoryPipelineSchedule: Create a schedule\n- updateRepositoryPipelineSchedule: Update a schedule\n- createRepositoryPipelineKnownHost: Create a known host\n- updateRepositoryPipelineKnownHost: Update a known host\n- createRepositoryPipelineVariable: Create a variable for a repository\n- updateRepositoryPipelineVariable: Update a variable for a repository\n- createPipelineVariableForTeam: Create a variable for a user\n- updatePipelineVariableForTeam: Update a variable for a team\n- createPipelineVariableForUser: Create a variable for a user\n- updatePipelineVariableForUser: Update a variable for a user\n- createPipelineVariableForWorkspace: Create a variable for a workspace\n- updatePipelineVariableForWorkspace: Update variable for a workspace",
+            "enum": [
+              "createDeploymentVariable",
+              "updateDeploymentVariable",
+              "createPipelineForRepository",
+              "createRepositoryRunner",
+              "updateRepositoryRunner",
+              "updateRepositoryPipelineConfig",
+              "updateRepositoryBuildNumber",
+              "createRepositoryPipelineSchedule",
+              "updateRepositoryPipelineSchedule",
+              "createRepositoryPipelineKnownHost",
+              "updateRepositoryPipelineKnownHost",
+              "createRepositoryPipelineVariable",
+              "updateRepositoryPipelineVariable",
+              "createPipelineVariableForTeam",
+              "updatePipelineVariableForTeam",
+              "createPipelineVariableForUser",
+              "updatePipelineVariableForUser",
+              "createWorkspaceRunner",
+              "updateWorkspaceRunner",
+              "createPipelineVariableForWorkspace",
+              "updatePipelineVariableForWorkspace"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "runner_uuid": {
+            "type": "string"
+          },
+          "schedule_uuid": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "target_branch_to_create": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "variable_uuid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pipelines_write"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.\n\nDeletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
+      "inputSchema": {
+        "properties": {
+          "async": {
+            "type": "boolean"
+          },
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "close_source_branch": {
+                "type": "boolean"
+              },
+              "merge_strategy": {
+                "description": "One of: merge_commit, squash, fast_forward, squash_fast_forward, rebase_fast_forward, rebase_merge",
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "declineAPullRequest",
+              "mergeAPullRequest"
+            ],
+            "type": "string"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pr_destructive"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.",
+      "inputSchema": {
+        "properties": {
+          "comment_id": {
+            "type": "integer"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "description": "- getPullrequestsForCommit: List pull requests that contain a commit\n- getRepositoriesPullrequestsActivity: List a pull request activity log",
+            "enum": [
+              "getPullrequestsForCommit",
+              "listDefaultReviewers",
+              "getADefaultReviewer",
+              "listEffectiveDefaultReviewers",
+              "listPullRequests",
+              "listAPullRequestActivityLog",
+              "getAPullRequest",
+              "getRepositoriesPullrequestsActivity",
+              "listCommentsOnAPullRequest",
+              "getACommentOnAPullRequest",
+              "listCommitsOnAPullRequest",
+              "getFileConflictsForAPullRequest",
+              "listChangesInAPullRequest",
+              "getTheDiffStatForAPullRequest",
+              "getTheMergeTaskStatusForAPullRequest",
+              "listPullRequestMergeabilityChecks",
+              "getThePatchForAPullRequest",
+              "listCommitStatusesForAPullRequest",
+              "listTasksOnAPullRequest",
+              "getATaskOnAPullRequest",
+              "listWorkspacePullRequestsForAUser"
+            ],
+            "type": "string"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "q": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "target_username": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pr_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage pull requests in a Bitbucket repository.\nTypical workflow:\n  1. listPullRequests           — Find open PRs; note the pull_request_id.\n  2. getAPullRequest            — Read title, description, reviewers, state.\n  3. listCommentsOnAPullRequest — Read existing review comments.\n  4. listChangesInAPullRequest  — See which files changed.\n  5. createACommentOnAPullRequest — Post a review comment.\n  6. approveAPullRequest / requestChangesForAPullRequest — Submit review.\n  7. mergeAPullRequest          — Merge when all checks pass.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "close_source_branch": {
+                "type": "boolean"
+              },
+              "comment": {
+                "properties": {
+                  "content": {
+                    "properties": {
+                      "markup": {
+                        "description": "One of: markdown, creole, plaintext",
+                        "type": "string"
+                      },
+                      "raw": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "inline": {
+                    "properties": {
+                      "from": {
+                        "type": "integer"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "start_from": {
+                        "type": "integer"
+                      },
+                      "start_to": {
+                        "type": "integer"
+                      },
+                      "to": {
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "parent": {
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "content": {
+                "properties": {
+                  "markup": {
+                    "description": "One of: markdown, creole, plaintext",
+                    "type": "string"
+                  },
+                  "raw": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "description": {
+                "type": "string"
+              },
+              "destination": {
+                "properties": {
+                  "commit": {
+                    "properties": {
+                      "hash": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "draft": {
+                "type": "boolean"
+              },
+              "inline": {
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "start_from": {
+                    "type": "integer"
+                  },
+                  "start_to": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "parent": {
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "pending": {
+                "type": "boolean"
+              },
+              "pullrequest": {
+                "properties": {
+                  "close_source_branch": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "draft": {
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reviewers": {
+                    "items": {
+                      "properties": {
+                        "created_on": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        },
+                        "uuid": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "state": {
+                    "description": "One of: OPEN, MERGED, DECLINED, SUPERSEDED",
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "resolution": {
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "reviewers": {
+                "items": {
+                  "properties": {
+                    "created_on": {
+                      "type": "string"
+                    },
+                    "display_name": {
+                      "type": "string"
+                    },
+                    "uuid": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "source": {
+                "properties": {
+                  "commit": {
+                    "properties": {
+                      "hash": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "state": {
+                "description": "One of: OPEN, MERGED, DECLINED, SUPERSEDED, RESOLVED, UNRESOLVED",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "comment_id": {
+            "type": "integer"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "addAUserToTheDefaultReviewers",
+              "createAPullRequest",
+              "updateAPullRequest",
+              "approveAPullRequest",
+              "createACommentOnAPullRequest",
+              "updateACommentOnAPullRequest",
+              "resolveACommentThread",
+              "requestChangesForAPullRequest",
+              "createATaskOnAPullRequest",
+              "updateATaskOnAPullRequest"
+            ],
+            "type": "string"
+          },
+          "pull_request_id": {
+            "type": "integer"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "target_username": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "integer"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_pr_write"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket project-level branch restrictions (internal API)\n\nDeletes data or cannot be undone (e.g. merge, decline); confirm with the user first.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "values": {
+                "items": {
+                  "properties": {
+                    "branch_match_kind": {
+                      "description": "One of: glob, branching_model",
+                      "type": "string"
+                    },
+                    "branch_type": {
+                      "description": "One of: production, development, bugfix, release, feature, hotfix",
+                      "type": "string"
+                    },
+                    "groups": {
+                      "items": {
+                        "properties": {
+                          "owner": {
+                            "properties": {
+                              "username": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "slug": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "kind": {
+                      "description": "One of: push, force, delete, restrict_merges, require_tasks_to_be_completed, require_approvals_to_merge, require_default_reviewer_approvals_to_merge, require_no_changes_requested, require_passing_builds_to_merge, require_commits_behind, reset_pullrequest_approvals_on_change, smart_reset_pullrequest_approvals, reset_pullrequest_changes_requested_on_change, require_all_dependencies_merged, enforce_merge_checks, allow_auto_merge_when_builds_pass",
+                      "type": "string"
+                    },
+                    "pattern": {
+                      "type": "string"
+                    },
+                    "users": {
+                      "items": {
+                        "properties": {
+                          "uuid": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "value": {
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "branch_type": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "description": "- replaceProjectBranchRestrictionsByBranchType: Replace project branch restrictions matched by branching-model branch type\n- replaceProjectBranchRestrictionsByPattern: Replace project branch restrictions matched by glob pattern",
+            "enum": [
+              "replaceProjectBranchRestrictionsByBranchType",
+              "replaceProjectBranchRestrictionsByPattern"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_project-branch-restrictions_destructive"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket project-level branch restrictions (internal API)",
+      "inputSchema": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "description": "- getProjectBranchRestrictionsGroupedByBranch: List project branch restrictions grouped by branch",
+            "enum": [
+              "getProjectBranchRestrictionsGroupedByBranch"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_project-branch-restrictions_read"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket projects",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "group_slug": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "description": "- getWorkspacesProjectsDefault-Reviewers: Get a default reviewer",
+            "enum": [
+              "listProjectsInAWorkspace",
+              "getAProjectForAWorkspace",
+              "listTheDefaultReviewersInAProject",
+              "getWorkspacesProjectsDefault-Reviewers",
+              "listExplicitGroupPermissionsForAProject",
+              "getAnExplicitGroupPermissionForAProject",
+              "listExplicitUserPermissionsForAProject",
+              "getAnExplicitUserPermissionForAProject"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "selected_user_id": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_projects_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket projects",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "enforced_signed_commits": {
+                "type": "boolean"
+              },
+              "has_publicly_visible_repos": {
+                "type": "boolean"
+              },
+              "is_private": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "permission": {
+                "description": "One of: read, write, create-repo, admin",
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "group_slug": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "createAProjectInAWorkspace",
+              "updateAProjectForAWorkspace",
+              "addTheSpecificUserAsADefaultReviewerForTheProject",
+              "updateAnExplicitGroupPermissionForAProject",
+              "updateAnExplicitUserPermissionForAProject"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "selected_user_id": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_projects_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage branches and tags in a Bitbucket repository.",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "listBranchesAndTags",
+              "listOpenBranches",
+              "getABranch",
+              "listTags",
+              "getATag"
+            ],
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_refs_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage branches and tags in a Bitbucket repository.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tagger": {
+                "properties": {
+                  "raw": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "target": {
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "parents": {
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "createABranch",
+              "createATag"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_refs_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket commit reports and annotations",
+      "inputSchema": {
+        "properties": {
+          "annotationId": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "description": "- getReportsForCommit: List reports\n- getReport: Get a report\n- getAnnotationsForReport: List annotations\n- getAnnotation: Get an annotation",
+            "enum": [
+              "getReportsForCommit",
+              "getReport",
+              "getAnnotationsForReport",
+              "getAnnotation"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_reports_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket commit reports and annotations",
+      "inputSchema": {
+        "properties": {
+          "annotationId": {
+            "type": "string"
+          },
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "annotation_type": {
+                "description": "One of: VULNERABILITY, CODE_SMELL, BUG",
+                "type": "string"
+              },
+              "data": {
+                "items": {
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "One of: BOOLEAN, DATE, DURATION, LINK, NUMBER, PERCENTAGE, TEXT",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "details": {
+                "type": "string"
+              },
+              "external_id": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              },
+              "link": {
+                "type": "string"
+              },
+              "logo_url": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "remote_link_enabled": {
+                "type": "boolean"
+              },
+              "report_type": {
+                "description": "One of: SECURITY, COVERAGE, TEST, BUG",
+                "type": "string"
+              },
+              "reporter": {
+                "type": "string"
+              },
+              "result": {
+                "description": "One of: PASSED, FAILED, PENDING, SKIPPED, IGNORED",
+                "type": "string"
+              },
+              "severity": {
+                "description": "One of: CRITICAL, HIGH, MEDIUM, LOW",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            }
+          },
+          "commit": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "description": "- createOrUpdateReport: Create or update a report\n- createOrUpdateAnnotation: Create or update an annotation",
+            "enum": [
+              "createOrUpdateReport",
+              "bulkCreateOrUpdateAnnotations",
+              "createOrUpdateAnnotation"
+            ],
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_reports_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.",
+      "inputSchema": {
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "format": {
+            "type": "string"
+          },
+          "group_slug": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "max_depth": {
+            "type": "integer"
+          },
+          "operation": {
+            "enum": [
+              "listPublicRepositories",
+              "listRepositoriesInAWorkspace",
+              "getARepository",
+              "listCommitsThatModifiedAFile",
+              "listRepositoryForks",
+              "listWebhooksForARepository",
+              "getAWebhookForARepository",
+              "retrieveTheInheritanceStateForRepositorySettings",
+              "listExplicitGroupPermissionsForARepository",
+              "getAnExplicitGroupPermissionForARepository",
+              "listExplicitUserPermissionsForARepository",
+              "getAnExplicitUserPermissionForARepository",
+              "getTheRootDirectoryOfTheMainBranch",
+              "getFileOrDirectoryContents",
+              "listRepositoriesWatchers",
+              "listRepositoryPermissionsForAUser",
+              "listRepositoryPermissionsInAWorkspaceForAUser"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "renames": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "selected_user_id": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_repos_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Browse and manage Bitbucket repositories and read source files.\nCommon operations:\n  - listRepositoriesInAWorkspace — Find repos by name or project.\n  - getARepository               — Read repo metadata (main branch, links).\n  - getFileOrDirectoryContents   — Read source files or list a directory.\n  - createARepository            — Create a new repo.",
+      "inputSchema": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "enforced_signed_commits": {
+                "type": "boolean"
+              },
+              "events": {
+                "type": "array"
+              },
+              "fork_policy": {
+                "description": "One of: allow_forks, no_public_forks, no_forks",
+                "type": "string"
+              },
+              "full_name": {
+                "type": "string"
+              },
+              "has_issues": {
+                "type": "boolean"
+              },
+              "has_wiki": {
+                "type": "boolean"
+              },
+              "is_private": {
+                "type": "boolean"
+              },
+              "language": {
+                "type": "string"
+              },
+              "mainbranch": {
+                "properties": {
+                  "default_merge_strategy": {
+                    "type": "string"
+                  },
+                  "merge_strategies": {
+                    "type": "array"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "permission": {
+                "description": "One of: read, write, admin",
+                "type": "string"
+              },
+              "project": {
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "enforced_signed_commits": {
+                    "type": "boolean"
+                  },
+                  "has_publicly_visible_repos": {
+                    "type": "boolean"
+                  },
+                  "is_private": {
+                    "type": "boolean"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "scm": {
+                "description": "One of: git",
+                "type": "string"
+              },
+              "secret": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "url": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "files": {
+            "type": "string"
+          },
+          "group_slug": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "createARepository",
+              "updateARepository",
+              "forkARepository",
+              "createAWebhookForARepository",
+              "updateAWebhookForARepository",
+              "setTheInheritanceStateForRepositorySettings",
+              "updateAnExplicitGroupPermissionForARepository",
+              "updateAnExplicitUserPermissionForARepository",
+              "createACommitByUploadingAFile"
+            ],
+            "type": "string"
+          },
+          "parents": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "selected_user_id": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "upload_files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Files to upload (operations: createACommitByUploadingAFile), as an object mapping each repository path to the file's text content, e.g. {\"docs/README.md\": \"# Title\\n\"}.",
+            "type": "object"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_repos_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Search for code across all repositories in a Bitbucket workspace. Use operation searchWorkspace with the search_query parameter.",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "description": "- searchTeam: Search for code in a team's repositories\n- searchAccount: Search for code in a user's repositories\n- searchWorkspace: Search for code in a workspace",
+            "enum": [
+              "searchTeam",
+              "searchAccount",
+              "searchWorkspace"
+            ],
+            "type": "string"
+          },
+          "search_query": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_search_read"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket snippets",
+      "inputSchema": {
+        "properties": {
+          "comment_id": {
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "encoded_id": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "listSnippets",
+              "listSnippetsInAWorkspace",
+              "getASnippet",
+              "listCommentsOnASnippet",
+              "getACommentOnASnippet",
+              "listSnippetChanges",
+              "getAPreviousSnippetChange",
+              "getASnippetsRawFileAtHead",
+              "checkIfTheCurrentUserIsWatchingASnippet",
+              "listUsersWatchingASnippet",
+              "getAPreviousRevisionOfASnippet",
+              "getASnippetsRawFile",
+              "getSnippetChangesBetweenVersions",
+              "getSnippetPatchBetweenVersions"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_snippets_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket snippets",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "creator": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "is_private": {
+                "type": "boolean"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "scm": {
+                "description": "One of: git",
+                "type": "string"
+              },
+              "snippet": {
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "is_private": {
+                    "type": "boolean"
+                  },
+                  "scm": {
+                    "description": "One of: git",
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "comment_id": {
+            "type": "integer"
+          },
+          "encoded_id": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "createASnippet",
+              "createASnippetForAWorkspace",
+              "updateASnippet",
+              "createACommentOnASnippet",
+              "updateACommentOnASnippet",
+              "watchASnippet",
+              "updateAPreviousRevisionOfASnippet"
+            ],
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_snippets_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket users",
+      "inputSchema": {
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "operation": {
+            "enum": [
+              "getCurrentUser",
+              "listEmailAddressesForCurrentUser",
+              "getAnEmailAddressForCurrentUser",
+              "getAUser",
+              "listGpgKeys",
+              "getAGpgKey",
+              "listSshKeys",
+              "getASshKey"
+            ],
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_users_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket users",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "added_on": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              },
+              "expires_on": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "key_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "last_used": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "parent_fingerprint": {
+                "type": "string"
+              },
+              "subkeys": {
+                "type": "array"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "expires_on": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "addANewGpgKey",
+              "addANewSshKey",
+              "updateASshKey"
+            ],
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_users_write"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Manage Bitbucket workspaces",
+      "inputSchema": {
+        "properties": {
+          "administrator": {
+            "type": "boolean"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer"
+          },
+          "member": {
+            "type": "string"
+          },
+          "operation": {
+            "description": "- getUserWorkspaces: List workspaces for the current user",
+            "enum": [
+              "listWorkspacesForTheCurrentUser",
+              "getUserWorkspaces",
+              "getUserPermissionOnAWorkspace",
+              "listWorkspacesForUser",
+              "getAWorkspace",
+              "searchCodeInAWorkspace",
+              "listWebhooksForAWorkspace",
+              "getAWebhookForAWorkspace",
+              "listUsersInAWorkspace",
+              "getUserMembershipForAWorkspace",
+              "listUserPermissionsInAWorkspace",
+              "listAllRepositoryPermissionsForAWorkspace",
+              "listARepositoryPermissionsForAWorkspace",
+              "listProjectsInAWorkspace",
+              "getAProjectForAWorkspace",
+              "listWorkspacePullRequestsForAUser",
+              "getTheWorkspaceSystemGpgPublicKeys"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "repo_slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "selected_user": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_workspaces_read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Manage Bitbucket workspaces",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "description": "JSON request body of the operation.",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "enforced_signed_commits": {
+                "type": "boolean"
+              },
+              "events": {
+                "type": "array"
+              },
+              "has_publicly_visible_repos": {
+                "type": "boolean"
+              },
+              "is_private": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "secret": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operation": {
+            "enum": [
+              "createAWebhookForAWorkspace",
+              "updateAWebhookForAWorkspace",
+              "createAProjectInAWorkspace",
+              "updateAProjectForAWorkspace"
+            ],
+            "type": "string"
+          },
+          "project_key": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "concise",
+              "detailed",
+              "full"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "type": "object"
+      },
+      "name": "bitbucket_workspaces_write"
+    }
+  ]
+}

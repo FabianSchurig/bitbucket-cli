@@ -43,7 +43,7 @@ func assertDefaultSafety(t *testing.T, cfg *Config) {
 }
 
 func TestLoad_MissingFile_UsesEmbeddedDefault(t *testing.T) {
-	cfg, err := Load("/nonexistent/mcp_config.yaml")
+	cfg, err := Load("/nonexistent/mcp_config.yaml", Overrides{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -69,7 +69,7 @@ tool_overrides:
   bitbucket_search:
     description: "Custom search description"
 `)
-	cfg, err := Load(path)
+	cfg, err := Load(path, Overrides{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -189,11 +189,21 @@ func TestLoad_Errors(t *testing.T) {
 			content: "{invalid",
 			wantErr: "parsing config",
 		},
+		{
+			name:    "unknown mode",
+			content: "server:\n  mode: flat\n",
+			wantErr: `server.mode: unknown mode "flat"`,
+		},
+		{
+			name:    "empty toolsets",
+			content: "server:\n  toolsets: []\n",
+			wantErr: "server.toolsets must list at least one toolset",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			path := writeConfig(t, tt.content)
-			_, err := Load(path)
+			_, err := Load(path, Overrides{})
 			if err == nil {
 				t.Fatal("expected an error")
 			}
@@ -201,6 +211,65 @@ func TestLoad_Errors(t *testing.T) {
 				t.Errorf("error %q should mention %q and the file path", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestParse_ToolSelectionDefaults(t *testing.T) {
+	s := DefaultConfig().Server
+	if s.Mode != "grouped" || s.ReadOnly || s.Toolsets != nil || len(s.ExcludeTools) != 0 {
+		t.Errorf("default: mode %q, read_only %v, toolsets %v, exclude_tools %v; want grouped, false, all, none",
+			s.Mode, s.ReadOnly, s.Toolsets, s.ExcludeTools)
+	}
+}
+
+func TestLoad_FlagsReplaceFileValues(t *testing.T) {
+	path := writeConfig(t, `
+server:
+  mode: tiered
+  read_only: true
+  toolsets: [pr, repos]
+  exclude_tools: [bitbucket_pr_destructive]
+`)
+	fromFile, err := Load(path, Overrides{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := fromFile.Server
+	if s.Mode != "tiered" || !s.ReadOnly || strings.Join(s.Toolsets, ",") != "pr,repos" ||
+		strings.Join(s.ExcludeTools, ",") != "bitbucket_pr_destructive" {
+		t.Fatalf("file values not applied: %+v", s)
+	}
+	assertDefaultSafety(t, fromFile)
+
+	mode, readOnly := "grouped", false
+	toolsets, exclude := []string{"pipelines"}, []string{}
+	cfg, err := Load(path, Overrides{Mode: &mode, ReadOnly: &readOnly, Toolsets: &toolsets, ExcludeTools: &exclude})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s = cfg.Server
+	if s.Mode != "grouped" || s.ReadOnly || strings.Join(s.Toolsets, ",") != "pipelines" || len(s.ExcludeTools) != 0 {
+		t.Errorf("flags should replace file values: %+v", s)
+	}
+
+	partial, err := Load(path, Overrides{Mode: &mode})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !partial.Server.ReadOnly || len(partial.Server.Toolsets) != 2 {
+		t.Errorf("unset flags should keep file values: %+v", partial.Server)
+	}
+}
+
+func TestLoad_InvalidFlags(t *testing.T) {
+	path := writeConfig(t, "")
+	mode := "flat"
+	if _, err := Load(path, Overrides{Mode: &mode}); err == nil || !strings.Contains(err.Error(), "unknown mode") {
+		t.Errorf("expected an unknown mode error, got %v", err)
+	}
+	empty := []string{}
+	if _, err := Load(path, Overrides{Toolsets: &empty}); err == nil || !strings.Contains(err.Error(), "toolsets") {
+		t.Errorf("expected an empty toolsets error, got %v", err)
 	}
 }
 

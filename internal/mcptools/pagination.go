@@ -18,11 +18,7 @@ const (
 // addPaginationProperties advertises limit and cursor when the group has a
 // paginated operation.
 func addPaginationProperties(properties map[string]any, operations []OperationDef) {
-	paginated := false
-	for _, op := range operations {
-		paginated = paginated || op.Paginated
-	}
-	if !paginated {
+	if !hasPaginated(operations) {
 		return
 	}
 	properties[limitKey] = map[string]any{
@@ -36,6 +32,15 @@ func addPaginationProperties(properties map[string]any, operations []OperationDe
 		"type":        "string",
 		"description": "List operations only: the cursor from a truncated result's '# showing …' line, to fetch the next items. Repeat the operation and its parameters.",
 	}
+}
+
+func hasPaginated(operations []OperationDef) bool {
+	for _, op := range operations {
+		if op.Paginated {
+			return true
+		}
+	}
+	return false
 }
 
 // retrievalArgs reads limit and cursor for op. Operations that are not

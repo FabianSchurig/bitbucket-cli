@@ -54,6 +54,9 @@ type Op struct {
 	// multipart/form-data fields named after their repository path
 	// (x-bb-multipart-files, injected by enrich_spec.py).
 	MultipartFiles bool `yaml:"x-bb-multipart-files"`
+	// Risk overrides the tier implied by the HTTP method: "read", "write"
+	// or "destructive" (x-bb-risk, injected by enrich_spec.py).
+	Risk string `yaml:"x-bb-risk"`
 }
 
 // OAuth2ScopeEntry represents an x-atlassian-oauth2-scopes entry.

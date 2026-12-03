@@ -34,7 +34,8 @@ func (o ResultOptions) check() error {
 
 // addResultProperties advertises the arguments that bound and shape results:
 // limit and cursor for groups with a list operation, view and fields for
-// every group. It is the one place tool modes add them.
+// every group. It and addShortResultProperties are the one place tool modes
+// add them.
 func addResultProperties(properties map[string]any, operations []OperationDef) {
 	addPaginationProperties(properties, operations)
 	properties[viewKey] = map[string]any{
@@ -48,6 +49,22 @@ func addResultProperties(properties map[string]any, operations []OperationDef) {
 		"items":       map[string]any{"type": "string"},
 		"description": `Dot paths to return instead of the view, e.g. ["id","author.display_name"].`,
 	}
+}
+
+// addShortResultProperties is addResultProperties for tiered tools: the same
+// arguments as bare schemas. Results explain themselves instead: a truncated
+// list or text names the cursor, fields and view to pass, and invalid values
+// are rejected with the valid ones.
+func addShortResultProperties(properties map[string]any, operations []OperationDef) {
+	if hasPaginated(operations) {
+		properties[limitKey] = map[string]any{"type": "integer", "default": DefaultLimit}
+		properties[cursorKey] = map[string]any{"type": "string"}
+	}
+	properties[viewKey] = map[string]any{
+		"type": "string",
+		"enum": []string{string(view.Concise), string(view.Detailed), string(view.Full)},
+	}
+	properties[fieldsKey] = map[string]any{"type": "array", "items": map[string]any{"type": "string"}}
 }
 
 // viewArgs reads view and fields.

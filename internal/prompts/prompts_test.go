@@ -7,6 +7,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
 
@@ -14,7 +15,7 @@ var playbookTools = []string{mcptools.ToolName("pr"), mcptools.ToolName("repos")
 
 func TestRegister_PromptsListedByClient(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, playbookTools)
+	Register(server, playbookTools, mcptools.ModeGrouped)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -62,7 +63,7 @@ func TestRegister_PromptsListedByClient(t *testing.T) {
 
 func TestRegister_GetPromptReturnsContent(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, playbookTools)
+	Register(server, playbookTools, mcptools.ModeGrouped)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -140,7 +141,7 @@ func TestRegister_GetPromptReturnsContent(t *testing.T) {
 
 func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "v0.0.1"}, nil)
-	Register(server, []string{mcptools.ToolName("pr")})
+	Register(server, []string{mcptools.ToolName("pr")}, mcptools.ModeGrouped)
 
 	ctx := context.Background()
 	ct, st := mcp.NewInMemoryTransports()
@@ -166,10 +167,26 @@ func TestRegister_SkipsPlaybooksWithMissingTools(t *testing.T) {
 
 func TestPromptHandler_UndeclaredToolFails(t *testing.T) {
 	pb := allPlaybooks[0]
-	pb.Tools = map[string]string{"pr": mcptools.ToolName("pr")}
+	pb.Tools = map[string]toolRef{"pr": {"pr", catalog.TierRead}}
 
-	_, err := promptHandler(pb)(context.Background(), &mcp.GetPromptRequest{Params: &mcp.GetPromptParams{}})
+	_, err := promptHandler(pb, mcptools.ModeGrouped)(context.Background(), &mcp.GetPromptRequest{Params: &mcp.GetPromptParams{}})
 	if err == nil || !strings.Contains(err.Error(), `undeclared tool "repos"`) {
 		t.Fatalf("expected an undeclared tool error, got %v", err)
+	}
+}
+
+func TestPlaybookTools_ResolvePerMode(t *testing.T) {
+	pb := allPlaybooks[0]
+	tiered := []string{"bitbucket_pr_read", "bitbucket_pr_write", "bitbucket_repos_read"}
+	if !pb.toolsAvailable(tiered, mcptools.ModeTiered) {
+		t.Errorf("%s should be available with %v", pb.Name, tiered)
+	}
+	if pb.toolsAvailable(tiered[:1], mcptools.ModeTiered) || pb.toolsAvailable(playbookTools, mcptools.ModeTiered) {
+		t.Errorf("%s needs the pr read and write tools and the repos read tool in tiered mode", pb.Name)
+	}
+	for mode, want := range map[mcptools.Mode]string{mcptools.ModeGrouped: "bitbucket_pr", mcptools.ModeTiered: "bitbucket_pr_write"} {
+		if got, err := pb.toolName(mode)("pr_write"); err != nil || got != want {
+			t.Errorf("%s: pr_write resolves to %q, %v; want %q", mode, got, err, want)
+		}
 	}
 }

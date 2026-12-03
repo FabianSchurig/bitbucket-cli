@@ -138,6 +138,7 @@ Changes will be overwritten by the next CI run. Instead, fix the source:
 | Missing/wrong endpoints | `scripts/enrich_spec.py` or `scripts/partition_spec.py` |
 | Missing request bodies, schema properties or wire quirks (e.g. a `{"change": ...}` body envelope) | `REQUEST_BODY_PATCHES`, `SCHEMA_PROPERTY_PATCHES`, `OPERATION_EXTENSION_PATCHES` in `scripts/enrich_spec.py` |
 | Fields shown by the MCP `concise`/`detailed` views of a resource | `SCHEMA_EXTENSION_PATCHES` (`x-bb-view`) in `scripts/enrich_spec.py`, also applied to the committed `schema/*-schema.yaml` (the schema sync re-applies it) |
+| Wrong MCP tier (e.g. a `POST` that cannot be undone, which must be destructive) | `RISK_PATCHES` (`x-bb-risk`) in `scripts/enrich_spec.py`, then apply it to `schema/*-schema.yaml` and run `make generate` |
 | Shared schema logic | `scripts/internal/spec/` |
 
 Generated code is automatically formatted using `go/format` during generation.

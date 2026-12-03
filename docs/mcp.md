@@ -145,12 +145,12 @@ docker run --rm -i --env-file "${HOME}/.config/bitbucket-mcp.env" -p 8080:8080 g
 
 ## How the tools are structured
 
-- Tools are grouped by Bitbucket area such as pull requests, repositories, or pipelines.
+- Tools are grouped by Bitbucket area such as pull requests, repositories, or pipelines. The [tool mode](#tool-modes) decides whether an area is one tool or one tool per tier.
 - Each tool accepts an `operation` parameter instead of creating one MCP tool per endpoint.
 - Parameters map closely to the Bitbucket API, so required path/query/body inputs stay easy to trace.
-- Request body fields are flattened into `body_<path>` parameters (for example `body_draft` for `draft`) and advertised with their JSON Schema type (`string`, `integer` or `boolean`). Boolean and integer values are sent with that JSON type in the request body, even when a client passes them as strings such as `"true"`. A parameter shared by operations that declare different types is advertised as `string`; its value is still checked and sent as the selected operation's type.
+- In grouped mode, request body fields are flattened into `body_<path>` parameters (for example `body_draft` for `draft`) and advertised with their JSON Schema type (`string`, `integer` or `boolean`). Boolean and integer values are sent with that JSON type in the request body, even when a client passes them as strings such as `"true"`. A parameter shared by operations that declare different types is advertised as `string`; its value is still checked and sent as the selected operation's type.
 - Every argument you pass is sent, including `false` and `0` in query parameters and body fields. Arguments that are omitted, `null` or `""` are not sent.
-- The raw `body` argument replaces the `body_<path>` fields, and is only accepted by operations that take a request body; other operations return an error instead of dropping it.
+- The raw `body` argument (a JSON string; a JSON object is accepted too) replaces the `body_<path>` fields, and is only accepted by operations that take a request body; other operations return an error instead of dropping it.
 - `bitbucket_repos` with `createACommitByUploadingAFile` commits files given inline in `upload_files`, an object mapping each repository path to the file's text content, for example `{"docs/README.md": "# Title\n"}`. `message`, `branch`, `author`, `parents` and `files` (paths to delete) are sent as form fields. The server never reads local files for uploads.
 - The grouped design keeps the MCP surface smaller while still exposing broad API coverage.
 - `--output markdown|table|json|id` sets the result format (default `markdown`). `id` prints one identifier per object, using the first of `id`, `hash`, `uuid` or `name` it finds. Operations that return text, such as patches and diffs, or objects without any of those fields return an error result that tells you to use another format. What a result contains is chosen per call with `view` and `fields`; see [Concise results](#concise-results).
@@ -201,6 +201,61 @@ Every tool accepts two arguments that choose what a result contains:
 
 On the synthetic pull request used by the tests, `getAPullRequest` drops from about 6,200 tokens (markdown) to about 720, and a list of 10 pull requests from about 25,000 to about 860 (estimate: bytes / 3.5).
 
+## Tool modes
+
+Set the mode with `server.mode` in `mcp_config.yaml` or `--mode`. The default is `grouped`.
+
+| Mode | Tools | `tools/list` with the default configuration |
+|---|---|---|
+| `grouped` | One `bitbucket_<group>` tool per area, for example `bitbucket_pr`. Body fields are flattened into `body_<path>` parameters. No annotations. | 18 tools, about 37,300 tokens |
+| `tiered` | Up to three tools per area: `bitbucket_<group>_read`, `bitbucket_<group>_write` and `bitbucket_<group>_destructive`. Each tool is annotated for its tier and takes the request body as one typed `body` object. | 37 tools, about 15,000 tokens; 34 tools and about 13,600 tokens without the destructive tools; 18 tools and about 6,000 tokens with `--read-only` |
+
+Token counts are estimates (bytes of the listed tools ÷ 3.5).
+
+Every operation has a tier. The tier follows the HTTP method (`GET`/`HEAD` read, `POST`/`PUT`/`PATCH` write, `DELETE` destructive), except where the method misrepresents the effect:
+
+- **destructive**: `mergeAPullRequest`, `declineAPullRequest`, `stopPipeline`, `updateRepositoryPipelineKeyPair` (replaces the private key) and the project branch-restriction `replace…` operations.
+- **write**: reversible `DELETE`s such as `unapproveAPullRequest`, `removeChangeRequestForAPullRequest`, `reopenACommentThread`, `unapproveACommit` and `stopWatchingASnippet`.
+- **read**: `POST`s that only query, such as `searchCodeInAWorkspace` and `listCommitsWithIncludeexclude`.
+
+[tools-reference.md](./tools-reference.md) lists the tier of every operation.
+
+Tiered tools carry these annotations:
+
+| Tool | `readOnlyHint` | `destructiveHint` | `idempotentHint` |
+|---|---|---|---|
+| `_read` | `true` | (not set) | `true` |
+| `_write` | `false` | `false` | `true` only if every operation is a `PUT` or `DELETE` |
+| `_destructive` | `false` | `true` | `true` only if every operation is a `PUT` or `DELETE` |
+
+In tiered mode:
+
+- The `body` argument is typed with the merged body schemas of the tool's operations. Allowed values appear as a `One of: …` hint rather than an `enum` constraint, because the merged schema also covers operations that do not declare the field. A property that two operations declare with different types is left untyped, and so is the whole body when one operation takes something other than an object (`bulkCreateOrUpdateAnnotations` takes a JSON array). Fields the schema does not list are still sent.
+- Operation labels are short: `id: summary`, without method and path, and only where the summary says more than the id. Operation description overrides are not shown in tiered labels; they appear in grouped mode and in [tools-reference.md](./tools-reference.md).
+- `limit`, `cursor`, `view` and `fields` work as in grouped mode, but are advertised as bare schemas: `view` still defaults to `concise` and `limit` to 30, and a truncated result names the `cursor`, `fields` or `view` to pass. List operations page with `limit` and `cursor`; `page` and `pagelen` are still accepted but not advertised.
+- A `tool_overrides.bitbucket_<group>.description` override is used for every tier of the group. Destructive tools add a sentence asking the agent to confirm with the user first.
+
+## Choosing which tools are exposed
+
+These settings only ever remove operations. They apply in both modes, in this order of precedence:
+
+1. `read_only` / `--read-only`: only read operations are left. Write and destructive operations cannot be called, even if another setting names them. In grouped mode they are removed from each tool's `operation` enum.
+2. `ignored_tools` and `exclude_tools` / `--exclude-tools`: `bitbucket_<group>` hides every tier of the group; `bitbucket_<group>_<tier>` hides one tier. In grouped mode, `bitbucket_pr_destructive` removes merge, decline and the `DELETE` operations from `bitbucket_pr`.
+3. `toolsets` / `--toolsets`: the groups to expose, for example `pr,repos,pipelines`. Omit it to expose every group.
+4. `allowed_methods`: the HTTP methods to expose. The default denies `DELETE`, but merge and decline are `POST`s; use `read_only` or `exclude_tools` to block them.
+
+A `toolsets` or `exclude_tools` entry that names no group or tool is a startup error, so a typo cannot silently expose a tool.
+
+```bash
+# Tiered tools for pull requests and repositories, without merge or decline
+bb-mcp --mode tiered --toolsets pr,repos --exclude-tools bitbucket_pr_destructive
+
+# Read-only tiered tools for every group
+bb-mcp --mode tiered --read-only
+```
+
+The flags replace the matching `server.*` values from `mcp_config.yaml` when they are given and leave them unchanged otherwise. `--toolsets` and `--exclude-tools` take comma-separated lists; `--exclude-tools ""` clears the configured list.
+
 ## Workspace and repository inference
 
 When a tool requires `workspace` or `repo_slug` parameters, `bb-mcp` can infer them automatically from the server's working directory.
@@ -250,6 +305,7 @@ The server always starts from a built-in default configuration that:
 - **Allows** `GET`, `POST`, `PUT`, `PATCH` — no `DELETE` operations exposed.
 - **Hides** `bitbucket_addon` and `bitbucket_properties` (platform/admin tools).
 - **Applies** LLM-optimised descriptions for the eight most important daily tools.
+- **Uses** `grouped` mode with every group and no read-only restriction.
 
 To customise it, create an `mcp_config.yaml` in your working directory (or pass `--config <path>`). See [`internal/config/default_mcp_config.yaml`](../internal/config/default_mcp_config.yaml) for every supported key.
 
@@ -259,6 +315,10 @@ Your `mcp_config.yaml` is merged over the built-in default; it does not replace 
 
 | Key | If you set it | If you omit it (or set it to `null`) |
 |---|---|---|
+| `server.mode` | Replaces the default | `grouped` |
+| `server.read_only` | Replaces the default | `false` |
+| `server.toolsets` | Replaces the default (`[]` is an error) | Every group |
+| `server.exclude_tools` | Replaces the default list (`[]` hides nothing) | Empty list |
 | `server.allowed_methods` | Replaces the default list | Default list (`GET`, `POST`, `PUT`, `PATCH`) |
 | `server.ignored_tools` | Replaces the default list (`[]` hides nothing) | Default list (`bitbucket_addon`, `bitbucket_properties`) |
 | `tool_overrides.<tool>` | Merged per tool | Default overrides for that tool |
@@ -280,8 +340,12 @@ The server validates the merged configuration at startup and exits with an error
 - `allowed_methods` is an empty list (`[]`). An empty list is rejected rather than treated as "allow all" or "deny all", so list the methods explicitly.
 - `allowed_methods` contains something other than `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` or `OPTIONS` (case-insensitive).
 - the file contains an unknown key (for example `allowed_method`) or is not valid YAML.
+- `mode` is not `grouped` or `tiered`, or `toolsets` is an empty list.
+- `toolsets` or `exclude_tools` names a group or tool that does not exist.
 
-The Playbook prompts (`bitbucket_pr_reviewer`, `bitbucket_comments_griller`) need `bitbucket_pr` and `bitbucket_repos`. If your configuration hides either tool, the server does not list those prompts.
+Command-line flags (`--mode`, `--read-only`, `--toolsets`, `--exclude-tools`) are merged over the result with the same rule: a flag you give replaces the value, a flag you omit keeps it.
+
+The Playbook prompts (`bitbucket_pr_reviewer`, `bitbucket_comments_griller`) need `bitbucket_pr` and `bitbucket_repos` in grouped mode, and `bitbucket_pr_read`, `bitbucket_pr_write` and `bitbucket_repos_read` in tiered mode. If your configuration hides any of them (for example `--read-only` in tiered mode), the server does not list those prompts.
 
 ## Example VS Code configuration (direct `bb-mcp`)
 

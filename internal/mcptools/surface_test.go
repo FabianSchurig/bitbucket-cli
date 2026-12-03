@@ -14,6 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/FabianSchurig/bitbucket-cli/internal/catalog"
+	"github.com/FabianSchurig/bitbucket-cli/internal/client"
 	"github.com/FabianSchurig/bitbucket-cli/internal/config"
 	"github.com/FabianSchurig/bitbucket-cli/internal/mcptools"
 )
@@ -43,8 +44,16 @@ server:
 // names Register reported and the tools/list response.
 func registerAndList(t *testing.T, cat *catalog.Catalog, policy *config.Config) ([]string, *mcp.ListToolsResult) {
 	t.Helper()
+	_, names, res := serveSurface(t, cat, policy, mcptools.ModeGrouped, nil)
+	return names, res
+}
+
+// serveSurface registers the surface on a server, connects a client and
+// returns the client session, the registered names and tools/list.
+func serveSurface(t *testing.T, cat *catalog.Catalog, policy *config.Config, mode mcptools.Mode, c *client.BBClient) (*mcp.ClientSession, []string, *mcp.ListToolsResult) {
+	t.Helper()
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: testVersion}, nil)
-	names, err := mcptools.Register(server, cat, policy, mcptools.ModeGrouped, nil, mcptools.ResultOptions{})
+	names, err := mcptools.Register(server, cat, policy, mode, c, mcptools.ResultOptions{})
 	if err != nil {
 		t.Fatalf("Register: %v", err)
 	}
@@ -54,7 +63,7 @@ func registerAndList(t *testing.T, cat *catalog.Catalog, policy *config.Config) 
 	if err != nil {
 		t.Fatalf(listingToolsErrFmt, err)
 	}
-	return names, res
+	return clientSession, names, res
 }
 
 func connectServer(t *testing.T, server *mcp.Server) (context.Context, *mcp.ClientSession, *mcp.ServerSession) {
@@ -213,7 +222,7 @@ tool_overrides:
 `), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := config.Load(cfgPath)
+	cfg, err := config.Load(cfgPath, config.Overrides{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,8 +246,8 @@ tool_overrides:
 
 func TestTools_SortedByNameRegardlessOfCatalogOrder(t *testing.T) {
 	cat := &catalog.Catalog{Groups: []catalog.Group{
-		{ID: "zeta", Summary: "Z", Operations: []catalog.Operation{{ID: "getZ", Method: "GET", Path: "/z"}}},
-		{ID: "alpha", Summary: "A", Operations: []catalog.Operation{{ID: "getA", Method: "GET", Path: "/a"}}},
+		{ID: "zeta", Summary: "Z", Operations: []catalog.Operation{{ID: "getZ", Method: "GET", Path: "/z", Tier: catalog.TierRead}}},
+		{ID: "alpha", Summary: "A", Operations: []catalog.Operation{{ID: "getA", Method: "GET", Path: "/a", Tier: catalog.TierRead}}},
 	}}
 	tools, err := mcptools.Tools(cat, allowAll(t), mcptools.ModeGrouped)
 	if err != nil {

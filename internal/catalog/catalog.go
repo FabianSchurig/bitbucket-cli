@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -51,6 +52,7 @@ type Operation struct {
 	Multipart    bool        `json:"multipart,omitempty"`
 	Scopes       []string    `json:"scopes,omitempty"`
 	View         *View       `json:"view,omitempty"`
+	Tier         Tier        `json:"tier"`
 }
 
 // View lists the dot-path response fields shown by the concise and detailed
@@ -58,6 +60,45 @@ type Operation struct {
 type View struct {
 	Concise  []string `json:"concise,omitempty"`
 	Detailed []string `json:"detailed,omitempty"`
+}
+
+// Tier classifies what an operation does to Bitbucket state.
+type Tier string
+
+// Tiers, from least to most risky.
+const (
+	TierRead        Tier = "read"
+	TierWrite       Tier = "write"
+	TierDestructive Tier = "destructive"
+)
+
+// Tiers lists every tier, from least to most risky.
+var Tiers = []Tier{TierRead, TierWrite, TierDestructive}
+
+// Valid reports whether t is one of Tiers.
+func (t Tier) Valid() bool {
+	return slices.Contains(Tiers, t)
+}
+
+// OperationTier returns the tier of an operation: risk when set (the
+// x-bb-risk overlay), else the tier implied by method. GET, HEAD and OPTIONS
+// read, DELETE is destructive, and every other method writes.
+func OperationTier(method, risk string) (Tier, error) {
+	if risk != "" {
+		t := Tier(risk)
+		if !t.Valid() {
+			return "", fmt.Errorf("unknown risk tier %q (valid: read, write, destructive)", risk)
+		}
+		return t, nil
+	}
+	switch strings.ToUpper(method) {
+	case "GET", "HEAD", "OPTIONS":
+		return TierRead, nil
+	case "DELETE":
+		return TierDestructive, nil
+	default:
+		return TierWrite, nil
+	}
 }
 
 // Param is a path or query parameter.
@@ -73,6 +114,7 @@ type BodyField struct {
 	Name        string      `json:"name"`
 	Type        string      `json:"type"` // "string", "integer", "boolean", "object" or "array"
 	Description string      `json:"description,omitempty"`
+	Enum        []string    `json:"enum,omitempty"` // allowed values of a scalar field
 	Required    bool        `json:"required,omitempty"`
 	Fields      []BodyField `json:"fields,omitempty"` // object properties or array item fields
 }
@@ -102,14 +144,22 @@ func Default() *Catalog {
 	return defaultCatalog
 }
 
-// Parse decodes catalog JSON and sorts the groups by ID. Unknown fields are
-// rejected so a catalog written by a newer generator is not misread.
+// Parse decodes catalog JSON and sorts the groups by ID. Unknown fields and
+// operations without a valid tier are rejected so a catalog written by a
+// different generator is not misread.
 func Parse(data []byte) (*Catalog, error) {
 	var c Catalog
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&c); err != nil {
 		return nil, fmt.Errorf("decoding catalog: %w", err)
+	}
+	for _, g := range c.Groups {
+		for _, op := range g.Operations {
+			if !op.Tier.Valid() {
+				return nil, fmt.Errorf("operation %s: invalid tier %q", op.ID, op.Tier)
+			}
+		}
 	}
 	sort.SliceStable(c.Groups, func(i, j int) bool { return c.Groups[i].ID < c.Groups[j].ID })
 	return &c, nil
