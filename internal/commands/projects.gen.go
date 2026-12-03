@@ -81,7 +81,7 @@ func newProjectsListProjectsInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -136,7 +136,7 @@ func newProjectsCreateAProjectInAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -229,10 +229,10 @@ func newProjectsGetAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -284,10 +284,10 @@ func newProjectsUpdateAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -381,10 +381,10 @@ func newProjectsDeleteAProjectForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -430,10 +430,10 @@ reviewers to pull requests for any repository within the project.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -483,13 +483,13 @@ func newProjectsGetWorkspacesProjectsDefaultReviewersCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -534,13 +534,13 @@ func newProjectsAddTheSpecificUserAsADefaultReviewerForTheProjectCmd() *cobra.Co
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -585,13 +585,13 @@ func newProjectsRemoveTheSpecificUserFromTheProjectsDefaultReviewersCmd() *cobra
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -638,10 +638,10 @@ This endpoint does not support BBQL features.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -691,13 +691,13 @@ func newProjectsGetAnExplicitGroupPermissionForAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["group_slug"] == "" {
-				return fmt.Errorf("--group-slug is required")
+				return usageErrorf("--group-slug is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -744,13 +744,13 @@ func newProjectsUpdateAnExplicitGroupPermissionForAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["group_slug"] == "" {
-				return fmt.Errorf("--group-slug is required")
+				return usageErrorf("--group-slug is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -808,13 +808,13 @@ Only users with admin permission for the project may access this resource.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["group_slug"] == "" {
-				return fmt.Errorf("--group-slug is required")
+				return usageErrorf("--group-slug is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -861,10 +861,10 @@ This endpoint does not support BBQL features.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -914,13 +914,13 @@ func newProjectsGetAnExplicitUserPermissionForAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user_id"] == "" {
-				return fmt.Errorf("--selected-user-id is required")
+				return usageErrorf("--selected-user-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -967,13 +967,13 @@ func newProjectsUpdateAnExplicitUserPermissionForAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user_id"] == "" {
-				return fmt.Errorf("--selected-user-id is required")
+				return usageErrorf("--selected-user-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1034,13 +1034,13 @@ This is to ensure integrations and add-ons are not allowed to change permissions
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["selected_user_id"] == "" {
-				return fmt.Errorf("--selected-user-id is required")
+				return usageErrorf("--selected-user-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

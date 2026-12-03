@@ -74,10 +74,10 @@ repository.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -138,10 +138,10 @@ func newBranchRestrictionsCreateABranchRestrictionRuleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -224,13 +224,13 @@ func newBranchRestrictionsGetABranchRestrictionRuleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["id"] == "" {
-				return fmt.Errorf("--id is required")
+				return usageErrorf("--id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -284,13 +284,13 @@ func newBranchRestrictionsUpdateABranchRestrictionRuleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["id"] == "" {
-				return fmt.Errorf("--id is required")
+				return usageErrorf("--id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -374,13 +374,13 @@ func newBranchRestrictionsDeleteABranchRestrictionRuleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["id"] == "" {
-				return fmt.Errorf("--id is required")
+				return usageErrorf("--id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

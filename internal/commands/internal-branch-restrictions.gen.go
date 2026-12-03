@@ -111,13 +111,13 @@ This single endpoint covers Create, Update, and Delete:
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["branch_type"] == "" {
-				return fmt.Errorf("--branch-type is required")
+				return usageErrorf("--branch-type is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -183,13 +183,13 @@ This single endpoint covers Create, Update, and Delete:
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["pattern"] == "" {
-				return fmt.Errorf("--pattern is required")
+				return usageErrorf("--pattern is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -246,10 +246,10 @@ managing project-level branch restrictions.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

@@ -77,13 +77,13 @@ func newReportsGetReportsForCommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -136,16 +136,16 @@ func newReportsGetReportCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -205,16 +205,16 @@ func newReportsCreateOrUpdateReportCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -313,16 +313,16 @@ func newReportsDeleteReportCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -373,16 +373,16 @@ func newReportsGetAnnotationsForReportCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -437,16 +437,16 @@ func newReportsBulkCreateOrUpdateAnnotationsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -503,19 +503,19 @@ func newReportsGetAnnotationCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			if pathParams["annotationId"] == "" {
-				return fmt.Errorf("--annotationId is required")
+				return usageErrorf("--annotationId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -576,19 +576,19 @@ func newReportsCreateOrUpdateAnnotationCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			if pathParams["annotationId"] == "" {
-				return fmt.Errorf("--annotationId is required")
+				return usageErrorf("--annotationId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -682,19 +682,19 @@ func newReportsDeleteAnnotationCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["reportId"] == "" {
-				return fmt.Errorf("--reportId is required")
+				return usageErrorf("--reportId is required")
 			}
 			if pathParams["annotationId"] == "" {
-				return fmt.Errorf("--annotationId is required")
+				return usageErrorf("--annotationId is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

@@ -107,13 +107,13 @@ func newPRGetPullrequestsForCommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -170,10 +170,10 @@ as well as the default reviewers inherited from the project, use the
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -227,13 +227,13 @@ a default reviewer.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["target_username"] == "" {
-				return fmt.Errorf("--target-username is required")
+				return usageErrorf("--target-username is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -281,13 +281,13 @@ This method is idempotent. Adding a user a second time has no effect.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["target_username"] == "" {
-				return fmt.Errorf("--target-username is required")
+				return usageErrorf("--target-username is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -332,13 +332,13 @@ func newPRRemoveAUserFromTheDefaultReviewersCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["target_username"] == "" {
-				return fmt.Errorf("--target-username is required")
+				return usageErrorf("--target-username is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -388,10 +388,10 @@ new pull request that is created.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -443,10 +443,10 @@ func newPRListPullRequestsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -506,10 +506,10 @@ func newPRCreateAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -594,10 +594,10 @@ func newPRListAPullRequestActivityLogCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -641,13 +641,13 @@ func newPRGetAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -706,13 +706,13 @@ Only open pull requests can be mutated.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -800,13 +800,13 @@ func newPRGetRepositoriesPullrequestsActivityCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -851,13 +851,13 @@ func newPRApproveAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -903,13 +903,13 @@ request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -957,13 +957,13 @@ func newPRListCommentsOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1035,13 +1035,13 @@ Returns the newly created pull request comment.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1167,16 +1167,16 @@ func newPRGetACommentOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1243,16 +1243,16 @@ func newPRUpdateACommentOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1379,16 +1379,16 @@ func newPRDeleteACommentOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1436,16 +1436,16 @@ func newPRResolveACommentThreadCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1493,16 +1493,16 @@ func newPRReopenACommentThreadCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if commentId == 0 {
-				return fmt.Errorf("--comment-id is required")
+				return usageErrorf("--comment-id is required")
 			}
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1551,13 +1551,13 @@ branch when the pull requests gets accepted.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1603,13 +1603,13 @@ with the revspec that corresponds to the pull request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1654,13 +1654,13 @@ func newPRDeclineAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1706,13 +1706,13 @@ with the revspec that corresponds to the pull request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1758,13 +1758,13 @@ with the revspec that corresponds to the pull request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1815,13 +1815,13 @@ func newPRMergeAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1894,16 +1894,16 @@ func newPRGetTheMergeTaskStatusForAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["task_id"] == "" {
-				return fmt.Errorf("--task-id is required")
+				return usageErrorf("--task-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1950,13 +1950,13 @@ func newPRListPullRequestMergeabilityChecksCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2005,13 +2005,13 @@ with the revspec that corresponds to pull request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2056,13 +2056,13 @@ func newPRRequestChangesForAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2107,13 +2107,13 @@ func newPRRemoveChangeRequestForAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2164,13 +2164,13 @@ request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2233,13 +2233,13 @@ See [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more det
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2311,13 +2311,13 @@ will cause the task to appear below the comment on a pull request when viewed in
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2415,16 +2415,16 @@ func newPRGetATaskOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if taskId == 0 {
-				return fmt.Errorf("--task-id is required")
+				return usageErrorf("--task-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2475,16 +2475,16 @@ func newPRUpdateATaskOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if taskId == 0 {
-				return fmt.Errorf("--task-id is required")
+				return usageErrorf("--task-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2547,16 +2547,16 @@ func newPRDeleteATaskOnAPullRequestCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if taskId == 0 {
-				return fmt.Errorf("--task-id is required")
+				return usageErrorf("--task-id is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2604,10 +2604,10 @@ func newPRListWorkspacePullRequestsForAUserCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

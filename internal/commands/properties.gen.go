@@ -85,19 +85,19 @@ Retrieve an [application property](/cloud/bitbucket/application-properties/) val
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -154,19 +154,19 @@ Update an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -232,19 +232,19 @@ Delete an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -297,16 +297,16 @@ Retrieve an [application property](/cloud/bitbucket/application-properties/) val
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -360,16 +360,16 @@ Update an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -432,16 +432,16 @@ Delete an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -496,19 +496,19 @@ request.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pullrequest_id"] == "" {
-				return fmt.Errorf("--pullrequest-id is required")
+				return usageErrorf("--pullrequest-id is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -566,19 +566,19 @@ request.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pullrequest_id"] == "" {
-				return fmt.Errorf("--pullrequest-id is required")
+				return usageErrorf("--pullrequest-id is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -645,19 +645,19 @@ request.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pullrequest_id"] == "" {
-				return fmt.Errorf("--pullrequest-id is required")
+				return usageErrorf("--pullrequest-id is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -708,13 +708,13 @@ Retrieve an [application property](/cloud/bitbucket/application-properties/) val
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -765,13 +765,13 @@ Update an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -831,13 +831,13 @@ Delete an [application property](/cloud/bitbucket/application-properties/) value
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["app_key"] == "" {
-				return fmt.Errorf("--app-key is required")
+				return usageErrorf("--app-key is required")
 			}
 			if pathParams["property_name"] == "" {
-				return fmt.Errorf("--property-name is required")
+				return usageErrorf("--property-name is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

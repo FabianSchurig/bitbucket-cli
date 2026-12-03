@@ -16,6 +16,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/fatih/color"
@@ -36,10 +37,20 @@ func fullVersion() string {
 }
 
 func main() {
-	if err := newRootCmd().Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	os.Exit(run(os.Args[1:], os.Stderr))
+}
+
+// run executes bb-cli with args and returns the process exit code
+// (see commands.ExitCode). Errors are written to stderr.
+func run(args []string, stderr io.Writer) int {
+	rootCmd := newRootCmd()
+	rootCmd.SetArgs(args)
+	rootCmd.SetErr(stderr)
+	err := rootCmd.Execute()
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
 	}
+	return commands.ExitCode(err)
 }
 
 func newRootCmd() *cobra.Command {
@@ -47,6 +58,12 @@ func newRootCmd() *cobra.Command {
 		Use:     "bb-cli",
 		Short:   "Bitbucket CLI",
 		Version: fullVersion(),
+		// main prints the error once; usage is only shown for flag errors,
+		// which cobra reports before PersistentPreRun runs.
+		SilenceErrors: true,
+		PersistentPreRun: func(cmd *cobra.Command, _ []string) {
+			cmd.SilenceUsage = true
+		},
 		Long: `bb-cli is a command-line interface for Bitbucket Cloud.
 
 Set authentication environment variables before running:
@@ -64,6 +81,7 @@ Set authentication environment variables before running:
 	}
 
 	setColoredHelp(rootCmd)
+	rootCmd.SetFlagErrorFunc(commands.FlagErrorFunc)
 
 	prCmd := commands.NewPRCommand()
 	commands.AddOutputFlag(prCmd)

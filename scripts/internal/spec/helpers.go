@@ -207,6 +207,7 @@ type OperationDef struct {
 	Params         []ParamDef
 	BodyFields     []BodyField
 	ResponseFields []BodyField // Flattened fields from the response schema
+	ResponseSchema string      // components/schemas name of the 200/201 response (item schema when paginated)
 	HasBody        bool
 	BodyEnvelope   string // wire-level wrapper key for the request body (x-bb-body-envelope)
 	MultipartFiles bool   // upload files as multipart/form-data (x-bb-multipart-files)
@@ -233,8 +234,9 @@ func BuildOperation(pe PathEntry, entry MethodOp, schema *Schema) OperationDef {
 
 	// Resolve response fields from the response schema.
 	var responseFields []BodyField
+	var respRef string
 	if schema.Components.Schemas != nil {
-		respRef := ResolveResponseRef(op, schema.Components.Schemas)
+		respRef = ResolveResponseRef(op, schema.Components.Schemas)
 		if respRef != "" {
 			visited := make(map[string]bool)
 			responseFields = ResolveResponseFields(schema.Components.Schemas, respRef, "", visited)
@@ -259,6 +261,7 @@ func BuildOperation(pe PathEntry, entry MethodOp, schema *Schema) OperationDef {
 		Params:         paramDefs,
 		BodyFields:     bodyFields,
 		ResponseFields: responseFields,
+		ResponseSchema: strings.TrimPrefix(respRef, schemaRefPrefix),
 		HasBody:        op.RequestBody != nil,
 		BodyEnvelope:   op.BodyEnvelope,
 		MultipartFiles: op.MultipartFiles,

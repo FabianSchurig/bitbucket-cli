@@ -2,7 +2,6 @@
 package client
 
 import (
-	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -98,11 +97,7 @@ func NewClientWithConfig(username, token, baseURL, csrfToken, cloudSessionToken 
 	hasBasic := token != ""
 	hasInternal := csrfToken != "" && cloudSessionToken != ""
 	if !hasBasic && !hasInternal {
-		return nil, fmt.Errorf(
-			"auth required: set BITBUCKET_TOKEN for the public API, " +
-				"or set BITBUCKET_CSRF_TOKEN and BITBUCKET_CLOUD_SESSION_TOKEN " +
-				"to access the internal API (basic auth is not supported there)",
-		)
+		return nil, ErrAuthRequired
 	}
 
 	// Authentication is selected per request by the dispatcher
@@ -145,7 +140,7 @@ func (c *BBClient) ApplyAuth(req *resty.Request) {
 	req.SetBasicAuth(c.Username, c.Token)
 }
 
-// ParseError returns a formatted error from a non-2xx resty response.
+// ParseError returns an *APIError for a non-2xx resty response.
 func ParseError(resp *resty.Response) error {
-	return fmt.Errorf("bitbucket API error %d: %s", resp.StatusCode(), resp.String())
+	return &APIError{StatusCode: resp.StatusCode(), Body: resp.String()}
 }

@@ -106,7 +106,7 @@ func newHooksListSubscribableWebhookTypesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["subject_type"] == "" {
-				return fmt.Errorf("--subject-type is required")
+				return usageErrorf("--subject-type is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -157,10 +157,10 @@ func newHooksListWebhooksForARepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -214,10 +214,10 @@ func newHooksCreateAWebhookForARepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -290,13 +290,13 @@ specified repository.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -347,13 +347,13 @@ func newHooksUpdateAWebhookForARepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -427,13 +427,13 @@ repository.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -477,7 +477,7 @@ func newHooksListWebhooksForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -528,7 +528,7 @@ func newHooksCreateAWebhookForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -598,10 +598,10 @@ specified workspace.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -649,10 +649,10 @@ func newHooksUpdateAWebhookForAWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -723,10 +723,10 @@ workspace.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["uid"] == "" {
-				return fmt.Errorf("--uid is required")
+				return usageErrorf("--uid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

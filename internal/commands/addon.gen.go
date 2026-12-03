@@ -124,7 +124,7 @@ func newAddonGetTheClientKeyOfAConnectAddonCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["addon_key"] == "" {
-				return fmt.Errorf("--addon-key is required")
+				return usageErrorf("--addon-key is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

@@ -82,10 +82,10 @@ func newDeploymentsListRepositoryDeployKeysCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -153,10 +153,10 @@ func newDeploymentsAddARepositoryDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -302,13 +302,13 @@ func newDeploymentsGetARepositoryDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -353,13 +353,13 @@ func newDeploymentsUpdateARepositoryDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -404,13 +404,13 @@ func newDeploymentsDeleteARepositoryDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -456,10 +456,10 @@ func newDeploymentsGetDeploymentsForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -509,13 +509,13 @@ func newDeploymentsGetDeploymentForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["deployment_uuid"] == "" {
-				return fmt.Errorf("--deployment-uuid is required")
+				return usageErrorf("--deployment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -561,10 +561,10 @@ func newDeploymentsGetEnvironmentsForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -617,10 +617,10 @@ func newDeploymentsCreateEnvironmentCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -687,13 +687,13 @@ func newDeploymentsGetEnvironmentForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -738,13 +738,13 @@ func newDeploymentsDeleteEnvironmentForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -794,13 +794,13 @@ func newDeploymentsUpdateEnvironmentForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -870,10 +870,10 @@ func newDeploymentsListProjectDeployKeysCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -921,10 +921,10 @@ func newDeploymentsCreateAProjectDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -968,13 +968,13 @@ func newDeploymentsGetAProjectDeployKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1019,13 +1019,13 @@ func newDeploymentsDeleteADeployKeyFromAProjectCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["project_key"] == "" {
-				return fmt.Errorf("--project-key is required")
+				return usageErrorf("--project-key is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

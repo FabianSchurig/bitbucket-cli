@@ -76,13 +76,13 @@ func newCommitStatusesListCommitStatusesForACommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -146,13 +146,13 @@ func newCommitStatusesCreateABuildStatusForACommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -220,10 +220,11 @@ static linting job).`)
 // operationId: getABuildStatusForACommit
 func newCommitStatusesGetABuildStatusForACommitCmd() *cobra.Command {
 	var (
-		commit    string
-		key       string
-		repoSlug  string
-		workspace string
+		commit     string
+		key        string
+		repoSlug   string
+		workspace  string
+		exitStatus bool
 	)
 
 	cmd := &cobra.Command{
@@ -239,16 +240,16 @@ func newCommitStatusesGetABuildStatusForACommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["key"] == "" {
-				return fmt.Errorf("--key is required")
+				return usageErrorf("--key is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -256,20 +257,21 @@ func newCommitStatusesGetABuildStatusForACommitCmd() *cobra.Command {
 			}
 			queryParams := map[string]string{}
 			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
+			return dispatchWithExitStatus(context.Background(), c, handlers.Request{
 				Method:      "GET",
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}",
 				PathParams:  pathParams,
 				QueryParams: queryParams,
 				Body:        body,
 				All:         false,
-			})
+			}, exitStatus)
 		},
 	}
 	cmd.Flags().StringVar(&commit, "commit", "", "commit (path parameter)")
 	cmd.Flags().StringVar(&key, "key", "", "key (path parameter)")
 	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
 	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
+	cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
 	return cmd
 }
 
@@ -303,16 +305,16 @@ func newCommitStatusesUpdateABuildStatusForACommitCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["commit"] == "" {
-				return fmt.Errorf("--commit is required")
+				return usageErrorf("--commit is required")
 			}
 			if pathParams["key"] == "" {
-				return fmt.Errorf("--key is required")
+				return usageErrorf("--key is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -404,13 +406,13 @@ request.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pullRequestId == 0 {
-				return fmt.Errorf("--pull-request-id is required")
+				return usageErrorf("--pull-request-id is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

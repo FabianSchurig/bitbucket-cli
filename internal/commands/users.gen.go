@@ -139,7 +139,7 @@ whether it is the user's primary address or not.`,
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["email"] == "" {
-				return fmt.Errorf("--email is required")
+				return usageErrorf("--email is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -178,7 +178,7 @@ func newUsersGetAUserCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -220,7 +220,7 @@ func newUsersListGpgKeysCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -277,7 +277,7 @@ func newUsersAddANewGpgKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -369,10 +369,10 @@ func newUsersGetAGpgKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["fingerprint"] == "" {
-				return fmt.Errorf("--fingerprint is required")
+				return usageErrorf("--fingerprint is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -414,10 +414,10 @@ func newUsersDeleteAGpgKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["fingerprint"] == "" {
-				return fmt.Errorf("--fingerprint is required")
+				return usageErrorf("--fingerprint is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -460,7 +460,7 @@ func newUsersListSshKeysCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -516,7 +516,7 @@ func newUsersAddANewSshKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -603,10 +603,10 @@ func newUsersGetASshKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -658,10 +658,10 @@ func newUsersUpdateASshKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -746,10 +746,10 @@ func newUsersDeleteASshKeyCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["key_id"] == "" {
-				return fmt.Errorf("--key-id is required")
+				return usageErrorf("--key-id is required")
 			}
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {

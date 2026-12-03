@@ -136,13 +136,13 @@ func newPipelinesGetDeploymentVariablesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -198,13 +198,13 @@ func newPipelinesCreateDeploymentVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -279,16 +279,16 @@ func newPipelinesUpdateDeploymentVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -359,16 +359,16 @@ func newPipelinesDeleteDeploymentVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["environment_uuid"] == "" {
-				return fmt.Errorf("--environment-uuid is required")
+				return usageErrorf("--environment-uuid is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -431,10 +431,10 @@ for specific details.
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -527,10 +527,10 @@ func newPipelinesCreatePipelineForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -686,10 +686,10 @@ func newPipelinesGetRepositoryPipelineCachesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -738,10 +738,10 @@ func newPipelinesDeleteRepositoryPipelineCachesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -788,13 +788,13 @@ func newPipelinesDeleteRepositoryPipelineCacheCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["cache_uuid"] == "" {
-				return fmt.Errorf("--cache-uuid is required")
+				return usageErrorf("--cache-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -839,13 +839,13 @@ func newPipelinesGetRepositoryPipelineCacheContentURICmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["cache_uuid"] == "" {
-				return fmt.Errorf("--cache-uuid is required")
+				return usageErrorf("--cache-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -891,10 +891,10 @@ func newPipelinesGetRepositoryRunnersCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -942,10 +942,10 @@ func newPipelinesCreateRepositoryRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -989,13 +989,13 @@ func newPipelinesGetRepositoryRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1040,13 +1040,13 @@ func newPipelinesUpdateRepositoryRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1091,13 +1091,13 @@ func newPipelinesDeleteRepositoryRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1128,6 +1128,7 @@ func newPipelinesGetPipelineForRepositoryCmd() *cobra.Command {
 		workspace    string
 		repoSlug     string
 		pipelineUuid string
+		exitStatus   bool
 	)
 
 	cmd := &cobra.Command{
@@ -1142,13 +1143,13 @@ func newPipelinesGetPipelineForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1156,19 +1157,20 @@ func newPipelinesGetPipelineForRepositoryCmd() *cobra.Command {
 			}
 			queryParams := map[string]string{}
 			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
+			return dispatchWithExitStatus(context.Background(), c, handlers.Request{
 				Method:      "GET",
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}",
 				PathParams:  pathParams,
 				QueryParams: queryParams,
 				Body:        body,
 				All:         false,
-			})
+			}, exitStatus)
 		},
 	}
 	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
 	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
 	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
+	cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
 	return cmd
 }
 
@@ -1196,13 +1198,13 @@ func newPipelinesGetPipelineStepsForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1240,6 +1242,7 @@ func newPipelinesGetPipelineStepForRepositoryCmd() *cobra.Command {
 		repoSlug     string
 		pipelineUuid string
 		stepUuid     string
+		exitStatus   bool
 	)
 
 	cmd := &cobra.Command{
@@ -1255,16 +1258,16 @@ func newPipelinesGetPipelineStepForRepositoryCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1272,20 +1275,21 @@ func newPipelinesGetPipelineStepForRepositoryCmd() *cobra.Command {
 			}
 			queryParams := map[string]string{}
 			body := ""
-			return handlers.Dispatch(context.Background(), c, handlers.Request{
+			return dispatchWithExitStatus(context.Background(), c, handlers.Request{
 				Method:      "GET",
 				URLTemplate: "/repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}",
 				PathParams:  pathParams,
 				QueryParams: queryParams,
 				Body:        body,
 				All:         false,
-			})
+			}, exitStatus)
 		},
 	}
 	cmd.Flags().StringVar(&workspace, "workspace", "", "workspace (path parameter)")
 	cmd.Flags().StringVar(&repoSlug, "repo-slug", "", "repo_slug (path parameter)")
 	cmd.Flags().StringVar(&pipelineUuid, "pipeline-uuid", "", "pipeline_uuid (path parameter)")
 	cmd.Flags().StringVar(&stepUuid, "step-uuid", "", "step_uuid (path parameter)")
+	cmd.Flags().BoolVar(&exitStatus, "exit-status", false, "Exit with status 8 unless the result is SUCCESSFUL")
 	return cmd
 }
 
@@ -1314,16 +1318,16 @@ This endpoint supports (and encourages!) the use of [HTTP Range requests](https:
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1375,19 +1379,19 @@ This endpoint supports (and encourages!) the use of [HTTP Range requests](https:
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			if pathParams["log_uuid"] == "" {
-				return fmt.Errorf("--log-uuid is required")
+				return usageErrorf("--log-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1436,16 +1440,16 @@ func newPipelinesGetPipelineTestReportsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1493,16 +1497,16 @@ func newPipelinesGetPipelineTestReportTestCasesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1552,19 +1556,19 @@ func newPipelinesGetPipelineTestReportTestCaseReasonsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			if pathParams["step_uuid"] == "" {
-				return fmt.Errorf("--step-uuid is required")
+				return usageErrorf("--step-uuid is required")
 			}
 			if pathParams["test_case_uuid"] == "" {
-				return fmt.Errorf("--test-case-uuid is required")
+				return usageErrorf("--test-case-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1611,13 +1615,13 @@ func newPipelinesStopPipelineCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["pipeline_uuid"] == "" {
-				return fmt.Errorf("--pipeline-uuid is required")
+				return usageErrorf("--pipeline-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1660,10 +1664,10 @@ func newPipelinesGetRepositoryPipelineConfigCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1719,10 +1723,10 @@ func newPipelinesUpdateRepositoryPipelineConfigCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1844,10 +1848,10 @@ func newPipelinesUpdateRepositoryBuildNumberCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1903,10 +1907,10 @@ func newPipelinesGetRepositoryPipelineSchedulesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -1961,10 +1965,10 @@ func newPipelinesCreateRepositoryPipelineScheduleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2039,13 +2043,13 @@ func newPipelinesGetRepositoryPipelineScheduleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["schedule_uuid"] == "" {
-				return fmt.Errorf("--schedule-uuid is required")
+				return usageErrorf("--schedule-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2092,13 +2096,13 @@ func newPipelinesUpdateRepositoryPipelineScheduleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["schedule_uuid"] == "" {
-				return fmt.Errorf("--schedule-uuid is required")
+				return usageErrorf("--schedule-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2154,13 +2158,13 @@ func newPipelinesDeleteRepositoryPipelineScheduleCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["schedule_uuid"] == "" {
-				return fmt.Errorf("--schedule-uuid is required")
+				return usageErrorf("--schedule-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2208,13 +2212,13 @@ func newPipelinesGetRepositoryPipelineScheduleExecutionsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["schedule_uuid"] == "" {
-				return fmt.Errorf("--schedule-uuid is required")
+				return usageErrorf("--schedule-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2263,10 +2267,10 @@ func newPipelinesGetRepositoryPipelineSshKeyPairCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2311,10 +2315,10 @@ func newPipelinesUpdateRepositoryPipelineKeyPairCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2371,10 +2375,10 @@ func newPipelinesDeleteRepositoryPipelineKeyPairCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2419,10 +2423,10 @@ func newPipelinesGetRepositoryPipelineKnownHostsCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2477,10 +2481,10 @@ func newPipelinesCreateRepositoryPipelineKnownHostCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2555,13 +2559,13 @@ func newPipelinesGetRepositoryPipelineKnownHostCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["known_host_uuid"] == "" {
-				return fmt.Errorf("--known-host-uuid is required")
+				return usageErrorf("--known-host-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2613,13 +2617,13 @@ func newPipelinesUpdateRepositoryPipelineKnownHostCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["known_host_uuid"] == "" {
-				return fmt.Errorf("--known-host-uuid is required")
+				return usageErrorf("--known-host-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2695,13 +2699,13 @@ func newPipelinesDeleteRepositoryPipelineKnownHostCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["known_host_uuid"] == "" {
-				return fmt.Errorf("--known-host-uuid is required")
+				return usageErrorf("--known-host-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2747,10 +2751,10 @@ func newPipelinesGetRepositoryPipelineVariablesCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2803,10 +2807,10 @@ func newPipelinesCreateRepositoryPipelineVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2873,13 +2877,13 @@ func newPipelinesGetRepositoryPipelineVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -2929,13 +2933,13 @@ func newPipelinesUpdateRepositoryPipelineVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3003,13 +3007,13 @@ func newPipelinesDeleteRepositoryPipelineVariableCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["repo_slug"] == "" {
-				return fmt.Errorf("--repo-slug is required")
+				return usageErrorf("--repo-slug is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3055,7 +3059,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3107,7 +3111,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3173,10 +3177,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3225,10 +3229,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3295,10 +3299,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["username"] == "" {
-				return fmt.Errorf("--username is required")
+				return usageErrorf("--username is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3343,7 +3347,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3395,7 +3399,7 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3461,10 +3465,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3513,10 +3517,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3583,10 +3587,10 @@ This endpoint has been deprecated, and you should use the new workspaces endpoin
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["selected_user"] == "" {
-				return fmt.Errorf("--selected-user is required")
+				return usageErrorf("--selected-user is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3626,7 +3630,7 @@ func newPipelinesGetOIDCConfigurationCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3665,7 +3669,7 @@ func newPipelinesGetOIDCKeysCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3707,7 +3711,7 @@ func newPipelinesGetWorkspaceRunnersCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3752,7 +3756,7 @@ func newPipelinesCreateWorkspaceRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3793,10 +3797,10 @@ func newPipelinesGetWorkspaceRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3838,10 +3842,10 @@ func newPipelinesUpdateWorkspaceRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3883,10 +3887,10 @@ func newPipelinesDeleteWorkspaceRunnerCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["runner_uuid"] == "" {
-				return fmt.Errorf("--runner-uuid is required")
+				return usageErrorf("--runner-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3929,7 +3933,7 @@ func newPipelinesGetPipelineVariablesForWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -3979,7 +3983,7 @@ func newPipelinesCreatePipelineVariableForWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -4043,10 +4047,10 @@ func newPipelinesGetPipelineVariableForWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -4093,10 +4097,10 @@ func newPipelinesUpdatePipelineVariableForWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
@@ -4161,10 +4165,10 @@ func newPipelinesDeletePipelineVariableForWorkspaceCmd() *cobra.Command {
 			}
 			handlers.InferRepoContext(pathParams)
 			if pathParams["workspace"] == "" {
-				return fmt.Errorf("--workspace is required")
+				return usageErrorf("--workspace is required")
 			}
 			if pathParams["variable_uuid"] == "" {
-				return fmt.Errorf("--variable-uuid is required")
+				return usageErrorf("--variable-uuid is required")
 			}
 			c, err := client.NewClient()
 			if err != nil {
