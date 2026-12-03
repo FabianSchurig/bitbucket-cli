@@ -19,7 +19,14 @@ type ResultOptions struct {
 	// Format encodes results: csv (the default), markdown, table, json or
 	// id; see view.Encodings.
 	Format string
+
+	// prDiffChunkTool is set by Register when the get_pr_diff_chunk
+	// workflow tool is exposed, so truncated PR diff/patch hints only point
+	// at it when the caller can actually call it.
+	prDiffChunkTool bool
 }
+
+const prDiffChunkWorkflow = "get_pr_diff_chunk"
 
 // DefaultFormat is the result format when ResultOptions.Format is empty.
 const DefaultFormat = "csv"
@@ -129,14 +136,15 @@ func elisionNote(paths []string) string {
 
 // textCutNote tells the model how much of a text response (diff, patch,
 // log) it got and how to get more of it. Pull request diffs and patches point
-// at get_pr_diff_chunk rather than view=full so an agent reads file by file.
-func textCutNote(op OperationDef, cut *view.TextCut) string {
+// at get_pr_diff_chunk when that workflow tool is available; otherwise the
+// hint falls back to view=full.
+func textCutNote(op OperationDef, cut *view.TextCut, results ResultOptions) string {
 	if cut == nil {
 		return ""
 	}
-	if op.OperationID == "getThePatchForAPullRequest" || op.OperationID == "listChangesInAPullRequest" {
-		return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — use get_pr_diff_chunk per file",
-			cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes)
+	if results.prDiffChunkTool && (op.OperationID == "getThePatchForAPullRequest" || op.OperationID == "listChangesInAPullRequest") {
+		return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — use %s per file",
+			cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes, prDiffChunkWorkflow)
 	}
 	return fmt.Sprintf("# truncated: showing lines 1-%d of %d (%d of %d bytes) — pass %s=full for the whole text",
 		cut.Lines, cut.TotalLines, cut.Bytes, cut.TotalBytes, viewKey)

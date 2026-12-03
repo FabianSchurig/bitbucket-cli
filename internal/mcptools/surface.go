@@ -302,6 +302,12 @@ func Register(server *mcp.Server, cat *catalog.Catalog, policy *config.Config, m
 	if err != nil {
 		return nil, err
 	}
+	for _, s := range specs {
+		if s.Name == prDiffChunkWorkflow {
+			results.prDiffChunkTool = true
+			break
+		}
+	}
 	names := make([]string, 0, len(tools)+len(specs))
 	for _, t := range tools {
 		if t.handler != nil {

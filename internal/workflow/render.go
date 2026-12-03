@@ -354,6 +354,8 @@ func decodeCursor(raw, workflow string, target Target, inputs map[string]any) (p
 	return position{Offset: c.Offset, Step: c.Step}, nil
 }
 
+var inputValueEscaper = strings.NewReplacer("%", "%25", "&", "%26", "=", "%3D")
+
 // inputsKey is a canonical text of the inputs of a run.
 func inputsKey(inputs map[string]any) string {
 	if len(inputs) == 0 {
@@ -366,7 +368,7 @@ func inputsKey(inputs map[string]any) string {
 	sort.Strings(names)
 	parts := make([]string, len(names))
 	for i, n := range names {
-		parts[i] = n + "=" + fmt.Sprint(inputs[n])
+		parts[i] = n + "=" + inputValueEscaper.Replace(fmt.Sprint(inputs[n]))
 	}
 	return strings.Join(parts, "&")
 }

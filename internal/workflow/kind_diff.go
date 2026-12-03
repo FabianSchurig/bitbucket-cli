@@ -132,7 +132,7 @@ func (r pathRule) matches(path string) bool {
 	if r.attributes != nil {
 		set := false
 		for _, a := range r.attributes {
-			if matchPath(a.pattern, path) {
+			if matchGitAttribute(a.pattern, path) {
 				set = a.set
 			}
 		}
@@ -144,6 +144,43 @@ func (r pathRule) matches(path string) bool {
 		}
 	}
 	return false
+}
+
+// matchGitAttribute matches path against a .gitattributes pattern: a pattern
+// without "/" matches the file name; one with "/" matches the path with
+// "*" and "?" restricted to one path segment and "**" matching zero or more
+// segments. Trailing-slash directory patterns do not match files.
+func matchGitAttribute(pattern, filePath string) bool {
+	if strings.HasSuffix(pattern, "/") {
+		return false
+	}
+	if !strings.Contains(pattern, "/") {
+		return glob(pattern, filePath[strings.LastIndex(filePath, "/")+1:])
+	}
+	return matchPathSegments(strings.Split(strings.TrimPrefix(pattern, "/"), "/"), strings.Split(filePath, "/"))
+}
+
+func matchPathSegments(pat, segs []string) bool {
+	dp := make([]bool, len(segs)+1)
+	dp[0] = true
+	for _, p := range pat {
+		next := make([]bool, len(segs)+1)
+		if p == "**" {
+			for j := 0; j <= len(segs); j++ {
+				if dp[j] || (j > 0 && next[j-1]) {
+					next[j] = true
+				}
+			}
+		} else {
+			for j := 1; j <= len(segs); j++ {
+				if dp[j-1] && glob(p, segs[j-1]) {
+					next[j] = true
+				}
+			}
+		}
+		dp = next
+	}
+	return dp[len(segs)]
 }
 
 // matchPath matches path against a gitignore-like glob: a pattern without
@@ -626,7 +663,10 @@ func parseDiff(text string) fileDiff {
 func (d fileDiff) chunks(maxLines, maxBytes int) []chunk {
 	var out []chunk
 	if len(d.meta) > 0 {
-		out = append(out, chunk{rng: "file header", lines: d.meta})
+		groups := splitLines(d.meta, maxLines, maxBytes)
+		for p, g := range groups {
+			out = append(out, chunk{hunk: 0, part: p + 1, parts: len(groups), rng: "file header", lines: g})
+		}
 	} else if len(d.hunks) == 0 {
 		return nil
 	}
@@ -641,8 +681,25 @@ func (d fileDiff) chunks(maxLines, maxBytes int) []chunk {
 // part. A line longer than maxBytes is cut and marked, so it still counts
 // as one line.
 func (h hunkLines) parts(n, maxLines, maxBytes int) []chunk {
-	lines := make([]string, len(h.lines))
-	for i, l := range h.lines {
+	groups := splitLines(h.lines, maxLines, maxBytes)
+	if len(groups) == 1 {
+		return []chunk{{hunk: n, part: 1, parts: 1, rng: h.header, lines: groups[0]}}
+	}
+	oldLine, newLine, heading := parseHunkHeader(h.header)
+	out := make([]chunk, 0, len(groups))
+	for p, g := range groups {
+		oldCount, newCount := countLines(g)
+		rng := fmt.Sprintf("@@ -%d,%d +%d,%d @@%s", oldLine, oldCount, newLine, newCount, heading)
+		out = append(out, chunk{hunk: n, part: p + 1, parts: len(groups), rng: rng, lines: g})
+		oldLine += oldCount
+		newLine += newCount
+	}
+	return out
+}
+
+func splitLines(raw []string, maxLines, maxBytes int) [][]string {
+	lines := make([]string, len(raw))
+	for i, l := range raw {
 		lines[i] = cutLine(l, maxBytes)
 	}
 	var groups [][]string
@@ -655,19 +712,7 @@ func (h hunkLines) parts(n, maxLines, maxBytes int) []chunk {
 		size += len(l) + 1
 	}
 	groups = append(groups, lines[start:])
-	if len(groups) == 1 {
-		return []chunk{{hunk: n, part: 1, parts: 1, rng: h.header, lines: lines}}
-	}
-	oldLine, newLine, heading := parseHunkHeader(h.header)
-	out := make([]chunk, 0, len(groups))
-	for p, g := range groups {
-		oldCount, newCount := countLines(g)
-		rng := fmt.Sprintf("@@ -%d,%d +%d,%d @@%s", oldLine, oldCount, newLine, newCount, heading)
-		out = append(out, chunk{hunk: n, part: p + 1, parts: len(groups), rng: rng, lines: g})
-		oldLine += oldCount
-		newLine += newCount
-	}
-	return out
+	return groups
 }
 
 // cutLine cuts l to at most max bytes at a character boundary.

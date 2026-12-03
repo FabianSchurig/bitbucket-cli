@@ -479,3 +479,127 @@ workflows:
 		t.Errorf("err = %v", err)
 	}
 }
+
+func TestRun_DiffFilterGitattributesUsesGitMatching(t *testing.T) {
+	yaml := `
+workflows:
+  files:
+    description: Changed files filtered by .gitattributes.
+    target: pr
+    steps:
+      - { id: pr, op: getAPullRequest }
+      - id: diffstat
+        op: compareTwoCommitDiffStats
+        params: { spec: "${steps.pr.source.commit.hash}..${steps.pr.destination.commit.hash}", topic: true }
+      - id: files
+        kind: diff_filter
+        from: diffstat
+        gitattributes: "${steps.pr.source.commit.hash}"
+    output: { from: [files], fields: [path] }
+`
+	defs, err := workflow.Parse([]byte(yaml), "user.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	diffstat := `{"values":[` +
+		`{"status":"modified","new":{"path":"src/top.go"}},` +
+		`{"status":"modified","new":{"path":"src/manual/main.go"}},` +
+		`{"status":"modified","new":{"path":"api/v1/gen.go"}}` +
+		`]}`
+	for _, tt := range []struct {
+		name, attrs, kept string
+	}{
+		{"single star does not cross slash", "src/*.go linguist-generated\n", "src/manual/main.go, api/v1/gen.go"},
+		{"double star crosses directories", "src/**/*.go linguist-generated\n", "api/v1/gen.go"},
+		{"trailing slash does not match files", "src/manual/ linguist-generated\n", "src/top.go, src/manual/main.go, api/v1/gen.go"},
+		{"double star at end matches subtree", "api/** linguist-generated\n", "src/top.go, src/manual/main.go"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := walkFixtures(t, "3ff1574135c6", nil)
+			f.Interactions[1].Body = []byte(diffstat)
+			f.Interactions = append(f.Interactions[:2:2], tokenbudget.Interaction{
+				Method: "GET", URL: apiBase + "/src/3ff1574135c6/.gitattributes", Status: 200,
+				ContentType: "text/plain", Body: []byte(tt.attrs),
+			})
+			e := newEngine(t, defs, tokenbudget.NewReplayTransport(f), t.TempDir())
+			res, err := e.Run(context.Background(), "files", pr2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var kept []string
+			for _, item := range res.Data {
+				kept = append(kept, item.(map[string]any)["path"].(string))
+			}
+			if got := strings.Join(kept, ", "); got != tt.kept {
+				t.Errorf("kept = %q, want %q", got, tt.kept)
+			}
+		})
+	}
+}
+
+func TestRun_GetPRDiffChunk_BinaryPatchMetadataIsBounded(t *testing.T) {
+	var sb strings.Builder
+	sb.WriteString("old mode 100644\nnew mode 100755\nGIT binary patch\nliteral 20000\n")
+	for range 250 {
+		sb.WriteString("z" + strings.Repeat("A", 64) + "\n")
+	}
+	f := walkFixtures(t, "3ff1574135c6", map[string]string{"a.go": sb.String()})
+	args := pr2
+	args.Inputs = map[string]any{"file": "a.go"}
+	pages := runChunks(t, f, 4000, args)
+	var items []map[string]any
+	for _, res := range pages {
+		if tokens := tokenbudget.EstimateTokens([]byte(res.Text)); tokens > 4000 {
+			t.Errorf("binary metadata page costs %d tokens, budget 4000", tokens)
+		}
+		for _, item := range res.Data {
+			items = append(items, item.(map[string]any))
+		}
+	}
+	if len(items) < 3 {
+		t.Fatalf("expected binary patch metadata to split into at least 3 parts, got %d", len(items))
+	}
+	if items[0]["hunk"] != 0 || items[0]["range"] != "file header" || items[0]["part"] != "1/3" {
+		t.Errorf("first binary metadata part = %v", items[0])
+	}
+	if text := items[0]["text"].(string); !strings.HasPrefix(text, "old mode 100644\nnew mode 100755\nGIT binary patch\n") {
+		t.Errorf("mode metadata missing from first part: %q", text[:min(len(text), 80)])
+	}
+}
+
+func TestRun_CursorEscapesInputDelimiters(t *testing.T) {
+	yaml := `
+workflows:
+  pair:
+    description: Two inputs that could collide without escaping.
+    target: pr
+    budget: { tokens: 40 }
+    inputs:
+      a: { type: string, description: First input. }
+      b: { type: string, description: Second input. }
+    steps:
+      - id: comments
+        op: listCommentsOnAPullRequest
+    output: { from: [comments], fields: [id, content.raw] }
+`
+	defs, err := workflow.Parse([]byte(yaml), "user.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := reviewFixturesFor(t, "/pullrequests/2/comments")
+	e := newEngine(t, defs, tokenbudget.NewReplayTransport(f), t.TempDir())
+	args1 := pr2
+	args1.Inputs = map[string]any{"a": "x&b=y"}
+	res, err := e.Run(context.Background(), "pair", args1)
+	if err != nil || res.Next == "" {
+		t.Fatalf("first page: err = %v, next = %q", err, res.Next)
+	}
+
+	args2 := pr2
+	args2.Inputs = map[string]any{"a": "x", "b": "y"}
+	args2.Cursor = res.Next
+	e = newEngine(t, defs, tokenbudget.NewReplayTransport(f), t.TempDir())
+	if _, err := e.Run(context.Background(), "pair", args2); !errors.Is(err, handlers.ErrInvalidCursor) {
+		t.Errorf("cursor accepted for colliding inputs: err = %v, want ErrInvalidCursor", err)
+	}
+}

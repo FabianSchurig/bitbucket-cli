@@ -241,13 +241,13 @@ Presets are declared next to the response schema (`x-bb-view`, added by `scripts
 
 ### Text responses
 
-Patches, diffs and logs pass through byte for byte; `fields` returns an error for them. In the `concise` view a text longer than 32,000 bytes (about 9,000 tokens) is cut at the end of the last line that fits, and a second text block says how much was kept. For pull request diffs and patches (`listChangesInAPullRequest`, `getThePatchForAPullRequest`) it points at `get_pr_diff_chunk` so an agent reads file by file instead of pulling the whole patch:
+Patches, diffs and logs pass through byte for byte; `fields` returns an error for them. In the `concise` view a text longer than 32,000 bytes (about 9,000 tokens) is cut at the end of the last line that fits, and a second text block says how much was kept. For pull request diffs and patches (`listChangesInAPullRequest`, `getThePatchForAPullRequest`) it points at `get_pr_diff_chunk` when that workflow tool is available, so an agent reads file by file instead of pulling the whole patch:
 
 ```text
 # truncated: showing lines 1-824 of 1025 (31959 of 41209 bytes) — use get_pr_diff_chunk per file
 ```
 
-Other text responses (such as commit diffs or pipeline logs) say `pass view=full for the whole text`. `detailed` and `full` return the whole text.
+Other text responses (such as commit diffs or pipeline logs), and pull request diffs when `get_pr_diff_chunk` is hidden, say `pass view=full for the whole text`. `detailed` and `full` return the whole text.
 
 ### Token cost
 
