@@ -36,6 +36,7 @@ func NewCommitStatusesCommand() *cobra.Command {
 		Use:   "commit-statuses",
 		Short: `Manage Bitbucket commit statuses`,
 		Long:  `Commands for listing, creating, and updating build statuses on commits in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

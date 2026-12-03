@@ -36,6 +36,7 @@ func NewRefsCommand() *cobra.Command {
 		Use:   "refs",
 		Short: `Manage Bitbucket branches and tags`,
 		Long:  `Commands for listing, creating, and deleting branches and tags in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

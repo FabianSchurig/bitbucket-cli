@@ -36,6 +36,7 @@ func NewDownloadsCommand() *cobra.Command {
 		Use:   "downloads",
 		Short: `Manage Bitbucket repository downloads`,
 		Long:  `Commands for listing, uploading, and deleting download artifacts in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

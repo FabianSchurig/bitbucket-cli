@@ -36,6 +36,7 @@ func NewPropertiesCommand() *cobra.Command {
 		Use:   "properties",
 		Short: `Manage Bitbucket application properties`,
 		Long:  `Commands for getting, updating, and deleting application properties on repositories, commits, pull requests, and users.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

@@ -36,6 +36,7 @@ func NewSearchCommand() *cobra.Command {
 		Use:   "search",
 		Short: `Search Bitbucket code`,
 		Long:  `Commands for searching code across Bitbucket repositories by user, workspace, or team.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

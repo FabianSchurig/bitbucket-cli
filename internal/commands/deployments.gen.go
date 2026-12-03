@@ -36,6 +36,7 @@ func NewDeploymentsCommand() *cobra.Command {
 		Use:   "deployments",
 		Short: `Manage Bitbucket deployments`,
 		Long:  `Commands for managing deploy keys, deployments, and environments in Bitbucket repositories and projects.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

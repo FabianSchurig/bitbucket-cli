@@ -82,6 +82,7 @@ func TestExitCodes(t *testing.T) {
 		wantCode   int
 		wantStdout string
 		wantStderr string
+		wantText   bool
 	}{
 		{name: "success", status: 200, body: pipelineState("COMPLETED", "FAILED"),
 			args: getPipeline, wantCode: 0, wantStdout: `"FAILED"`},
@@ -95,12 +96,24 @@ func TestExitCodes(t *testing.T) {
 			wantCode: 2, wantStderr: "--pipeline-uuid is required"},
 		{name: "unknown command", args: []string{"nope"},
 			wantCode: 2, wantStderr: `unknown command "nope"`},
+		{name: "unknown subcommand", args: []string{"pipelines", "nope"},
+			wantCode: 2, wantStderr: `unknown command "nope" for "bb-cli pipelines"`},
+		{name: "bare command group shows help", args: []string{"pipelines"},
+			wantCode: 0, wantStdout: "Available Commands:", wantText: true},
+		{name: "invalid output format", args: append(getPipeline, "--output", "csv"),
+			wantCode: 2, wantStderr: "unknown output format: csv"},
+		{name: "malformed upload flag", args: []string{"repos", "create-a-commit-by-uploading-a-file",
+			"--workspace", "ws", "--repo-slug", "repo", "--file", "broken"},
+			wantCode: 2, wantStderr: `invalid --file "broken"`},
 		{name: "unauthorized", status: 401, body: notFound,
 			args: getPipeline, wantCode: 3, wantStderr: "bitbucket API error 401"},
 		{name: "forbidden", status: 403, body: notFound,
 			args: getPipeline, wantCode: 3, wantStderr: "bitbucket API error 403"},
 		{name: "no credentials", args: getPipeline, noAuth: true,
 			wantCode: 3, wantStderr: "auth required"},
+		{name: "internal API without cookies", args: []string{"project-branch-restrictions",
+			"get-project-branch-restrictions-grouped-by-branch", "--workspace", "ws", "--project-key", "PROJ"},
+			wantCode: 3, wantStderr: "requires cookie auth"},
 		{name: "not found", status: 404, body: notFound,
 			args: getPipeline, wantCode: 4, wantStderr: "bitbucket API error 404"},
 		{name: "rate limited after retries", status: 429, body: notFound,
@@ -149,7 +162,7 @@ func TestExitCodes(t *testing.T) {
 			if tt.wantCode != 0 && tt.wantCode != 8 && stdout != "" {
 				t.Errorf("stdout = %q, want empty on error", stdout)
 			}
-			if tt.wantStdout != "" && !json.Valid([]byte(stdout)) {
+			if tt.wantStdout != "" && !tt.wantText && !json.Valid([]byte(stdout)) {
 				t.Errorf("stdout is not JSON: %q", stdout)
 			}
 		})

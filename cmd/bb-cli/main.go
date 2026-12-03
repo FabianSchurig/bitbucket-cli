@@ -61,8 +61,9 @@ func newRootCmd() *cobra.Command {
 		// main prints the error once; usage is only shown for flag errors,
 		// which cobra reports before PersistentPreRun runs.
 		SilenceErrors: true,
-		PersistentPreRun: func(cmd *cobra.Command, _ []string) {
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
+			return commands.CheckOutputFlag()
 		},
 		Long: `bb-cli is a command-line interface for Bitbucket Cloud.
 

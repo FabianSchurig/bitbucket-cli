@@ -184,6 +184,7 @@ cmd := &cobra.Command{
 Use:   "{{.CommandUse}}",
 Short: {{goStringLit .CommandShort}},
 Long:  {{goStringLit .CommandLong}},
+RunE:  helpOrUnknownSubcommand,
 }
 
 cmd.AddCommand(
@@ -305,7 +306,7 @@ body := ""
 {{- if .MultipartFiles}}
 uploads, err := handlers.ParseUploadFiles(uploadFiles)
 if err != nil {
-return err
+return &UsageError{Err: err}
 }
 {{- end}}
 return {{if .ExitStatus}}dispatchWithExitStatus{{else}}handlers.Dispatch{{end}}(context.Background(), c, handlers.Request{

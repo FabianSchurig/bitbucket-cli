@@ -36,6 +36,7 @@ func NewBranchingModelCommand() *cobra.Command {
 		Use:   "branching-model",
 		Short: `Manage Bitbucket branching models`,
 		Long:  `Commands for viewing and updating branching model settings for repositories and projects.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

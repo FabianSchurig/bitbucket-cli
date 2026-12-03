@@ -36,6 +36,7 @@ func NewUsersCommand() *cobra.Command {
 		Use:   "users",
 		Short: `Manage Bitbucket users`,
 		Long:  `Commands for viewing user profiles, managing email addresses, SSH keys, and GPG keys.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

@@ -36,6 +36,7 @@ func NewProjectsCommand() *cobra.Command {
 		Use:   "projects",
 		Short: `Manage Bitbucket projects`,
 		Long:  `Commands for listing, creating, updating, and deleting projects and managing project default reviewers and permissions.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

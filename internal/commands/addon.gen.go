@@ -36,6 +36,7 @@ func NewAddonCommand() *cobra.Command {
 		Use:   "addon",
 		Short: `Manage Bitbucket Connect addons`,
 		Long:  `Commands for managing Bitbucket Connect addon installations and linker values.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

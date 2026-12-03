@@ -36,6 +36,7 @@ func NewBranchRestrictionsCommand() *cobra.Command {
 		Use:   "branch-restrictions",
 		Short: `Manage Bitbucket branch restrictions`,
 		Long:  `Commands for listing, creating, updating, and deleting branch restriction rules in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

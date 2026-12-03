@@ -36,6 +36,7 @@ func NewCommitsCommand() *cobra.Command {
 		Use:   "commits",
 		Short: `Manage Bitbucket commits`,
 		Long:  `Commands for listing, viewing, approving, and commenting on commits in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

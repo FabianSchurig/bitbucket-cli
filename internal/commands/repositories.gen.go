@@ -36,6 +36,7 @@ func NewReposCommand() *cobra.Command {
 		Use:   "repos",
 		Short: `Manage Bitbucket repositories`,
 		Long:  `Commands for listing, creating, updating, and managing Bitbucket repositories, including forks, permissions, and source files.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
@@ -2016,7 +2017,7 @@ func newReposCreateACommitByUploadingAFileCmd() *cobra.Command {
 			body := ""
 			uploads, err := handlers.ParseUploadFiles(uploadFiles)
 			if err != nil {
-				return err
+				return &UsageError{Err: err}
 			}
 			return handlers.Dispatch(context.Background(), c, handlers.Request{
 				Method:      "POST",

@@ -36,6 +36,7 @@ func NewReportsCommand() *cobra.Command {
 		Use:   "reports",
 		Short: `Manage Bitbucket commit reports and annotations`,
 		Long:  `Commands for listing, creating, updating, and deleting commit reports and annotations in Bitbucket repositories.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

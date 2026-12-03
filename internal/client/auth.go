@@ -2,6 +2,7 @@
 package client
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -97,7 +98,12 @@ func NewClientWithConfig(username, token, baseURL, csrfToken, cloudSessionToken 
 	hasBasic := token != ""
 	hasInternal := csrfToken != "" && cloudSessionToken != ""
 	if !hasBasic && !hasInternal {
-		return nil, ErrAuthRequired
+		return nil, fmt.Errorf(
+			"%w: set BITBUCKET_TOKEN for the public API, "+
+				"or set BITBUCKET_CSRF_TOKEN and BITBUCKET_CLOUD_SESSION_TOKEN "+
+				"to access the internal API (basic auth is not supported there)",
+			ErrAuthRequired,
+		)
 	}
 
 	// Authentication is selected per request by the dispatcher

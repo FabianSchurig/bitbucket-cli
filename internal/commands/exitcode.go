@@ -44,6 +44,24 @@ func FlagErrorFunc(_ *cobra.Command, err error) error {
 	return &UsageError{Err: err}
 }
 
+// helpOrUnknownSubcommand is the RunE of command groups. Cobra treats an
+// unknown subcommand of a non-runnable group as a help request and exits 0.
+func helpOrUnknownSubcommand(cmd *cobra.Command, args []string) error {
+	if len(args) == 0 {
+		return cmd.Help()
+	}
+	return usageErrorf("unknown command %q for %q", args[0], cmd.CommandPath())
+}
+
+// CheckOutputFlag rejects an invalid --output value before any request is
+// sent.
+func CheckOutputFlag() error {
+	if err := output.CheckFormat(output.Format); err != nil {
+		return &UsageError{Err: err}
+	}
+	return nil
+}
+
 // ErrNotSuccessful is returned by --exit-status commands after rendering the
 // result when the pipeline, step or commit status has not completed
 // successfully.

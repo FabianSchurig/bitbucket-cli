@@ -36,6 +36,7 @@ func NewHooksCommand() *cobra.Command {
 		Use:   "hooks",
 		Short: `Manage Bitbucket webhooks`,
 		Long:  `Commands for listing, creating, updating, and deleting Bitbucket webhooks.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

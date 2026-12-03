@@ -36,6 +36,7 @@ func NewSnippetsCommand() *cobra.Command {
 		Use:   "snippets",
 		Short: `Manage Bitbucket snippets`,
 		Long:  `Commands for listing, creating, updating, and deleting snippets, including comments, commits, and file operations.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

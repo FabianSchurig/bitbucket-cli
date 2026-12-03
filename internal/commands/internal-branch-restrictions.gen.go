@@ -69,6 +69,7 @@ The API has only PUT and GET semantics — to "delete" all rules for a
 pattern or branch type, send a PUT with an empty values list:
 --body '{"values":[]}'
 `,
+		RunE: helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

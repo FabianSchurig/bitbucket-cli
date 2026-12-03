@@ -36,6 +36,7 @@ func NewWorkspacesCommand() *cobra.Command {
 		Use:   "workspaces",
 		Short: `Manage Bitbucket workspaces`,
 		Long:  `Commands for listing workspaces and managing workspace members and permissions.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

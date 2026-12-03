@@ -176,8 +176,8 @@ bb-cli repos create-a-commit-by-uploading-a-file --workspace myteam --repo-slug 
 |---:|---|
 | 0 | success |
 | 1 | generic error, such as a 5xx response or a network failure |
-| 2 | usage error: unknown command or flag, invalid flag value, missing required flag |
-| 3 | authentication or authorisation failure: no credentials, 401 or 403 |
+| 2 | usage error: unknown command or flag, invalid flag value (including `--output` and `--file`), missing required flag |
+| 3 | authentication or authorisation failure: no credentials, missing cookies for an internal-API command, 401 or 403 |
 | 4 | not found: 404 |
 | 5 | rate limited: 429 after the automatic retries |
 | 8 | `--exit-status`: the queried pipeline, pipeline step or commit status is not `SUCCESSFUL` |

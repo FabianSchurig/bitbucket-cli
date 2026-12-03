@@ -36,6 +36,7 @@ func NewPRCommand() *cobra.Command {
 		Use:   "pr",
 		Short: `Manage Bitbucket pull requests`,
 		Long:  `Commands for listing, creating, reading, and merging Bitbucket pull requests.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(

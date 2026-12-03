@@ -36,6 +36,7 @@ func NewPipelinesCommand() *cobra.Command {
 		Use:   "pipelines",
 		Short: `Manage Bitbucket Pipelines`,
 		Long:  `Commands for listing, triggering, and managing Bitbucket Pipelines, including steps, logs, variables, runners, caches, and schedules.`,
+		RunE:  helpOrUnknownSubcommand,
 	}
 
 	cmd.AddCommand(
