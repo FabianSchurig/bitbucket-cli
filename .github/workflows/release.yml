@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   id-token: write # needed for SBOM attestation
+  actions: read # sbom-action downloads its uploaded artifact to attach it to the release
 
 jobs:
   release:
